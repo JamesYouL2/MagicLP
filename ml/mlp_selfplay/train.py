@@ -156,6 +156,7 @@ def main() -> int:
     parser.add_argument("--gauntlet-window", type=int, default=1000, help="recent games a partner's score is kept over")
     parser.add_argument("--init", default="", help="a fresh run starts from this checkpoint's net (bc.py's bc.pt)")
     parser.add_argument("--threads", type=int, default=3)
+    parser.add_argument("--device", default="cpu", help="torch device for the learner (cuda on a GPU box)")
     for field, default in vars(Config()).items():
         parser.add_argument(f"--{field.replace('_', '-')}", type=type(default), default=default)
     args = parser.parse_args()
@@ -169,14 +170,15 @@ def main() -> int:
     torch.manual_seed(args.seed)
     net = MlpNet(enc)
     if args.init:
-        net.load_state_dict(torch.load(args.init)["net"])
+        net.load_state_dict(torch.load(args.init, map_location="cpu")["net"])
+    net.to(args.device)
     opt = torch.optim.Adam(net.parameters(), lr=cfg.lr)
     state = {"iteration": 0, "pool": [], "kl": [], "brier_ema": None, "pool_one_since": None,
              "config": vars(cfg), "init": args.init, "encoder": enc["encoding"], "pack_checksum": enc_report["pack_checksum"]}
     if os.path.exists(path("state.json")):
         with open(path("state.json")) as handle:
             state = json.load(handle)
-        ckpt = torch.load(path("ckpt.pt"))
+        ckpt = torch.load(path("ckpt.pt"), map_location=args.device)
         net.load_state_dict(ckpt["net"])
         opt.load_state_dict(ckpt["opt"])
     ref = None  # NashPG magnet; v0 runs eta = 0.

@@ -122,6 +122,7 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
     old_logp = batch.dec["logp"].astype(np.float32)
     rng = np.random.default_rng(seed)
     n = len(batch.dec)
+    dev = next(net.parameters()).device
     clipped, steps, stopped, skipped = 0.0, 0, False, 0
     for _ in range(cfg.epochs):
         if stopped:
@@ -130,33 +131,33 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         for start in range(0, n, cfg.minibatch):
             idx = np.sort(perm[start : start + cfg.minibatch])
             part = subset(batch, idx)
-            t = tensors(part)
+            t = tensors(part, dev)
             value, logits = net(t)
             seg = t["act_dec"]
             logp_all = segment_log_softmax(logits, seg, len(idx))
             if cfg.kl_target > 0 and cfg.kl_stop > 0 and steps > 0:
                 # PPO early stop: exact KL(old || current) on this minibatch, before stepping.
                 with torch.no_grad():
-                    old_mb = segment_log_softmax(torch.as_tensor(part.act["logit"].astype(np.float32)), seg, len(idx))
-                    mb_kl = torch.zeros(len(idx)).index_add(0, seg, old_mb.exp() * (old_mb - logp_all)).mean()
+                    old_mb = segment_log_softmax(torch.as_tensor(part.act["logit"].astype(np.float32), device=dev), seg, len(idx))
+                    mb_kl = torch.zeros(len(idx), device=dev).index_add(0, seg, old_mb.exp() * (old_mb - logp_all)).mean()
                 if float(mb_kl) > cfg.kl_stop * cfg.kl_target:
                     stopped = True
                     break
-            offsets = torch.as_tensor(np.concatenate([[0], np.cumsum(part.dec["nact"].astype(np.int64))[:-1]]))
-            chosen = offsets + torch.as_tensor(part.dec["chosen"].astype(np.int64))
+            offsets = torch.as_tensor(np.concatenate([[0], np.cumsum(part.dec["nact"].astype(np.int64))[:-1]]), device=dev)
+            chosen = offsets + torch.as_tensor(part.dec["chosen"].astype(np.int64), device=dev)
             logp = logp_all[chosen]
-            a = torch.as_tensor(adv[idx], dtype=torch.float32)
+            a = torch.as_tensor(adv[idx], dtype=torch.float32, device=dev)
             a = (a - a.mean()) / (a.std() + 1e-8)
-            ratio = torch.exp((logp - torch.as_tensor(old_logp[idx])).clamp(-cfg.max_log_ratio, cfg.max_log_ratio))
+            ratio = torch.exp((logp - torch.as_tensor(old_logp[idx], device=dev)).clamp(-cfg.max_log_ratio, cfg.max_log_ratio))
             surrogate = torch.min(ratio * a, ratio.clamp(1 - cfg.clip, 1 + cfg.clip) * a)
-            entropy = -torch.zeros(len(idx)).index_add(0, seg, logp_all.exp() * logp_all)
+            entropy = -torch.zeros(len(idx), device=dev).index_add(0, seg, logp_all.exp() * logp_all)
             loss = -surrogate.mean() - cfg.entropy_coef * entropy.mean()
-            loss = loss + cfg.value_coef * ((value - torch.as_tensor(ret[idx], dtype=torch.float32)) ** 2).mean()
+            loss = loss + cfg.value_coef * ((value - torch.as_tensor(ret[idx], dtype=torch.float32, device=dev)) ** 2).mean()
             if cfg.eta > 0 and ref is not None:
                 with torch.no_grad():
                     _, ref_logits = ref(t)
                 ref_logp = segment_log_softmax(ref_logits, seg, len(idx))
-                kl = torch.zeros(len(idx)).index_add(0, seg, logp_all.exp() * (logp_all - ref_logp))
+                kl = torch.zeros(len(idx), device=dev).index_add(0, seg, logp_all.exp() * (logp_all - ref_logp))
                 loss = loss + cfg.eta * kl.mean()
             opt.zero_grad()
             loss.backward()
@@ -170,12 +171,12 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
 
     # Exact KL(old || new) over every offered action, after the update.
     with torch.no_grad():
-        t = tensors(batch)
+        t = tensors(batch, dev)
         value, logits = net(t)
         seg = t["act_dec"]
         new = segment_log_softmax(logits.double(), seg, n)
-        old = segment_log_softmax(torch.as_tensor(batch.act["logit"].astype(np.float64)), seg, n)
-        kl = torch.zeros(n, dtype=torch.float64).index_add(0, seg, old.exp() * (old - new))
+        old = segment_log_softmax(torch.as_tensor(batch.act["logit"].astype(np.float64), device=dev), seg, n)
+        kl = torch.zeros(n, dtype=torch.float64, device=dev).index_add(0, seg, old.exp() * (old - new))
     v_old = batch.dec["value"].astype(np.float64)
     resid = np.var(ret - v_old)
     return {

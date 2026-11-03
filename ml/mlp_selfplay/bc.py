@@ -65,7 +65,7 @@ def plain(net: MlpNet) -> MlpNet:
     out = MlpNet(net.enc)
     state = {k: v for k, v in net.state_dict().items() if not k.startswith("emb.")}
     with torch.no_grad():
-        state["emb.weight"] = net.emb(torch.arange(net.emb.table.shape[0]))
+        state["emb.weight"] = net.emb(torch.arange(net.emb.table.shape[0], device=net.emb.table.device))
     out.load_state_dict(state)
     return out
 
@@ -86,19 +86,20 @@ def chosen_cards(part) -> np.ndarray:
 
 
 def losses(net: MlpNet, part, value_coef: float) -> tuple[torch.Tensor, dict]:
-    t = tensors(part)
+    dev = next(net.parameters()).device
+    t = tensors(part, dev)
     value, logits = net(t)
     seg = t["act_dec"]
     logp_all = segment_log_softmax(logits, seg, len(part.dec))
-    offsets = torch.as_tensor(np.concatenate([[0], np.cumsum(part.dec["nact"].astype(np.int64))[:-1]]))
-    chosen = offsets + torch.as_tensor(part.dec["chosen"].astype(np.int64))
+    offsets = torch.as_tensor(np.concatenate([[0], np.cumsum(part.dec["nact"].astype(np.int64))[:-1]]), device=dev)
+    chosen = offsets + torch.as_tensor(part.dec["chosen"].astype(np.int64), device=dev)
     ce = -logp_all[chosen]
-    peak = torch.full((len(part.dec),), -torch.inf).scatter_reduce(0, seg, logits, "amax", include_self=True)
+    peak = torch.full((len(part.dec),), -torch.inf, device=dev).scatter_reduce(0, seg, logits, "amax", include_self=True)
     hit = (logits[chosen] >= peak).float()
-    sq = (value - torch.as_tensor(outcomes(part), dtype=torch.float32)) ** 2
+    sq = (value - torch.as_tensor(outcomes(part), dtype=torch.float32, device=dev)) ** 2
     loss = ce.mean() + value_coef * sq.mean()
     return loss, {"ce": float(ce.detach().mean()), "acc": float(hit.mean()), "brier": float(sq.detach().mean()),
-                  "hit": hit.numpy()}
+                  "hit": hit.cpu().numpy()}
 
 
 def main() -> int:
@@ -115,6 +116,7 @@ def main() -> int:
     parser.add_argument("--value-coef", type=float, default=0.5)
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--threads", type=int, default=3)
+    parser.add_argument("--device", default="cpu", help="torch device for the learner (cuda on a GPU box)")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--data", default="", help="shard directory (default WORK/data)")
     parser.add_argument("--train-shards", type=int, default=0, help="train on the first N shards only (0: all)")
@@ -156,6 +158,8 @@ def main() -> int:
     net = MlpNet(enc)
     if args.card_features:
         net.emb = CardEmbedding(np.load(args.card_features)["table"])
+    net.to(args.device)
+    if args.card_features:
         delta = [net.emb.delta.weight]
         rest = [p for p in net.parameters() if p is not net.emb.delta.weight]
         opt = torch.optim.AdamW([{"params": rest, "weight_decay": 0.0},
