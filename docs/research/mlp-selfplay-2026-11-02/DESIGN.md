@@ -271,10 +271,9 @@ Never change the architecture, reward and opponent mix at once.
 
 ## Open questions to settle by measurement
 
-- **Samples per hour on this box.** Stage 0 measured the engine (below). The
-  open part is the network's own cost, which stage 1 measures, and the share
-  of decisions that are forced (one offered action), which `simcli` does not
-  count and the stage 1 actor will.
+- **Samples per hour on this box.** Stage 0 measured the engine (below);
+  stage 1 measured the network's cost and the forced share (answered in
+  "Stage 1: plumbing" at the end).
 
 ### Stage 0: ladder self-play throughput (2026-11-02)
 
@@ -310,3 +309,90 @@ What it means for the design:
   (DeepStruggle's `trunk_state_probe` method) before adding inputs.
 - **Deck coverage.** Train on the format pool, and hold out decks for
   evaluation from the start.
+
+## Stage 1: plumbing (2026-11-02)
+
+Code: the Rust actor `src-tauri/sim/examples/mlp_actor/` (`encode.rs`,
+`net.rs`, `main.rs`: modes `selfplay`, `eval`, `encoder`) and the Python
+learner `ml/mlp_selfplay/` (`shard.py`, `net.py`, `learn.py`, `train.py`,
+`check_actor.py`). Encoding `mlp-enc-v1`; weights travel as `MLPW1` files.
+Outputs: `~/decklogic-research/2026-11-03-mlp/` (`gate.sh`, `gate.log`,
+`check-*`, `gate-*`).
+
+**Tests: all pass on HOB and FRA** (`check_actor.py`, 60 games each, head
+weights scaled up so logits and values are O(1)).
+
+| Check | HOB | FRA |
+|---|---:|---:|
+| max \|value\| error, torch vs Rust | 6.0e-8 | 6.0e-8 |
+| max \|logit\| error | 4.2e-7 | 3.0e-7 |
+| stored log-prob vs log-softmax | 2.3e-7 | 1.4e-7 |
+| game blocks identical, 3 workers vs 1 | yes | yes |
+| chosen outside offered set / forced recorded / invalid | 0 / 0 / 0 | 0 / 0 / 0 |
+
+The whole loop is deterministic too: rerunning the HOB gate reproduced every
+metric.
+
+**Gate: passed.** A random-init net trained for 10 iterations of 100 games
+per format (1,000 self-play games each), snapshot and probe every 5. Zero
+invalid actions, zero alarms, and every tier 1 and tier 2 instrument
+reported.
+
+| | HOB it 5 | HOB it 10 | FRA it 5 | FRA it 10 |
+|---|---:|---:|---:|---:|
+| brier skill | 0.09 | 0.13 | 0.12 | 0.31 |
+| AUC | 0.75 | 0.71 | 0.72 | 0.83 |
+| explained variance | 0.16 | 0.25 | 0.27 | 0.49 |
+| entropy (nats) | 1.22 | 1.18 | 1.26 | 1.20 |
+| KL(old ‖ new) per update | 2e-4 | 3e-4 | 2e-4 | 6e-4 |
+| greedy vs `random-v1` (paired SE) | 0.774 (0.018) | 0.809 (0.018) | 0.911 (0.028) | 0.867 (0.033) |
+| land drop taken, per turn | 0.990 | 0.996 | 0.997 | 0.997 |
+| acted on own stack item | 1.00 | 1.00 | 1.00 | 1.00 |
+| passed with a castable spell | 0.00 | 0.00 | 0.00 | 0.00 |
+
+HOB probes used 200 pairs of `hob-pod-32`. The FRA gate probes ran 45 pairs
+(every pair of `fra-curated10` once); `train.py` now strides 200 tasks over
+`--pairs 1000`, and the it-10 FRA snapshot re-probed at 200 pairs scores
+0.859 ± 0.017. `random-v1` is a sanity floor, never a ranking (see the
+measurement protocol).
+
+The tier 2 probes already show the untrained net's shape: greedy argmax
+never passes when anything else is offered, so it always responds to its own
+stack item (the SIM-287 pathology) and never holds a castable spell. These
+are the stage 2 instruments to watch, not stage 1 defects.
+
+**Throughput** (3 workers, mean over the gate's 10 iterations):
+
+| | HOB | FRA |
+|---|---:|---:|
+| decisions per game (both seats) | 257 | 311 |
+| forced share (one offered action) | 0.57 | 0.56 |
+| recorded decisions per game | 98 | 124 |
+| self-play act time, 100 games | 1.1 s | 1.8 s |
+| learner update (2 epochs) | 1.3 s | 1.9 s |
+| iteration wall time, with probes | 3.3 s | 3.8 s |
+
+So the actor plays about 90 HOB and 55 FRA games a second with the network
+in the loop, a third to a quarter of the engine-only rate in stage 0, and an
+iteration is about evenly split between acting and learning. Forced
+decisions are well over half of all decisions and are never steps, so the
+budget counts about 100-125 trained decisions a game. A shard costs about
+2.6 KB per recorded decision (about 300 KB a game) and is deleted after
+its update.
+
+**Commands.** `cargo clippy -p decklogic-sim --example mlp_actor` builds the
+actor. On this box the actor binary is built by
+`~/decklogic-research/2026-11-03-mlp/build.sh` (plain `rustc` against the
+release `decklogic-sim` rlib) to avoid a second release build of the crate.
+Then:
+
+```bash
+PY=~/decklogic-research/2026-11-01-stage01/venv/bin/python   # torch (CPU), numpy
+$PY ml/mlp_selfplay/check_actor.py --actor BIN --pack etl/sim/sim_HOB.json.gz --decks TRAIN --work DIR
+$PY ml/mlp_selfplay/train.py --actor BIN --pack etl/sim/sim_HOB.json.gz --decks TRAIN \
+    --eval-decks hob-pod-32.json --work DIR --iters 10 --games 100 --snapshot-every 5
+```
+
+Training decks: HOB `hob-generated-v1` plus `hob-heldout-v1`, FRA
+`fra-pod-96`. Evaluation decks, held out: HOB `hob-pod-32`, FRA
+`fra-curated10`.

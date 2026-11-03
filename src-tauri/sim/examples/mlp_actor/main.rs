@@ -1,0 +1,731 @@
+//! Stage 1 actor for the standalone MLP self-play bot
+//! (`docs/research/mlp-selfplay-2026-11-02/DESIGN.md`).
+//!
+//! `selfplay` plays random deck pairs from a pod with the learner net in one
+//! or both seats (the other seat, with probability `--pool-frac`, a uniform
+//! pick from `--pool` snapshots) and streams every learner decision with more
+//! than one offered action to `<out>.bin` (`mlp-enc-v1`, game blocks in
+//! completion order; readers sort by game id). A decision with one offered
+//! action is forced: it is applied unrecorded and counted, never trained on.
+//!
+//! `eval` plays the paired protocol of `run_h2h_internal` over every
+//! unordered deck pair of a pod, `--pairs` seeds each, greedy: the same seed
+//! twice with A in each seat, decks fixed to seats, alternated bot seeds.
+//! Either side is `mlp:<weights>` or any `PlayerSpec`.
+//!
+//! Both write `<out>.json`: counts, outcomes, the forced share and the tier 2
+//! probes of the MLP seats. Research only: an example, outside the engine
+//! stamp; it ships nothing.
+
+mod encode;
+mod net;
+
+use decklogic_sim::action::{Action, ActionSet, Decision, Outcome, Question, Window};
+use decklogic_sim::cards::pack::SimPack;
+use decklogic_sim::ids::{GrpId, Seat};
+use decklogic_sim::policy::Bot;
+use decklogic_sim::run::game::{Engine, Game, GameSpec};
+use decklogic_sim::run::head_to_head::{MatchKnowledge, PlayerSpec};
+use decklogic_sim::state::GameConfig;
+use decklogic_sim::view::StackKindView;
+use decklogic_sim::DealModel;
+use encode::{Encoded, Vocab, F_ARG, F_GLOBAL, F_OBJ, MAX_REFS};
+use net::Net;
+use std::io::{Read, Write};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
+
+const BLOCK_MAGIC: u32 = 0x4D4C_5047; // "GPLM"
+
+#[derive(serde::Deserialize)]
+struct NamedDeck {
+    main: Vec<u32>,
+}
+
+/// A pod file: a bare list of decks, or a population file's `decks`.
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
+enum PodFile {
+    List(Vec<NamedDeck>),
+    Population { decks: Vec<NamedDeck> },
+}
+
+fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    args.iter()
+        .position(|arg| arg == name)
+        .and_then(|index| args.get(index + 1))
+        .map(String::as_str)
+}
+
+fn number(args: &[String], name: &str, default: u64) -> Result<u64, String> {
+    flag(args, name).map_or(Ok(default), |v| v.parse().map_err(|_| name.to_string()))
+}
+
+fn real(args: &[String], name: &str, default: f64) -> Result<f64, String> {
+    flag(args, name).map_or(Ok(default), |v| v.parse().map_err(|_| name.to_string()))
+}
+
+/// splitmix64: the actor's only randomness, seeded per game.
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+    fn unit(&mut self) -> f64 {
+        (self.next() >> 11) as f64 / (1u64 << 53) as f64
+    }
+    fn below(&mut self, n: u64) -> u64 {
+        self.next() % n
+    }
+}
+
+/// Tier 2 probes over the decisions an MLP seat made with a choice.
+#[derive(Default, Clone, Copy, serde::Serialize)]
+struct Probes {
+    /// Own turns on which a land drop was offered at a main phase with an
+    /// empty stack / on which one was played.
+    land_offered: u64,
+    land_taken: u64,
+    /// The open turn's land-drop record: (turn, played), counted at `close`.
+    #[serde(skip)]
+    land_turn: Option<(u32, bool)>,
+    /// A priority answer while the top of the stack is the seat's own
+    /// object, with something besides Pass offered / acted on (SIM-287).
+    own_stack_offered: u64,
+    own_stack_acted: u64,
+    /// Own main phase, empty stack, a spell castable / passed anyway.
+    castable_offered: u64,
+    castable_passed: u64,
+}
+
+impl Probes {
+    fn add(&mut self, other: &Probes) {
+        self.land_offered += other.land_offered;
+        self.land_taken += other.land_taken;
+        self.own_stack_offered += other.own_stack_offered;
+        self.own_stack_acted += other.own_stack_acted;
+        self.castable_offered += other.castable_offered;
+        self.castable_passed += other.castable_passed;
+    }
+
+    /// Count the open turn's land drop.
+    fn close(&mut self) {
+        if let Some((_, played)) = self.land_turn.take() {
+            self.land_offered += 1;
+            self.land_taken += u64::from(played);
+        }
+    }
+
+    fn observe(&mut self, game: &Game<'_>, actions: &ActionSet, chosen: &Action) {
+        let Question::Priority { window, seat } = &actions.question else {
+            return;
+        };
+        let view = game.view(*seat);
+        let main = matches!(window, Window::PrecombatMain | Window::PostcombatMain)
+            && view.active == *seat
+            && view.stack.is_empty();
+        let offered = |pred: fn(&Action) -> bool| actions.actions.iter().any(pred);
+        if main && offered(|a| matches!(a, Action::PlayLand { .. })) {
+            if self.land_turn.is_some_and(|(turn, _)| turn != view.turn) {
+                self.close();
+            }
+            let played = matches!(chosen, Action::PlayLand { .. });
+            let open = self.land_turn.get_or_insert((view.turn, false));
+            open.1 |= played;
+        }
+        if main && offered(|a| matches!(a, Action::Cast { .. })) {
+            self.castable_offered += 1;
+            self.castable_passed += u64::from(matches!(chosen, Action::Pass));
+        }
+        let own_top = view.stack.last().is_some_and(|item| {
+            item.controller == *seat && !matches!(item.kind, StackKindView::Triggered)
+        });
+        if own_top && offered(|a| !matches!(a, Action::Pass)) {
+            self.own_stack_offered += 1;
+            self.own_stack_acted += u64::from(!matches!(chosen, Action::Pass));
+        }
+    }
+}
+
+/// One game's recorded decisions, in the shard's packed layout.
+#[derive(Default)]
+struct Rows {
+    n_dec: u32,
+    n_obj: u32,
+    n_act: u32,
+    dec: Vec<u8>,
+    obj: Vec<u8>,
+    act: Vec<u8>,
+}
+
+impl Rows {
+    fn push(
+        &mut self,
+        seat: Seat,
+        enc: &Encoded,
+        chosen: usize,
+        logp: f32,
+        value: f32,
+        logits: &[f32],
+    ) {
+        self.n_dec += 1;
+        self.n_obj += enc.n_obj() as u32;
+        self.n_act += enc.n_act() as u32;
+        self.dec.push(seat.index() as u8);
+        self.dec.push(0);
+        self.dec.extend((enc.n_obj() as u32).to_le_bytes());
+        self.dec.extend((enc.n_act() as u32).to_le_bytes());
+        self.dec.extend((chosen as u32).to_le_bytes());
+        self.dec.extend(logp.to_le_bytes());
+        self.dec.extend(value.to_le_bytes());
+        for g in &enc.global {
+            self.dec.extend(g.to_le_bytes());
+        }
+        for o in 0..enc.n_obj() {
+            self.obj.extend(enc.obj_vocab[o].to_le_bytes());
+            self.obj.push(enc.obj_group[o]);
+            self.obj.extend(
+                enc.obj_feat[o * F_OBJ..(o + 1) * F_OBJ]
+                    .iter()
+                    .map(|v| *v as u8),
+            );
+        }
+        for (a, logit) in logits.iter().enumerate().take(enc.n_act()) {
+            self.act.push(enc.act_kind[a]);
+            self.act.extend(enc.act_card[a].to_le_bytes());
+            for r in &enc.act_refs[a * MAX_REFS..(a + 1) * MAX_REFS] {
+                self.act.extend(r.to_le_bytes());
+            }
+            self.act
+                .extend_from_slice(&enc.act_role[a * MAX_REFS..(a + 1) * MAX_REFS]);
+            for v in &enc.act_args[a * F_ARG..(a + 1) * F_ARG] {
+                self.act.extend(v.to_le_bytes());
+            }
+            self.act.extend(logit.to_le_bytes());
+        }
+    }
+}
+
+struct MlpSeat<'a> {
+    net: &'a Net,
+    greedy: bool,
+    temperature: f32,
+    record: bool,
+}
+
+enum Seated<'a> {
+    Mlp(MlpSeat<'a>),
+    Other(Box<dyn Bot>),
+}
+
+/// Softmax sample (or argmax, lowest index on ties) and the chosen action's
+/// log-probability under the distribution it was drawn from.
+fn choose(logits: &[f32], greedy: bool, temperature: f32, rng: &mut Rng) -> (usize, f32) {
+    let scaled: Vec<f64> = logits
+        .iter()
+        .map(|l| f64::from(*l) / f64::from(temperature))
+        .collect();
+    let max = scaled.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let total: f64 = scaled.iter().map(|l| (l - max).exp()).sum();
+    let index = if greedy {
+        scaled.iter().position(|l| *l == max).unwrap_or(0)
+    } else {
+        let mut u = rng.unit() * total;
+        let mut pick = scaled.len() - 1;
+        for (i, l) in scaled.iter().enumerate() {
+            u -= (l - max).exp();
+            if u < 0.0 {
+                pick = i;
+                break;
+            }
+        }
+        pick
+    };
+    (index, (scaled[index] - max - total.ln()) as f32)
+}
+
+#[derive(Default)]
+struct GameResult {
+    rows: Rows,
+    reward: [f32; 2],
+    capped: bool,
+    draw: bool,
+    winner: Option<Seat>,
+    invalid: u64,
+    internal: bool,
+    forced: u64,
+    chosen: [u64; 2],
+    probes: [Probes; 2],
+    decisions: u64,
+}
+
+struct Shared<'a> {
+    engine: &'a Engine,
+    vocab: &'a Vocab,
+    config: GameConfig,
+}
+
+fn play(
+    shared: &Shared<'_>,
+    seats: &mut [Seated<'_>; 2],
+    seed: u64,
+    decks: [&[GrpId]; 2],
+    on_play: Seat,
+    rng: &mut Rng,
+) -> Result<GameResult, String> {
+    let mut game = Game::with_lookup(
+        shared.engine,
+        GameSpec {
+            outside_the_game: [Vec::new(), Vec::new()],
+            seed,
+            decks: [decks[0].to_vec(), decks[1].to_vec()],
+            on_play,
+            config: shared.config,
+        },
+    )
+    .map_err(|e| e.to_string())?;
+    let mut result = GameResult::default();
+    let outcome = loop {
+        match game.next_decision() {
+            Decision::Over(outcome) => break outcome,
+            Decision::Choose(actions) => {
+                let seat = actions.seat();
+                result.decisions += 1;
+                let action = match &mut seats[seat.index()] {
+                    Seated::Other(bot) => bot.act(&game, &actions),
+                    Seated::Mlp(_) if actions.actions.len() == 1 => {
+                        result.forced += 1;
+                        actions.actions[0].clone()
+                    }
+                    Seated::Mlp(mlp) => {
+                        let view = game.policy_value_view(seat);
+                        let enc = encode::encode(shared.vocab, &view, &actions);
+                        let out = mlp.net.forward(&enc);
+                        let (index, logp) = choose(&out.logits, mlp.greedy, mlp.temperature, rng);
+                        if mlp.record {
+                            result
+                                .rows
+                                .push(seat, &enc, index, logp, out.value, &out.logits);
+                        }
+                        result.chosen[seat.index()] += 1;
+                        let action = actions.actions[index].clone();
+                        result.probes[seat.index()].observe(&game, &actions, &action);
+                        action
+                    }
+                };
+                if !actions.actions.contains(&action) {
+                    result.invalid += 1;
+                }
+                if game.apply(action).is_err() {
+                    result.invalid += 1;
+                    break Outcome::Draw;
+                }
+            }
+        }
+    };
+    for probes in &mut result.probes {
+        probes.close();
+    }
+    result.internal = game.internal_error().is_some();
+    match outcome {
+        Outcome::Win { seat } => {
+            result.winner = Some(seat);
+            result.reward[seat.index()] = 1.0;
+        }
+        Outcome::Draw => {
+            result.draw = true;
+            result.reward = [0.5, 0.5];
+        }
+        Outcome::Capped { .. } => result.capped = true,
+    }
+    Ok(result)
+}
+
+fn load_pack(path: &str) -> Result<SimPack, String> {
+    let raw = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
+    let bytes = if raw.starts_with(&[0x1f, 0x8b]) {
+        let mut out = Vec::new();
+        flate2::read::GzDecoder::new(raw.as_slice())
+            .read_to_end(&mut out)
+            .map_err(|e| e.to_string())?;
+        out
+    } else {
+        raw
+    };
+    SimPack::load_json(&bytes).map_err(|e| e.to_string())
+}
+
+/// One or more comma-separated pod files, concatenated in order.
+fn load_decks(paths: &str) -> Result<Vec<Vec<GrpId>>, String> {
+    let mut decks = Vec::new();
+    for path in paths.split(',') {
+        let pod: PodFile =
+            serde_json::from_slice(&std::fs::read(path).map_err(|e| format!("{path}: {e}"))?)
+                .map_err(|e| format!("{path}: {e}"))?;
+        let (PodFile::List(pod) | PodFile::Population { decks: pod }) = pod;
+        decks.extend(
+            pod.iter()
+                .map(|deck| deck.main.iter().copied().map(GrpId).collect::<Vec<_>>()),
+        );
+    }
+    Ok(decks)
+}
+
+#[derive(Default, serde::Serialize)]
+struct Totals {
+    games: u64,
+    decisions: u64,
+    forced: u64,
+    chosen: u64,
+    recorded: u64,
+    recorded_objects: u64,
+    recorded_actions: u64,
+    first_wins: u64,
+    second_wins: u64,
+    draws: u64,
+    capped: u64,
+    invalid: u64,
+    internal: u64,
+    errors: u64,
+    probes: Probes,
+}
+
+impl Totals {
+    fn add(&mut self, r: &GameResult, mlp: [bool; 2]) {
+        self.games += 1;
+        self.decisions += r.decisions;
+        self.forced += r.forced;
+        self.chosen += r.chosen[0] + r.chosen[1];
+        self.recorded += u64::from(r.rows.n_dec);
+        self.recorded_objects += u64::from(r.rows.n_obj);
+        self.recorded_actions += u64::from(r.rows.n_act);
+        match r.winner {
+            Some(seat) if seat == Seat::FIRST => self.first_wins += 1,
+            Some(_) => self.second_wins += 1,
+            None => {}
+        }
+        self.draws += u64::from(r.draw);
+        self.capped += u64::from(r.capped);
+        self.invalid += r.invalid;
+        self.internal += u64::from(r.internal);
+        for seat in Seat::both() {
+            if mlp[seat.index()] {
+                self.probes.add(&r.probes[seat.index()]);
+            }
+        }
+    }
+}
+
+fn encoder_json(vocab: &Vocab) -> serde_json::Value {
+    serde_json::json!({
+        "encoding": encode::ENCODING,
+        "vocab": vocab.size,
+        "f_obj": F_OBJ, "f_global": F_GLOBAL, "f_arg": F_ARG,
+        "n_groups": encode::N_GROUPS, "n_kinds": encode::N_KINDS, "n_questions": encode::N_QUESTIONS, "max_refs": MAX_REFS,
+        "obj_scale": encode::OBJ_SCALE.to_vec(),
+        "global_scale": encode::GLOBAL_SCALE.to_vec(),
+        "arg_scale": encode::ARG_SCALE.to_vec(),
+    })
+}
+
+fn write_block(
+    out: &Mutex<std::io::BufWriter<std::fs::File>>,
+    id: u32,
+    r: &GameResult,
+    opponent: i16,
+    mask: u8,
+) -> Result<(), String> {
+    let mut block = Vec::with_capacity(32 + r.rows.dec.len() + r.rows.obj.len() + r.rows.act.len());
+    for v in [BLOCK_MAGIC, id, r.rows.n_dec, r.rows.n_obj, r.rows.n_act] {
+        block.extend(v.to_le_bytes());
+    }
+    block.extend(r.reward[0].to_le_bytes());
+    block.extend(r.reward[1].to_le_bytes());
+    block.push(u8::from(r.capped));
+    block.push(mask);
+    block.extend(opponent.to_le_bytes());
+    block.extend_from_slice(&r.rows.dec);
+    block.extend_from_slice(&r.rows.obj);
+    block.extend_from_slice(&r.rows.act);
+    let mut file = out.lock().map_err(|_| "shard lock poisoned")?;
+    file.write_all(&block).map_err(|e| e.to_string())
+}
+
+fn run_workers(workers: usize, tasks: u64, job: impl Fn(u64) -> Result<(), String> + Sync) {
+    let cursor = AtomicU64::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| loop {
+                let t = cursor.fetch_add(1, Ordering::Relaxed);
+                if t >= tasks {
+                    break;
+                }
+                if let Err(e) = job(t) {
+                    eprintln!("task {t}: {e}");
+                }
+            });
+        }
+    });
+}
+
+fn selfplay(
+    args: &[String],
+    shared: &Shared<'_>,
+    decks: &[Vec<GrpId>],
+) -> Result<serde_json::Value, String> {
+    let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
+    let learner = Net::load(required("--net")?, shared.vocab.size)?;
+    let pool: Vec<Net> = match flag(args, "--pool") {
+        Some(list) if !list.is_empty() => list
+            .split(',')
+            .map(|path| Net::load(path, shared.vocab.size))
+            .collect::<Result<_, _>>()?,
+        _ => Vec::new(),
+    };
+    let pool_frac = real(args, "--pool-frac", 0.4)?;
+    let temperature = real(args, "--temp", 1.0)? as f32;
+    let games = number(args, "--games", 100)?;
+    let base = number(args, "--seed", 1)?;
+    let first_id = number(args, "--first-id", 0)?;
+    let out = required("--out")?;
+    let file = std::fs::File::create(format!("{out}.bin")).map_err(|e| e.to_string())?;
+    let shard = Mutex::new(std::io::BufWriter::with_capacity(1 << 20, file));
+    let totals = Mutex::new(Totals::default());
+    let n = decks.len() as u64;
+    run_workers(number(args, "--workers", 3)? as usize, games, |t| {
+        let id = first_id + t;
+        let mut rng =
+            Rng(base.wrapping_mul(0x2545_F491_4F6C_DD1D) ^ id.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let i = rng.below(n);
+        let j = (i + 1 + rng.below(n - 1)) % n;
+        let on_play = if id.is_multiple_of(2) {
+            Seat::FIRST
+        } else {
+            Seat::SECOND
+        };
+        let seed = rng.next();
+        let learner_seat = |record| {
+            Seated::Mlp(MlpSeat {
+                net: &learner,
+                greedy: false,
+                temperature,
+                record,
+            })
+        };
+        let mut seats = [learner_seat(true), learner_seat(true)];
+        let mut opponent = -1i16;
+        let mut mask = 3u8;
+        if !pool.is_empty() && rng.unit() < pool_frac {
+            let k = rng.below(pool.len() as u64) as usize;
+            let s = rng.below(2) as usize;
+            seats[s] = Seated::Mlp(MlpSeat {
+                net: &pool[k],
+                greedy: false,
+                temperature,
+                record: false,
+            });
+            opponent = k as i16;
+            mask = if s == 0 { 2 } else { 1 };
+        }
+        let result = play(
+            shared,
+            &mut seats,
+            seed,
+            [decks[i as usize].as_slice(), decks[j as usize].as_slice()],
+            on_play,
+            &mut rng,
+        )?;
+        write_block(&shard, id as u32, &result, opponent, mask)?;
+        totals
+            .lock()
+            .map_err(|_| "totals lock")?
+            .add(&result, [true, true]);
+        Ok(())
+    });
+    shard
+        .into_inner()
+        .map_err(|_| "shard lock poisoned")?
+        .flush()
+        .map_err(|e| e.to_string())?;
+    let totals = totals.into_inner().map_err(|_| "totals lock")?;
+    Ok(
+        serde_json::json!({ "mode": "selfplay", "pool": pool.len(), "pool_frac": pool_frac, "temperature": temperature, "totals": totals }),
+    )
+}
+
+/// `run_h2h_internal`'s per-pair helpers, which are crate-private.
+fn pair_on_play(seed: u64) -> Seat {
+    if seed % 2 == 1 {
+        Seat::SECOND
+    } else {
+        Seat::FIRST
+    }
+}
+
+fn pair_bot_seeds(seed: u64) -> (u64, u64) {
+    let base = seed.wrapping_mul(0x9E37_79B9);
+    if seed % 2 == 1 {
+        (base ^ 0xB2, base ^ 0xA1)
+    } else {
+        (base ^ 0xA1, base ^ 0xB2)
+    }
+}
+
+enum Side {
+    Mlp(Box<Net>),
+    Spec(PlayerSpec),
+}
+
+impl Side {
+    fn parse(text: &str, vocab: usize) -> Result<Side, String> {
+        match text.strip_prefix("mlp:") {
+            Some(path) => Ok(Side::Mlp(Box::new(Net::load(path, vocab)?))),
+            None => Ok(Side::Spec(PlayerSpec::parse(text)?)),
+        }
+    }
+
+    fn seat(
+        &self,
+        seed: u64,
+        basis: Option<&decklogic_sim::hypothetical::world::KnowledgeBasis>,
+    ) -> Result<Seated<'_>, String> {
+        Ok(match self {
+            Side::Mlp(net) => Seated::Mlp(MlpSeat {
+                net,
+                greedy: true,
+                temperature: 1.0,
+                record: false,
+            }),
+            Side::Spec(spec) => Seated::Other(spec.build(seed, basis)?),
+        })
+    }
+}
+
+fn eval(
+    args: &[String],
+    shared: &Shared<'_>,
+    decks: &[Vec<GrpId>],
+) -> Result<serde_json::Value, String> {
+    let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
+    let a = Side::parse(required("--a")?, shared.vocab.size)?;
+    let b = Side::parse(required("--b")?, shared.vocab.size)?;
+    let knowledge = match flag(args, "--knowledge").unwrap_or("format-pool-v1") {
+        "format-pool-v1" => MatchKnowledge::FormatPoolV1 {
+            opponent_pool: decks.iter().flatten().copied().collect(),
+        },
+        "blind-public-v1" => MatchKnowledge::BlindPublicV1,
+        other => return Err(format!("unknown knowledge {other}")),
+    };
+    let per = number(args, "--pairs", 1)?;
+    let base = number(args, "--seed", 1)?;
+    let mut deck_pairs = Vec::new();
+    for i in 0..decks.len() {
+        for j in i + 1..decks.len() {
+            deck_pairs.push((i, j));
+        }
+    }
+    let total = deck_pairs.len() as u64 * per;
+    // A limited run strides evenly over every pair instead of taking a prefix.
+    let tasks = number(args, "--limit", total)?.min(total);
+    let scores = Mutex::new(Vec::<(u64, f64)>::new());
+    let totals = Mutex::new(Totals::default());
+    let mlp = [matches!(a, Side::Mlp(_)), matches!(b, Side::Mlp(_))];
+    run_workers(number(args, "--workers", 3)? as usize, tasks, |task| {
+        let t = task * total / tasks;
+        let (i, j) = deck_pairs[(t / per) as usize];
+        let seated = [decks[i].as_slice(), decks[j].as_slice()];
+        let seed = base.wrapping_add(t);
+        let (a_seed, b_seed) = pair_bot_seeds(seed);
+        let on_play = pair_on_play(seed);
+        let mut score = 0.0;
+        for a_seat in [Seat::FIRST, Seat::SECOND] {
+            let a_basis = knowledge.basis_for_seat(seated, a_seat);
+            let b_basis = knowledge.basis_for_seat(seated, a_seat.other());
+            let first = a.seat(a_seed, a_basis.as_ref())?;
+            let second = b.seat(b_seed, b_basis.as_ref())?;
+            let mut seats = if a_seat == Seat::FIRST {
+                [first, second]
+            } else {
+                [second, first]
+            };
+            let mut rng = Rng(seed);
+            let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
+            score += match result.winner {
+                Some(w) if w == a_seat => 1.0,
+                Some(_) => 0.0,
+                None => 0.5,
+            };
+            let seat_is_mlp = if a_seat == Seat::FIRST {
+                mlp
+            } else {
+                [mlp[1], mlp[0]]
+            };
+            // Probes describe side A only.
+            let only_a = [
+                seat_is_mlp[0] && a_seat == Seat::FIRST,
+                seat_is_mlp[1] && a_seat == Seat::SECOND,
+            ];
+            totals
+                .lock()
+                .map_err(|_| "totals lock")?
+                .add(&result, only_a);
+        }
+        scores
+            .lock()
+            .map_err(|_| "scores lock")?
+            .push((t, score / 2.0));
+        Ok(())
+    });
+    let mut scores = scores.into_inner().map_err(|_| "scores lock")?;
+    scores.sort_by_key(|s| s.0);
+    let n = scores.len() as f64;
+    let mean = scores.iter().map(|s| s.1).sum::<f64>() / n;
+    let var = scores.iter().map(|s| (s.1 - mean).powi(2)).sum::<f64>() / (n - 1.0).max(1.0);
+    let totals = totals.into_inner().map_err(|_| "totals lock")?;
+    Ok(serde_json::json!({
+        "mode": "eval",
+        "a": required("--a")?, "b": required("--b")?,
+        "pairs": scores.len(), "score": mean, "paired_se": (var / n).sqrt(),
+        "pair_scores": scores.iter().map(|s| s.1).collect::<Vec<_>>(),
+        "totals": totals,
+    }))
+}
+
+fn main() -> Result<(), String> {
+    let args: Vec<String> = std::env::args().collect();
+    let mode = args.get(1).cloned().unwrap_or_default();
+    let required = |name: &str| flag(&args, name).ok_or(format!("needs {name}"));
+    let pack = load_pack(required("--pack")?)?;
+    let vocab = Vocab::of(&pack);
+    let engine = Engine::new(pack).map_err(|e| e.to_string())?;
+    let decks = load_decks(required("--decks")?)?;
+    let shared = Shared {
+        engine: &engine,
+        vocab: &vocab,
+        config: GameConfig {
+            deal_model: DealModel::parse("arena-like-bo1-three-candidate-land-distance-v1")?,
+            ..GameConfig::default()
+        },
+    };
+    let start = std::time::Instant::now();
+    let mut report = match mode.as_str() {
+        "selfplay" => selfplay(&args, &shared, &decks)?,
+        "eval" => eval(&args, &shared, &decks)?,
+        "encoder" => serde_json::json!({ "mode": "encoder" }),
+        _ => return Err("usage: mlp_actor selfplay|eval|encoder --pack P --decks D ...".into()),
+    };
+    report["encoder"] = encoder_json(&vocab);
+    report["pack_checksum"] = engine.pack_checksum.clone().into();
+    report["wall_s"] = start.elapsed().as_secs_f64().into();
+    let text = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
+    match flag(&args, "--out") {
+        Some(out) => std::fs::write(format!("{out}.json"), &text).map_err(|e| e.to_string())?,
+        None => println!("{text}"),
+    }
+    Ok(())
+}
