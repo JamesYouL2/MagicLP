@@ -35,7 +35,7 @@ use decklogic_sim::policy::Bot;
 use decklogic_sim::run::game::{Engine, Game, GameSpec};
 use decklogic_sim::run::head_to_head::{MatchKnowledge, PlayerSpec};
 use decklogic_sim::state::GameConfig;
-use decklogic_sim::view::StackKindView;
+use decklogic_sim::view::{SeatView, StackKindView};
 use decklogic_sim::DealModel;
 use encode::{Encoded, Vocab, F_ARG, F_GLOBAL, F_OBJ, MAX_REFS};
 use net::Net;
@@ -130,11 +130,12 @@ impl Probes {
         }
     }
 
-    fn observe(&mut self, game: &Game<'_>, actions: &ActionSet, chosen: &Action) {
+    /// `view` is the seat's own view of this decision, the one the policy
+    /// read; building a second one cost 4% of self-play.
+    fn observe(&mut self, view: &SeatView, actions: &ActionSet, chosen: &Action) {
         let Question::Priority { window, seat } = &actions.question else {
             return;
         };
-        let view = game.view(*seat);
         let main = matches!(window, Window::PrecombatMain | Window::PostcombatMain)
             && view.active == *seat
             && view.stack.is_empty();
@@ -359,7 +360,7 @@ fn play(
                                 .rows
                                 .push(seat, &enc, index, logp, 0.5, &vec![0.0; n]);
                             result.chosen[seat.index()] += 1;
-                            result.probes[seat.index()].observe(&game, &actions, &action);
+                            result.probes[seat.index()].observe(&view.base, &actions, &action);
                         }
                         action
                     }
@@ -388,7 +389,7 @@ fn play(
                         }
                         result.chosen[seat.index()] += 1;
                         let action = actions.actions[index].clone();
-                        result.probes[seat.index()].observe(&game, &actions, &action);
+                        result.probes[seat.index()].observe(&view.base, &actions, &action);
                         action
                     }
                 };
