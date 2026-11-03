@@ -19,6 +19,12 @@ data-size comparison; held-out accuracy is also split by how often the
 chosen action's card (its own, else its source object's) was offered in training (`acc_rare` under 300 offers,
 `acc_mid` under 3,000, `acc_common`).
 
+DAgger: `--student WEIGHTS` has the net play instead (sampled; the teacher's
+own pick with probability `--beta`) while the teacher labels every decision
+it reaches, so the shards cover the student's own mistakes; `--extra-data
+DIR,...` adds every shard of earlier directories (the teacher's own games,
+earlier rounds) to the training set. The holdout stays this run's last shard.
+
     python bc.py --actor BIN --pack P --decks a.json --work DIR --teacher quick-blind-v10
 """
 
@@ -120,6 +126,9 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--data", default="", help="shard directory (default WORK/data)")
     parser.add_argument("--train-shards", type=int, default=0, help="train on the first N shards only (0: all)")
+    parser.add_argument("--student", default="", help="actor weights that play while the teacher labels (DAgger)")
+    parser.add_argument("--beta", type=float, default=0.0, help="DAgger: chance the teacher's pick is played")
+    parser.add_argument("--extra-data", default="", help="comma-separated shard directories added to training")
     parser.add_argument("--card-features", default="", help="card_features.py table: embedding = W . features + delta")
     parser.add_argument("--delta-decay", type=float, default=0.1)
     args = parser.parse_args()
@@ -136,13 +145,16 @@ def main() -> int:
                             "--teacher", args.teacher, "--knowledge", args.knowledge,
                             "--games", str(min(args.per_shard, args.games - k * args.per_shard)),
                             "--seed", str(args.seed), "--first-id", str(k * args.per_shard),
-                            "--workers", str(args.workers), "--out", out], check=True)
+                            "--workers", str(args.workers), "--out", out]
+                           + (["--student", args.student, "--beta", str(args.beta)] if args.student else []), check=True)
         shards.append(out)
     with open(shards[0] + ".json") as handle:
         enc = json.load(handle)["encoder"]
     train, held = shards[:-1], shards[-1]
     if args.train_shards:
         train = train[: args.train_shards]
+    for extra in filter(None, args.extra_data.split(",")):
+        train += sorted(os.path.join(extra, f[:-5]) for f in os.listdir(extra) if f.endswith(".json"))
     holdout = read([held + ".bin"], enc)
     uniform = float(np.mean(1.0 / holdout.dec["nact"]))
     offered = np.zeros(enc["vocab"], dtype=np.int64)

@@ -19,7 +19,11 @@
 //! seats and records every teacher decision with more than one offered action
 //! in the same shard layout, for a behaviour-cloning warm start: `chosen` is
 //! the teacher's pick; `logp`, `value` and the logits are placeholders
-//! (uniform, 0.5, 0) since no net acted.
+//! (uniform, 0.5, 0) since no net acted. With `--student NET` the net plays
+//! instead, sampled at `--temp` (the teacher's pick with probability
+//! `--beta`), and the teacher labels each of its decisions (DAgger): a seated
+//! bot's answer depends only on the position, so labelling positions it
+//! never reached on its own is sound.
 //!
 //! All three write `<out>.json`: counts, outcomes, the forced share and the tier 2
 //! probes of the MLP seats. Research only: an example, outside the engine
@@ -232,6 +236,10 @@ enum Seated<'a> {
     Mlp(MlpSeat<'a>),
     /// A bot seat; `true` records its choices (`imitate`).
     Other(Box<dyn Bot>, bool),
+    /// `imitate --student`: the net acts (the teacher's own pick with
+    /// probability `beta`) and the teacher labels every decision the net
+    /// reaches with more than one offered action (DAgger).
+    Dagger(MlpSeat<'a>, Box<dyn Bot>, f64),
 }
 
 /// Softmax sample (or argmax, lowest index on ties) and the chosen action's
@@ -364,9 +372,41 @@ fn play(
                         }
                         action
                     }
-                    Seated::Mlp(_) if actions.actions.len() == 1 => {
+                    Seated::Mlp(_) | Seated::Dagger(..) if actions.actions.len() == 1 => {
                         result.forced += 1;
                         actions.actions[0].clone()
+                    }
+                    Seated::Dagger(mlp, teacher, beta) => {
+                        let t = Instant::now();
+                        let label = teacher.act(&game, &actions);
+                        result.time.other_bot_ns += ns(t);
+                        let view = game.policy_value_view(seat);
+                        let enc = encode::encode(shared.vocab, &view, &actions);
+                        let out = mlp.net.forward(&enc);
+                        result.time.net_calls += 1;
+                        let (index, _) = choose(&out.logits, mlp.greedy, mlp.temperature, rng);
+                        let n = enc.n_act();
+                        match actions.actions.iter().position(|a| *a == label) {
+                            Some(label_index) => {
+                                result.rows.push(
+                                    seat,
+                                    &enc,
+                                    label_index,
+                                    -(n as f32).ln(),
+                                    0.5,
+                                    &vec![0.0; n],
+                                );
+                                result.chosen[seat.index()] += 1;
+                            }
+                            None => result.invalid += 1,
+                        }
+                        let action = if rng.unit() < *beta {
+                            label
+                        } else {
+                            actions.actions[index].clone()
+                        };
+                        result.probes[seat.index()].observe(&view.base, &actions, &action);
+                        action
                     }
                     Seated::Mlp(mlp) => {
                         let t = Instant::now();
@@ -747,6 +787,11 @@ fn imitate(
 ) -> Result<serde_json::Value, String> {
     let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
     let teacher = PlayerSpec::parse(required("--teacher")?)?;
+    let student = flag(args, "--student")
+        .map(|path| Net::load(path, shared.vocab.size))
+        .transpose()?;
+    let beta = real(args, "--beta", 0.0)?;
+    let temperature = real(args, "--temp", 1.0)? as f32;
     let knowledge = knowledge(args, decks)?;
     let games = number(args, "--games", 100)?;
     let base = number(args, "--seed", 1)?;
@@ -769,12 +814,22 @@ fn imitate(
         };
         let seed = rng.next();
         let seated = [decks[i as usize].as_slice(), decks[j as usize].as_slice()];
-        let mut bot = |seat: Seat| -> Result<Seated<'static>, String> {
+        let mut bot = |seat: Seat| -> Result<Seated<'_>, String> {
             let basis = knowledge.basis_for_seat(seated, seat);
-            Ok(Seated::Other(
-                teacher.build(rng.next(), basis.as_ref())?,
-                true,
-            ))
+            let teacher = teacher.build(rng.next(), basis.as_ref())?;
+            Ok(match &student {
+                Some(net) => Seated::Dagger(
+                    MlpSeat {
+                        net,
+                        greedy: false,
+                        temperature,
+                        record: true,
+                    },
+                    teacher,
+                    beta,
+                ),
+                None => Seated::Other(teacher, true),
+            })
         };
         let mut seats = [bot(Seat::FIRST)?, bot(Seat::SECOND)?];
         let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
@@ -792,7 +847,7 @@ fn imitate(
         .map_err(|e| e.to_string())?;
     let totals = totals.into_inner().map_err(|_| "totals lock")?;
     Ok(
-        serde_json::json!({ "mode": "imitate", "teacher": required("--teacher")?, "totals": totals }),
+        serde_json::json!({ "mode": "imitate", "teacher": required("--teacher")?, "student": flag(args, "--student"), "beta": beta, "totals": totals }),
     )
 }
 
