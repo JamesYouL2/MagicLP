@@ -34,11 +34,7 @@ impl Linear {
     fn add(&self, x: &[f32], out: &mut [f32]) {
         debug_assert_eq!(x.len(), self.n_in);
         for (o, row) in out.iter_mut().zip(self.w.chunks_exact(self.n_in)) {
-            let mut acc = 0.0f32;
-            for (w, v) in row.iter().zip(x) {
-                acc += w * v;
-            }
-            *o += acc;
+            *o += dot(row, x);
         }
         if let Some(b) = &self.b {
             for (o, b) in out.iter_mut().zip(b) {
@@ -52,6 +48,26 @@ impl Linear {
         self.add(x, &mut out);
         out
     }
+}
+
+/// Eight independent accumulators, so the sum vectorizes instead of waiting
+/// on one add chain (fixed order, so still deterministic).
+fn dot(a: &[f32], b: &[f32]) -> f32 {
+    let (a8, a_tail) = a.as_chunks::<8>();
+    let (b8, b_tail) = b.as_chunks::<8>();
+    let mut acc = [0.0f32; 8];
+    for (x, y) in a8.iter().zip(b8) {
+        #[allow(clippy::needless_range_loop)]
+        // the indexed form vectorizes; a zipped one ran 1.7x slower
+        for i in 0..8 {
+            acc[i] += x[i] * y[i];
+        }
+    }
+    let mut tail = 0.0f32;
+    for (x, y) in a_tail.iter().zip(b_tail) {
+        tail += x * y;
+    }
+    ((acc[0] + acc[4]) + (acc[1] + acc[5])) + ((acc[2] + acc[6]) + (acc[3] + acc[7])) + tail
 }
 
 fn relu(x: &mut [f32]) {

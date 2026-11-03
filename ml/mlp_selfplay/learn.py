@@ -4,7 +4,13 @@ NashPG with eta = 0 is PPO: clipped surrogate on GAE advantages (gamma 1,
 lambda 0.98, per game-and-seat trajectory, terminal reward only), a value
 regression to the lambda-returns and an entropy bonus. With eta > 0 the loss
 adds eta * KL(pi || pi_ref) against a reference net (NashPG's magnet); v0
-runs eta = 0 and keeps the hook.
+runs eta = 0 and keeps the hook. With kl_target > 0 an update also stops early
+once a minibatch's KL to the acting policy passes kl_stop * kl_target.
+
+A sharp policy (the behaviour-cloned warm start spreads logits over 100 nats)
+can move one action's log-probability far in a step; the log-ratio is clamped
+before exp, and a step whose loss or gradient is not finite is skipped and
+counted (`skipped`), never applied.
 """
 
 from __future__ import annotations
@@ -29,6 +35,22 @@ class Config:
     eta: float = 0.0
     lam: float = 0.98
     max_grad_norm: float = 1.0
+    max_log_ratio: float = 20.0  # clamp log(pi/pi_old) before exp: past ~88 the f32 ratio overflows and NaNs the step
+    kl_target: float = 0.0  # > 0: adapt lr each update toward this KL(old || new)
+    kl_stop: float = 1.5  # with kl_target > 0, end the update once a minibatch's KL passes kl_stop * kl_target (0: never)
+    lr_min: float = 1e-5
+    lr_max: float = 3e-3
+
+
+def adapt_lr(lr: float, kl: float, cfg: Config) -> float:
+    """The adaptive-KL PPO rule: x1.5 below half the target, /1.5 above twice it."""
+    if cfg.kl_target <= 0 or kl != kl:
+        return lr
+    if kl < cfg.kl_target / 2:
+        lr *= 1.5
+    elif kl > cfg.kl_target * 2:
+        lr /= 1.5
+    return min(max(lr, cfg.lr_min), cfg.lr_max)
 
 
 def segment_log_softmax(logits: torch.Tensor, seg: torch.Tensor, n: int) -> torch.Tensor:
@@ -100,8 +122,10 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
     old_logp = batch.dec["logp"].astype(np.float32)
     rng = np.random.default_rng(seed)
     n = len(batch.dec)
-    clipped, steps = 0.0, 0
+    clipped, steps, stopped, skipped = 0.0, 0, False, 0
     for _ in range(cfg.epochs):
+        if stopped:
+            break
         perm = rng.permutation(n)
         for start in range(0, n, cfg.minibatch):
             idx = np.sort(perm[start : start + cfg.minibatch])
@@ -110,12 +134,20 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
             value, logits = net(t)
             seg = t["act_dec"]
             logp_all = segment_log_softmax(logits, seg, len(idx))
+            if cfg.kl_target > 0 and cfg.kl_stop > 0 and steps > 0:
+                # PPO early stop: exact KL(old || current) on this minibatch, before stepping.
+                with torch.no_grad():
+                    old_mb = segment_log_softmax(torch.as_tensor(part.act["logit"].astype(np.float32)), seg, len(idx))
+                    mb_kl = torch.zeros(len(idx)).index_add(0, seg, old_mb.exp() * (old_mb - logp_all)).mean()
+                if float(mb_kl) > cfg.kl_stop * cfg.kl_target:
+                    stopped = True
+                    break
             offsets = torch.as_tensor(np.concatenate([[0], np.cumsum(part.dec["nact"].astype(np.int64))[:-1]]))
             chosen = offsets + torch.as_tensor(part.dec["chosen"].astype(np.int64))
             logp = logp_all[chosen]
             a = torch.as_tensor(adv[idx], dtype=torch.float32)
             a = (a - a.mean()) / (a.std() + 1e-8)
-            ratio = torch.exp(logp - torch.as_tensor(old_logp[idx]))
+            ratio = torch.exp((logp - torch.as_tensor(old_logp[idx])).clamp(-cfg.max_log_ratio, cfg.max_log_ratio))
             surrogate = torch.min(ratio * a, ratio.clamp(1 - cfg.clip, 1 + cfg.clip) * a)
             entropy = -torch.zeros(len(idx)).index_add(0, seg, logp_all.exp() * logp_all)
             loss = -surrogate.mean() - cfg.entropy_coef * entropy.mean()
@@ -128,7 +160,10 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
                 loss = loss + cfg.eta * kl.mean()
             opt.zero_grad()
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(net.parameters(), cfg.max_grad_norm)
+            norm = torch.nn.utils.clip_grad_norm_(net.parameters(), cfg.max_grad_norm)
+            if not (torch.isfinite(loss) and torch.isfinite(norm)):
+                skipped += 1
+                continue
             opt.step()
             clipped += float(((ratio - 1).abs() > cfg.clip).float().mean())
             steps += 1
@@ -149,4 +184,6 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         "adv_std": float(adv.std()) if n else float("nan"),
         "explained_variance": float(1 - resid / np.var(ret)) if n and np.var(ret) > 0 else float("nan"),
         "steps": steps,
+        "early_stop": stopped,
+        "skipped": skipped,
     }

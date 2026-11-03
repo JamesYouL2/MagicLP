@@ -1,15 +1,37 @@
 """The self-play loop: act, learn, snapshot, probe. Resumable from `--work`.
 
+With `--kl-target` > 0 the learning rate adapts after every update (the
+adaptive-KL PPO rule in `learn.adapt_lr`); the optimizer checkpoint carries
+it across a resume.
+
 Each iteration the Rust actor plays `--games` games with the latest net (one
 seat drawn from the last `--pool-max` snapshots with probability
 `--pool-frac`), the learner takes one PPO/NashPG update over that shard, and
 the shard is deleted. Every `--snapshot-every` iterations the net joins the
-pool and a greedy match against random-v1 on the held-out pod reports the
-tier 2 probes (and the tier 1 sanity score).
+pool, a greedy match against random-v1 on the held-out pod reports the
+tier 2 probes (and the tier 1 sanity score), and a greedy match against
+`--rate-vs` (default quick-blind-v10) tracks the tier 3 rating.
+
+`--gauntlet` adds fixed bots (`SPEC[@KNOWLEDGE]`, comma-separated) that
+stay for the whole run, weighted by how hard they still are (prioritized
+fictitious self-play): partner k seats in a game, instead of a pool snapshot
+or the learner itself, with probability `--gauntlet-frac` * w_k / K, where
+w_k = min(1, 4 (1 - p_k)^2) and p_k is the learner's score over its last
+`--gauntlet-window` training games, shrunk toward 0.5 by 20 pseudo-games. A
+partner whose lower bound (score - 2 SE, at least `--gauntlet-min` games)
+reaches `--gauntlet-beaten` is beaten and seats at the floor weight
+`--gauntlet-floor`; if the bound falls back below, its weight returns. A
+partner is never removed: a removed one is forgotten (the drop-out version
+of this rule cost 0.03 against quick-blind-v10). Training games are sampled,
+not greedy, so the bound is a conservative read.
+
+`--init` starts a fresh run from a checkpoint's net (the behaviour-cloning
+warm start, `bc.py`); a resume ignores it.
 
 Tier 1, every iteration, to `metrics.jsonl`: alarms (no pool, pool stuck at 1
 for 100 iterations, KL >= 10x the run's median, smoothed brier skill <= 0,
-any invalid action) and the descriptive numbers (entropy, clip fraction,
+any invalid action, any skipped non-finite step); non-finite weights or KL
+after an update stop the run before anything is saved and the descriptive numbers (entropy, clip fraction,
 advantage std, AUC, explained variance, capped rate, decisions per game).
 
     python train.py --actor BIN --pack P --decks a.json,b.json --eval-decks pod.json --work DIR
@@ -28,7 +50,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from learn import Config, describe, update  # noqa: E402
+from learn import Config, adapt_lr, describe, update  # noqa: E402
 from net import MlpNet, save_weights  # noqa: E402
 from shard import read  # noqa: E402
 
@@ -62,6 +84,56 @@ def probe(args, weights: str, out: str) -> dict:
     }
 
 
+def rate(args, weights: str, out: str) -> dict:
+    """Greedy snapshot vs the tier 3 panel opponent: a tracker, not the verdict
+    (that is the block of late snapshots over about 1,000 pairs, two seeds)."""
+    report = actor(args, "eval", "--a", f"mlp:{weights}", "--b", args.rate_vs,
+                   "--knowledge", "format-pool-v1", "--pairs", "1000", "--limit", str(args.rate_pairs),
+                   "--seed", "424243", "--out", out, decks=args.eval_decks)
+    return {"vs": args.rate_vs, "score": report["score"], "se": report["paired_se"], "pairs": report["pairs"],
+            "capped_rate": report["totals"]["capped"] / max(report["totals"]["games"], 1),
+            "invalid": report["totals"]["invalid"]}
+
+
+PRIOR_GAMES = 20
+
+
+def gauntlet_scores(gauntlet: dict, partners: list, args) -> dict:
+    """Each partner's windowed learner score, its bound, weight and per-game seating probability."""
+    out = {}
+    for p in partners:
+        r = np.asarray(gauntlet["results"].get(p, []), dtype=np.float64)
+        n = len(r)
+        score = float(r.mean()) if n else float("nan")
+        lb = score - 2 * float(r.std(ddof=1) / np.sqrt(n)) if n > 1 else float("nan")
+        shrunk = (r.sum() + 0.5 * PRIOR_GAMES) / (n + PRIOR_GAMES)
+        beaten = p in gauntlet["beaten"]
+        weight = args.gauntlet_floor if beaten else max(args.gauntlet_floor, min(1.0, 4 * (1 - shrunk) ** 2))
+        out[p] = {"n": n, "score": score, "lb": lb, "beaten": beaten, "weight": weight,
+                  "p": args.gauntlet_frac * weight / len(partners)}
+    return out
+
+
+def record_gauntlet(gauntlet: dict, partners: list, games, args, it: int) -> list:
+    """Append this shard's gauntlet results (opponent -2 - k is `partners[k]`) and update who is beaten."""
+    for g in games[games["opponent"] <= -2]:
+        p = partners[-2 - int(g["opponent"])]
+        seat = 0 if g["mask"] & 1 else 1
+        kept = gauntlet["results"].setdefault(p, [])
+        kept.append(float(g["reward"][seat]))
+        del kept[: -args.gauntlet_window]
+    changes = []
+    for p, score in gauntlet_scores(gauntlet, partners, args).items():
+        beaten = score["n"] >= args.gauntlet_min and score["lb"] >= args.gauntlet_beaten
+        if beaten and p not in gauntlet["beaten"]:
+            gauntlet["beaten"][p] = {"iteration": it, "n": score["n"], "score": score["score"], "lb": score["lb"]}
+            changes.append(f"beaten {p}")
+        elif not beaten and p in gauntlet["beaten"]:
+            del gauntlet["beaten"][p]
+            changes.append(f"hard again {p}")
+    return changes
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     for name in ("--actor", "--pack", "--decks", "--eval-decks", "--work"):
@@ -73,7 +145,16 @@ def main() -> int:
     parser.add_argument("--pool-max", type=int, default=12)
     parser.add_argument("--pool-frac", type=float, default=0.4)
     parser.add_argument("--probe-pairs", type=int, default=200)
+    parser.add_argument("--rate-vs", default="quick-blind-v10", help="tier 3 tracker opponent; '' turns it off")
+    parser.add_argument("--rate-pairs", type=int, default=200)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--gauntlet", default="", help="fixed bots SPEC[@KNOWLEDGE],..., weighted by how hard they are")
+    parser.add_argument("--gauntlet-frac", type=float, default=0.3, help="gauntlet share of games while every partner is hard")
+    parser.add_argument("--gauntlet-beaten", type=float, default=0.55, help="score - 2 SE at which a partner is beaten")
+    parser.add_argument("--gauntlet-floor", type=float, default=0.2, help="a beaten partner's weight (1 = hard)")
+    parser.add_argument("--gauntlet-min", type=int, default=300, help="training games against a partner before it can count as beaten")
+    parser.add_argument("--gauntlet-window", type=int, default=1000, help="recent games a partner's score is kept over")
+    parser.add_argument("--init", default="", help="a fresh run starts from this checkpoint's net (bc.py's bc.pt)")
     parser.add_argument("--threads", type=int, default=3)
     for field, default in vars(Config()).items():
         parser.add_argument(f"--{field.replace('_', '-')}", type=type(default), default=default)
@@ -87,9 +168,11 @@ def main() -> int:
     enc = enc_report["encoder"]
     torch.manual_seed(args.seed)
     net = MlpNet(enc)
+    if args.init:
+        net.load_state_dict(torch.load(args.init)["net"])
     opt = torch.optim.Adam(net.parameters(), lr=cfg.lr)
     state = {"iteration": 0, "pool": [], "kl": [], "brier_ema": None, "pool_one_since": None,
-             "config": vars(cfg), "encoder": enc["encoding"], "pack_checksum": enc_report["pack_checksum"]}
+             "config": vars(cfg), "init": args.init, "encoder": enc["encoding"], "pack_checksum": enc_report["pack_checksum"]}
     if os.path.exists(path("state.json")):
         with open(path("state.json")) as handle:
             state = json.load(handle)
@@ -97,31 +180,45 @@ def main() -> int:
         net.load_state_dict(ckpt["net"])
         opt.load_state_dict(ckpt["opt"])
     ref = None  # NashPG magnet; v0 runs eta = 0.
+    gauntlet = state.setdefault("gauntlet", {"results": {}})
+    gauntlet.setdefault("beaten", {})  # a drop-out-era state's "dropped" is ignored
+    partners = [p for p in args.gauntlet.split(",") if p]
 
     while state["iteration"] < args.iters:
         it = state["iteration"]
         started = time.time()
         save_weights(net, path("latest.bin"))
         shard = path(f"shard-{it}")
+        standing = gauntlet_scores(gauntlet, partners, args)
         played = actor(args, "selfplay", "--net", path("latest.bin"),
                        "--pool", ",".join(state["pool"]), "--pool-frac", str(args.pool_frac),
+                       *(["--gauntlet", ",".join(partners),
+                          "--gauntlet-p", ",".join(f"{standing[p]['p']:.6f}" for p in partners)] if partners else []),
                        "--games", str(args.games), "--seed", str(args.seed),
                        "--first-id", str(it * args.games), "--out", shard, decks=args.decks)
         batch = read([shard + ".bin"], enc)
         totals = played["totals"]
+        changes = record_gauntlet(gauntlet, partners, batch.games, args, it)
         row = {"iteration": it, "act_s": played["wall_s"], **describe(batch),
                "decisions_per_game": totals["decisions"] / max(totals["games"], 1),
                "forced_share": totals["forced"] / max(totals["decisions"], 1),
                "invalid": totals["invalid"] + totals["errors"] + totals["internal"],
-               "pool": len(state["pool"])}
+               "pool": len(state["pool"]), "gauntlet": standing, "gauntlet_changes": changes}
         learn_started = time.time()
+        row["lr"] = opt.param_groups[0]["lr"]
         row.update(update(net, opt, batch, cfg, ref, seed=args.seed * 100_003 + it))
         row["learn_s"] = time.time() - learn_started
+        for group in opt.param_groups:
+            group["lr"] = adapt_lr(group["lr"], row["kl"], cfg)
         os.remove(shard + ".bin")
 
         alarms = []
         if row["invalid"]:
             alarms.append("invalid_action")
+        if row["skipped"]:
+            alarms.append("nonfinite_step")
+        if not all(bool(torch.isfinite(p).all()) for p in net.parameters()) or row["kl"] != row["kl"]:
+            raise SystemExit(f"iteration {it}: the update left non-finite weights or KL; stopping before it snapshots")
         if it >= args.snapshot_every and not state["pool"]:
             alarms.append("no_pool")
         if len(state["pool"]) == 1:
@@ -148,17 +245,24 @@ def main() -> int:
             save_weights(net, snap)
             state["pool"] = (state["pool"] + [snap])[-args.pool_max:]
             row["tier2"] = probe(args, snap, path(f"probe-{state['iteration']:06d}"))
+            if args.rate_vs:
+                row["tier3"] = rate(args, snap, path(f"rate-{state['iteration']:06d}"))
         row["wall_s"] = time.time() - started
         with open(path("metrics.jsonl"), "a") as handle:
             handle.write(json.dumps(row) + "\n")
         torch.save({"net": net.state_dict(), "opt": opt.state_dict()}, path("ckpt.pt"))
         with open(path("state.json"), "w") as handle:
             json.dump(state, handle)
+        shown = " ".join(f"{p.split('@')[0]} {g['score']:.3f} w{g['weight']:.2f}" for p, g in row["gauntlet"].items())
         print(f"it {it} games {row['games']} rec {row['recorded']} kl {row['kl']:.4f} "
-              f"ent {row['entropy']:.3f} bs {row['brier_skill']:.3f} auc {row['auc']:.3f} "
+              f"lr {row['lr']:.1e} ent {row['entropy']:.3f} bs {row['brier_skill']:.3f} auc {row['auc']:.3f} "
               f"ev {row['explained_variance']:.3f} capped {row['capped_rate']:.3f} "
               f"act {row['act_s']:.1f}s learn {row['learn_s']:.1f}s alarms {alarms}"
-              + (f" | vs_random {row['tier2']['vs_random']:.3f}" if "tier2" in row else ""), flush=True)
+              + (f" | gauntlet {shown}" if shown else "")
+              + (f" CHANGED {changes}" if changes else "")
+              + (f" | vs_random {row['tier2']['vs_random']:.3f}" if "tier2" in row else "")
+              + (f" vs {args.rate_vs} {row['tier3']['score']:.3f}±{row['tier3']['se']:.3f}" if "tier3" in row else ""),
+              flush=True)
     return 0
 
 

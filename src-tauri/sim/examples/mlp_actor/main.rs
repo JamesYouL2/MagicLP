@@ -2,8 +2,10 @@
 //! (`docs/research/mlp-selfplay-2026-11-02/DESIGN.md`).
 //!
 //! `selfplay` plays random deck pairs from a pod with the learner net in one
-//! or both seats (the other seat, with probability `--pool-frac`, a uniform
-//! pick from `--pool` snapshots) and streams every learner decision with more
+//! or both seats (the other seat, with probability `--gauntlet-p` per
+//! partner, default `--gauntlet-frac` split evenly, one of the `--gauntlet`
+//! fixed bots, `SPEC[@KNOWLEDGE]`, block opponent `-2 - k`; else with probability `--pool-frac` a uniform pick from
+//! `--pool` snapshots, opponent `k`) and streams every learner decision with more
 //! than one offered action to `<out>.bin` (`mlp-enc-v1`, game blocks in
 //! completion order; readers sort by game id). A decision with one offered
 //! action is forced: it is applied unrecorded and counted, never trained on.
@@ -13,7 +15,13 @@
 //! twice with A in each seat, decks fixed to seats, alternated bot seeds.
 //! Either side is `mlp:<weights>` or any `PlayerSpec`.
 //!
-//! Both write `<out>.json`: counts, outcomes, the forced share and the tier 2
+//! `imitate` plays random deck pairs with one `PlayerSpec` teacher in both
+//! seats and records every teacher decision with more than one offered action
+//! in the same shard layout, for a behaviour-cloning warm start: `chosen` is
+//! the teacher's pick; `logp`, `value` and the logits are placeholders
+//! (uniform, 0.5, 0) since no net acted.
+//!
+//! All three write `<out>.json`: counts, outcomes, the forced share and the tier 2
 //! probes of the MLP seats. Research only: an example, outside the engine
 //! stamp; it ships nothing.
 
@@ -34,6 +42,7 @@ use net::Net;
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
+use std::time::Instant;
 
 const BLOCK_MAGIC: u32 = 0x4D4C_5047; // "GPLM"
 
@@ -220,7 +229,8 @@ struct MlpSeat<'a> {
 
 enum Seated<'a> {
     Mlp(MlpSeat<'a>),
-    Other(Box<dyn Bot>),
+    /// A bot seat; `true` records its choices (`imitate`).
+    Other(Box<dyn Bot>, bool),
 }
 
 /// Softmax sample (or argmax, lowest index on ties) and the chosen action's
@@ -262,6 +272,39 @@ struct GameResult {
     chosen: [u64; 2],
     probes: [Probes; 2],
     decisions: u64,
+    time: Timing,
+}
+
+/// Wall-clock nanoseconds by stage, for the cost split; play never reads them.
+#[derive(Default, Clone, Copy, serde::Serialize)]
+struct Timing {
+    total_ns: u64,
+    engine_ns: u64,
+    view_ns: u64,
+    encode_ns: u64,
+    forward_ns: u64,
+    other_bot_ns: u64,
+    net_calls: u64,
+    objects: u64,
+    actions: u64,
+}
+
+impl Timing {
+    fn add(&mut self, o: &Timing) {
+        self.total_ns += o.total_ns;
+        self.engine_ns += o.engine_ns;
+        self.view_ns += o.view_ns;
+        self.encode_ns += o.encode_ns;
+        self.forward_ns += o.forward_ns;
+        self.other_bot_ns += o.other_bot_ns;
+        self.net_calls += o.net_calls;
+        self.objects += o.objects;
+        self.actions += o.actions;
+    }
+}
+
+fn ns(since: Instant) -> u64 {
+    since.elapsed().as_nanos() as u64
 }
 
 struct Shared<'a> {
@@ -278,6 +321,7 @@ fn play(
     on_play: Seat,
     rng: &mut Rng,
 ) -> Result<GameResult, String> {
+    let started = Instant::now();
     let mut game = Game::with_lookup(
         shared.engine,
         GameSpec {
@@ -290,22 +334,52 @@ fn play(
     )
     .map_err(|e| e.to_string())?;
     let mut result = GameResult::default();
+    result.time.engine_ns = ns(started);
     let outcome = loop {
-        match game.next_decision() {
+        let t = Instant::now();
+        let decision = game.next_decision();
+        result.time.engine_ns += ns(t);
+        match decision {
             Decision::Over(outcome) => break outcome,
             Decision::Choose(actions) => {
                 let seat = actions.seat();
                 result.decisions += 1;
                 let action = match &mut seats[seat.index()] {
-                    Seated::Other(bot) => bot.act(&game, &actions),
+                    Seated::Other(bot, record) => {
+                        let t = Instant::now();
+                        let action = bot.act(&game, &actions);
+                        result.time.other_bot_ns += ns(t);
+                        let index = actions.actions.iter().position(|a| *a == action);
+                        if let (true, Some(index)) = (*record && actions.actions.len() > 1, index) {
+                            let view = game.policy_value_view(seat);
+                            let enc = encode::encode(shared.vocab, &view, &actions);
+                            let n = enc.n_act();
+                            let logp = -(n as f32).ln();
+                            result
+                                .rows
+                                .push(seat, &enc, index, logp, 0.5, &vec![0.0; n]);
+                            result.chosen[seat.index()] += 1;
+                            result.probes[seat.index()].observe(&game, &actions, &action);
+                        }
+                        action
+                    }
                     Seated::Mlp(_) if actions.actions.len() == 1 => {
                         result.forced += 1;
                         actions.actions[0].clone()
                     }
                     Seated::Mlp(mlp) => {
+                        let t = Instant::now();
                         let view = game.policy_value_view(seat);
+                        result.time.view_ns += ns(t);
+                        let t = Instant::now();
                         let enc = encode::encode(shared.vocab, &view, &actions);
+                        result.time.encode_ns += ns(t);
+                        let t = Instant::now();
                         let out = mlp.net.forward(&enc);
+                        result.time.forward_ns += ns(t);
+                        result.time.net_calls += 1;
+                        result.time.objects += enc.n_obj() as u64;
+                        result.time.actions += enc.n_act() as u64;
                         let (index, logp) = choose(&out.logits, mlp.greedy, mlp.temperature, rng);
                         if mlp.record {
                             result
@@ -321,7 +395,10 @@ fn play(
                 if !actions.actions.contains(&action) {
                     result.invalid += 1;
                 }
-                if game.apply(action).is_err() {
+                let t = Instant::now();
+                let applied = game.apply(action);
+                result.time.engine_ns += ns(t);
+                if applied.is_err() {
                     result.invalid += 1;
                     break Outcome::Draw;
                 }
@@ -332,6 +409,7 @@ fn play(
         probes.close();
     }
     result.internal = game.internal_error().is_some();
+    result.time.total_ns = ns(started);
     match outcome {
         Outcome::Win { seat } => {
             result.winner = Some(seat);
@@ -393,6 +471,7 @@ struct Totals {
     internal: u64,
     errors: u64,
     probes: Probes,
+    time: Timing,
 }
 
 impl Totals {
@@ -413,6 +492,7 @@ impl Totals {
         self.capped += u64::from(r.capped);
         self.invalid += r.invalid;
         self.internal += u64::from(r.internal);
+        self.time.add(&r.time);
         for seat in Seat::both() {
             if mlp[seat.index()] {
                 self.probes.add(&r.probes[seat.index()]);
@@ -488,6 +568,31 @@ fn selfplay(
         _ => Vec::new(),
     };
     let pool_frac = real(args, "--pool-frac", 0.4)?;
+    // `SPEC[@KNOWLEDGE]`, knowledge as `--knowledge` (default format-pool-v1).
+    let gauntlet: Vec<(PlayerSpec, MatchKnowledge)> = match flag(args, "--gauntlet") {
+        Some(list) if !list.is_empty() => list
+            .split(',')
+            .map(|entry| {
+                let (spec, known) = entry.split_once('@').unwrap_or((entry, "format-pool-v1"));
+                Ok((PlayerSpec::parse(spec)?, knowledge_named(known, decks)?))
+            })
+            .collect::<Result<_, String>>()?,
+        _ => Vec::new(),
+    };
+    let gauntlet_frac = real(args, "--gauntlet-frac", 0.3)?;
+    let gauntlet_p: Vec<f64> = match flag(args, "--gauntlet-p") {
+        Some(list) if !list.is_empty() => list
+            .split(',')
+            .map(|p| {
+                p.parse::<f64>()
+                    .map_err(|e| format!("--gauntlet-p {p}: {e}"))
+            })
+            .collect::<Result<_, _>>()?,
+        _ => vec![gauntlet_frac / gauntlet.len().max(1) as f64; gauntlet.len()],
+    };
+    if gauntlet_p.len() != gauntlet.len() || gauntlet_p.iter().sum::<f64>() > 1.0 + 1e-9 {
+        return Err("--gauntlet-p needs one probability per partner, summing to at most 1".into());
+    }
     let temperature = real(args, "--temp", 1.0)? as f32;
     let games = number(args, "--games", 100)?;
     let base = number(args, "--seed", 1)?;
@@ -517,10 +622,29 @@ fn selfplay(
                 record,
             })
         };
+        let seated = [decks[i as usize].as_slice(), decks[j as usize].as_slice()];
         let mut seats = [learner_seat(true), learner_seat(true)];
         let mut opponent = -1i16;
         let mut mask = 3u8;
-        if !pool.is_empty() && rng.unit() < pool_frac {
+        let partner = if gauntlet.is_empty() {
+            None
+        } else {
+            let u = rng.unit();
+            let mut below = 0.0;
+            gauntlet_p.iter().position(|p| {
+                below += p;
+                u < below
+            })
+        };
+        if let Some(k) = partner {
+            let s = rng.below(2) as usize;
+            let seat = if s == 0 { Seat::FIRST } else { Seat::SECOND };
+            let (spec, known) = &gauntlet[k];
+            let basis = known.basis_for_seat(seated, seat);
+            seats[s] = Seated::Other(spec.build(rng.next(), basis.as_ref())?, false);
+            opponent = -2 - k as i16;
+            mask = if s == 0 { 2 } else { 1 };
+        } else if !pool.is_empty() && rng.unit() < pool_frac {
             let k = rng.below(pool.len() as u64) as usize;
             let s = rng.below(2) as usize;
             seats[s] = Seated::Mlp(MlpSeat {
@@ -532,19 +656,12 @@ fn selfplay(
             opponent = k as i16;
             mask = if s == 0 { 2 } else { 1 };
         }
-        let result = play(
-            shared,
-            &mut seats,
-            seed,
-            [decks[i as usize].as_slice(), decks[j as usize].as_slice()],
-            on_play,
-            &mut rng,
-        )?;
+        let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
         write_block(&shard, id as u32, &result, opponent, mask)?;
         totals
             .lock()
             .map_err(|_| "totals lock")?
-            .add(&result, [true, true]);
+            .add(&result, [mask & 1 != 0, mask & 2 != 0]);
         Ok(())
     });
     shard
@@ -554,7 +671,7 @@ fn selfplay(
         .map_err(|e| e.to_string())?;
     let totals = totals.into_inner().map_err(|_| "totals lock")?;
     Ok(
-        serde_json::json!({ "mode": "selfplay", "pool": pool.len(), "pool_frac": pool_frac, "temperature": temperature, "totals": totals }),
+        serde_json::json!({ "mode": "selfplay", "pool": pool.len(), "pool_frac": pool_frac, "gauntlet": flag(args, "--gauntlet").unwrap_or(""), "gauntlet_p": gauntlet_p, "temperature": temperature, "totals": totals }),
     )
 }
 
@@ -601,9 +718,81 @@ impl Side {
                 temperature: 1.0,
                 record: false,
             }),
-            Side::Spec(spec) => Seated::Other(spec.build(seed, basis)?),
+            Side::Spec(spec) => Seated::Other(spec.build(seed, basis)?, false),
         })
     }
+}
+
+/// `--knowledge`: `format-pool-v1` (the pod's card pool, default) or
+/// `blind-public-v1`.
+fn knowledge(args: &[String], decks: &[Vec<GrpId>]) -> Result<MatchKnowledge, String> {
+    knowledge_named(flag(args, "--knowledge").unwrap_or("format-pool-v1"), decks)
+}
+
+fn knowledge_named(name: &str, decks: &[Vec<GrpId>]) -> Result<MatchKnowledge, String> {
+    match name {
+        "format-pool-v1" => Ok(MatchKnowledge::FormatPoolV1 {
+            opponent_pool: decks.iter().flatten().copied().collect(),
+        }),
+        "blind-public-v1" => Ok(MatchKnowledge::BlindPublicV1),
+        other => Err(format!("unknown knowledge {other}")),
+    }
+}
+
+fn imitate(
+    args: &[String],
+    shared: &Shared<'_>,
+    decks: &[Vec<GrpId>],
+) -> Result<serde_json::Value, String> {
+    let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
+    let teacher = PlayerSpec::parse(required("--teacher")?)?;
+    let knowledge = knowledge(args, decks)?;
+    let games = number(args, "--games", 100)?;
+    let base = number(args, "--seed", 1)?;
+    let first_id = number(args, "--first-id", 0)?;
+    let out = required("--out")?;
+    let file = std::fs::File::create(format!("{out}.bin")).map_err(|e| e.to_string())?;
+    let shard = Mutex::new(std::io::BufWriter::with_capacity(1 << 20, file));
+    let totals = Mutex::new(Totals::default());
+    let n = decks.len() as u64;
+    run_workers(number(args, "--workers", 3)? as usize, games, |t| {
+        let id = first_id + t;
+        let mut rng =
+            Rng(base.wrapping_mul(0x2545_F491_4F6C_DD1D) ^ id.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let i = rng.below(n);
+        let j = (i + 1 + rng.below(n - 1)) % n;
+        let on_play = if id.is_multiple_of(2) {
+            Seat::FIRST
+        } else {
+            Seat::SECOND
+        };
+        let seed = rng.next();
+        let seated = [decks[i as usize].as_slice(), decks[j as usize].as_slice()];
+        let mut bot = |seat: Seat| -> Result<Seated<'static>, String> {
+            let basis = knowledge.basis_for_seat(seated, seat);
+            Ok(Seated::Other(
+                teacher.build(rng.next(), basis.as_ref())?,
+                true,
+            ))
+        };
+        let mut seats = [bot(Seat::FIRST)?, bot(Seat::SECOND)?];
+        let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
+        write_block(&shard, id as u32, &result, -1, 3)?;
+        totals
+            .lock()
+            .map_err(|_| "totals lock")?
+            .add(&result, [true, true]);
+        Ok(())
+    });
+    shard
+        .into_inner()
+        .map_err(|_| "shard lock poisoned")?
+        .flush()
+        .map_err(|e| e.to_string())?;
+    let totals = totals.into_inner().map_err(|_| "totals lock")?;
+    Ok(
+        serde_json::json!({ "mode": "imitate", "teacher": required("--teacher")?, "totals": totals }),
+    )
 }
 
 fn eval(
@@ -614,13 +803,7 @@ fn eval(
     let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
     let a = Side::parse(required("--a")?, shared.vocab.size)?;
     let b = Side::parse(required("--b")?, shared.vocab.size)?;
-    let knowledge = match flag(args, "--knowledge").unwrap_or("format-pool-v1") {
-        "format-pool-v1" => MatchKnowledge::FormatPoolV1 {
-            opponent_pool: decks.iter().flatten().copied().collect(),
-        },
-        "blind-public-v1" => MatchKnowledge::BlindPublicV1,
-        other => return Err(format!("unknown knowledge {other}")),
-    };
+    let knowledge = knowledge(args, decks)?;
     let per = number(args, "--pairs", 1)?;
     let base = number(args, "--seed", 1)?;
     let mut deck_pairs = Vec::new();
@@ -716,8 +899,13 @@ fn main() -> Result<(), String> {
     let mut report = match mode.as_str() {
         "selfplay" => selfplay(&args, &shared, &decks)?,
         "eval" => eval(&args, &shared, &decks)?,
+        "imitate" => imitate(&args, &shared, &decks)?,
         "encoder" => serde_json::json!({ "mode": "encoder" }),
-        _ => return Err("usage: mlp_actor selfplay|eval|encoder --pack P --decks D ...".into()),
+        _ => {
+            return Err(
+                "usage: mlp_actor selfplay|eval|imitate|encoder --pack P --decks D ...".into(),
+            )
+        }
     };
     report["encoder"] = encoder_json(&vocab);
     report["pack_checksum"] = engine.pack_checksum.clone().into();

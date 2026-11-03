@@ -396,3 +396,36 @@ $PY ml/mlp_selfplay/train.py --actor BIN --pack etl/sim/sim_HOB.json.gz --decks 
 Training decks: HOB `hob-generated-v1` plus `hob-heldout-v1`, FRA
 `fra-pod-96`. Evaluation decks, held out: HOB `hob-pod-32`, FRA
 `fra-curated10`.
+
+## Stage 2: first runs (2026-11-02)
+
+FRA, training seed 1, 1,500 iterations of 100 games each (about 11M trained
+decisions, about 1.1 h per run), snapshot every 20 iterations. Outputs:
+`~/decklogic-research/2026-11-03-mlp/runs/` (`stage2.sh`, `verdict.sh`,
+`verdict/`).
+
+| Run | Recipe | Late block | vs `quick-blind-v10` (block mean) | Between-snapshot SD | Alarms |
+|---|---|---|---:|---:|---|
+| `fra-s1` | v0: lr 3e-4 fixed, 2 epochs | snapshots 1220-1500 | 0.344 | 0.014 | none |
+| `fra-s1-kl` | lr adapted to KL target 0.01 (cap 3e-3), no early stop | snapshots 820-1200 | 0.371 | 0.012 | one `kl_spike` (it 1218) |
+
+Verdict protocol: greedy, `fra-curated10`, 1,000 pairs, eval seeds 9001 and
+9002, `format-pool-v1`; each snapshot's paired SE is about 0.007. Neither
+run clears `quick-blind-v10`, so stage 2 is not passed.
+
+- **The fixed learning rate was too small.** v0 moved the policy about 1e-3
+  KL per update with a 0.2% clip fraction. The adaptive rate sat at its 3e-3
+  cap with KL 0.003-0.016 and 2-8% clipping, reached the baseline's final
+  level by iteration 200-400 instead of 1,500, and ended about 0.03 higher.
+  One seed each, so the size of that gap is not established.
+- **Tier 2 moved as hoped.** Acting on one's own stack item fell from 1.0 to
+  0.2-0.4, and passing with a castable spell rose from 0 to 0.1-0.2. Land
+  drops stayed above 0.99.
+- **Single snapshots oscillate.** The tracker (200 pairs) moved ±0.03 between
+  200-iteration blocks, and `fra-s1-kl` slid from 0.36 to 0.33 after its KL
+  spike before recovering to 0.37. Rate blocks of snapshots, not the last one.
+- **The KL spike** (0.56 in one update, against a median near 0.005) came on
+  a batch the acting net already valued badly (Brier skill -0.19, 304
+  decisions a game against about 250). `learn.py` now stops an update early
+  once a minibatch's exact KL to the acting policy passes 1.5 times the target
+  (`--kl-stop`, 0 to disable).
