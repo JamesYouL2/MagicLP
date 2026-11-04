@@ -518,13 +518,14 @@ shard 399. Driver: `ml/mlp_selfplay/remote/sweep.ps1`.
 | `attn1` | one attention block over objects | 0.416 | 0.873 | not playable in the Rust actor |
 | `d3` | trunk depth 3 | 0.431 | 0.866 | 0.400 |
 | `w4` | 4x width (emb 64, obj 128, trunk 512, head 256) | 0.358 | 0.894 | 0.439 |
-| `ep12` | 12 epochs | 0.422 | 0.871 | 0.412 (seed 9001 only) |
+| `ep12` | 12 epochs | 0.422 | 0.871 | 0.405 |
 | `w2s2`, `attn1w2` | `w2` with training seed 2, attention + 2x width | pending | | |
 
 - **The default net underfits.** Its train-holdout gap is +0.016 ce and
   -0.003 acc. Width moved both holdout loss and score: +0.017 at 2x and
   +0.038 at 4x, against about +0.012 per DAgger round. Depth moved neither.
-  Twelve epochs gained about +0.011 on one seed, less than 2x width.
+  Twelve epochs lowered holdout ce (0.441 to 0.422) but not the score
+  (0.405 against 0.401): longer training is not the lever width is.
 - **4x width still does not overfit.** Its gap grows to +0.026 ce, but its
   holdout loss is the lowest of the sweep.
 - **Where the base clone disagrees with Deep** (share of holdout cross
