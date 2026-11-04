@@ -26,7 +26,7 @@ of this rule cost 0.03 against quick-blind-v10). Training games are sampled,
 not greedy, so the bound is a conservative read.
 
 `--init` starts a fresh run from a checkpoint's net (the behaviour-cloning
-warm start, `bc.py`); a resume ignores it.
+warm start, `bc.py`), with that checkpoint's layer sizes; a resume ignores it.
 
 Tier 1, every iteration, to `metrics.jsonl`: alarms (no pool, pool stuck at 1
 for 100 iterations, KL >= 10x the run's median, smoothed brier skill <= 0,
@@ -168,7 +168,10 @@ def main() -> int:
     enc_report = actor(args, "encoder", "--out", path("encoder"), decks=args.decks)
     enc = enc_report["encoder"]
     torch.manual_seed(args.seed)
-    net = MlpNet(enc)
+    # The architecture comes from the checkpoint (a resume's own, else --init's); older ones are the default net.
+    source = path("ckpt.pt") if os.path.exists(path("ckpt.pt")) else args.init
+    arch = torch.load(source, map_location="cpu").get("sizes", {}) if source else {}
+    net = MlpNet(enc, **arch)
     if args.init:
         net.load_state_dict(torch.load(args.init, map_location="cpu")["net"])
     net.to(args.device)
@@ -252,7 +255,7 @@ def main() -> int:
         row["wall_s"] = time.time() - started
         with open(path("metrics.jsonl"), "a") as handle:
             handle.write(json.dumps(row) + "\n")
-        torch.save({"net": net.state_dict(), "opt": opt.state_dict()}, path("ckpt.pt"))
+        torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "sizes": net.sizes}, path("ckpt.pt"))
         with open(path("state.json"), "w") as handle:
             json.dump(state, handle)
         shown = " ".join(f"{p.split('@')[0]} {g['score']:.3f} w{g['weight']:.2f}" for p, g in row["gauntlet"].items())

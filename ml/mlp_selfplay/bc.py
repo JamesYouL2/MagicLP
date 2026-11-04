@@ -25,6 +25,14 @@ it reaches, so the shards cover the student's own mistakes; `--extra-data
 DIR,...` adds every shard of earlier directories (the teacher's own games,
 earlier rounds) to the training set. The holdout stays this run's last shard.
 
+Architecture: `--emb/--obj/--trunk/--head/--depth` set the layer widths and
+trunk depth (the actor reads them from the weight shapes) and `--attn N` adds
+N attention blocks over the objects (torch-only: such a run writes `bc.pt`
+but no `.bin`). `bc.pt` carries the sizes. Each epoch also scores a fixed
+sample of `--train-probe` training shards (`train_ce`, `train_acc`), drawn
+with its own generator so the training order is unchanged, which tells
+underfitting (train close to holdout) from too little data.
+
     python bc.py --actor BIN --pack P --decks a.json --work DIR --teacher quick-blind-v10
 """
 
@@ -42,7 +50,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from learn import outcomes, segment_log_softmax  # noqa: E402
-from net import EMB, MlpNet, save_weights, tensors  # noqa: E402
+from net import MlpNet, save_weights, sizes, tensors  # noqa: E402
 from shard import read, subset  # noqa: E402
 
 
@@ -52,11 +60,11 @@ RARE, MID = 300, 3000
 class CardEmbedding(torch.nn.Module):
     """A card's embedding as a linear map of its static features plus a per-card delta."""
 
-    def __init__(self, table: np.ndarray):
+    def __init__(self, table: np.ndarray, width: int):
         super().__init__()
         self.register_buffer("table", torch.as_tensor(table, dtype=torch.float32))
-        self.proj = torch.nn.Linear(table.shape[1], EMB, bias=False)
-        self.delta = torch.nn.Embedding(table.shape[0], EMB)
+        self.proj = torch.nn.Linear(table.shape[1], width, bias=False)
+        self.delta = torch.nn.Embedding(table.shape[0], width)
         with torch.no_grad():
             self.delta.weight.zero_()
 
@@ -68,7 +76,7 @@ def plain(net: MlpNet) -> MlpNet:
     """The same function as a plain `MlpNet`: card features folded into the embedding table."""
     if not isinstance(net.emb, CardEmbedding):
         return net
-    out = MlpNet(net.enc)
+    out = MlpNet(net.enc, **net.sizes)
     state = {k: v for k, v in net.state_dict().items() if not k.startswith("emb.")}
     with torch.no_grad():
         state["emb.weight"] = net.emb(torch.arange(net.emb.table.shape[0], device=net.emb.table.device))
@@ -89,6 +97,12 @@ def action_cards(part) -> np.ndarray:
 def chosen_cards(part) -> np.ndarray:
     offsets = np.concatenate([[0], np.cumsum(part.dec["nact"].astype(np.int64))[:-1]])
     return action_cards(part)[offsets + part.dec["chosen"].astype(np.int64)]
+
+
+def scored(net: MlpNet, part, value_coef: float) -> list[dict]:
+    """`losses` stats over `part` in chunks of about 8192 decisions."""
+    return [losses(net, subset(part, idx), value_coef)[1]
+            for idx in np.array_split(np.arange(len(part.dec)), max(1, len(part.dec) // 8192))]
 
 
 def losses(net: MlpNet, part, value_coef: float) -> tuple[torch.Tensor, dict]:
@@ -131,7 +145,11 @@ def main() -> int:
     parser.add_argument("--extra-data", default="", help="comma-separated shard directories added to training")
     parser.add_argument("--card-features", default="", help="card_features.py table: embedding = W . features + delta")
     parser.add_argument("--delta-decay", type=float, default=0.1)
+    for key, value in sizes().items():
+        parser.add_argument(f"--{key}", type=int, default=value)
+    parser.add_argument("--train-probe", type=int, default=4, help="training shards scored each epoch (0: none)")
     args = parser.parse_args()
+    arch = {key: getattr(args, key) for key in sizes()}
     torch.set_num_threads(args.threads)
     data = args.data or os.path.join(args.work, "data")
     os.makedirs(data, exist_ok=True)
@@ -166,10 +184,16 @@ def main() -> int:
     print(f"{len(train)} train shards, holdout {len(holdout.dec)} decisions, uniform acc {uniform:.3f}, "
           + ", ".join(f"{k} {int(v.sum())}" for k, v in buckets.items()), flush=True)
 
+    probe = None
+    if args.train_probe:
+        picked = np.random.default_rng(args.seed + 1000).choice(len(train), min(args.train_probe, len(train)), replace=False)
+        probe = read([train[i] + ".bin" for i in sorted(picked)], enc)
+        probe = subset(probe, np.arange(min(len(probe.dec), len(holdout.dec))))
+
     torch.manual_seed(args.seed)
-    net = MlpNet(enc)
+    net = MlpNet(enc, **arch)
     if args.card_features:
-        net.emb = CardEmbedding(np.load(args.card_features)["table"])
+        net.emb = CardEmbedding(np.load(args.card_features)["table"], arch["emb"])
     net.to(args.device)
     if args.card_features:
         delta = [net.emb.delta.weight]
@@ -194,15 +218,18 @@ def main() -> int:
                 opt.step()
                 steps += 1
         with torch.no_grad():
-            parts = [losses(net, subset(holdout, idx), args.value_coef)[1]
-                     for idx in np.array_split(np.arange(len(holdout.dec)), max(1, len(holdout.dec) // 8192))]
+            parts = scored(net, holdout, args.value_coef)
+            probed = scored(net, probe, args.value_coef) if probe is not None else []
         hit = np.concatenate([p.pop("hit") for p in parts])
         row = {"epoch": epoch + 1, "steps": steps, "lr": opt.param_groups[0]["lr"], "train_s": time.time() - started,
                **{k: float(np.mean([p[k] for p in parts])) for k in ("ce", "acc", "brier")}, "uniform_acc": uniform,
                **{f"acc_{k}": float(hit[v].mean()) if v.any() else float("nan") for k, v in buckets.items()}}
+        if probed:
+            row.update({f"train_{k}": float(np.mean([p[k] for p in probed])) for k in ("ce", "acc")})
         flat = plain(net)
-        save_weights(flat, os.path.join(args.work, f"bc-ep{epoch + 1}.bin"))
-        torch.save({"net": flat.state_dict()}, os.path.join(args.work, "bc.pt"))
+        if not arch["attn"]:
+            save_weights(flat, os.path.join(args.work, f"bc-ep{epoch + 1}.bin"))
+        torch.save({"net": flat.state_dict(), "sizes": arch}, os.path.join(args.work, "bc.pt"))
         with open(os.path.join(args.work, "bc.jsonl"), "a") as handle:
             handle.write(json.dumps(row) + "\n")
         print(json.dumps(row), flush=True)

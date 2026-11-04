@@ -3,24 +3,21 @@
 //! shape and little-endian f32 data, named as in the torch `state_dict`
 //! (`Linear` weights are `[out, in]`).
 //!
-//! Per object: `[emb(card) 16, feat*scale 72] -> 32 -> 32`, ReLU. Per group:
-//! sum then max over its objects (an empty group pools to zeros). Trunk:
-//! `[pools 8*64, global*scale 66] -> 128 -> 128`. Value: `128 -> 64 -> 1`,
-//! sigmoid. Action: `ReLU(a_h(h) + a_kind[kind] + sum a_src(source rows) +
+//! Per object: `[emb(card) EMB, feat*scale 72] -> OBJ -> OBJ`, ReLU. Per
+//! group: sum then max over its objects (an empty group pools to zeros).
+//! Trunk: `[pools 8*2*OBJ, global*scale 66] -> TRUNK -> TRUNK`, then any
+//! further `trN` layers (`TRUNK -> TRUNK`), all ReLU. Value: `TRUNK -> HEAD ->
+//! 1`, sigmoid. Action: `ReLU(a_h(h) + a_kind[kind] + sum a_src(source rows) +
 //! sum a_tgt(target rows) + a_args(args*scale) + a_card(emb(card)))`, then
-//! `a_out`, one logit per offered action.
+//! `a_out`, one logit per offered action. The widths come from the weight
+//! shapes (the default net is EMB 16, OBJ 32, TRUNK 128, HEAD 64, two trunk
+//! layers).
 
 use crate::encode::{
     Encoded, ARG_SCALE, F_ARG, F_GLOBAL, F_OBJ, GLOBAL_SCALE, MAX_REFS, N_GROUPS, N_KINDS,
     OBJ_SCALE, ROLE_SOURCE,
 };
 use std::collections::HashMap;
-
-pub const EMB: usize = 16;
-pub const OBJ: usize = 32;
-pub const TRUNK: usize = 128;
-pub const HEAD: usize = 64;
-const POOL: usize = N_GROUPS * 2 * OBJ;
 
 struct Linear {
     w: Vec<f32>,
@@ -78,11 +75,15 @@ fn relu(x: &mut [f32]) {
 
 pub struct Net {
     vocab: usize,
+    emb_width: usize,
+    obj_width: usize,
+    head_width: usize,
     emb: Vec<f32>,
     obj1: Linear,
     obj2: Linear,
     tr1: Linear,
-    tr2: Linear,
+    /// `tr2`, then `tr3`, ... as the file carries them.
+    trunk: Vec<Linear>,
     v1: Linear,
     v2: Linear,
     a_h: Linear,
@@ -137,6 +138,22 @@ impl Net {
             at += 4 * n;
             tensors.insert(name, (shape, data));
         }
+        let width = |name: &str, axis: usize| {
+            tensors
+                .get(name)
+                .and_then(|(shape, _)| shape.get(axis).copied())
+                .ok_or_else(|| format!("weights lack {name}"))
+        };
+        let (emb, obj, trunk, head) = (
+            width("emb.weight", 1)?,
+            width("obj1.weight", 0)?,
+            width("tr1.weight", 0)?,
+            width("v1.weight", 0)?,
+        );
+        let depth = 2
+            + (3..)
+                .take_while(|k| tensors.contains_key(&format!("tr{k}.weight")))
+                .count();
         let mut take = |name: &str, shape: &[usize]| -> Result<Vec<f32>, String> {
             let (got, data) = tensors
                 .remove(name)
@@ -160,20 +177,25 @@ impl Net {
         };
         let net = Net {
             vocab,
-            obj1: linear("obj1", OBJ, EMB + F_OBJ, true)?,
-            obj2: linear("obj2", OBJ, OBJ, true)?,
-            tr1: linear("tr1", TRUNK, POOL + F_GLOBAL, true)?,
-            tr2: linear("tr2", TRUNK, TRUNK, true)?,
-            v1: linear("v1", HEAD, TRUNK, true)?,
-            v2: linear("v2", 1, HEAD, true)?,
-            a_h: linear("a_h", HEAD, TRUNK, true)?,
-            a_src: linear("a_src", HEAD, OBJ, false)?,
-            a_tgt: linear("a_tgt", HEAD, OBJ, false)?,
-            a_args: linear("a_args", HEAD, F_ARG, false)?,
-            a_card: linear("a_card", HEAD, EMB, false)?,
-            a_out: linear("a_out", 1, HEAD, true)?,
-            emb: take("emb.weight", &[vocab, EMB])?,
-            a_kind: take("a_kind.weight", &[N_KINDS, HEAD])?,
+            emb_width: emb,
+            obj_width: obj,
+            head_width: head,
+            obj1: linear("obj1", obj, emb + F_OBJ, true)?,
+            obj2: linear("obj2", obj, obj, true)?,
+            tr1: linear("tr1", trunk, N_GROUPS * 2 * obj + F_GLOBAL, true)?,
+            trunk: (2..=depth)
+                .map(|k| linear(&format!("tr{k}"), trunk, trunk, true))
+                .collect::<Result<_, _>>()?,
+            v1: linear("v1", head, trunk, true)?,
+            v2: linear("v2", 1, head, true)?,
+            a_h: linear("a_h", head, trunk, true)?,
+            a_src: linear("a_src", head, obj, false)?,
+            a_tgt: linear("a_tgt", head, obj, false)?,
+            a_args: linear("a_args", head, F_ARG, false)?,
+            a_card: linear("a_card", head, emb, false)?,
+            a_out: linear("a_out", 1, head, true)?,
+            emb: take("emb.weight", &[vocab, emb])?,
+            a_kind: take("a_kind.weight", &[N_KINDS, head])?,
         };
         if let Some(extra) = tensors.keys().next() {
             return Err(format!("weights carry unknown tensor {extra}"));
@@ -183,28 +205,29 @@ impl Net {
 
     fn embedding(&self, index: i32) -> &[f32] {
         let i = usize::try_from(index).unwrap_or(0).min(self.vocab - 1);
-        &self.emb[i * EMB..(i + 1) * EMB]
+        &self.emb[i * self.emb_width..(i + 1) * self.emb_width]
     }
 
     pub fn forward(&self, enc: &Encoded) -> Forward {
+        let (emb, obj, head) = (self.emb_width, self.obj_width, self.head_width);
         let n_obj = enc.n_obj();
-        let mut objects = vec![0.0f32; n_obj * OBJ];
-        let mut pool = vec![0.0f32; POOL];
-        let mut x = [0.0f32; EMB + F_OBJ];
+        let mut objects = vec![0.0f32; n_obj * obj];
+        let mut pool = vec![0.0f32; N_GROUPS * 2 * obj];
+        let mut x = vec![0.0f32; emb + F_OBJ];
         for o in 0..n_obj {
-            x[..EMB].copy_from_slice(self.embedding(enc.obj_vocab[o]));
+            x[..emb].copy_from_slice(self.embedding(enc.obj_vocab[o]));
             for (c, scale) in OBJ_SCALE.iter().enumerate() {
-                x[EMB + c] = f32::from(enc.obj_feat[o * F_OBJ + c]) * scale;
+                x[emb + c] = f32::from(enc.obj_feat[o * F_OBJ + c]) * scale;
             }
             let mut h1 = self.obj1.apply(&x);
             relu(&mut h1);
-            let row = &mut objects[o * OBJ..(o + 1) * OBJ];
+            let row = &mut objects[o * obj..(o + 1) * obj];
             self.obj2.add(&h1, row);
             relu(row);
-            let g = usize::from(enc.obj_group[o]) * 2 * OBJ;
+            let g = usize::from(enc.obj_group[o]) * 2 * obj;
             for (k, v) in row.iter().enumerate() {
                 pool[g + k] += v;
-                pool[g + OBJ + k] = pool[g + OBJ + k].max(*v);
+                pool[g + obj + k] = pool[g + obj + k].max(*v);
             }
         }
         let mut trunk_in = pool;
@@ -216,8 +239,10 @@ impl Net {
         );
         let mut h = self.tr1.apply(&trunk_in);
         relu(&mut h);
-        let mut h = self.tr2.apply(&h);
-        relu(&mut h);
+        for layer in &self.trunk {
+            h = layer.apply(&h);
+            relu(&mut h);
+        }
         let mut v = self.v1.apply(&h);
         relu(&mut v);
         let value = 1.0 / (1.0 + (-self.v2.apply(&v)[0]).exp());
@@ -230,7 +255,7 @@ impl Net {
             let kind = usize::from(enc.act_kind[a]).min(N_KINDS - 1);
             for (z, k) in z
                 .iter_mut()
-                .zip(&self.a_kind[kind * HEAD..(kind + 1) * HEAD])
+                .zip(&self.a_kind[kind * head..(kind + 1) * head])
             {
                 *z += k;
             }
@@ -239,7 +264,7 @@ impl Net {
                 if r < 0 {
                     continue;
                 }
-                let row = &objects[r as usize * OBJ..(r as usize + 1) * OBJ];
+                let row = &objects[r as usize * obj..(r as usize + 1) * obj];
                 if enc.act_role[a * MAX_REFS + slot] == ROLE_SOURCE {
                     self.a_src.add(row, &mut z);
                 } else {

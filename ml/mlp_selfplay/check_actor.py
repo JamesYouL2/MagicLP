@@ -9,6 +9,8 @@
    and with 1.
 
     python check_actor.py --actor BIN --pack sim_HOB.json.gz --decks pod.json --work DIR
+
+--emb, --obj, --trunk, --head and --depth check a net of other sizes.
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from net import MlpNet, save_weights, tensors  # noqa: E402
+from net import MlpNet, save_weights, sizes, tensors  # noqa: E402
 from shard import blocks, read  # noqa: E402
 
 
@@ -49,6 +51,9 @@ def main() -> int:
     parser.add_argument("--work", required=True)
     parser.add_argument("--games", type=int, default=24)
     parser.add_argument("--tol", type=float, default=1e-5)
+    for key, value in sizes().items():
+        if key not in ("attn", "heads"):  # the actor has no attention
+            parser.add_argument(f"--{key}", type=int, default=value)
     args = parser.parse_args()
     os.makedirs(args.work, exist_ok=True)
     common = ["--pack", args.pack, "--decks", args.decks]
@@ -57,7 +62,7 @@ def main() -> int:
     enc = json.load(open(enc_path + ".json"))["encoder"]
 
     torch.manual_seed(0)
-    net = MlpNet(enc)
+    net = MlpNet(enc, **{key: getattr(args, key) for key in sizes() if key not in ('attn', 'heads')})
     with torch.no_grad():
         # Undo the near-uniform head init so logits and values are O(1) and
         # the parity check measures something.
