@@ -50,38 +50,11 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from learn import outcomes, segment_log_softmax  # noqa: E402
-from net import MlpNet, save_weights, sizes, tensors  # noqa: E402
+from net import CardEmbedding, MlpNet, plain, save_weights, sizes, tensors  # noqa: E402
 from shard import read, subset  # noqa: E402
 
 
 RARE, MID = 300, 3000
-
-
-class CardEmbedding(torch.nn.Module):
-    """A card's embedding as a linear map of its static features plus a per-card delta."""
-
-    def __init__(self, table: np.ndarray, width: int):
-        super().__init__()
-        self.register_buffer("table", torch.as_tensor(table, dtype=torch.float32))
-        self.proj = torch.nn.Linear(table.shape[1], width, bias=False)
-        self.delta = torch.nn.Embedding(table.shape[0], width)
-        with torch.no_grad():
-            self.delta.weight.zero_()
-
-    def forward(self, idx: torch.Tensor) -> torch.Tensor:
-        return self.proj(self.table[idx]) + self.delta(idx)
-
-
-def plain(net: MlpNet) -> MlpNet:
-    """The same function as a plain `MlpNet`: card features folded into the embedding table."""
-    if not isinstance(net.emb, CardEmbedding):
-        return net
-    out = MlpNet(net.enc, **net.sizes)
-    state = {k: v for k, v in net.state_dict().items() if not k.startswith("emb.")}
-    with torch.no_grad():
-        state["emb.weight"] = net.emb(torch.arange(net.emb.table.shape[0], device=net.emb.table.device))
-    out.load_state_dict(state)
-    return out
 
 
 def action_cards(part) -> np.ndarray:

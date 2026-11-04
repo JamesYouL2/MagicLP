@@ -429,3 +429,163 @@ run clears `quick-blind-v10`, so stage 2 is not passed.
   decisions a game against about 250). `learn.py` now stops an update early
   once a minibatch's exact KL to the acting policy passes 1.5 times the target
   (`--kl-stop`, 0 to disable).
+
+## Stage 2, continued: imitate Deep, then DAgger (2026-11-03 to 2026-11-04)
+
+PPO from scratch did not clear `quick-blind-v10`, so the next runs started from
+imitation. `bc.py` trains the net on teacher-labeled shards (the actor's
+`imitate` mode). With `--student NET`, the student plays and the teacher labels
+every decision it reaches (DAgger). All verdicts use the stage 2 protocol
+(greedy, `fra-curated10`, 1,000 pairs, `format-pool-v1`, eval seeds 9001 and
+9002, paired SE about 0.008-0.009). Nets train for 6 epochs with card features
+(`card_features.py`, embedding = W · features + a decayed per-card delta)
+unless stated. Local runs are under `~/decklogic-research/2026-11-03-mlp/`.
+Remote runs used a Windows GPU box (`ml/mlp_selfplay/remote/`).
+
+### What came first
+
+- **Card features help only when data is scarce.** For `quick-blind-v10`
+  clones, scored against quick on the same deals, they added +0.021 at 2k
+  games, +0.049 at 8k and +0.008 ± 0.006 at 40k.
+- **PPO from the quick clone reached 0.491 vs quick**, short of the gate. A
+  gauntlet that dropped beaten partners scored 0.458 (confounded: that run
+  used `--kl-stop 1.5`, the baseline 0). `train.py` now weights partners by
+  PFSP instead of dropping them.
+- **Actor speed.** The forward pass was 52-56% of self-play time. An
+  8-accumulator `dot` in `net.rs` doubled games/s per core (19 to 38), and
+  reusing the policy's view in the probes added about 10% more. The engine is
+  now about 64% of actor time (about 70 µs a decision), so at the default
+  size batched GPU inference could save at most about 20%.
+- **A Deep clone clears the stage 2 gate without search.** 40k
+  `deep-format-v18` games gave 0.535 / 0.528 vs quick and 0.335 vs Deep
+  (holdout agreement with Deep 0.833). The better teacher mattered more than
+  RL had.
+
+### E1: clone data scaling (remote)
+
+| Deep games | vs quick (9001 / 9002) | vs Deep (9001) |
+|---:|---:|---:|
+| 40k | 0.545 / 0.521 | 0.339 |
+| 100k | 0.572 / 0.569 | 0.362 |
+| 200k | 0.604 / 0.597 | 0.397 |
+
+Each doubling added about +0.03 vs quick and +0.035 vs Deep, with no sign of
+flattening by 200k.
+
+### E3: DAgger at matched size (local)
+
+Rounds of 20k student games added to the 40k clone corpus (seeds 11-13):
+
+| Round | Games trained on | vs quick | vs Deep |
+|---|---:|---:|---:|
+| r1 | 60k | 0.556 / 0.557 | 0.366 |
+| r2 | 80k | 0.569 / 0.577 | 0.372 |
+| r3 | 100k | 0.597 / 0.591 | 0.396 |
+
+At 100k games DAgger beat the 100k plain clone by +0.025 / +0.022 vs quick and
++0.034 vs Deep, and equaled the 200k clone. At that scale, a DAgger game was
+worth about two Deep games.
+
+### E4: DAgger rounds of 100k games from the 200k clone (remote)
+
+Each round's net plays 100k games (seed 20+k) that Deep labels. A fresh net
+then trains on every game so far. The score vs Deep is the mean of seeds 9001
+and 9002. Driver: `ml/mlp_selfplay/remote/e4.ps1`.
+
+| Round | Games trained on | vs Deep (9001 / 9002) | Mean | vs quick (9001) |
+|---|---:|---:|---:|---:|
+| r0 (E1 200k clone) | 200k | 0.397 / 0.405 | 0.401 | 0.604 |
+| r1 | 300k | 0.419 / 0.405 | 0.412 | 0.618 |
+| r2 | 400k | 0.425 / 0.423 | 0.424 | 0.634 |
+| r3 | 500k | 0.429 / 0.420 | 0.425 | 0.632 |
+
+Rounds 1 and 2 added about +0.012 each, and round 3 added +0.001: at the
+default width, more DAgger data has stopped helping. Even before round 3, the
+gain was less than E1's doubling trend predicts for plain Deep data at the same
+game counts (about 0.432 at 400k by extrapolation, not measured). E4 stopped
+after round 3, as planned. The default net's capacity, not its data, is the
+limit (E5 below).
+
+### Architecture sweep on the 200k corpus (remote)
+
+One change at a time from the default net, one training seed each, holdout
+shard 399. Driver: `ml/mlp_selfplay/remote/sweep.ps1`.
+
+| Net | Change | Holdout ce | Holdout acc | vs Deep (mean) |
+|---|---|---:|---:|---:|
+| base (E1 n399) | none | 0.441 | 0.864 | 0.401 |
+| `w2` | 2x width (emb 32, obj 64, trunk 256, head 128) | 0.387 | 0.886 | 0.418 |
+| `attn1` | one attention block over objects | 0.416 | 0.873 | not playable in the Rust actor |
+| `d3` | trunk depth 3 | 0.431 | 0.866 | 0.400 |
+| `w4` | 4x width (emb 64, obj 128, trunk 512, head 256) | 0.358 | 0.894 | 0.439 |
+| `ep12` | 12 epochs | 0.422 | 0.871 | 0.412 (seed 9001 only) |
+| `w2s2`, `attn1w2` | `w2` with training seed 2, attention + 2x width | pending | | |
+
+- **The default net underfits.** Its train-holdout gap is +0.016 ce and
+  -0.003 acc. Width moved both holdout loss and score: +0.017 at 2x and
+  +0.038 at 4x, against about +0.012 per DAgger round. Depth moved neither.
+  Twelve epochs gained about +0.011 on one seed, less than 2x width.
+- **4x width still does not overfit.** Its gap grows to +0.026 ce, but its
+  holdout loss is the lowest of the sweep.
+- **Where the base clone disagrees with Deep** (share of holdout cross
+  entropy): Cast 27% (acc 0.78), PlayLand 17% (0.93), Activate 16% (0.63),
+  Pass 11%, AddBlock 8% (0.67), Pick 7%.
+- One training seed per row. Differences under about 0.01 may be training
+  noise, which is not yet measured.
+
+### E5: E4 at 2x width (remote, started 2026-11-04)
+
+Round 3 trains a `w2` net on exactly E4 round 3's data (same holdout and
+seed), so E5 r3 against E4 r3 is the width effect at equal data. Rounds 4-8
+are DAgger rounds with E5's own `w2` net as the student. They stop on the
+same plateau rule as E4: two rounds in a row without beating the best by
+0.01, with the best starting at E4 r2's 0.424. E4 stops after round 3. Driver:
+`ml/mlp_selfplay/remote/e5.ps1`.
+
+| Round | vs Deep (9001 / 9002) | Mean | vs quick (9001) |
+|---|---:|---:|---:|
+| r3 (E4 r3's data, `w2`) | 0.451 / 0.445 | 0.448 | 0.666 |
+
+At equal data, 2x width gives +0.023 vs Deep and +0.034 vs quick over E4 r3,
+with holdout ce 0.389 against 0.439. That is a bigger gain than the sweep's
++0.017 on 200k games, so the extra data is worth more to the wider net. After
+`w4`'s sweep row beat `w2` by 0.021, E5 trains at 4x width from round 4. Round
+4's games still come from the `w2` r3 net.
+
+**Actor cost of width.** On the remote box, 400 self-play games per net, one
+worker, beside the running jobs. Engine time swung 2.5x with that load, so the
+forward pass per net call is the clean number:
+
+| Net | Forward per call | Forward per game | Games/s vs default (est.) |
+|---|---:|---:|---:|
+| default | 41 us | 4.3 ms | 1.0x |
+| `w2` | 108 us | 11.3 ms | about 0.75x |
+| `w4` | 183 us | 19.3 ms | about 0.6x |
+
+The estimate takes the engine at about 17 ms a game (240 decisions at about
+70 us). At `w4` the net is over half the actor's time. That hardly matters
+for DAgger, where Deep labelling every decision dominates, but self-play RL
+pays it in full.
+
+### Status and next
+
+The best net is E5 r3, at 0.448 vs Deep and 0.666 vs quick. Stage 3 needs a
+clear win over Deep on both pods with two training seeds. Imitation alone tops
+out near 0.5 against its own teacher, so beating Deep will take RL or a
+stronger teacher. In order:
+
+1. **E5 at `w4`** (running): DAgger rounds 4-8 until the plateau rule stops
+   them.
+2. **Noise floor** (running in the sweep): `w2s2` retrains `w2` with a second
+   training seed before sweep differences of about 0.01-0.02 are trusted.
+   `attn1w2` follows it.
+3. **DAgger against plain data.** A 400k plain Deep clone at the E5 width tells
+   whether later rounds should be DAgger or plain Deep games.
+4. **PPO from the best imitation net**, once E5 levels off. `train.py` now
+   takes it: `--init` with a `bc.py` net, `--eta` for the KL pull toward that
+   net, `--card-features` (the init's plain table refit by least squares, so
+   it starts as the same function), Deep as a PFSP partner, and `--kl-stop 0`.
+   It passed a two-iteration CPU smoke test with resume. Self-play throughput
+   at `w4` is about 0.6x the default net's (above).
+5. **Attention.** Port it to the Rust actor only if `attn1w2` beats `w2` on
+   holdout by a clear margin.

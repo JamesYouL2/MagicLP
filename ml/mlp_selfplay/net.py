@@ -140,6 +140,49 @@ class MlpNet(nn.Module):
         return value, logits
 
 
+class CardEmbedding(torch.nn.Module):
+    """A card's embedding as a linear map of its static features plus a per-card delta."""
+
+    def __init__(self, table: np.ndarray, width: int):
+        super().__init__()
+        self.register_buffer("table", torch.as_tensor(table, dtype=torch.float32))
+        self.proj = torch.nn.Linear(table.shape[1], width, bias=False)
+        self.delta = torch.nn.Embedding(table.shape[0], width)
+        with torch.no_grad():
+            self.delta.weight.zero_()
+
+    def forward(self, idx: torch.Tensor) -> torch.Tensor:
+        return self.proj(self.table[idx]) + self.delta(idx)
+
+
+def plain(net: MlpNet) -> MlpNet:
+    """The same function as a plain `MlpNet`: card features folded into the embedding table."""
+    if not isinstance(net.emb, CardEmbedding):
+        return net
+    out = MlpNet(net.enc, **net.sizes)
+    state = {k: v for k, v in net.state_dict().items() if not k.startswith("emb.")}
+    with torch.no_grad():
+        state["emb.weight"] = net.emb(torch.arange(net.emb.table.shape[0], device=net.emb.table.device))
+    out.load_state_dict(state)
+    return out
+
+
+def split(net: MlpNet, table: np.ndarray) -> MlpNet:
+    """`net` with its plain embedding table refit as `CardEmbedding` (the inverse of `plain`):
+    the projection is the least-squares fit of the table from the card features and each
+    delta is that card's residual, so the function is unchanged."""
+    if isinstance(net.emb, CardEmbedding):
+        return net
+    weight = net.emb.weight.detach().cpu().double().numpy()
+    proj = np.linalg.lstsq(table.astype(np.float64), weight, rcond=None)[0]
+    emb = CardEmbedding(table, weight.shape[1])
+    with torch.no_grad():
+        emb.proj.weight.copy_(torch.as_tensor(proj.T, dtype=torch.float32))
+        emb.delta.weight.copy_(torch.as_tensor(weight - table @ proj, dtype=torch.float32))
+    net.emb = emb.to(net.emb.weight.device)
+    return net
+
+
 def tensors(batch: Batch, device: str = "cpu") -> dict:
     """The torch inputs of a shard batch."""
     f = lambda a: torch.as_tensor(np.ascontiguousarray(a), dtype=torch.float32, device=device)  # noqa: E731

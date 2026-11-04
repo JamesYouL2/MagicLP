@@ -9,9 +9,13 @@ here is a shipped bot or a ladder label. Design, gates and results:
 | File | What |
 |---|---|
 | `shard.py` | Reads the actor's `mlp-enc-v1` shards (game blocks of decision, object and action rows) into a flat `Batch`. |
-| `net.py` | The torch `MlpNet`, the same network as the actor's `net.rs`, and `save_weights` for the `MLPW1` file the actor loads. |
+| `net.py` | The torch `MlpNet`, the same network as the actor's `net.rs`, `save_weights` for the `MLPW1` file the actor loads, and the card-feature embedding (`CardEmbedding`, folded by `plain`, refit by `split`). |
 | `learn.py` | One PPO update (NashPG's KL-to-reference term behind `eta`, 0 in v0) and the tier 1 numbers read off a shard. |
-| `train.py` | The resumable loop: act, learn, snapshot to the opponent pool, probe against `random-v1`, alarms. |
+| `train.py` | The resumable loop: act, learn, snapshot to the opponent pool, probe against `random-v1`, alarms. `--init` starts from a `bc.py` net, `--eta` anchors to it by KL, `--card-features` as in `bc.py`. |
+| `bc.py` | Imitation: the actor's `imitate` mode writes teacher-labeled shards, and this trains a fresh net on them. `--student` turns it into DAgger, `--extra-data` adds earlier rounds, and the size flags set the architecture. |
+| `card_features.py` | The per-card feature table behind `--card-features` (embedding = W · features + a decayed delta). |
+| `diagnose.py` | Scores a trained net on a train sample and the holdout, by action kind. |
+| `remote/` | Drivers and setup notes for the Windows GPU box runs (E1, E4, E5, the architecture sweep). |
 | `check_actor.py` | Stage 1 checks: torch/Rust value and logit parity, legality of every recorded choice, determinism across worker counts. |
 
 Needs Python with `torch` (CPU is enough) and `numpy`. The shard and weight

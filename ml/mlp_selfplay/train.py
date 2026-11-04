@@ -27,6 +27,13 @@ not greedy, so the bound is a conservative read.
 
 `--init` starts a fresh run from a checkpoint's net (the behaviour-cloning
 warm start, `bc.py`), with that checkpoint's layer sizes; a resume ignores it.
+Without `--init`, `--emb/--obj/--trunk/--head/--depth` set the sizes. With
+`--eta` > 0 the loss adds eta * KL(pi || pi_init) toward that frozen `--init`
+net (NashPG's magnet, here an anchor to the imitation policy). `--card-features
+NPZ` trains the embedding as `W . features + delta_card` (`bc.py`), with
+decoupled weight decay `--delta-decay` on the deltas; an `--init` net's plain
+table is refit to that form by least squares, so it starts as the same function.
+Weight files and snapshots are always the plain net.
 
 Tier 1, every iteration, to `metrics.jsonl`: alarms (no pool, pool stuck at 1
 for 100 iterations, KL >= 10x the run's median, smoothed brier skill <= 0,
@@ -51,7 +58,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from learn import Config, adapt_lr, describe, update  # noqa: E402
-from net import MlpNet, save_weights  # noqa: E402
+from net import CardEmbedding, MlpNet, plain, save_weights, sizes, split  # noqa: E402
 from shard import read  # noqa: E402
 
 KL_FLOOR = 1e-3
@@ -155,6 +162,10 @@ def main() -> int:
     parser.add_argument("--gauntlet-min", type=int, default=300, help="training games against a partner before it can count as beaten")
     parser.add_argument("--gauntlet-window", type=int, default=1000, help="recent games a partner's score is kept over")
     parser.add_argument("--init", default="", help="a fresh run starts from this checkpoint's net (bc.py's bc.pt)")
+    parser.add_argument("--card-features", default="", help="card_features.py table: embedding = W . features + delta")
+    parser.add_argument("--delta-decay", type=float, default=0.1)
+    for key, value in sizes().items():
+        parser.add_argument(f"--{key}", type=int, default=value, help="layer size of a run without --init")
     parser.add_argument("--threads", type=int, default=3)
     parser.add_argument("--device", default="cpu", help="torch device for the learner (cuda on a GPU box)")
     for field, default in vars(Config()).items():
@@ -170,21 +181,38 @@ def main() -> int:
     torch.manual_seed(args.seed)
     # The architecture comes from the checkpoint (a resume's own, else --init's); older ones are the default net.
     source = path("ckpt.pt") if os.path.exists(path("ckpt.pt")) else args.init
-    arch = torch.load(source, map_location="cpu").get("sizes", {}) if source else {}
+    arch = torch.load(source, map_location="cpu").get("sizes", {}) if source else {k: getattr(args, k) for k in sizes()}
     net = MlpNet(enc, **arch)
+    ref = None  # the frozen --init net that eta > 0 pulls toward
     if args.init:
         net.load_state_dict(torch.load(args.init, map_location="cpu")["net"])
+        if cfg.eta > 0:
+            ref = MlpNet(enc, **arch)
+            ref.load_state_dict(net.state_dict())
+            ref.to(args.device).eval().requires_grad_(False)
+    elif cfg.eta > 0:
+        raise SystemExit("--eta > 0 needs --init: the KL anchor is the initial net")
+    if args.card_features:
+        table = np.load(args.card_features)["table"]
+        net = split(net, table) if args.init else net
+        if not isinstance(net.emb, CardEmbedding):
+            net.emb = CardEmbedding(table, arch["emb"])
     net.to(args.device)
-    opt = torch.optim.Adam(net.parameters(), lr=cfg.lr)
+    if args.card_features:
+        delta = [net.emb.delta.weight]
+        rest = [p for p in net.parameters() if p is not net.emb.delta.weight]
+        opt = torch.optim.AdamW([{"params": rest, "weight_decay": 0.0},
+                                 {"params": delta, "weight_decay": args.delta_decay}], lr=cfg.lr)
+    else:
+        opt = torch.optim.Adam(net.parameters(), lr=cfg.lr)
     state = {"iteration": 0, "pool": [], "kl": [], "brier_ema": None, "pool_one_since": None,
-             "config": vars(cfg), "init": args.init, "encoder": enc["encoding"], "pack_checksum": enc_report["pack_checksum"]}
+             "config": vars(cfg), "init": args.init, "card_features": args.card_features, "encoder": enc["encoding"], "pack_checksum": enc_report["pack_checksum"]}
     if os.path.exists(path("state.json")):
         with open(path("state.json")) as handle:
             state = json.load(handle)
         ckpt = torch.load(path("ckpt.pt"), map_location=args.device)
         net.load_state_dict(ckpt["net"])
         opt.load_state_dict(ckpt["opt"])
-    ref = None  # NashPG magnet; v0 runs eta = 0.
     gauntlet = state.setdefault("gauntlet", {"results": {}})
     gauntlet.setdefault("beaten", {})  # a drop-out-era state's "dropped" is ignored
     partners = [p for p in args.gauntlet.split(",") if p]
@@ -192,7 +220,7 @@ def main() -> int:
     while state["iteration"] < args.iters:
         it = state["iteration"]
         started = time.time()
-        save_weights(net, path("latest.bin"))
+        save_weights(plain(net), path("latest.bin"))
         shard = path(f"shard-{it}")
         standing = gauntlet_scores(gauntlet, partners, args)
         played = actor(args, "selfplay", "--net", path("latest.bin"),
@@ -247,7 +275,7 @@ def main() -> int:
         state["iteration"] = it + 1
         if state["iteration"] % args.snapshot_every == 0:
             snap = path("pool", f"snap-{state['iteration']:06d}.bin")
-            save_weights(net, snap)
+            save_weights(plain(net), snap)
             state["pool"] = (state["pool"] + [snap])[-args.pool_max:]
             row["tier2"] = probe(args, snap, path(f"probe-{state['iteration']:06d}"))
             if args.rate_vs:
