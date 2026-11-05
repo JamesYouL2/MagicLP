@@ -196,6 +196,10 @@ fn window_index(window: Window) -> usize {
         Window::StackResponse => 5,
         Window::FirstStrikeDamage => 6,
         Window::TriggerResponse => 7,
+        // BOT-176: sim-engine-v204 added these windows after this encoder's shape was trained.
+        // The trained shape has no slot for them, so they read as the nearest main-phase window
+        // until the net is retrained on the current rules.
+        Window::Upkeep | Window::Draw => 0,
     }
 }
 
@@ -228,6 +232,8 @@ fn question_parts(question: &Question) -> (usize, Vec<InstanceId>) {
         Question::ChooseCounterKind { target, .. } => (21, vec![*target]),
         Question::RevealFromOutsideTheGame { source, .. } => (22, vec![*source]),
         Question::ChooseRevealedFromOutsideTheGame { source, .. } => (23, vec![*source]),
+        // BOT-176: no trained slot yet; read as the trigger question it belongs with.
+        Question::TriggerOrder { .. } => (15, vec![]),
     }
 }
 
@@ -733,6 +739,8 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
             r.args[13] = clamp16(i64::from(*amount));
         }
         Action::Pass => r.kind = 46,
+        // BOT-176: no trained slot yet. The actor cannot tell two orders apart until it is retrained.
+        Action::ChooseTriggerOrder { .. } => r.kind = 46,
     }
     enc.act_kind.push(r.kind);
     enc.act_card.push(r.card);
