@@ -157,3 +157,56 @@ Worker `manifest.json` SHA-256:
 `9e84f4881c419c5dfa53dc7a5fdcb92476699054b73bde5f76fc653775ee0526`.
 The manifest records each frozen source/input hash; `dataset.json` records
 all 2,400 corpus JSON/binary hashes.
+
+## Evaluation handoff (2026-11-06)
+
+The original SSH-owned driver stopped after three epochs of a1/24. Attempt
+001 reached holdout CE 0.384079 (wide r4 at epoch 3: 0.381073); these are
+partial learning curves, not a finished architecture verdict. A detached
+restart preserves attempt 001 and retrains from initialization in attempt
+002. Windows reported the new launcher outside the SSH job; the restart
+receipt is in `attention-e6-v2/restart-detached.json`.
+
+The separate `remote/attention_eval.py` handoff waits for all five successful
+trainings and diagnoses before launching any games. Its bounded plan is 88
+reports / 176,000 games: direct a1/n64 and a1/w4 matches for both training
+seeds, each arm against Deep18/quick10/r4, plus repeated r4 self-controls for
+timing. It uses the existing two FRA pods and historical seed panels above,
+preserving confirmation seeds. Final epoch 6 is used for every model;
+checkpoint choice does not depend on CE or observed strength.
+
+The queue pins all inputs, validates completion and correctness, hashes
+report receipts, and preserves interrupted attempts. It produces individual
+paired half-draw-score intervals and sign tests, matched-deal anchor-score
+differences, caps, games/s, and per-kind/per-action-count holdout CE/accuracy
+changes. It does not pool training seeds or timing repeats into independent
+strength evidence. These are research measurements, not the bot22 production
+seating gate. Read-only status inspection detects stale heartbeats and saved
+failures without changing training. Operational commands and recovery limits
+are in `ml/mlp_selfplay/remote/README.md`.
+
+**Deployment verified:** local remote-driver suite: 21 tests passed. The
+deployed Windows subset (evaluation, training receipts and paired statistics)
+passed all 16 tests. A four-game, one-worker smoke match loaded the trained
+a1/24 epoch-1 attention weights and historical r4 in the new actor. Both
+mirrored deals completed with zero invalid/internal/error counters and a
+matching holdout encoder. Its two-pair score is plumbing evidence only.
+
+The detached evaluator is installed at
+`C:\Users\simwork\work\attention-e6-evaluation`. Launcher PID **35556** was
+verified outside the SSH job. `status.json` reports `waiting-for-training`;
+the training heartbeat is active with two completed epochs in a1/24 attempt
+002. No full evaluation panel has run yet. The deployed manifest SHA-256 is
+`a4f94d1f417b9870f40bfc361a871c1dd61811957b6c3088611cb20a50aff816`.
+`manifest.json` pins the 88-report plan, actor/input hashes and these sources:
+
+- `attention_eval.py`: `13458c3af69028499d8d1893c9fbf10a6ef920258190a9dca2a8d881c3095be0`
+- `attention_results.py`: `ce3f22d0b59aae02726dd131d9138225b41fd6f7257451d024b12cbdd7ae80ba`
+- `attention_status.py`: `fb1111fbb87302d0b3186719fe08b74e5a15336ab9d230ba92b4022c8e9378bd`
+
+The local governance gate passed crate stamps and backlog validation, but
+`test:scripts` had one environment failure (567 passed): Windows PowerShell
+refused the existing `bot83-disagreement-slices.ps1` test under its execution
+policy. A scoped environment-only retry reproduced the same refusal. No
+machine policy was changed. The research size gate passed separately; CI
+must verify the broader script suite. No Rust sources changed in this handoff.
