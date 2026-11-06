@@ -123,23 +123,37 @@ HOB attention **3.58e-7**, FRA plain w4 **2.38e-7**, against tolerance 1e-5.
 Values and stored log-probabilities also pass their checks. These establish
 inference correctness, not playing strength.
 
+Windows verification on the frozen engine also passed both Rust tests and
+all three eight-game panels: FRA attention logit error 4.02e-7, HOB attention
+3.28e-7, FRA plain 2.98e-7. All game blocks were byte-identical across worker
+counts; values and stored log-probabilities passed too.
+
 The Windows actor is built in an isolated checkout of frozen engine commit
 `b5439949784d6ed3230b08dfe498a5ade3aa1f74`, with only `net.rs`, its test module
 and the golden fixture overlaid. The existing release actor and previous
 PPO evidence remain unchanged. Build outputs and logs are under
 `C:\Users\simwork\work\attention-e6`; training uses frozen sources under
 `C:\Users\simwork\work\attention-e6-v2`. The initial directory's training
-attempt was stopped during corpus loading to fix monitoring of Windows venv
-redirector children; all initial artifacts are preserved. CPU heartbeats now
+attempt was stopped to fix monitoring of Windows venv redirector children;
+all initial artifacts are preserved. Windows denied `taskkill /T`; targeted
+`Stop-Process` calls subsequently stopped the verified old driver/learner tree.
+CPU heartbeats now
 sample the live learner process tree through Toolhelp without admin/WMI.
 Very short-lived child processes that exit between samples are a lower-bound
 limitation; the learner process persists throughout each arm.
 
 **Launch observed, 2026-11-05:** active driver PID 30716, `a1` seed 24,
-attempt 001. At 45–60 seconds into the training phase, heartbeats showed
-69–72% GPU utilization, 5,368–5,369 MiB used of 32,607 MiB, and 0.93–0.94 CPU
-cores across two live processes. Source/corpus verification completed before
-training. The learner log is `a1-seed-24/attempt-001/train.log` beneath the
+attempt 001. Source/corpus verification completed before launching the learner.
+Early heartbeats measured 0.93–0.94 CPU cores while loading data. Their device
+GPU readings included the old attempt, so they do not establish GPU use by
+the revised learner. The learner log is `a1-seed-24/attempt-001/train.log` beneath the
 active study; driver logs are `experiment.log` and `experiment.err`.
 This is launch/health evidence, with no completed epoch or strength result
 claimed. The remaining four fresh trainings are queued sequentially.
+
+Frozen dataset SHA-256:
+`f2caa78788f65def2a63ba5b11d8775d4d553bdd72a57a17abb669a7227c3aeb`.
+Worker `manifest.json` SHA-256:
+`9e84f4881c419c5dfa53dc7a5fdcb92476699054b73bde5f76fc653775ee0526`.
+The manifest records each frozen source/input hash; `dataset.json` records
+all 2,400 corpus JSON/binary hashes.

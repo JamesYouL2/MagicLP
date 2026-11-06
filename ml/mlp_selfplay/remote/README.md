@@ -44,8 +44,10 @@ Its execution contract is
 Deploy `attention.py` beside frozen `source/{bc,net,learn,shard,diagnose}.py`
 in a new work directory, then run it with the existing venv. The active study
 is `C:\Users\simwork\work\attention-e6-v2`; the initial `attention-e6` attempt
-was stopped while loading data to correct CPU monitoring of Windows venv
-redirector children. Its artifacts remain preserved. The actor build remains
+was stopped to correct CPU monitoring of Windows venv redirector children.
+Windows denied `taskkill /T`; targeted `Stop-Process` calls stopped the old
+driver and learner after verifying their process tree. Its artifacts remain
+preserved. The actor build remains
 under `attention-e6/actor-repo` with a separate target directory.
 `experiment.log` contains corpus-hash progress and 15-second training resource
 heartbeats; `a1-seed-24/attempt-001/train.log` is the first learner log.
