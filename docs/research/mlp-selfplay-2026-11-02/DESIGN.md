@@ -538,7 +538,8 @@ shard 399. Driver: `ml/mlp_selfplay/remote/sweep.ps1`.
 
 Round 3 trains a `w2` net on exactly E4 round 3's data (same holdout and
 seed), so E5 r3 against E4 r3 is the width effect at equal data. Rounds 4-8
-are DAgger rounds with E5's own `w2` net as the student. They stop on the
+are DAgger rounds with E5's preceding net as the student (w2 for r4, w4
+thereafter). They stop on the
 same plateau rule as E4: two rounds in a row without beating the best by
 0.01, with the best starting at E4 r2's 0.424. E4 stops after round 3. Driver:
 `ml/mlp_selfplay/remote/e5.ps1`.
@@ -590,3 +591,110 @@ stronger teacher. In order:
    at `w4` is about 0.6x the default net's (above).
 5. **Attention.** Port it to the Rust actor only if `attn1w2` beats `w2` on
    holdout by a clear margin.
+
+### Remote completion and order review (2026-11-05)
+
+The worker logs now supersede the running/pending labels above:
+
+- E5 r4: Deep 0.460 / 0.451, mean about 0.456; quick 0.671.
+  E5 r5: Deep 0.451 / 0.460, mean about 0.456; quick 0.667.
+  The log ends `PLATEAU after round 5`, `E5 ALL DONE`. An earlier r5
+  attempt failed on a NumPy host allocation; a later attempt completed all
+  six epochs and verdicts. The stopping rule fired as specified; this does
+  not establish that more data can never help.
+- The sweep ends `SWEEP ALL DONE`. w2s2 scored 0.427 / 0.445 against Deep
+  (mean 0.436), versus the first w2 seed's reported 0.418. This approximately
+  0.018 spread is a warning about training variability, not a noise estimate
+  from enough seeds. attn1w2 holdout CE is 0.3693 versus w2's approximately
+  0.387. Attention still has no Rust verdict; imitation loss alone does not
+  establish stronger play.
+
+Recommended order:
+
+1. **Record completed results and verify host resources.** Stop treating
+   E5/the sweep as active. Keep one learner at a time; the NumPy failure
+   concerns host allocation, and the logs alone do not identify its cause.
+2. **Run the prepared 400k plain w4 baseline on two training seeds.**
+   `ml/mlp_selfplay/remote/plain.py` shares one fixed corpus between seeds,
+   resumes completed stages and preserves failed attempts. This tests whether
+   increasing plain teacher data at w4 is promising. It uses the same frozen
+   panel and evaluation seeds. Compare both seeds; do not select a winner
+   from a small change in one seed. Its 399,500 training games are fewer than
+   E5 r4/r5's approximately 600k/700k: **this is not a matched-data estimate
+   of DAgger's benefit**. Equal epochs also do not mean equal optimizer steps.
+3. **Choose the follow-up from that question.** To claim a DAgger advantage,
+   match plain and DAgger data budgets, width, training seeds and held-out
+   evaluation deals (e.g. a new 600k plain run against r4, with replicated
+   DAgger training too). Match trained-decision counts or disclose their
+   difference, since games can contain different numbers of decisions. For
+   the goal of beating Deep, PPO from a fixed strong imitation checkpoint is
+   the more direct next method experiment once the baseline is understood;
+   an indefinite plain-data scaling campaign is not required first.
+4. **PPO versus its own starting checkpoint and frozen panel.** Preserve an
+   imitation control, use two training seeds and a declared decision budget,
+   and judge a block of late snapshots/SWA rather than picking a lucky
+   checkpoint. A Deep imitation policy need not be mathematically bounded
+   at 0.5 against Deep, but improving teacher agreement is not evidence that
+   it will beat its teacher. The stage-3 gate still requires both pods;
+   FRA-only results cannot clear it.
+5. **Defer attention and search implementation.** The attention loss gain is
+   a reason for a later policy ablation, not sufficient evidence to prioritize
+   a Rust port ahead of the data/RL comparisons.
+
+**2026-11-05 order update:** the owner chose PPO first. Defer plain-data scaling.
+`remote/ppo.py` prepares a bounded E5 r4 warm-start pilot: 20 updates of 100
+games, training seed 31, CUDA, eta 0.1 toward the frozen r4 policy, Deep in the
+partner mixture, KL target 0.01. Freeze the learner source beside the run because
+the worker's older learner lacks the anchor/card-feature implementation. Save
+the unchanged r4 control and compare both against Deep/quick on identical deals,
+plus PPO against r4, on two fresh evaluation seeds. This single-training-seed,
+FRA-only pilot tests health and direction; it does not establish improvement or
+clear the two-pod gate. Record actual trained decisions before a larger
+two-training-seed comparison. See `remote/README.md` for paths and resumption.
+
+The first pilot was launched on the Windows worker at
+`C:\Users\simwork\work\ppo-e5r4-pilot` and completed all 20 learner updates:
+2,000 training games, 153,252 recorded decisions, zero invalid actions and zero
+skipped optimizer steps. The final update's KL was 0.0026 and the 200-pair
+quick tracker read 0.662 ± 0.021 (paired SE). These are health observations;
+the fixed-control comparison is recorded separately under the run's `verdict/`.
+
+The completed final panel (500 paired deals per evaluation seed, seeds
+710000000 / 720000000, same deals for the two policies) read:
+
+| Policy | vs Deep | vs quick | vs unchanged r4 |
+|---|---|---|---|
+| Unchanged r4 | .4700 / .4545 | .6755 / .6410 | — |
+| PPO update 20 | .4900 / .4650 | .7080 / .6760 | .5070 / .5300 |
+
+All ten verdict reports had zero invalid/errors/internal. This is a promising
+direction on this pod: Deep score increased on both evaluation seeds but stayed
+below .5. It is one training seed and a single final checkpoint, so it does not
+replace replicated training or late-snapshot and two-pod evaluation. Raw reports
+remain on the worker under the run's `verdict/`; stdout ends `PPO PILOT DONE`.
+
+**Longer comparison authorized 2026-11-05:** `remote/ppo_compare.py` runs fresh
+training seeds 31 and 47 sequentially from frozen r4. Each targets 5M recorded
+decisions (first complete 100-game update crossing the target); report the
+overshoot rather than calling the counts exactly equal. The pilot's optimizer,
+KL anchor, architecture and partner mixture stay fixed. Save/evaluate snapshots
+every 25 updates; the comparison uses the last three earlier snapshots and the
+final checkpoint, never a score-selected winner. Each plays r4, Deep and quick
+over 1,000 paired deals per seed at 730000000/740000000, with unchanged-r4 panel
+controls on the same deals. Snapshot-block means do not make the correlated
+snapshots independent repeats. Run directory: `C:\Users\simwork\work\ppo-e5r4-5m`;
+details and resumption in `remote/README.md`. This remains FRA-only research.
+Deployment checks passed on both hosts. A disposable worker smoke run stopped
+at 15,533 recorded decisions after crossing its 10,000-decision target, exported
+two distinct late checkpoints, completed their evaluations, and resumed with
+exit zero and the same two metric rows. The full comparison was then launched
+with stdout/stderr under `comparison.log` / `comparison.err`.
+
+The plain driver has been prepared but is deferred. Its corpus is independent
+on disk and regenerates the seed-1
+teacher prefix, leaving E1 and the sweep's old holdout untouched.
+
+The completed longer comparison and separate-pod validation are recorded in
+[`ppo-validation/RESULT.md`](ppo-validation/RESULT.md), with paired statistics
+and a pinned research-branch archive of the raw reports. These FRA results do
+not establish cross-format transfer or evaluate the newer Deep v19.

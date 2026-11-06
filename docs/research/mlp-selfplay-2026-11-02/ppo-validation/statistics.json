@@ -1,0 +1,2913 @@
+{
+  "score_definition": "Half-draw pair score; not decided share or a bot22 promotion gate",
+  "limitations": [
+    "FRA only; HOB vocabulary incompatible",
+    "Second pod was seen in training",
+    "Intervals conditional on fixed decks",
+    "Snapshot averaging within deal; no independent-snapshot pooling"
+  ],
+  "seed_overlap": "none within either pod",
+  "all_deep_blocks_clear_descriptive_bar": false,
+  "all_r4_blocks_clear_descriptive_bar": true,
+  "promotion_gate_evaluated": false,
+  "individual": [
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "control",
+      "opponent": "deep-format-v18",
+      "score": 0.477,
+      "paired_se": 0.008210567179763735,
+      "ci95": [
+        0.46090728832766303,
+        0.4930927116723369
+      ],
+      "z": -2.8012681093076277,
+      "ahead": 116,
+      "behind": 163,
+      "sign_p_one_sided": 0.9980115008126967,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 10
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "control",
+      "opponent": "quick-blind-v10",
+      "score": 0.7355,
+      "paired_se": 0.008674098799874831,
+      "ci95": [
+        0.7184987663522454,
+        0.7525012336477547
+      ],
+      "z": 27.149794512762334,
+      "ahead": 500,
+      "behind": 27,
+      "sign_p_one_sided": 3.458373463526814e-114,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 6
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "deep-format-v18",
+      "score": 0.52625,
+      "paired_se": 0.008570115774269586,
+      "ci95": [
+        0.5094525730824316,
+        0.5430474269175684
+      ],
+      "z": 3.0629691233357033,
+      "ahead": 177,
+      "behind": 126,
+      "sign_p_one_sided": 0.0019997024906940842,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 9
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "quick-blind-v10",
+      "score": 0.78275,
+      "paired_se": 0.008150544084223388,
+      "ci95": [
+        0.7667749335949221,
+        0.7987250664050778
+      ],
+      "z": 34.690935608495806,
+      "ahead": 578,
+      "behind": 11,
+      "sign_p_one_sided": 3.3959660306307453e-155,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 5
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "control",
+      "score": 0.55725,
+      "paired_se": 0.007974869029397038,
+      "ci95": [
+        0.5416192567023819,
+        0.5728807432976182
+      ],
+      "z": 7.178801280493075,
+      "ahead": 196,
+      "behind": 81,
+      "sign_p_one_sided": 1.8192931587666e-12,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 13
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "deep-format-v18",
+      "score": 0.52125,
+      "paired_se": 0.008663775072016731,
+      "ci95": [
+        0.5042690008588472,
+        0.5382309991411528
+      ],
+      "z": 2.452741423151175,
+      "ahead": 176,
+      "behind": 134,
+      "sign_p_one_sided": 0.00986540315342414,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 11
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "quick-blind-v10",
+      "score": 0.77625,
+      "paired_se": 0.008504161231906312,
+      "ci95": [
+        0.7595818439854636,
+        0.7929181560145364
+      ],
+      "z": 32.4840971927428,
+      "ahead": 576,
+      "behind": 22,
+      "sign_p_one_sided": 7.375013584218117e-141,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 5
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "control",
+      "score": 0.55475,
+      "paired_se": 0.008632175389318266,
+      "ci95": [
+        0.5378309362369361,
+        0.5716690637630638
+      ],
+      "z": 6.342549534819391,
+      "ahead": 216,
+      "behind": 105,
+      "sign_p_one_sided": 2.810155863763612e-10,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 15
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "deep-format-v18",
+      "score": 0.52025,
+      "paired_se": 0.008716559867052822,
+      "ci95": [
+        0.5031655426605764,
+        0.5373344573394235
+      ],
+      "z": 2.3231642194693913,
+      "ahead": 177,
+      "behind": 135,
+      "sign_p_one_sided": 0.01006532820843183,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 9
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "quick-blind-v10",
+      "score": 0.77675,
+      "paired_se": 0.008568568016760902,
+      "ci95": [
+        0.7599556066871487,
+        0.7935443933128514
+      ],
+      "z": 32.298278949137334,
+      "ahead": 578,
+      "behind": 24,
+      "sign_p_one_sided": 3.2669980715424904e-139,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "control",
+      "score": 0.55,
+      "paired_se": 0.008265489599431986,
+      "ci95": [
+        0.5337996403851134,
+        0.5662003596148867
+      ],
+      "z": 6.049248432111765,
+      "ahead": 195,
+      "behind": 94,
+      "sign_p_one_sided": 1.408051787351845e-09,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 8
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-final",
+      "opponent": "deep-format-v18",
+      "score": 0.51725,
+      "paired_se": 0.008243657889274359,
+      "ci95": [
+        0.5010924305370222,
+        0.5334075694629777
+      ],
+      "z": 2.0925176944137363,
+      "ahead": 157,
+      "behind": 124,
+      "sign_p_one_sided": 0.028036885543919445,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 11
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-final",
+      "opponent": "quick-blind-v10",
+      "score": 0.77325,
+      "paired_se": 0.008549563294843342,
+      "ci95": [
+        0.756492855942107,
+        0.790007144057893
+      ],
+      "z": 31.960696772057396,
+      "ahead": 570,
+      "behind": 23,
+      "sign_p_one_sided": 4.865406117482685e-138,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "policy": "ppo-final",
+      "opponent": "control",
+      "score": 0.54375,
+      "paired_se": 0.008083240456418223,
+      "ci95": [
+        0.5279068487054203,
+        0.5595931512945796
+      ],
+      "z": 5.412433322487859,
+      "ahead": 184,
+      "behind": 96,
+      "sign_p_one_sided": 7.98523540202198e-08,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 15
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "control",
+      "opponent": "deep-format-v18",
+      "score": 0.47175,
+      "paired_se": 0.00827392865544509,
+      "ci95": [
+        0.45553309983532764,
+        0.48796690016467237
+      ],
+      "z": -3.414339327353108,
+      "ahead": 116,
+      "behind": 175,
+      "sign_p_one_sided": 0.999791350199563,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 19
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "control",
+      "opponent": "quick-blind-v10",
+      "score": 0.7385,
+      "paired_se": 0.008422510830428697,
+      "ci95": [
+        0.7219918787723598,
+        0.7550081212276403
+      ],
+      "z": 28.316971601669124,
+      "ahead": 494,
+      "behind": 17,
+      "sign_p_one_sided": 3.664825898792604e-123,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 0
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "deep-format-v18",
+      "score": 0.527,
+      "paired_se": 0.008106276069300361,
+      "ci95": [
+        0.5111116989041713,
+        0.5428883010958288
+      ],
+      "z": 3.330752588386784,
+      "ahead": 166,
+      "behind": 113,
+      "sign_p_one_sided": 0.0009001432586891613,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 18
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "quick-blind-v10",
+      "score": 0.78,
+      "paired_se": 0.008256401647701509,
+      "ci95": [
+        0.7638174527705051,
+        0.796182547229495
+      ],
+      "z": 33.913078838400374,
+      "ahead": 573,
+      "behind": 13,
+      "sign_p_one_sided": 5.4515430004357254e-151,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 0
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "control",
+      "score": 0.5505,
+      "paired_se": 0.008352815065564394,
+      "ci95": [
+        0.5341284824714938,
+        0.5668715175285062
+      ],
+      "z": 6.045865927068474,
+      "ahead": 200,
+      "behind": 98,
+      "sign_p_one_sided": 1.7362649666667123e-09,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 12
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "deep-format-v18",
+      "score": 0.524,
+      "paired_se": 0.008077081108868428,
+      "ci95": [
+        0.5081689210266179,
+        0.5398310789733821
+      ],
+      "z": 2.9713704340109492,
+      "ahead": 160,
+      "behind": 112,
+      "sign_p_one_sided": 0.0021445530134546393,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 14
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "quick-blind-v10",
+      "score": 0.7755,
+      "paired_se": 0.008301726848594131,
+      "ci95": [
+        0.7592286153767555,
+        0.7917713846232445
+      ],
+      "z": 33.185866630465554,
+      "ahead": 567,
+      "behind": 15,
+      "sign_p_one_sided": 1.2316239873455604e-146,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "control",
+      "score": 0.564,
+      "paired_se": 0.008160612452236388,
+      "ci95": [
+        0.5480051995936166,
+        0.5799948004063833
+      ],
+      "z": 7.842548629111895,
+      "ahead": 212,
+      "behind": 81,
+      "sign_p_one_sided": 5.514623808029045e-15,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 16
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "deep-format-v18",
+      "score": 0.54275,
+      "paired_se": 0.00842204656650439,
+      "ci95": [
+        0.5262427887296514,
+        0.5592572112703486
+      ],
+      "z": 5.075963385196948,
+      "ahead": 192,
+      "behind": 110,
+      "sign_p_one_sided": 1.3767385733933e-06,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 15
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "quick-blind-v10",
+      "score": 0.7845,
+      "paired_se": 0.008162498170068793,
+      "ci95": [
+        0.7685015035866651,
+        0.8004984964133348
+      ],
+      "z": 34.8545254249781,
+      "ahead": 582,
+      "behind": 11,
+      "sign_p_one_sided": 2.2876842459963146e-156,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "control",
+      "score": 0.5565,
+      "paired_se": 0.008268985797915372,
+      "ci95": [
+        0.5402927878360859,
+        0.5727072121639141
+      ],
+      "z": 6.8327605562273135,
+      "ahead": 204,
+      "behind": 91,
+      "sign_p_one_sided": 2.0326721938514968e-11,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 12
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-final",
+      "opponent": "deep-format-v18",
+      "score": 0.5155,
+      "paired_se": 0.008159431740404864,
+      "ci95": [
+        0.4995075137888064,
+        0.5314924862111935
+      ],
+      "z": 1.8996420943440433,
+      "ahead": 153,
+      "behind": 123,
+      "sign_p_one_sided": 0.040346771622479294,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 12
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-final",
+      "opponent": "quick-blind-v10",
+      "score": 0.76525,
+      "paired_se": 0.008292991692460039,
+      "ci95": [
+        0.7489957362827783,
+        0.7815042637172217
+      ],
+      "z": 31.984838504199207,
+      "ahead": 546,
+      "behind": 14,
+      "sign_p_one_sided": 7.898013412395211e-142,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "policy": "ppo-final",
+      "opponent": "control",
+      "score": 0.54725,
+      "paired_se": 0.007730763364778553,
+      "ci95": [
+        0.5320977038050341,
+        0.562402296194966
+      ],
+      "z": 6.11194493615877,
+      "ahead": 176,
+      "behind": 86,
+      "sign_p_one_sided": 1.4134881845100618e-08,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 19
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "control",
+      "opponent": "deep-format-v18",
+      "score": 0.461,
+      "paired_se": 0.007780715875775155,
+      "ci95": [
+        0.4457497968834807,
+        0.47625020311651933
+      ],
+      "z": -5.012392255759448,
+      "ahead": 87,
+      "behind": 164,
+      "sign_p_one_sided": 0.9999996523943809,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "control",
+      "opponent": "deep-format-v18",
+      "score": 0.467,
+      "paired_se": 0.00809948156375466,
+      "ci95": [
+        0.4511250161350409,
+        0.48287498386495914
+      ],
+      "z": -4.074334849736016,
+      "ahead": 101,
+      "behind": 167,
+      "sign_p_one_sided": 0.9999804882809388,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "control",
+      "opponent": "quick-blind-v10",
+      "score": 0.64825,
+      "paired_se": 0.00901613710123289,
+      "ci95": [
+        0.6305783712815836,
+        0.6659216287184164
+      ],
+      "z": 16.442740204086725,
+      "ahead": 356,
+      "behind": 59,
+      "sign_p_one_sided": 3.911284869438228e-53,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "control",
+      "opponent": "quick-blind-v10",
+      "score": 0.662,
+      "paired_se": 0.00919731431400442,
+      "ci95": [
+        0.6439732639445513,
+        0.6800267360554487
+      ],
+      "z": 17.613837525736013,
+      "ahead": 386,
+      "behind": 60,
+      "sign_p_one_sided": 1.1160196203758052e-59,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-final",
+      "opponent": "control",
+      "score": 0.54275,
+      "paired_se": 0.007385084764373188,
+      "ci95": [
+        0.5282752338618285,
+        0.5572247661381714
+      ],
+      "z": 5.7886945599098185,
+      "ahead": 156,
+      "behind": 70,
+      "sign_p_one_sided": 5.256423917312815e-09,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 1
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-final",
+      "opponent": "control",
+      "score": 0.549,
+      "paired_se": 0.007947462624143769,
+      "ci95": [
+        0.5334229732566782,
+        0.5645770267433219
+      ],
+      "z": 6.1654898320807305,
+      "ahead": 182,
+      "behind": 83,
+      "sign_p_one_sided": 5.633121757005187e-10,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-final",
+      "opponent": "deep-format-v18",
+      "score": 0.51375,
+      "paired_se": 0.007941127061003306,
+      "ci95": [
+        0.49818539096043357,
+        0.5293146090395665
+      ],
+      "z": 1.7314922547357936,
+      "ahead": 141,
+      "behind": 114,
+      "sign_p_one_sided": 0.05164988343577788,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-final",
+      "opponent": "deep-format-v18",
+      "score": 0.526,
+      "paired_se": 0.007945888064724871,
+      "ci95": [
+        0.5104260593931392,
+        0.5415739406068608
+      ],
+      "z": 3.27213267896699,
+      "ahead": 156,
+      "behind": 102,
+      "sign_p_one_sided": 0.00046591966375870926,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-final",
+      "opponent": "quick-blind-v10",
+      "score": 0.705,
+      "paired_se": 0.008713548411865623,
+      "ci95": [
+        0.6879214451127433,
+        0.7220785548872566
+      ],
+      "z": 23.52658071203718,
+      "ahead": 442,
+      "behind": 31,
+      "sign_p_one_sided": 1.634836287208338e-94,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-final",
+      "opponent": "quick-blind-v10",
+      "score": 0.71025,
+      "paired_se": 0.008933770186754848,
+      "ci95": [
+        0.6927398104339606,
+        0.7277601895660395
+      ],
+      "z": 23.534296898717564,
+      "ahead": 460,
+      "behind": 38,
+      "sign_p_one_sided": 1.8683265519311671e-93,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "control",
+      "score": 0.5545,
+      "paired_se": 0.0077356053150086194,
+      "ci95": [
+        0.539338213582583,
+        0.5696617864174169
+      ],
+      "z": 7.045343936338002,
+      "ahead": 180,
+      "behind": 71,
+      "sign_p_one_sided": 2.1430053167712564e-12,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 0
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "control",
+      "score": 0.55275,
+      "paired_se": 0.007783991779802188,
+      "ci95": [
+        0.5374933761115877,
+        0.5680066238884123
+      ],
+      "z": 6.776728636440118,
+      "ahead": 182,
+      "behind": 75,
+      "sign_p_one_sided": 9.740858842090728e-12,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 5
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "deep-format-v18",
+      "score": 0.5115,
+      "paired_se": 0.007948643339018988,
+      "ci95": [
+        0.49592065905552274,
+        0.5270793409444772
+      ],
+      "z": 1.4467877736503485,
+      "ahead": 140,
+      "behind": 119,
+      "sign_p_one_sided": 0.1069420668962593,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 8
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "deep-format-v18",
+      "score": 0.5135,
+      "paired_se": 0.008085983745539756,
+      "ci95": [
+        0.49765147185874203,
+        0.5293485281412579
+      ],
+      "z": 1.6695556687764284,
+      "ahead": 146,
+      "behind": 119,
+      "sign_p_one_sided": 0.05502740269800515,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "quick-blind-v10",
+      "score": 0.70875,
+      "paired_se": 0.00870699427180524,
+      "ci95": [
+        0.6916842912272617,
+        0.7258157087727383
+      ],
+      "z": 23.974978446462142,
+      "ahead": 448,
+      "behind": 30,
+      "sign_p_one_sided": 4.933731390104613e-97,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 1
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "quick-blind-v10",
+      "score": 0.72025,
+      "paired_se": 0.008775217486874156,
+      "ci95": [
+        0.7030505737257267,
+        0.7374494262742732
+      ],
+      "z": 25.099093022987375,
+      "ahead": 473,
+      "behind": 31,
+      "sign_p_one_sided": 5.774100611966705e-103,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "control",
+      "score": 0.55525,
+      "paired_se": 0.0076856363761569225,
+      "ci95": [
+        0.5401861527027324,
+        0.5703138472972676
+      ],
+      "z": 7.188734581745447,
+      "ahead": 180,
+      "behind": 69,
+      "sign_p_one_sided": 6.671586523901851e-13,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 1
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "control",
+      "score": 0.548,
+      "paired_se": 0.007730184716794014,
+      "ci95": [
+        0.5328488379550838,
+        0.5631511620449163
+      ],
+      "z": 6.20942471086349,
+      "ahead": 174,
+      "behind": 77,
+      "sign_p_one_sided": 4.246561459365807e-10,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "deep-format-v18",
+      "score": 0.524,
+      "paired_se": 0.008022678066790625,
+      "ci95": [
+        0.5082755509890904,
+        0.5397244490109097
+      ],
+      "z": 2.991519764372264,
+      "ahead": 155,
+      "behind": 106,
+      "sign_p_one_sided": 0.0014476477398290524,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "deep-format-v18",
+      "score": 0.51375,
+      "paired_se": 0.008204617800559224,
+      "ci95": [
+        0.497668949110904,
+        0.5298310508890961
+      ],
+      "z": 1.6758854993907022,
+      "ahead": 150,
+      "behind": 122,
+      "sign_p_one_sided": 0.05071510932377159,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "quick-blind-v10",
+      "score": 0.7025,
+      "paired_se": 0.008814558777752092,
+      "ci95": [
+        0.6852234647956059,
+        0.7197765352043941
+      ],
+      "z": 22.97335636482556,
+      "ahead": 441,
+      "behind": 35,
+      "sign_p_one_sided": 7.780041277425781e-91,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "quick-blind-v10",
+      "score": 0.7125,
+      "paired_se": 0.008834409815986396,
+      "ci95": [
+        0.6951845567606667,
+        0.7298154432393333
+      ],
+      "z": 24.053672449682885,
+      "ahead": 460,
+      "behind": 34,
+      "sign_p_one_sided": 8.633388306786505e-97,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "control",
+      "score": 0.5495,
+      "paired_se": 0.0076800868311324285,
+      "ci95": [
+        0.5344470298109805,
+        0.5645529701890195
+      ],
+      "z": 6.445239629237527,
+      "ahead": 173,
+      "behind": 74,
+      "sign_p_one_sided": 1.3059785888386186e-10,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "control",
+      "score": 0.5525,
+      "paired_se": 0.007789700214349037,
+      "ci95": [
+        0.5372321875798759,
+        0.5677678124201241
+      ],
+      "z": 6.739668864700626,
+      "ahead": 180,
+      "behind": 75,
+      "sign_p_one_sided": 1.9653124697298905e-11,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "deep-format-v18",
+      "score": 0.5085,
+      "paired_se": 0.008115948411530141,
+      "ci95": [
+        0.4925927411134009,
+        0.524407258886599
+      ],
+      "z": 1.0473206049368424,
+      "ahead": 141,
+      "behind": 124,
+      "sign_p_one_sided": 0.1628381361558582,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "deep-format-v18",
+      "score": 0.51825,
+      "paired_se": 0.008041710427925555,
+      "ci95": [
+        0.5024882475612659,
+        0.5340117524387341
+      ],
+      "z": 2.269417702063138,
+      "ahead": 150,
+      "behind": 112,
+      "sign_p_one_sided": 0.011040850859265322,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "quick-blind-v10",
+      "score": 0.701,
+      "paired_se": 0.008792115860320615,
+      "ci95": [
+        0.6837674529137715,
+        0.7182325470862284
+      ],
+      "z": 22.861391181970873,
+      "ahead": 437,
+      "behind": 35,
+      "sign_p_one_sided": 9.169188972180682e-90,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "quick-blind-v10",
+      "score": 0.7025,
+      "paired_se": 0.008814558777752092,
+      "ci95": [
+        0.6852234647956059,
+        0.7197765352043941
+      ],
+      "z": 22.97335636482556,
+      "ahead": 441,
+      "behind": 35,
+      "sign_p_one_sided": 7.780041277425781e-91,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "control",
+      "opponent": "deep-format-v18",
+      "score": 0.477,
+      "paired_se": 0.008210567179763735,
+      "ci95": [
+        0.46090728832766303,
+        0.4930927116723369
+      ],
+      "z": -2.8012681093076277,
+      "ahead": 116,
+      "behind": 163,
+      "sign_p_one_sided": 0.9980115008126967,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 10
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "control",
+      "opponent": "quick-blind-v10",
+      "score": 0.7355,
+      "paired_se": 0.008674098799874831,
+      "ci95": [
+        0.7184987663522454,
+        0.7525012336477547
+      ],
+      "z": 27.149794512762334,
+      "ahead": 500,
+      "behind": 27,
+      "sign_p_one_sided": 3.458373463526814e-114,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 6
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "deep-format-v18",
+      "score": 0.5255,
+      "paired_se": 0.008263960493797334,
+      "ci95": [
+        0.5093026374321572,
+        0.5416973625678427
+      ],
+      "z": 3.0856875488622504,
+      "ahead": 168,
+      "behind": 118,
+      "sign_p_one_sided": 0.001843674286206009,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 14
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "quick-blind-v10",
+      "score": 0.7685,
+      "paired_se": 0.008402580160483645,
+      "ci95": [
+        0.752030942885452,
+        0.7849690571145479
+      ],
+      "z": 31.954470516416393,
+      "ahead": 555,
+      "behind": 17,
+      "sign_p_one_sided": 1.1084093567194652e-140,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "control",
+      "score": 0.5385,
+      "paired_se": 0.008304318858986071,
+      "ci95": [
+        0.5222235350363873,
+        0.5547764649636127
+      ],
+      "z": 4.63614182617028,
+      "ahead": 186,
+      "behind": 106,
+      "sign_p_one_sided": 1.6536983636786845e-06,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 16
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "deep-format-v18",
+      "score": 0.525,
+      "paired_se": 0.008693421396410942,
+      "ci95": [
+        0.5079608940630346,
+        0.5420391059369655
+      ],
+      "z": 2.8757377400710395,
+      "ahead": 183,
+      "behind": 129,
+      "sign_p_one_sided": 0.001319135472811888,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 10
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "quick-blind-v10",
+      "score": 0.77125,
+      "paired_se": 0.008598538967311387,
+      "ci95": [
+        0.7543968636240697,
+        0.7881031363759303
+      ],
+      "z": 31.546056955861555,
+      "ahead": 568,
+      "behind": 24,
+      "sign_p_one_sided": 2.2219206111671636e-136,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "control",
+      "score": 0.547,
+      "paired_se": 0.008122929396589755,
+      "ci95": [
+        0.5310790583826841,
+        0.562920941617316
+      ],
+      "z": 5.786089932005567,
+      "ahead": 186,
+      "behind": 94,
+      "sign_p_one_sided": 2.050970868965114e-08,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 10
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "deep-format-v18",
+      "score": 0.5185,
+      "paired_se": 0.008557510209224468,
+      "ci95": [
+        0.50172727998992,
+        0.53527272001008
+      ],
+      "z": 2.1618437545137956,
+      "ahead": 172,
+      "behind": 134,
+      "sign_p_one_sided": 0.01712317224018565,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 18
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "quick-blind-v10",
+      "score": 0.773,
+      "paired_se": 0.008354088268075146,
+      "ci95": [
+        0.7566259869945727,
+        0.7893740130054273
+      ],
+      "z": 32.67861090757921,
+      "ahead": 564,
+      "behind": 16,
+      "sign_p_one_sided": 1.6543143473842236e-144,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "control",
+      "score": 0.552,
+      "paired_se": 0.008100099481587346,
+      "ci95": [
+        0.5361238050160888,
+        0.5678761949839113
+      ],
+      "z": 6.419674242051383,
+      "ahead": 196,
+      "behind": 89,
+      "sign_p_one_sided": 1.0541594701218212e-10,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 16
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-final",
+      "opponent": "deep-format-v18",
+      "score": 0.538,
+      "paired_se": 0.008746857007377422,
+      "ci95": [
+        0.5208561602655403,
+        0.5551438397344598
+      ],
+      "z": 4.344417654015543,
+      "ahead": 198,
+      "behind": 121,
+      "sign_p_one_sided": 9.574037234456861e-06,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 10
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-final",
+      "opponent": "quick-blind-v10",
+      "score": 0.77925,
+      "paired_se": 0.008479613277817648,
+      "ci95": [
+        0.7626299579754774,
+        0.7958700420245226
+      ],
+      "z": 32.93192635689031,
+      "ahead": 579,
+      "behind": 21,
+      "sign_p_one_sided": 7.534538774364537e-143,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 1
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "policy": "ppo-final",
+      "opponent": "control",
+      "score": 0.5605,
+      "paired_se": 0.008017420347532554,
+      "ci95": [
+        0.5447858561188362,
+        0.5762141438811638
+      ],
+      "z": 7.546068108879874,
+      "ahead": 204,
+      "behind": 78,
+      "sign_p_one_sided": 1.8268323303671238e-14,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 14
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "control",
+      "opponent": "deep-format-v18",
+      "score": 0.47175,
+      "paired_se": 0.00827392865544509,
+      "ci95": [
+        0.45553309983532764,
+        0.48796690016467237
+      ],
+      "z": -3.414339327353108,
+      "ahead": 116,
+      "behind": 175,
+      "sign_p_one_sided": 0.999791350199563,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 19
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "control",
+      "opponent": "quick-blind-v10",
+      "score": 0.7385,
+      "paired_se": 0.008422510830428697,
+      "ci95": [
+        0.7219918787723598,
+        0.7550081212276403
+      ],
+      "z": 28.316971601669124,
+      "ahead": 494,
+      "behind": 17,
+      "sign_p_one_sided": 3.664825898792604e-123,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 0
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "deep-format-v18",
+      "score": 0.5115,
+      "paired_se": 0.00829527344706379,
+      "ci95": [
+        0.4952412640437549,
+        0.527758735956245
+      ],
+      "z": 1.3863316349228387,
+      "ahead": 157,
+      "behind": 132,
+      "sign_p_one_sided": 0.078950204918649,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 18
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "quick-blind-v10",
+      "score": 0.77025,
+      "paired_se": 0.00822922582371256,
+      "ci95": [
+        0.7541207173855233,
+        0.7863792826144766
+      ],
+      "z": 32.8402702501216,
+      "ahead": 556,
+      "behind": 12,
+      "sign_p_one_sided": 2.2153306080301706e-147,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 6
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "control",
+      "score": 0.55025,
+      "paired_se": 0.007848505369593407,
+      "ci95": [
+        0.5348669294755969,
+        0.5656330705244031
+      ],
+      "z": 6.402492912176377,
+      "ahead": 183,
+      "behind": 83,
+      "sign_p_one_sided": 4.0765705585857106e-10,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 15
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "deep-format-v18",
+      "score": 0.53175,
+      "paired_se": 0.008038597922309373,
+      "ci95": [
+        0.5159943480722736,
+        0.5475056519277263
+      ],
+      "z": 3.9496937534199534,
+      "ahead": 168,
+      "behind": 104,
+      "sign_p_one_sided": 6.248672052483444e-05,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 15
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "quick-blind-v10",
+      "score": 0.7755,
+      "paired_se": 0.008256386492765338,
+      "ci95": [
+        0.75931748247418,
+        0.79168251752582
+      ],
+      "z": 33.36810846263156,
+      "ahead": 566,
+      "behind": 13,
+      "sign_p_one_sided": 5.960689344190824e-149,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "control",
+      "score": 0.55725,
+      "paired_se": 0.007768222627009526,
+      "ci95": [
+        0.5420242836510614,
+        0.5724757163489387
+      ],
+      "z": 7.369768188793416,
+      "ahead": 189,
+      "behind": 75,
+      "sign_p_one_sided": 7.958894795190046e-13,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 15
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "deep-format-v18",
+      "score": 0.53675,
+      "paired_se": 0.00824802809570066,
+      "ci95": [
+        0.5205838649324267,
+        0.5529161350675732
+      ],
+      "z": 4.455610428770985,
+      "ahead": 183,
+      "behind": 107,
+      "sign_p_one_sided": 4.755193484151767e-06,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 17
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "quick-blind-v10",
+      "score": 0.76825,
+      "paired_se": 0.008302009447167646,
+      "ci95": [
+        0.7519780614835514,
+        0.7845219385164486
+      ],
+      "z": 32.311454438481455,
+      "ahead": 552,
+      "behind": 15,
+      "sign_p_one_sided": 2.7166846790056256e-142,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 5
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "control",
+      "score": 0.56,
+      "paired_se": 0.007879535969020452,
+      "ci95": [
+        0.54455610950072,
+        0.5754438904992801
+      ],
+      "z": 7.614661603919168,
+      "ahead": 199,
+      "behind": 74,
+      "sign_p_one_sided": 1.0683802799584603e-14,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 18
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-final",
+      "opponent": "deep-format-v18",
+      "score": 0.53075,
+      "paired_se": 0.00824226136277978,
+      "ci95": [
+        0.5145951677289516,
+        0.5469048322710485
+      ],
+      "z": 3.7307722536997217,
+      "ahead": 176,
+      "behind": 112,
+      "sign_p_one_sided": 9.716243466899907e-05,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 17
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-final",
+      "opponent": "quick-blind-v10",
+      "score": 0.77925,
+      "paired_se": 0.00815619157211017,
+      "ci95": [
+        0.763263864518664,
+        0.795236135481336
+      ],
+      "z": 34.23779315764066,
+      "ahead": 570,
+      "behind": 10,
+      "sign_p_one_sided": 2.8242162873294948e-154,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "policy": "ppo-final",
+      "opponent": "control",
+      "score": 0.565,
+      "paired_se": 0.007982087052501603,
+      "ci95": [
+        0.5493551093770968,
+        0.5806448906229031
+      ],
+      "z": 8.143233664637723,
+      "ahead": 210,
+      "behind": 75,
+      "sign_p_one_sided": 2.8787750309188984e-16,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 18
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "control",
+      "opponent": "deep-format-v18",
+      "score": 0.461,
+      "paired_se": 0.007780715875775155,
+      "ci95": [
+        0.4457497968834807,
+        0.47625020311651933
+      ],
+      "z": -5.012392255759448,
+      "ahead": 87,
+      "behind": 164,
+      "sign_p_one_sided": 0.9999996523943809,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "control",
+      "opponent": "deep-format-v18",
+      "score": 0.467,
+      "paired_se": 0.00809948156375466,
+      "ci95": [
+        0.4511250161350409,
+        0.48287498386495914
+      ],
+      "z": -4.074334849736016,
+      "ahead": 101,
+      "behind": 167,
+      "sign_p_one_sided": 0.9999804882809388,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "control",
+      "opponent": "quick-blind-v10",
+      "score": 0.64825,
+      "paired_se": 0.00901613710123289,
+      "ci95": [
+        0.6305783712815836,
+        0.6659216287184164
+      ],
+      "z": 16.442740204086725,
+      "ahead": 356,
+      "behind": 59,
+      "sign_p_one_sided": 3.911284869438228e-53,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "control",
+      "opponent": "quick-blind-v10",
+      "score": 0.662,
+      "paired_se": 0.00919731431400442,
+      "ci95": [
+        0.6439732639445513,
+        0.6800267360554487
+      ],
+      "z": 17.613837525736013,
+      "ahead": 386,
+      "behind": 60,
+      "sign_p_one_sided": 1.1160196203758052e-59,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-final",
+      "opponent": "control",
+      "score": 0.55575,
+      "paired_se": 0.007954099899121533,
+      "ci95": [
+        0.5401599641977217,
+        0.5713400358022782
+      ],
+      "z": 7.008964019443244,
+      "ahead": 191,
+      "behind": 78,
+      "sign_p_one_sided": 2.0757294854551697e-12,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 7
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-final",
+      "opponent": "control",
+      "score": 0.54475,
+      "paired_se": 0.007680750707543595,
+      "ci95": [
+        0.5296957286132145,
+        0.5598042713867855
+      ],
+      "z": 5.82625340984561,
+      "ahead": 168,
+      "behind": 78,
+      "sign_p_one_sided": 4.805773245654246e-09,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-final",
+      "opponent": "deep-format-v18",
+      "score": 0.507,
+      "paired_se": 0.008071006203760542,
+      "ci95": [
+        0.49118082784062933,
+        0.5228191721593707
+      ],
+      "z": 0.8673020219880987,
+      "ahead": 138,
+      "behind": 124,
+      "sign_p_one_sided": 0.21097274027300958,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-final",
+      "opponent": "deep-format-v18",
+      "score": 0.51175,
+      "paired_se": 0.008115744131181244,
+      "ci95": [
+        0.4958431415028848,
+        0.5276568584971153
+      ],
+      "z": 1.4478031601385428,
+      "ahead": 145,
+      "behind": 121,
+      "sign_p_one_sided": 0.0791729611189513,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-final",
+      "opponent": "quick-blind-v10",
+      "score": 0.703,
+      "paired_se": 0.008514017176896491,
+      "ci95": [
+        0.6863125263332829,
+        0.719687473666717
+      ],
+      "z": 23.84303387957188,
+      "ahead": 431,
+      "behind": 25,
+      "sign_p_one_sided": 5.605815637771446e-97,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-final",
+      "opponent": "quick-blind-v10",
+      "score": 0.70475,
+      "paired_se": 0.00877307838813745,
+      "ci95": [
+        0.6875547663592506,
+        0.7219452336407494
+      ],
+      "z": 23.338444151696336,
+      "ahead": 443,
+      "behind": 33,
+      "sign_p_one_sided": 4.7035303913485354e-93,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 1
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "control",
+      "score": 0.5445,
+      "paired_se": 0.008281807673348757,
+      "ci95": [
+        0.5282676569602365,
+        0.5607323430397635
+      ],
+      "z": 5.373223063752501,
+      "ahead": 188,
+      "behind": 97,
+      "sign_p_one_sided": 3.818372673783887e-08,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "control",
+      "score": 0.53575,
+      "paired_se": 0.007654608450504214,
+      "ci95": [
+        0.5207469674370117,
+        0.5507530325629882
+      ],
+      "z": 4.670389116721584,
+      "ahead": 156,
+      "behind": 84,
+      "sign_p_one_sided": 1.9568140151731e-06,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 1
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "deep-format-v18",
+      "score": 0.5015,
+      "paired_se": 0.00808938738027721,
+      "ci95": [
+        0.4856448007346566,
+        0.5173551992653432
+      ],
+      "z": 0.1854281331188448,
+      "ahead": 133,
+      "behind": 130,
+      "sign_p_one_sided": 0.45094008004125485,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "deep-format-v18",
+      "score": 0.51225,
+      "paired_se": 0.008237432415066774,
+      "ci95": [
+        0.49610463246646913,
+        0.5283953675335309
+      ],
+      "z": 1.4871138702872966,
+      "ahead": 149,
+      "behind": 125,
+      "sign_p_one_sided": 0.08228368321519144,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "quick-blind-v10",
+      "score": 0.6935,
+      "paired_se": 0.008803991155167086,
+      "ci95": [
+        0.6762441773358725,
+        0.7107558226641275
+      ],
+      "z": 21.978668150573313,
+      "ahead": 424,
+      "behind": 37,
+      "sign_p_one_sided": 1.0918063095126326e-84,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000600",
+      "opponent": "quick-blind-v10",
+      "score": 0.70775,
+      "paired_se": 0.008844810239240193,
+      "ci95": [
+        0.6904141719310892,
+        0.7250858280689108
+      ],
+      "z": 23.488350160223064,
+      "ahead": 453,
+      "behind": 36,
+      "sign_p_one_sided": 3.1851174763065157e-93,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 5
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "control",
+      "score": 0.55325,
+      "paired_se": 0.007740274500904303,
+      "ci95": [
+        0.5380790619782276,
+        0.5684209380217724
+      ],
+      "z": 6.8796009745880164,
+      "ahead": 180,
+      "behind": 73,
+      "sign_p_one_sided": 6.615363986501607e-12,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "control",
+      "score": 0.54125,
+      "paired_se": 0.007708460148295369,
+      "ci95": [
+        0.5261414181093411,
+        0.5563585818906589
+      ],
+      "z": 5.351263314129208,
+      "ahead": 165,
+      "behind": 83,
+      "sign_p_one_sided": 1.0554596311158764e-07,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 5
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "deep-format-v18",
+      "score": 0.50375,
+      "paired_se": 0.007801236876085535,
+      "ci95": [
+        0.4884595757228724,
+        0.5190404242771277
+      ],
+      "z": 0.48069300542527393,
+      "ahead": 128,
+      "behind": 119,
+      "sign_p_one_sided": 0.30541131529873977,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 5
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "deep-format-v18",
+      "score": 0.51125,
+      "paired_se": 0.007992171939611428,
+      "ci95": [
+        0.4955853429983616,
+        0.5269146570016384
+      ],
+      "z": 1.4076273740110434,
+      "ahead": 141,
+      "behind": 117,
+      "sign_p_one_sided": 0.07601432562596028,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 5
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "quick-blind-v10",
+      "score": 0.6945,
+      "paired_se": 0.008944257920573944,
+      "ci95": [
+        0.6769692544756751,
+        0.7120307455243249
+      ],
+      "z": 21.745795093028704,
+      "ahead": 430,
+      "behind": 41,
+      "sign_p_one_sided": 3.5386306435692615e-83,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 0
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000625",
+      "opponent": "quick-blind-v10",
+      "score": 0.704,
+      "paired_se": 0.008729845944242672,
+      "ci95": [
+        0.6868895019492843,
+        0.7211104980507156
+      ],
+      "z": 23.368109964705372,
+      "ahead": 442,
+      "behind": 32,
+      "sign_p_one_sided": 1.2137373391952423e-93,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "control",
+      "score": 0.55275,
+      "paired_se": 0.007695073206386776,
+      "ci95": [
+        0.5376676565154819,
+        0.567832343484518
+      ],
+      "z": 6.8550354993658,
+      "ahead": 178,
+      "behind": 72,
+      "sign_p_one_sided": 7.76423251422609e-12,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "control",
+      "score": 0.54,
+      "paired_se": 0.00766216083808665,
+      "ci95": [
+        0.5249821647573502,
+        0.5550178352426499
+      ],
+      "z": 5.220459455924003,
+      "ahead": 162,
+      "behind": 82,
+      "sign_p_one_sided": 1.6838910247072221e-07,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "deep-format-v18",
+      "score": 0.50675,
+      "paired_se": 0.008136838799290893,
+      "ci95": [
+        0.4908017959533899,
+        0.5226982040466102
+      ],
+      "z": 0.8295604922870392,
+      "ahead": 140,
+      "behind": 127,
+      "sign_p_one_sided": 0.23138867448623865,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "deep-format-v18",
+      "score": 0.49925,
+      "paired_se": 0.008154964190046512,
+      "ci95": [
+        0.48326627018750884,
+        0.5152337298124912
+      ],
+      "z": -0.09196852156817321,
+      "ahead": 134,
+      "behind": 134,
+      "sign_p_one_sided": 0.5243465564799196,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "capped_games": 3
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "quick-blind-v10",
+      "score": 0.7015,
+      "paired_se": 0.008490868321016693,
+      "ci95": [
+        0.6848578980908073,
+        0.7181421019091927
+      ],
+      "z": 23.73137733172059,
+      "ahead": 428,
+      "behind": 24,
+      "sign_p_one_sided": 4.1695259073210706e-97,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 2
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "policy": "ppo-snap-000650",
+      "opponent": "quick-blind-v10",
+      "score": 0.7045,
+      "paired_se": 0.008674964265344556,
+      "ci95": [
+        0.6874970700399247,
+        0.7215029299600754
+      ],
+      "z": 23.57358413762614,
+      "ahead": 440,
+      "behind": 31,
+      "sign_p_one_sided": 5.711357658856597e-94,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "capped_games": 4
+    }
+  ],
+  "blocks": [
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "opponent": "control",
+      "score": 0.5505,
+      "paired_se": 0.005882971983560636,
+      "ci95": [
+        0.5389693749122212,
+        0.5620306250877788
+      ],
+      "z": 8.584096633660177,
+      "ahead": 299,
+      "behind": 138,
+      "sign_p_one_sided": 4.883945418764033e-15,
+      "pairs": 1000,
+      "clears_descriptive_bar": true
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "opponent": "deep-format-v18",
+      "score": 0.5144375,
+      "paired_se": 0.006249887073554385,
+      "ci95": [
+        0.5021877213358334,
+        0.5266872786641665
+      ],
+      "z": 2.3100417383684366,
+      "ahead": 247,
+      "behind": 199,
+      "sign_p_one_sided": 0.01296815581976857,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.0534375,
+        "paired_se": 0.008335204134976043,
+        "ci95": [
+          0.037100499895446955,
+          0.06977450010455305
+        ],
+        "z": 6.411060741244052,
+        "ahead": 305,
+        "behind": 178,
+        "sign_p_one_sided": 4.070196224115627e-09,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 730000000,
+      "opponent": "quick-blind-v10",
+      "score": 0.7043125,
+      "paired_se": 0.007298403955252411,
+      "ci95": [
+        0.6900076282477052,
+        0.7186173717522948
+      ],
+      "z": 27.994134231630643,
+      "ahead": 605,
+      "behind": 58,
+      "sign_p_one_sided": 4.1860421930600936e-116,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.0560625,
+        "paired_se": 0.00835217253951808,
+        "ci95": [
+          0.03969224182254456,
+          0.07243275817745544
+        ],
+        "z": 6.712325414105347,
+        "ahead": 321,
+        "behind": 196,
+        "sign_p_one_sided": 2.134834915162513e-08,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "opponent": "control",
+      "score": 0.5505625,
+      "paired_se": 0.005835383796100973,
+      "ci95": [
+        0.539125147759642,
+        0.5619998522403579
+      ],
+      "z": 8.664811393174222,
+      "ahead": 301,
+      "behind": 135,
+      "sign_p_one_sided": 6.219090712407755e-16,
+      "pairs": 1000,
+      "clears_descriptive_bar": true
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "opponent": "deep-format-v18",
+      "score": 0.517875,
+      "paired_se": 0.00620359524541769,
+      "ci95": [
+        0.5057159533189813,
+        0.5300340466810186
+      ],
+      "z": 2.881393658492374,
+      "ahead": 256,
+      "behind": 208,
+      "sign_p_one_sided": 0.014503231272312997,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.050875,
+        "paired_se": 0.008514684916908802,
+        "ci95": [
+          0.034186217562858744,
+          0.06756378243714126
+        ],
+        "z": 5.9749715340576355,
+        "ahead": 301,
+        "behind": 200,
+        "sign_p_one_sided": 3.6979057655148874e-06,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 31,
+      "eval_seed": 740000000,
+      "opponent": "quick-blind-v10",
+      "score": 0.711375,
+      "paired_se": 0.007491255955498437,
+      "ci95": [
+        0.6966921383272231,
+        0.7260578616727769
+      ],
+      "z": 28.216229862611332,
+      "ahead": 616,
+      "behind": 54,
+      "sign_p_one_sided": 4.375433539974138e-122,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.049375,
+        "paired_se": 0.007895275945605528,
+        "ci95": [
+          0.03390025914661317,
+          0.06484974085338684
+        ],
+        "z": 6.2537396210302045,
+        "ahead": 295,
+        "behind": 202,
+        "sign_p_one_sided": 1.7517652491838275e-05,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "opponent": "control",
+      "score": 0.5515625,
+      "paired_se": 0.005870742539211859,
+      "ci95": [
+        0.5400558446231447,
+        0.5630691553768552
+      ],
+      "z": 8.782960529371497,
+      "ahead": 315,
+      "behind": 156,
+      "sign_p_one_sided": 9.901231327673485e-14,
+      "pairs": 1000,
+      "clears_descriptive_bar": true
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "opponent": "deep-format-v18",
+      "score": 0.50475,
+      "paired_se": 0.005887984023063909,
+      "ci95": [
+        0.49320955131479477,
+        0.5162904486852053
+      ],
+      "z": 0.8067277325131551,
+      "ahead": 236,
+      "behind": 221,
+      "sign_p_one_sided": 0.25629060448658675,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "gain_over_r4_panel": {
+        "score": 0.04375,
+        "paired_se": 0.008085175171729898,
+        "ci95": [
+          0.0279030566634094,
+          0.059596943336590595
+        ],
+        "z": 5.411138172116966,
+        "ahead": 308,
+        "behind": 195,
+        "sign_p_one_sided": 2.6654673420929324e-07,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 730000000,
+      "opponent": "quick-blind-v10",
+      "score": 0.698125,
+      "paired_se": 0.007079330038131348,
+      "ci95": [
+        0.6842495131252626,
+        0.7120004868747374
+      ],
+      "z": 27.986405342432214,
+      "ahead": 601,
+      "behind": 55,
+      "sign_p_one_sided": 2.4007051283527954e-117,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.049875,
+        "paired_se": 0.008171570928924649,
+        "ci95": [
+          0.03385872097930769,
+          0.0658912790206923
+        ],
+        "z": 6.103477585131038,
+        "ahead": 321,
+        "behind": 214,
+        "sign_p_one_sided": 2.140373924510641e-06,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "opponent": "control",
+      "score": 0.5404375,
+      "paired_se": 0.005527704800739102,
+      "ci95": [
+        0.5296031985905514,
+        0.5512718014094486
+      ],
+      "z": 7.315423210478456,
+      "ahead": 287,
+      "behind": 147,
+      "sign_p_one_sided": 8.474727704187023e-12,
+      "pairs": 1000,
+      "clears_descriptive_bar": true
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "opponent": "deep-format-v18",
+      "score": 0.508625,
+      "paired_se": 0.006062295217019565,
+      "ci95": [
+        0.49674290137464167,
+        0.5205070986253584
+      ],
+      "z": 1.4227284701981806,
+      "ahead": 244,
+      "behind": 225,
+      "sign_p_one_sided": 0.20295386203381713,
+      "pairs": 1000,
+      "clears_descriptive_bar": false,
+      "gain_over_r4_panel": {
+        "score": 0.041625,
+        "paired_se": 0.008164210078213397,
+        "ci95": [
+          0.025623148246701744,
+          0.057626851753298264
+        ],
+        "z": 5.098472430428805,
+        "ahead": 292,
+        "behind": 209,
+        "sign_p_one_sided": 0.00012073892067119877,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-curated10",
+      "training_seed": 47,
+      "eval_seed": 740000000,
+      "opponent": "quick-blind-v10",
+      "score": 0.70525,
+      "paired_se": 0.007366848577102556,
+      "ci95": [
+        0.690810976788879,
+        0.719689023211121
+      ],
+      "z": 27.861302950891737,
+      "ahead": 605,
+      "behind": 58,
+      "sign_p_one_sided": 4.1860421930600936e-116,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.04325,
+        "paired_se": 0.007762228397160811,
+        "ci95": [
+          0.028036032341564807,
+          0.05846396765843519
+        ],
+        "z": 5.571853569243021,
+        "ahead": 292,
+        "behind": 203,
+        "sign_p_one_sided": 3.667179546231386e-05,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "opponent": "control",
+      "score": 0.5514375,
+      "paired_se": 0.006118381071057988,
+      "ci95": [
+        0.5394454731007263,
+        0.5634295268992737
+      ],
+      "z": 8.407044184174275,
+      "ahead": 333,
+      "behind": 159,
+      "sign_p_one_sided": 1.607782021301872e-15,
+      "pairs": 1000,
+      "clears_descriptive_bar": true
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "opponent": "deep-format-v18",
+      "score": 0.52125,
+      "paired_se": 0.006464778097959424,
+      "ci95": [
+        0.5085790349279995,
+        0.5339209650720005
+      ],
+      "z": 3.2870424441493906,
+      "ahead": 294,
+      "behind": 228,
+      "sign_p_one_sided": 0.0021982794751964838,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.04425,
+        "paired_se": 0.008727254864931897,
+        "ci95": [
+          0.02714458046473348,
+          0.06135541953526652
+        ],
+        "z": 5.070322877564468,
+        "ahead": 320,
+        "behind": 220,
+        "sign_p_one_sided": 9.69958797551182e-06,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 750000000,
+      "opponent": "quick-blind-v10",
+      "score": 0.77725,
+      "paired_se": 0.00718753508935161,
+      "ci95": [
+        0.7631624312248708,
+        0.7913375687751292
+      ],
+      "z": 38.57372472667967,
+      "ahead": 718,
+      "behind": 31,
+      "sign_p_one_sided": 2.9390065478795683e-171,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.04175,
+        "paired_se": 0.007143845920408316,
+        "ci95": [
+          0.027748061995999704,
+          0.0557519380040003
+        ],
+        "z": 5.844190995319469,
+        "ahead": 264,
+        "behind": 186,
+        "sign_p_one_sided": 0.00013733555817485954,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "opponent": "control",
+      "score": 0.5545625,
+      "paired_se": 0.006025390665876067,
+      "ci95": [
+        0.5427527342948829,
+        0.566372265705117
+      ],
+      "z": 9.055429436137116,
+      "ahead": 341,
+      "behind": 156,
+      "sign_p_one_sided": 3.374336331331192e-17,
+      "pairs": 1000,
+      "clears_descriptive_bar": true
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "opponent": "deep-format-v18",
+      "score": 0.5273125,
+      "paired_se": 0.006037436064090284,
+      "ci95": [
+        0.515479125314383,
+        0.5391458746856169
+      ],
+      "z": 4.5238574305491035,
+      "ahead": 284,
+      "behind": 211,
+      "sign_p_one_sided": 0.000594805149655249,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.0555625,
+        "paired_se": 0.008781732954117168,
+        "ci95": [
+          0.038350303409930356,
+          0.07277469659006965
+        ],
+        "z": 6.3270541577958666,
+        "ahead": 312,
+        "behind": 220,
+        "sign_p_one_sided": 3.835569246150305e-05,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 31,
+      "eval_seed": 760000000,
+      "opponent": "quick-blind-v10",
+      "score": 0.7763125,
+      "paired_se": 0.006901072989191764,
+      "ci95": [
+        0.7627863969411841,
+        0.7898386030588158
+      ],
+      "z": 40.03906355326941,
+      "ahead": 714,
+      "behind": 26,
+      "sign_p_one_sided": 1.1358063729822921e-175,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.0378125,
+        "paired_se": 0.007231755968514019,
+        "ci95": [
+          0.023638258301712522,
+          0.05198674169828747
+        ],
+        "z": 5.2286747734063415,
+        "ahead": 264,
+        "behind": 204,
+        "sign_p_one_sided": 0.003162685453685396,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "opponent": "control",
+      "score": 0.5495,
+      "paired_se": 0.005852184255520375,
+      "ci95": [
+        0.53802971885918,
+        0.5609702811408199
+      ],
+      "z": 8.458380296776637,
+      "ahead": 336,
+      "behind": 165,
+      "sign_p_one_sided": 8.612651053114158e-15,
+      "pairs": 1000,
+      "clears_descriptive_bar": true
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "opponent": "deep-format-v18",
+      "score": 0.52675,
+      "paired_se": 0.006633273159821839,
+      "ci95": [
+        0.5137487846067492,
+        0.5397512153932509
+      ],
+      "z": 4.032699898750819,
+      "ahead": 305,
+      "behind": 217,
+      "sign_p_one_sided": 6.776778111494697e-05,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.04975,
+        "paired_se": 0.008277398614771904,
+        "ci95": [
+          0.03352629871504707,
+          0.06597370128495293
+        ],
+        "z": 6.010342417388937,
+        "ahead": 334,
+        "behind": 207,
+        "sign_p_one_sided": 2.644771973510591e-08,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 750000000,
+      "opponent": "quick-blind-v10",
+      "score": 0.773,
+      "paired_se": 0.007167561400953357,
+      "ci95": [
+        0.7589515796541314,
+        0.7870484203458686
+      ],
+      "z": 38.08826806334555,
+      "ahead": 707,
+      "behind": 34,
+      "sign_p_one_sided": 5.3444041303559745e-165,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.0375,
+        "paired_se": 0.007178306944578965,
+        "ci95": [
+          0.023430518388625227,
+          0.05156948161137477
+        ],
+        "z": 5.2240730703665275,
+        "ahead": 253,
+        "behind": 200,
+        "sign_p_one_sided": 0.007234249744864719,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "opponent": "control",
+      "score": 0.558125,
+      "paired_se": 0.005630975027005071,
+      "ci95": [
+        0.5470882889470701,
+        0.5691617110529299
+      ],
+      "z": 10.322368634427198,
+      "ahead": 357,
+      "behind": 147,
+      "sign_p_one_sided": 1.6872003517443711e-21,
+      "pairs": 1000,
+      "clears_descriptive_bar": true
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "opponent": "deep-format-v18",
+      "score": 0.5276875,
+      "paired_se": 0.006050607899186635,
+      "ci95": [
+        0.5158283085175942,
+        0.5395466914824057
+      ],
+      "z": 4.5759864895099085,
+      "ahead": 303,
+      "behind": 203,
+      "sign_p_one_sided": 5.060100735466795e-06,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.0559375,
+        "paired_se": 0.008463227283950834,
+        "ci95": [
+          0.03934957452345637,
+          0.07252542547654364
+        ],
+        "z": 6.6094762817107116,
+        "ahead": 341,
+        "behind": 207,
+        "sign_p_one_sided": 5.678913859870339e-09,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    },
+    {
+      "pod": "fra-training32",
+      "training_seed": 47,
+      "eval_seed": 760000000,
+      "opponent": "quick-blind-v10",
+      "score": 0.7733125,
+      "paired_se": 0.006897137384295593,
+      "ci95": [
+        0.7597941107267806,
+        0.7868308892732193
+      ],
+      "z": 39.62694735098617,
+      "ahead": 715,
+      "behind": 20,
+      "sign_p_one_sided": 3.815820850115572e-183,
+      "pairs": 1000,
+      "clears_descriptive_bar": true,
+      "gain_over_r4_panel": {
+        "score": 0.0348125,
+        "paired_se": 0.006896252924461816,
+        "ci95": [
+          0.021295844268054843,
+          0.04832915573194516
+        ],
+        "z": 5.048031210763165,
+        "ahead": 255,
+        "behind": 199,
+        "sign_p_one_sided": 0.004883448955981761,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      }
+    }
+  ]
+}
