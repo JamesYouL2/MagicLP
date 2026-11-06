@@ -15,6 +15,7 @@ workstation: 16 cores, an RTX 5090 and a non-admin account reached over ssh
 | `plain.py` | Plain Deep control: 400k games, w4, two training seeds on one fixed corpus; separate collection, training and verdict resumption. |
 | `ppo.py` | Bounded E5 r4 PPO pilot: 20 × 100 games, CUDA, seed 31, fixed imitation KL anchor; resumes training and final comparisons. |
 | `ppo_compare.py` | Two sequential fresh r4 PPO runs, seeds 31/47, 5M recorded decisions each; compare the final four snapshots. |
+| `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
 | `upload.sh` | Copies a local file into the box over a tmux-driven ssh session in small chunks (see below). |
 
 ## Setup (no admin, no WSL)
@@ -37,7 +38,25 @@ workstation: 16 cores, an RTX 5090 and a non-admin account reached over ssh
 
 ## Running
 
-PPO is the next authorized experiment (2026-11-05); plain scaling is deferred.
+The E6 attention comparison is the current authorized experiment (2026-11-05).
+Its execution contract is
+[ATTENTION-REVIEW.md](../../../docs/research/mlp-selfplay-2026-11-02/ATTENTION-REVIEW.md).
+Deploy `attention.py` beside frozen `source/{bc,net,learn,shard,diagnose}.py`
+in a new work directory, then run it with the existing venv. The active study
+is `C:\Users\simwork\work\attention-e6-v2`; the initial `attention-e6` attempt
+was stopped to correct CPU monitoring of Windows venv redirector children.
+Windows denied `taskkill /T`; targeted `Stop-Process` calls stopped the old
+driver and learner after verifying their process tree. Its artifacts remain
+preserved. The actor build remains
+under `attention-e6/actor-repo` with a separate target directory.
+`experiment.log` contains corpus-hash progress and 15-second training resource
+heartbeats; `a1-seed-24/attempt-001/train.log` is the first learner log.
+Restart with the same inputs to reuse verified completed arms. An interrupted
+arm starts a new attempt from initialization; it does not resume its optimizer.
+Keep the originating SSH session open. Stage A queues five fresh trainings;
+paired gameplay and PPO require the subsequent reviewed stages.
+
+The earlier PPO pilot and longer comparison are documented below.
 The pilot lives at `C:\Users\simwork\work\ppo-e5r4-pilot`, with `ppo.py`
 beside frozen `source/{train,net,learn,shard}.py`. The run copies E5 r4 into
 `control/`, checks its hashes on resume, and records source hashes and arguments

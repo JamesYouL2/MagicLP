@@ -52,8 +52,7 @@ def main() -> int:
     parser.add_argument("--games", type=int, default=24)
     parser.add_argument("--tol", type=float, default=1e-5)
     for key, value in sizes().items():
-        if key not in ("attn", "heads"):  # the actor has no attention
-            parser.add_argument(f"--{key}", type=int, default=value)
+        parser.add_argument(f"--{key}", type=int, default=value)
     args = parser.parse_args()
     os.makedirs(args.work, exist_ok=True)
     common = ["--pack", args.pack, "--decks", args.decks]
@@ -62,7 +61,8 @@ def main() -> int:
     enc = json.load(open(enc_path + ".json"))["encoder"]
 
     torch.manual_seed(0)
-    net = MlpNet(enc, **{key: getattr(args, key) for key in sizes() if key not in ('attn', 'heads')})
+    torch.set_num_threads(3)
+    net = MlpNet(enc, **{key: getattr(args, key) for key in sizes()}).eval()
     with torch.no_grad():
         # Undo the near-uniform head init so logits and values are O(1) and
         # the parity check measures something.
@@ -88,11 +88,19 @@ def main() -> int:
         failures.append(f"determinism: games {differ[:10]} differ between 3 and 1 workers")
 
     batch = read([outs[3] + ".bin"], enc)
+    # Bound attention's padded batch memory; a whole game panel can have
+    # thousands of decisions with very different object counts.
+    from shard import subset
+    values, all_logits = [], []
     with torch.no_grad():
-        value, logits = net(tensors(batch))
-    value_err = float(np.abs(value.numpy() - batch.dec["value"]).max())
-    logit_err = float(np.abs(logits.numpy() - batch.act["logit"]).max())
-    if value_err > args.tol or logit_err > args.tol:
+        for start in range(0, len(batch.dec), 64):
+            part = subset(batch, np.arange(start, min(start + 64, len(batch.dec))))
+            value, logits = net(tensors(part))
+            values.append(value.numpy())
+            all_logits.append(logits.numpy())
+    value_err = float(np.abs(np.concatenate(values) - batch.dec["value"]).max())
+    logit_err = float(np.abs(np.concatenate(all_logits) - batch.act["logit"]).max())
+    if not np.isfinite([value_err, logit_err]).all() or value_err > args.tol or logit_err > args.tol:
         failures.append(f"parity: max |value| error {value_err:.2e}, max |logit| error {logit_err:.2e}")
 
     nact = batch.dec["nact"].astype(np.int64)
@@ -102,6 +110,8 @@ def main() -> int:
         failures.append("legality: a forced decision was recorded")
     offsets = np.concatenate([[0], np.cumsum(nact)[:-1]])
     stored = torch.as_tensor(batch.act["logit"].astype(np.float64))
+    if not torch.isfinite(stored).all() or not np.isfinite(batch.dec["logp"]).all():
+        failures.append("legality: non-finite stored logits or log-probabilities")
     logp_err = 0.0
     for d in range(len(nact)):
         row = stored[offsets[d] : offsets[d] + nact[d]]

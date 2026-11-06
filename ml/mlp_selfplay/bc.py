@@ -27,8 +27,8 @@ earlier rounds) to the training set. The holdout stays this run's last shard.
 
 Architecture: `--emb/--obj/--trunk/--head/--depth` set the layer widths and
 trunk depth (the actor reads them from the weight shapes) and `--attn N` adds
-N attention blocks over the objects (torch-only: such a run writes `bc.pt`
-but no `.bin`). `bc.pt` carries the sizes. Each epoch also scores a fixed
+N attention blocks over the objects (exported to the Rust actor as `MLPW2`
+`.bin` files). `bc.pt` carries the sizes. Each epoch also scores a fixed
 sample of `--train-probe` training shards (`train_ce`, `train_acc`), drawn
 with its own generator so the training order is unchanged, which tells
 underfitting (train close to holdout) from too little data.
@@ -73,9 +73,10 @@ def chosen_cards(part) -> np.ndarray:
 
 
 def scored(net: MlpNet, part, value_coef: float) -> list[dict]:
-    """`losses` stats over `part` in chunks of about 8192 decisions."""
+    """Bound padded attention memory without changing training minibatches."""
+    size = 512 if len(net.blocks) else 8192
     return [losses(net, subset(part, idx), value_coef)[1]
-            for idx in np.array_split(np.arange(len(part.dec)), max(1, len(part.dec) // 8192))]
+            for idx in np.array_split(np.arange(len(part.dec)), max(1, -(-len(part.dec) // size)))]
 
 
 def losses(net: MlpNet, part, value_coef: float) -> tuple[torch.Tensor, dict]:
@@ -200,8 +201,7 @@ def main() -> int:
         if probed:
             row.update({f"train_{k}": float(np.mean([p[k] for p in probed])) for k in ("ce", "acc")})
         flat = plain(net)
-        if not arch["attn"]:
-            save_weights(flat, os.path.join(args.work, f"bc-ep{epoch + 1}.bin"))
+        save_weights(flat, os.path.join(args.work, f"bc-ep{epoch + 1}.bin"))
         torch.save({"net": flat.state_dict(), "sizes": arch}, os.path.join(args.work, "bc.pt"))
         with open(os.path.join(args.work, "bc.jsonl"), "a") as handle:
             handle.write(json.dumps(row) + "\n")

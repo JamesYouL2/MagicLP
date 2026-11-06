@@ -12,12 +12,19 @@
 //! `a_out`, one logit per offered action. The widths come from the weight
 //! shapes (the default net is EMB 16, OBJ 32, TRUNK 128, HEAD 64, two trunk
 //! layers).
+//! `MLPW2` inserts block/head counts before the tensor count. Its pre-norm
+//! object self-attention and 2x ReLU feed-forward residual blocks run after
+//! `obj2`, before both pooling and the per-action source/target readout.
 
 use crate::encode::{
     Encoded, ARG_SCALE, F_ARG, F_GLOBAL, F_OBJ, GLOBAL_SCALE, MAX_REFS, N_GROUPS, N_KINDS,
     OBJ_SCALE, ROLE_SOURCE,
 };
 use std::collections::HashMap;
+
+#[cfg(test)]
+#[path = "net_tests.rs"]
+mod tests;
 
 struct Linear {
     w: Vec<f32>,
@@ -73,6 +80,137 @@ fn relu(x: &mut [f32]) {
     }
 }
 
+type Tensors = HashMap<String, (Vec<usize>, Vec<f32>)>;
+
+fn tensor(tensors: &mut Tensors, name: &str, shape: &[usize]) -> Result<Vec<f32>, String> {
+    let (got, data) = tensors
+        .remove(name)
+        .ok_or_else(|| format!("weights lack {name}"))?;
+    if got != shape {
+        return Err(format!("{name}: shape {got:?}, expected {shape:?}"));
+    }
+    Ok(data)
+}
+
+struct LayerNorm {
+    weight: Vec<f32>,
+    bias: Vec<f32>,
+}
+
+impl LayerNorm {
+    fn apply(&self, x: &[f32]) -> Vec<f32> {
+        let mean = x.iter().sum::<f32>() / x.len() as f32;
+        let variance = x.iter().map(|v| (v - mean).powi(2)).sum::<f32>() / x.len() as f32;
+        let inverse = (variance + 1e-5).sqrt().recip();
+        x.iter()
+            .zip(&self.weight)
+            .zip(&self.bias)
+            .map(|((v, w), b)| (v - mean) * inverse * w + b)
+            .collect()
+    }
+}
+
+struct AttentionBlock {
+    ln1: LayerNorm,
+    qkv: Linear,
+    projection: Linear,
+    ln2: LayerNorm,
+    ff1: Linear,
+    ff2: Linear,
+    heads: usize,
+}
+
+impl AttentionBlock {
+    fn load(
+        tensors: &mut Tensors,
+        index: usize,
+        width: usize,
+        heads: usize,
+    ) -> Result<Self, String> {
+        let prefix = format!("blocks.{index}");
+        let mut take =
+            |name: &str, shape: &[usize]| tensor(tensors, &format!("{prefix}.{name}"), shape);
+        let ln1 = LayerNorm {
+            weight: take("ln1.weight", &[width])?,
+            bias: take("ln1.bias", &[width])?,
+        };
+        let ln2 = LayerNorm {
+            weight: take("ln2.weight", &[width])?,
+            bias: take("ln2.bias", &[width])?,
+        };
+        let qkv = Linear {
+            w: take("att.in_proj_weight", &[3 * width, width])?,
+            b: Some(take("att.in_proj_bias", &[3 * width])?),
+            n_in: width,
+            n_out: 3 * width,
+        };
+        let mut linear = |name: &str, n_out: usize, n_in: usize| {
+            Ok::<_, String>(Linear {
+                w: take(&format!("{name}.weight"), &[n_out, n_in])?,
+                b: Some(take(&format!("{name}.bias"), &[n_out])?),
+                n_in,
+                n_out,
+            })
+        };
+        Ok(Self {
+            ln1,
+            qkv,
+            projection: linear("att.out_proj", width, width)?,
+            ln2,
+            ff1: linear("ff1", 2 * width, width)?,
+            ff2: linear("ff2", width, 2 * width)?,
+            heads,
+        })
+    }
+
+    fn apply(&self, objects: &mut [f32], width: usize) {
+        let count = objects.len() / width;
+        if count == 0 {
+            return;
+        }
+        let qkv: Vec<_> = objects
+            .chunks_exact(width)
+            .map(|row| self.qkv.apply(&self.ln1.apply(row)))
+            .collect();
+        let head_width = width / self.heads;
+        let scale = (head_width as f32).sqrt().recip();
+        let mut scores = vec![0.0f32; count];
+        let mut context = vec![0.0f32; width];
+        // A single decision has no padding and reads only encoded visible rows.
+        // Compute every Q/K/V from the unchanged block input before residuals.
+        for (i, row) in objects.chunks_exact_mut(width).enumerate() {
+            context.fill(0.0);
+            for head in 0..self.heads {
+                let start = head * head_width;
+                let end = start + head_width;
+                let query = &qkv[i][start..end];
+                for (score, key) in scores.iter_mut().zip(&qkv) {
+                    *score = dot(query, &key[width + start..width + end]) * scale;
+                }
+                let peak = scores.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+                let mut total = 0.0;
+                for score in &mut scores {
+                    *score = (*score - peak).exp();
+                    total += *score;
+                }
+                for (score, value) in scores.iter().zip(&qkv) {
+                    let probability = score / total;
+                    for (out, v) in context[start..end]
+                        .iter_mut()
+                        .zip(&value[2 * width + start..2 * width + end])
+                    {
+                        *out += probability * v;
+                    }
+                }
+            }
+            self.projection.add(&context, row);
+            let mut hidden = self.ff1.apply(&self.ln2.apply(row));
+            relu(&mut hidden);
+            self.ff2.add(&hidden, row);
+        }
+    }
+}
+
 pub struct Net {
     vocab: usize,
     emb_width: usize,
@@ -81,6 +219,7 @@ pub struct Net {
     emb: Vec<f32>,
     obj1: Linear,
     obj2: Linear,
+    attention: Vec<AttentionBlock>,
     tr1: Linear,
     /// `tr2`, then `tr3`, ... as the file carries them.
     trunk: Vec<Linear>,
@@ -109,10 +248,20 @@ fn read_u32(bytes: &[u8], at: &mut usize) -> Result<u32, String> {
 impl Net {
     pub fn load(path: &str, vocab: usize) -> Result<Net, String> {
         let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
-        if !bytes.starts_with(b"MLPW1") {
-            return Err(format!("{path}: not an MLPW1 file"));
+        if !bytes.starts_with(b"MLPW1") && !bytes.starts_with(b"MLPW2") {
+            return Err(format!("{path}: not an MLPW1/MLPW2 file"));
         }
         let mut at = 5;
+        let (blocks, heads) = if bytes.starts_with(b"MLPW2") {
+            let blocks = read_u32(&bytes, &mut at)? as usize;
+            let heads = read_u32(&bytes, &mut at)? as usize;
+            if blocks == 0 || heads == 0 {
+                return Err("attention block/head counts must be positive".into());
+            }
+            (blocks, heads)
+        } else {
+            (0, 0)
+        };
         let count = read_u32(&bytes, &mut at)?;
         let mut tensors: HashMap<String, (Vec<usize>, Vec<f32>)> = HashMap::new();
         for _ in 0..count {
@@ -136,7 +285,12 @@ impl Net {
                 .map(|c| f32::from_le_bytes(*c))
                 .collect();
             at += 4 * n;
-            tensors.insert(name, (shape, data));
+            if tensors.insert(name.clone(), (shape, data)).is_some() {
+                return Err(format!("duplicate tensor {name}"));
+            }
+        }
+        if at != bytes.len() {
+            return Err("trailing weights data".into());
         }
         let width = |name: &str, axis: usize| {
             tensors
@@ -154,6 +308,9 @@ impl Net {
             + (3..)
                 .take_while(|k| tensors.contains_key(&format!("tr{k}.weight")))
                 .count();
+        if blocks > tensors.len() / 12 || (blocks > 0 && (obj == 0 || obj % heads != 0)) {
+            return Err("invalid attention block/head counts for object width".into());
+        }
         let mut take = |name: &str, shape: &[usize]| -> Result<Vec<f32>, String> {
             let (got, data) = tensors
                 .remove(name)
@@ -175,13 +332,14 @@ impl Net {
                 n_out,
             })
         };
-        let net = Net {
+        let mut net = Net {
             vocab,
             emb_width: emb,
             obj_width: obj,
             head_width: head,
             obj1: linear("obj1", obj, emb + F_OBJ, true)?,
             obj2: linear("obj2", obj, obj, true)?,
+            attention: Vec::new(),
             tr1: linear("tr1", trunk, N_GROUPS * 2 * obj + F_GLOBAL, true)?,
             trunk: (2..=depth)
                 .map(|k| linear(&format!("tr{k}"), trunk, trunk, true))
@@ -197,6 +355,9 @@ impl Net {
             emb: take("emb.weight", &[vocab, emb])?,
             a_kind: take("a_kind.weight", &[N_KINDS, head])?,
         };
+        net.attention = (0..blocks)
+            .map(|i| AttentionBlock::load(&mut tensors, i, obj, heads))
+            .collect::<Result<_, _>>()?;
         if let Some(extra) = tensors.keys().next() {
             return Err(format!("weights carry unknown tensor {extra}"));
         }
@@ -224,6 +385,11 @@ impl Net {
             let row = &mut objects[o * obj..(o + 1) * obj];
             self.obj2.add(&h1, row);
             relu(row);
+        }
+        for block in &self.attention {
+            block.apply(&mut objects, obj);
+        }
+        for (o, row) in objects.chunks_exact(obj).enumerate() {
             let g = usize::from(enc.obj_group[o]) * 2 * obj;
             for (k, v) in row.iter().enumerate() {
                 pool[g + k] += v;
