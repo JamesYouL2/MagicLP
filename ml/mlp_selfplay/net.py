@@ -9,8 +9,8 @@ The layer widths are arguments (`sizes()` gives the defaults) and the actor
 reads them from the weight shapes; `depth` trunk layers past the first two are
 `tr3`, `tr4`, .... `attn` adds that many pre-norm self-attention blocks over a
 decision's object rows after `obj2`, so pooling and the action head see each
-object in the context of the others. Attention is torch-only for now:
-`save_weights` refuses a net that has it.
+object in the context of the others. Attention exports use `MLPW2`, which
+adds the block and head counts; plain nets keep the original `MLPW1` bytes.
 """
 
 from __future__ import annotations
@@ -128,7 +128,8 @@ class MlpNet(nn.Module):
 
         refs = t["act_refs"]  # [A, R] global object rows, -1 none
         present = (refs >= 0).unsqueeze(2)
-        rows = h_obj[refs.clamp(min=0)]  # [A, R, OBJ]
+        rows = (h_obj[refs.clamp(min=0)] if len(h_obj)
+                else h_obj.new_zeros(*refs.shape, width))  # [A, R, OBJ]
         source = (t["act_role"] == 0).unsqueeze(2) & present
         target = (t["act_role"] != 0).unsqueeze(2) & present
         z = self.a_h(h)[t["act_dec"]] + self.a_kind(t["act_kind"])
@@ -203,11 +204,13 @@ def tensors(batch: Batch, device: str = "cpu") -> dict:
 
 
 def save_weights(net: MlpNet, path: str) -> None:
-    if len(net.blocks):
-        raise ValueError("the Rust actor has no attention yet; save the torch state_dict instead")
     state = net.state_dict()
     with open(path, "wb") as out:
-        out.write(b"MLPW1")
+        if len(net.blocks):
+            out.write(b"MLPW2")
+            out.write(struct.pack("<II", len(net.blocks), net.sizes["heads"]))
+        else:
+            out.write(b"MLPW1")
         out.write(struct.pack("<I", len(state)))
         for name, value in state.items():
             data = value.detach().to(torch.float32).cpu().contiguous().numpy()

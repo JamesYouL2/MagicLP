@@ -37,10 +37,10 @@ KINDS = ("ActivateManaGrant ChooseUntap ChooseEntryAttackDefender Keep Mulligan 
 NACT = ((2, 2), (3, 4), (5, 8), (9, 16), (17, 10**9))
 
 
-def per_decision(net: MlpNet, part) -> tuple[np.ndarray, np.ndarray]:
+def per_decision(net: MlpNet, part, minibatch: int = 512) -> tuple[np.ndarray, np.ndarray]:
     """Each decision's cross-entropy and whether the chosen action had the top logit."""
     ce, hit = [], []
-    for idx in np.array_split(np.arange(len(part.dec)), max(1, len(part.dec) // 8192)):
+    for idx in np.array_split(np.arange(len(part.dec)), max(1, -(-len(part.dec) // minibatch))):
         chunk = subset(part, idx)
         dev = next(net.parameters()).device
         t = tensors(chunk, dev)
@@ -77,6 +77,7 @@ def main() -> int:
     parser.add_argument("--data", required=True, help="the run's shard directory")
     parser.add_argument("--holdout", default="", help="holdout shard name (default: the last)")
     parser.add_argument("--train-shards", type=int, default=0, help="training shards are the first N (0: all but the holdout)")
+    parser.add_argument("--extra-data", default="", help="comma-separated earlier training directories, as in bc.py")
     parser.add_argument("--sample", type=int, default=4, help="training shards sampled")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--threads", type=int, default=3)
@@ -89,6 +90,10 @@ def main() -> int:
     train = [n for n in names if n != held]
     if args.train_shards:
         train = train[: args.train_shards]
+    train = [os.path.join(args.data, name + ".bin") for name in train]
+    for directory in filter(None, args.extra_data.split(",")):
+        train += [os.path.join(directory, name) for name in sorted(os.listdir(directory))
+                  if name.startswith("imit-") and name.endswith(".bin")]
     with open(os.path.join(args.data, held + ".json")) as handle:
         enc = json.load(handle)["encoder"]
     ckpt = torch.load(args.pt, map_location="cpu")
@@ -98,7 +103,7 @@ def main() -> int:
 
     holdout = read([os.path.join(args.data, held + ".bin")], enc)
     picked = np.random.default_rng(7).choice(len(train), min(args.sample, len(train)), replace=False)
-    probe = read([os.path.join(args.data, train[i] + ".bin") for i in sorted(picked)], enc)
+    probe = read([train[i] for i in sorted(picked)], enc)
     probe = subset(probe, np.arange(min(len(probe.dec), len(holdout.dec))))
 
     report = {"pt": args.pt, "sizes": ckpt.get("sizes", {}), "holdout": held}
