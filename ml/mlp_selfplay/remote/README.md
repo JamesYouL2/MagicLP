@@ -16,6 +16,8 @@ workstation: 16 cores, an RTX 5090 and a non-admin account reached over ssh
 | `ppo.py` | Bounded E5 r4 PPO pilot: 20 × 100 games, CUDA, seed 31, fixed imitation KL anchor; resumes training and final comparisons. |
 | `ppo_compare.py` | Two sequential fresh r4 PPO runs, seeds 31/47, 5M recorded decisions each; compare the final four snapshots. |
 | `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
+| `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
+| `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
 | `upload.sh` | Copies a local file into the box over a tmux-driven ssh session in small chunks (see below). |
 
 ## Setup (no admin, no WSL)
@@ -53,8 +55,69 @@ under `attention-e6/actor-repo` with a separate target directory.
 heartbeats; `a1-seed-24/attempt-001/train.log` is the first learner log.
 Restart with the same inputs to reuse verified completed arms. An interrupted
 arm starts a new attempt from initialization; it does not resume its optimizer.
-Keep the originating SSH session open. Stage A queues five fresh trainings;
-paired gameplay and PPO require the subsequent reviewed stages.
+The original SSH-owned process stopped on 2026-11-05 with only three epochs
+completed. On 2026-11-06 a detached driver restarted a1/24 in
+attempt 002. Windows `IsProcessInJob` reported false for launcher PID 44440;
+`restart-detached.json` records the launch under the study root. This launch
+escapes SSH's job, so an SSH disconnect should no longer terminate it.
+It does not survive a reboot or restart itself after a failure.
+
+### Attention gameplay handoff
+
+Deploy `attention_eval.py`, `attention_results.py`, `attention_status.py`,
+`ppo_stats.py` and an unchanged copy of `attention.py` into a **separate**
+directory, `C:\Users\simwork\work\attention-e6-evaluation`. Leave the study's
+frozen sources alone. Run with the existing venv:
+
+```powershell
+& C:/Users/simwork/work/venv/Scripts/python.exe -u C:/Users/simwork/work/attention-e6-evaluation/attention_eval.py --wait --detach
+```
+
+The Windows launcher requests `BREAKAWAY_FROM_JOB | DETACHED_PROCESS |
+CREATE_NEW_PROCESS_GROUP`, verifies `IsProcessInJob == false`, appends logs,
+and writes `launch.json`. An OS lock allows one evaluator. The evaluator
+pins the actor, pack, pods, study manifest, frozen Python sources and its own
+code before waiting. It starts games only after all five training receipts,
+all five diagnoses, and `ATTENTION STAGE A DONE` exist. It then rechecks
+inputs, verifies completed checkpoint/weight/metric hashes, and copies the
+six final policies into its own directory. It does not select by CE.
+
+The bounded queue has **88 reports / 176,000 games**, sequential at eight
+actor workers and BelowNormal priority. Each report uses `--pairs 1000
+--limit 1000`: 1,000 mirrored deals strided over the pod, not 1,000 deals for
+every deck pair. Both training seeds get direct a1-versus-n64 and
+a1-versus-w4 comparisons, plus Deep18, quick10 and historical r4 anchors
+for every arm. The same r4 self-control brackets each pod/evaluation block
+for timing; those repeats are not independent strength evidence. Existing
+730/740M curated10 and 750/760M training32 panels are exploratory; reserved
+810–840M confirmation seeds remain unused. The engine stays frozen at
+`b5439949784d6ed3230b08dfe498a5ade3aa1f74`, with the verified attention actor
+at `attention-e6/target/sim-dev/examples/mlp_actor.exe`. Latest Deep19 is a
+separate engine comparison.
+
+Successful reports require exactly 2,000 games, valid pair scores, matching
+policy identities/encoding/pack, zero correctness counters, and recomputed
+means/paired standard errors. Hash receipts allow resume. Interrupted report
+attempts are preserved and rerun; changed completed reports fail closed.
+`summary.json` and `RESULT.md` update after every report, keeping training
+seeds separate, paired intervals/sign tests, caps and games/s. Matched-deal
+anchor gains compare attention-minus-control scores against the same anchor.
+`diagnoses.json` preserves the six diagnoses; the report compares CE and
+accuracy by exact chosen-action kind and number of legal actions. Cast can
+include targeting, so the kinds do not establish a distinct targeting effect.
+
+Inspect health without loading Torch or starting work:
+
+```powershell
+& C:/Users/simwork/work/venv/Scripts/python.exe C:/Users/simwork/work/attention-e6-evaluation/attention_status.py --study C:/Users/simwork/work/attention-e6-v2 --evaluation C:/Users/simwork/work/attention-e6-evaluation
+```
+
+`status.json` updates every minute while waiting and every 15 seconds during
+work. The status command reports failed work, stale heartbeats (over three
+minutes), latest completed epochs and error tails; freshness alone is not a
+process-liveness guarantee. A failure stops the queue and records its traceback.
+Rerun the same command after inspection to resume verified reports. There is
+no automatic failure restart, external notification, PPO launch or promotion.
 
 The earlier PPO pilot and longer comparison are documented below.
 The pilot lives at `C:\Users\simwork\work\ppo-e5r4-pilot`, with `ppo.py`
