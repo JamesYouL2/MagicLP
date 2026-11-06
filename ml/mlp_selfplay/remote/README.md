@@ -12,6 +12,9 @@ workstation: 16 cores, an RTX 5090 and a non-admin account reached over ssh
 | `e4.ps1` | E4: DAgger rounds of 100k games from E1's 200k clone at the default size (capped at round 3). |
 | `e5.ps1` | E5: E4 at 2x width for round 3 (retrained on E4 round 3's data), then its own DAgger rounds at 4x width. |
 | `sweep.ps1` | One-change architecture sweep (width, depth, attention, epochs, a second training seed) on E1's 200k corpus. |
+| `plain.py` | Plain Deep control: 400k games, w4, two training seeds on one fixed corpus; separate collection, training and verdict resumption. |
+| `ppo.py` | Bounded E5 r4 PPO pilot: 20 × 100 games, CUDA, seed 31, fixed imitation KL anchor; resumes training and final comparisons. |
+| `ppo_compare.py` | Two sequential fresh r4 PPO runs, seeds 31/47, 5M recorded decisions each; compare the final four snapshots. |
 | `upload.sh` | Copies a local file into the box over a tmux-driven ssh session in small chunks (see below). |
 
 ## Setup (no admin, no WSL)
@@ -33,6 +36,103 @@ workstation: 16 cores, an RTX 5090 and a non-admin account reached over ssh
   arrays' hashes with the local table.
 
 ## Running
+
+PPO is the next authorized experiment (2026-11-05); plain scaling is deferred.
+The pilot lives at `C:\Users\simwork\work\ppo-e5r4-pilot`, with `ppo.py`
+beside frozen `source/{train,net,learn,shard}.py`. The run copies E5 r4 into
+`control/`, checks its hashes on resume, and records source hashes and arguments
+in `manifest.json`. Start/resume with the worker venv's Python and this script;
+do not update the frozen sources in place. Only one instance can hold its lock.
+`pilot.log` captures stdout/stderr; `train/metrics.jsonl` and `train/state.json`
+carry training progress. Actor phases emit CPU utilization every 15 seconds to
+`progress.jsonl`; in-flight game counts/rates are unavailable and marked as such.
+
+This is a health pilot, using 8 actor workers and 3 Torch threads at below-normal
+priority, eta 0.1, KL target 0.01, and a 30% initial Deep partner mixture.
+Games are the pilot limit; actual decision counts must be reported separately.
+After training, 500-pair reports on each of two evaluation seeds compare the
+final snapshot and unchanged control against Deep/quick, plus PPO against the
+control. One training seed and one FRA pod cannot establish the stage-3 gate.
+Resume is from the last completed learner checkpoint; interruption during a
+checkpoint write requires inspecting `ckpt.pt`/`state.json` before restarting.
+
+### Longer PPO comparison (2026-11-05)
+
+Deploy `ppo_compare.py`, the current `ppo.py`, `test_ppo.py`, and frozen
+`source/{train,net,learn,shard}.py` to
+`C:\Users\simwork\work\ppo-e5r4-5m`. The earlier pilot directory remains intact.
+Run/resume from this new directory using the existing venv:
+
+```powershell
+& C:\Users\simwork\work\venv\Scripts\python.exe -u C:\Users\simwork\work\ppo-e5r4-5m\ppo_compare.py
+```
+
+The launch uses separate `comparison.log` / `comparison.err` redirects and
+records its PID in `comparison.pid`. `seed-31` runs first, then `seed-47`, each
+starting afresh from unchanged E5 r4, with the pilot's PPO settings and resource
+limits. Target **5,000,000 recorded decisions per seed**, stopping after the first
+fully saved 100-game update crossing the target. Report actual decisions and
+overshoot; this is matched to batch granularity, not exactly equal counts. A
+2,000-update safety limit fails rather than evaluating an under-budget model.
+
+Snapshots/tracking evaluations occur every 25 updates. The comparison uses the
+last three earlier snapshots plus final checkpoint weights, without selecting
+by score; `final.bin` is exported from `ckpt.pt`, never the lagging `latest.bin`.
+Each snapshot plays r4, Deep, and quick on 1,000 paired deals on each of seeds
+730000000/740000000. The unchanged control is also evaluated against Deep/quick
+on those deals. Evaluation is FRA curated10 only; a promotion claim still needs
+the second pod. Four snapshots reuse deals and **are not four independent
+evaluation repeats**. `comparison.json` reports per-training-seed snapshot-block
+means, while the per-run `summary.json` retains every snapshot's score/paired SE.
+
+Source and input hashes are pinned. An inconsistent metrics/state save stops
+resumption for inspection. A health stop also leaves its evidence in place;
+rerunning does not clear it. `seed-*/train/metrics.jsonl` carries per-update
+health and actual decision counts; `seed-*/progress.jsonl` carries heartbeats
+for actor phases lasting over 15 seconds. Keep the originating SSH session open.
+
+Targeted resumption/selection checks:
+
+```bash
+python -m unittest discover -s ml/mlp_selfplay/remote -p 'test_ppo.py' -v
+```
+
+### Validation of saved policies
+
+`ppo_validate.py` runs in `C:\Users\simwork\work\ppo-e5r4-validation` and
+reads the completed `ppo-e5r4-5m` comparison. It never retrains or modifies
+the saved policies. It evaluates all four late snapshots and the r4 control
+on 1,000 paired deals at seeds 750000000/760000000, against frozen Deep v18,
+quick v10 and (for PPO) r4. The second FRA pod selects 32 training96 decks by
+a deterministic deck-content hash, excluding curated10 deck identities.
+It is a separate evaluation pod, **not held-out training data**. `validation.log`
+reports progress and interval CPU utilization; `evidence.json.gz` contains the
+original curated10 reports, new reports, manifests and policy hashes.
+
+Analyze the archived evidence locally, without Torch:
+
+```bash
+python ml/mlp_selfplay/remote/ppo_stats.py evidence.json.gz --out statistics.json
+```
+
+This checks per-deal means, counts, correctness counters, actor hashes, complete
+snapshot blocks and non-overlapping evaluation schedules. Snapshot blocks are
+averaged within each deal before calculating paired SE/95% intervals, z-scores
+and one-sided exact sign tests. Panel gain versus r4 also uses matched-deal
+differences. Scores count draws as half, as `mlp_actor` does; these reports are
+**not** the decided-share `bot22-h2h` promotion gate. Read both training seeds,
+both evaluation seeds, individual snapshots and caps, not only pooled means.
+
+The saved FRA models cannot run unchanged on HOB: the actor indexes card
+identities by sorted pack IDs, and the HOB load rejects their 307-row embedding
+table where it expects 253 rows. Equal-size packs with different identity maps
+would also require an explicit vocabulary check. Cross-set work should first
+use a versioned shared vocabulary of canonical card identities (Oracle IDs
+where available), persist its hash in the policy, and define unseen-card
+handling through static features. HOB is a useful second format; no result
+here establishes a best training set. Leave these saved FRA checkpoints intact
+and treat multi-set training as a separate experiment. The worker's frozen
+Deep v18 comparisons do not measure main's newer Deep v19.
 
 - Start each driver detached at below-normal priority. The scripts set it themselves, and child
   processes inherit it:
@@ -63,3 +163,48 @@ went through, but a 5 KB paste stalled the connection for good (`ss -tni` showed
 and unacked bytes). `upload.sh` avoids this by sending gzip+base64 in 400-character `Add-Content`
 chunks, decoding on the box and printing both MD5s. Setting `net.ipv4.tcp_mtu_probing=1` on the
 local side should also stop it.
+
+## Plain Deep control (prepared 2026-11-05)
+
+From the repository on the Windows worker, run with the existing training venv:
+
+```powershell
+& C:\Users\simwork\work\venv\Scripts\python.exe -u ml\mlp_selfplay\remote\plain.py
+```
+
+The driver prints its commands and stage changes. Detailed output is under
+`C:\Users\simwork\work\runs\plain-w4-400k`: `collect.log`, then
+`seed-1\attempt-001\train.log` / `eval.log`, followed by seed 2, and
+`summary.json`. Keep the SSH session open as described above. This command
+starts a substantial GPU/CPU run; creating the driver does not start it.
+
+- One fixed corpus: 800 shards of 500 teacher games with collection seed 1;
+  shard 799 is held out, so **399,500 games train the net**. Two nets use
+  training seeds 1 and 2, six epochs, w4, the existing card features and
+  delta decay 1.0. Both are scored against Deep and quick, 1,000 pairs on
+  each of seeds 9001/9002. This remains FRA-only research.
+- The new corpus is separate from E1, leaving old holdouts and artifacts
+  intact. It regenerates E1's seed-1 prefix rather than modifying or assuming
+  provenance for its old shards. This costs extra collection time and disk.
+- Rerun exactly the same command to resume. Completed collection shards,
+  successful training and completed verdicts are skipped. A failed training
+  attempt is preserved and that seed starts its six epochs afresh in
+  `attempt-002`, etc.; **there is no mid-epoch/optimizer resume in bc.py**.
+  A training success receipt requires exit code zero, six epoch records and
+  both final weights/checkpoint. Their hashes are verified on resume.
+- `manifest.json` pins parameters, Python, the actor, learner sources and
+  input files. Changed inputs require a new `--work` directory. An OS file
+  lock prevents two copies of this driver using the same run directory;
+  it does not detect unrelated training jobs. Run one learner at a time.
+- Below-normal priority on Windows, 8 actor workers and 3 learner threads;
+  stops collection below 80 GiB free. These do not fix E5's earlier NumPy
+  allocation failure: host memory/commit availability still needs checking.
+- `--repo` and `--runs` allow other installations; `--games 600000 --work
+  C:\...\plain-w4-600k` prepares a distinct larger control. Do not silently
+  change the game count inside an existing run.
+
+Standard-library resumption checks (no torch or GPU needed):
+
+```bash
+python -m unittest discover -s ml/mlp_selfplay/remote -p 'test_plain.py' -v
+```
