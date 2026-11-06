@@ -36,7 +36,7 @@ class PairedTests(unittest.TestCase):
 
     def test_full_comparison_rejects_missing_data_and_actor_drift(self):
         evidence = {"manifest": {"inputs": {"actor/mlp_actor.exe": "frozen"}},
-                    "training_manifests": {"31": {"input_sha256": {"actor/mlp_actor.exe": "frozen"}}},
+                    "training_manifests": {str(s): {"input_sha256": {"actor/mlp_actor.exe": "frozen"}} for s in (31, 47)},
                     "runs": []}
         scores = [0, 0.5, 1, 0.5] * 250
         for pod, evals in {"fra-curated10": (730000000, 740000000),
@@ -51,6 +51,7 @@ class PairedTests(unittest.TestCase):
                             evidence["runs"].append({"pod": pod, "training_seed": seed,
                                 "eval_seed": evaluation, "opponent": opponent, "policy": policy,
                                 "report": {"pair_scores": scores, "pairs": 1000, "score": 0.5,
+                                           "paired_se": paired(scores)["paired_se"],
                                            "totals": {"games": 2000, "capped": 0}}})
         result = analyze(evidence)
         self.assertEqual(len(result["blocks"]), 24)

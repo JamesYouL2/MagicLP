@@ -693,3 +693,8 @@ with stdout/stderr under `comparison.log` / `comparison.err`.
 The plain driver has been prepared but is deferred. Its corpus is independent
 on disk and regenerates the seed-1
 teacher prefix, leaving E1 and the sweep's old holdout untouched.
+
+The completed longer comparison and separate-pod validation are recorded in
+[`ppo-validation/RESULT.md`](ppo-validation/RESULT.md), with paired statistics
+and a pinned research-branch archive of the raw reports. These FRA results do
+not establish cross-format transfer or evaluate the newer Deep v19.

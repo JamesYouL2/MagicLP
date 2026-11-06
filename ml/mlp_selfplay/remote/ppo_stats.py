@@ -34,6 +34,8 @@ def block_scores(snapshots):
 
 def analyze(evidence):
     groups, individual = {}, []
+    if set(evidence["training_manifests"]) != {"31", "47"}:
+        raise ValueError("Need both training manifests")
     actor_hash = next(v for p, v in evidence["manifest"]["inputs"].items() if p.endswith("mlp_actor.exe"))
     for manifest in evidence["training_manifests"].values():
         if next(v for p, v in manifest["input_sha256"].items() if p.endswith("mlp_actor.exe")) != actor_hash:
@@ -45,6 +47,8 @@ def analyze(evidence):
     for run in evidence["runs"]:
         report = run["report"]
         scores = report["pair_scores"]
+        if set(scores) - {0, 0.25, 0.5, 0.75, 1}:
+            raise ValueError("Invalid half-draw pair score")
         if len(scores) != 1000 or report["pairs"] != 1000 or report["totals"]["games"] != 2000:
             raise ValueError("Incomplete paired run")
         if any(report["totals"].get(k, 0) for k in ("invalid", "errors", "internal")):
@@ -52,6 +56,8 @@ def analyze(evidence):
         stat = paired(scores)
         if not math.isclose(stat["score"], report["score"], abs_tol=1e-12):
             raise ValueError("Reported mean disagrees with pair scores")
+        if not math.isclose(stat["paired_se"], report["paired_se"], abs_tol=1e-12):
+            raise ValueError("Reported standard error disagrees with pair scores")
         key = (run["pod"], run["training_seed"], run["eval_seed"], run["opponent"])
         policies = groups.setdefault(key, {})
         if run["policy"] in policies:
