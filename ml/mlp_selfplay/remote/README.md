@@ -28,6 +28,8 @@ and a compatible current checkpoint for new work; do not mutate ongoing runs.
 | `ppo_compare.py` | Two sequential fresh r4 PPO runs, seeds 31/47, 5M recorded decisions each; compare the final four snapshots. |
 | `ppo_arms.py` | E7: matched r4 PPO arms at seeds 31/47 (control, reference refresh every 25 updates, refresh plus KL to uniform, opponent aux heads), SWA of each run's last four snapshots, then a detached, resumable 4-block evaluation queue. |
 | `ppo_refresh.py` | E8: reference-refresh interval sweep (every 5, 10, 50, 100 updates) at seeds 31/47, reusing E7's frozen code, binary and `control`/`refresh25` nets; each new final against Deep v18, quick v10 and both E7 references. |
+| `trophy_pools.py`, `e9_mine.ps1` | E9 decks: mine every seatable FRA trophy deck against E7's frozen pack, then select `pool-1000`, `pool-all` and the held-out `heldout-64` pod while keeping BOT-94's reserved half clean. |
+| `ppo_decks.py` | E9: E7's refresh25 configuration on the wider trophy pools, against E7 refresh25 (pod-96 only), Deep v18 and quick v10 on heldout-64 plus E7's blocks. |
 | `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
 | `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
 | `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
@@ -236,6 +238,32 @@ blocks: each new final against Deep v18, quick v10, the same-seed E7 control
 and the same-seed E7 refresh25. The comparison with refresh25 is the primary
 one. SWA is skipped. Progress is in `status.json`, `summary.json` and
 `refresh.log`. Rerun the same `--detach` command to resume.
+
+### E9: wider trophy deck pool
+
+Every MLP run before E9 (E5's imitation data, E7, E8) trained on the 96 decks
+in `fra-pod-96.json`. `e9_mine.ps1` mines every FRA PremierDraft trophy deck
+whose cards E7's frozen pack models (`decklogic-etl sim-trophy`). It builds
+the tool in a separate worktree, so E7's actor binary is never rebuilt. Then
+`trophy_pools.py` writes the pools into `ppo-decks/decks/`. BOT-94 reserves
+decks whose `sha256(draft_id)` starts below 128 for benchmark pods, and pod-96
+is the first 96 of those in row order. `heldout-64` is the next 64 reserved
+decks. The training pools are pod-96 plus unreserved decks only (`pool-1000`:
+904 more, by hash; `pool-all`: every one). Later BOT-94 pods therefore stay
+clean. `selection.json` records counts, hashes, and how many held-out cards
+pod-96 never contains.
+
+`ppo_decks.py` trains E7's refresh25 configuration with only `--decks`
+changed, at seeds 31/47 and 5M decisions, under the same E7 hash guard as E8.
+It reuses E7 refresh25 as the pod-96 baseline. It runs 80 reports of 1,000
+mirrored deals. On each of six blocks (heldout-64 at evaluation seeds
+770M/780M, plus E7's curated10 and training32 blocks), each new final plays
+Deep v18, quick v10 and the same-seed E7 refresh25. On the two heldout-64
+blocks, E7 refresh25 also plays Deep v18 and quick v10. heldout-64 is the
+comparison that matters, since training32 is a subset of pod-96. `--wait-for`
+holds the queue until E8's `status.json` reads complete. Note that Deep's
+`format-pool-v1` knowledge is built from the decks being played, so the
+gauntlet opponent also sees the wider pool during training.
 
 ### Validation of saved policies
 
