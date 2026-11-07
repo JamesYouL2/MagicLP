@@ -23,7 +23,8 @@ fn load(bytes: &[u8], vocab: usize) -> Result<Net, String> {
         COUNTER.fetch_add(1, Ordering::Relaxed)
     ));
     std::fs::write(&path, bytes).unwrap();
-    let result = Net::load(path.to_str().unwrap(), vocab);
+    // Historical tensor fixture is a numerical diagnostic, never a qualified model.
+    let result = Net::from_bytes(bytes, vocab);
     std::fs::remove_file(path).unwrap();
     result
 }
@@ -90,4 +91,29 @@ fn attention_metadata_is_required_and_validated() {
     let mut trailing = original;
     trailing.push(0);
     assert!(load(&trailing, vocab).err().unwrap().contains("trailing"));
+}
+
+#[test]
+fn counter_replacement_weights_require_current_encoder_identity() {
+    let fixture = fixture();
+    let old = weights(&fixture);
+    let vocab = fixture["vocab"].as_u64().unwrap() as usize;
+    let path = std::env::temp_dir().join(format!("mlp-encoder-{}.bin", std::process::id()));
+    std::fs::write(&path, &old).unwrap();
+    assert!(Net::load(path.to_str().unwrap(), vocab)
+        .err()
+        .unwrap()
+        .contains("unqualified"));
+    let mut current = b"MLPW3".to_vec();
+    current.extend_from_slice(&2u32.to_le_bytes());
+    current.extend_from_slice(&old[5..]);
+    std::fs::write(&path, &current).unwrap();
+    assert!(Net::load(path.to_str().unwrap(), vocab).is_ok());
+    current[5..9].copy_from_slice(&1u32.to_le_bytes());
+    std::fs::write(&path, &current).unwrap();
+    assert!(Net::load(path.to_str().unwrap(), vocab)
+        .err()
+        .unwrap()
+        .contains("identity mismatch"));
+    std::fs::remove_file(path).unwrap();
 }

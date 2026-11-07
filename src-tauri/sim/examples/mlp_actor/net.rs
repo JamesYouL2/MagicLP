@@ -1,4 +1,4 @@
-//! The `mlp-enc-v1` network, forward only. Weights come from the Python
+//! The `mlp-enc-v2` network, forward only. Weights come from the Python
 //! learner as an `MLPW1` file: magic, tensor count, then per tensor its name,
 //! shape and little-endian f32 data, named as in the torch `state_dict`
 //! (`Linear` weights are `[out, in]`).
@@ -248,13 +248,33 @@ fn read_u32(bytes: &[u8], at: &mut usize) -> Result<u32, String> {
 impl Net {
     pub fn load(path: &str, vocab: usize) -> Result<Net, String> {
         let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
-        if !bytes.starts_with(b"MLPW1") && !bytes.starts_with(b"MLPW2") {
-            return Err(format!("{path}: not an MLPW1/MLPW2 file"));
+        if !bytes.starts_with(b"MLPW3") {
+            return Err("weights lack mlp-enc-v2 identity; legacy MLPW1/2 weights are unqualified for this encoder".into());
+        }
+        Self::from_bytes(&bytes, vocab)
+    }
+
+    fn from_bytes(bytes: &[u8], vocab: usize) -> Result<Net, String> {
+        if !bytes.starts_with(b"MLPW1")
+            && !bytes.starts_with(b"MLPW2")
+            && !bytes.starts_with(b"MLPW3")
+        {
+            return Err("not an MLPW1/MLPW2/MLPW3 file".into());
         }
         let mut at = 5;
-        let (blocks, heads) = if bytes.starts_with(b"MLPW2") {
-            let blocks = read_u32(&bytes, &mut at)? as usize;
-            let heads = read_u32(&bytes, &mut at)? as usize;
+        let (blocks, heads) = if bytes.starts_with(b"MLPW3") {
+            if read_u32(bytes, &mut at)? != 2 {
+                return Err("weights encoder identity mismatch (expected mlp-enc-v2)".into());
+            }
+            let blocks = read_u32(bytes, &mut at)? as usize;
+            let heads = read_u32(bytes, &mut at)? as usize;
+            if (blocks == 0) != (heads == 0) {
+                return Err("attention block/head count mismatch".into());
+            }
+            (blocks, heads)
+        } else if bytes.starts_with(b"MLPW2") {
+            let blocks = read_u32(bytes, &mut at)? as usize;
+            let heads = read_u32(bytes, &mut at)? as usize;
             if blocks == 0 || heads == 0 {
                 return Err("attention block/head counts must be positive".into());
             }
@@ -262,18 +282,18 @@ impl Net {
         } else {
             (0, 0)
         };
-        let count = read_u32(&bytes, &mut at)?;
+        let count = read_u32(bytes, &mut at)?;
         let mut tensors: HashMap<String, (Vec<usize>, Vec<f32>)> = HashMap::new();
         for _ in 0..count {
-            let len = read_u32(&bytes, &mut at)? as usize;
+            let len = read_u32(bytes, &mut at)? as usize;
             let name = std::str::from_utf8(bytes.get(at..at + len).ok_or("truncated name")?)
                 .map_err(|e| e.to_string())?
                 .to_string();
             at += len;
-            let ndim = read_u32(&bytes, &mut at)? as usize;
+            let ndim = read_u32(bytes, &mut at)? as usize;
             let mut shape = Vec::with_capacity(ndim);
             for _ in 0..ndim {
-                shape.push(read_u32(&bytes, &mut at)? as usize);
+                shape.push(read_u32(bytes, &mut at)? as usize);
             }
             let n: usize = shape.iter().product();
             let data = bytes

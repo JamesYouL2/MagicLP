@@ -1,6 +1,6 @@
 """E6 stage A: frozen E5-r4 corpus, one learner, paired architecture seeds.
 
-Deploy beside source/{bc,net,learn,shard,diagnose}.py on the Windows worker.
+Deploy beside source/{bc,net,learn,shard,diagnose,compatibility}.py on the Windows worker.
 Rerun to resume completed runs; interrupted training restarts in a new attempt.
 Does not launch PPO, collect data, change the actor or promote a policy.
 """

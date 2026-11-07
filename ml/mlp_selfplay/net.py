@@ -1,16 +1,17 @@
-"""The `mlp-enc-v1` policy/value network in torch.
+"""The explicitly versioned flat policy/value network in torch.
 
 Mirrors `src-tauri/sim/examples/mlp_actor/net.rs` tensor for tensor: the
 `state_dict` names are the weight file's names, and `save_weights` writes the
-`MLPW1` file the Rust actor loads. Inputs are the shard's raw integers times
+`MLPW3` file the current Rust actor loads. Its encoder identity is checked before tensors. Inputs are the shard's raw integers times
 the encoder's fixed column scales.
 
 The layer widths are arguments (`sizes()` gives the defaults) and the actor
 reads them from the weight shapes; `depth` trunk layers past the first two are
 `tr3`, `tr4`, .... `attn` adds that many pre-norm self-attention blocks over a
 decision's object rows after `obj2`, so pooling and the action head see each
-object in the context of the others. Attention exports use `MLPW2`, which
-adds the block and head counts; plain nets keep the original `MLPW1` bytes.
+object in the context of the others. Current v2 exports bind encoder version and
+block/head counts in MLPW3. Explicit legacy/numerical fixtures retain MLPW1/2
+encoding and are rejected by the current actor.
 """
 
 from __future__ import annotations
@@ -206,7 +207,12 @@ def tensors(batch: Batch, device: str = "cpu") -> dict:
 def save_weights(net: MlpNet, path: str) -> None:
     state = net.state_dict()
     with open(path, "wb") as out:
-        if len(net.blocks):
+        if net.enc.get("encoding") == "mlp-enc-v2":
+            out.write(b"MLPW3")
+            out.write(struct.pack("<III", 2, len(net.blocks), net.sizes["heads"] if len(net.blocks) else 0))
+        elif net.enc.get("encoding") not in (None, "mlp-enc-v1"):
+            raise ValueError("unsupported weight encoder identity")
+        elif len(net.blocks):
             out.write(b"MLPW2")
             out.write(struct.pack("<II", len(net.blocks), net.sizes["heads"]))
         else:

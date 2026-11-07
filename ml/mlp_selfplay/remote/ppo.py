@@ -1,4 +1,4 @@
-"""Bounded E5-r4 PPO pilot. Deploy beside frozen source/{train,net,learn,shard}.py.
+"""Bounded E5-r4 PPO pilot. Deploy beside frozen source/{train,net,learn,shard,compatibility}.py.
 
 Run with the worker venv's Python; rerun the same command to resume. Keeps
 the imitation control and evaluation reports in its own directory. Completed
@@ -168,6 +168,7 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
     args = Namespace(actor=str(actor_bin), pack=str(pack), workers=8)
     ckpt = train.torch.load(work / "ckpt.pt", map_location="cpu")
     encoder = json.loads((work / "encoder.json").read_text())["encoder"]
+    train.require_checkpoint(ckpt, encoder)
     net = train.MlpNet(encoder, **ckpt["sizes"])
     net.emb = train.CardEmbedding(train.np.load(base / "runs/cardfeat/fra.npz")["table"], ckpt["sizes"]["emb"])
     net.load_state_dict(ckpt["net"])

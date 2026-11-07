@@ -6,7 +6,7 @@
 //! partner, default `--gauntlet-frac` split evenly, one of the `--gauntlet`
 //! fixed bots, `SPEC[@KNOWLEDGE]`, block opponent `-2 - k`; else with probability `--pool-frac` a uniform pick from
 //! `--pool` snapshots, opponent `k`) and streams every learner decision with more
-//! than one offered action to `<out>.bin` (`mlp-enc-v1`, game blocks in
+//! than one offered action to `<out>.bin` (`mlp-enc-v2`, game blocks in
 //! completion order; readers sort by game id). A decision with one offered
 //! action is forced: it is applied unrecorded and counted, never trained on.
 //!
@@ -48,7 +48,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
 
-const BLOCK_MAGIC: u32 = 0x4D4C_5047; // "GPLM"
+const BLOCK_MAGIC: u32 = 0x4D4C_5048; // mlp-enc-v2; old shards use 0x4D4C_5047
 
 #[derive(serde::Deserialize)]
 struct NamedDeck {

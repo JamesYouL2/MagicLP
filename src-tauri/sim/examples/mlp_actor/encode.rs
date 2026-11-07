@@ -1,4 +1,4 @@
-//! `mlp-enc-v1`: one seat's `ActorView` and the offered `ActionSet` as small
+//! `mlp-enc-v2`: one seat's `ActorView` and the offered `ActionSet` as small
 //! integers. Every column is a raw integer; the network multiplies it by the
 //! column's fixed scale (`OBJ_SCALE`, `GLOBAL_SCALE`, `ARG_SCALE`), so Rust and
 //! Python feed the first layer bit-identical inputs.
@@ -18,7 +18,9 @@ use decklogic_sim::object::AttackState;
 use decklogic_sim::view::{ActorView, SeatSummary, StackKindView, VisibleObject};
 use std::collections::HashMap;
 
-pub const ENCODING: &str = "mlp-enc-v1";
+/// v2 adds semantic counter-replacement action features; tensor dimensions stay fixed.
+/// v1 weights remain shape-loadable, but are not qualified for these new features.
+pub const ENCODING: &str = "mlp-enc-v2";
 pub const F_OBJ: usize = 72;
 pub const F_GLOBAL: usize = 66;
 pub const F_ARG: usize = 20;
@@ -230,6 +232,8 @@ fn question_parts(question: &Question) -> (usize, Vec<InstanceId>) {
         Question::CastProducedWithinBudget { source, .. } => (19, vec![*source]),
         Question::RemoveCounters { target, .. } => (20, vec![*target]),
         Question::ChooseCounterKind { target, .. } => (21, vec![*target]),
+        // Existing counter-question family; keep the frozen tensor dimensions.
+        Question::CounterReplacement { target, .. } => (21, vec![*target]),
         Question::RevealFromOutsideTheGame { source, .. } => (22, vec![*source]),
         Question::ChooseRevealedFromOutsideTheGame { source, .. } => (23, vec![*source]),
         // BOT-176: no trained slot yet; read as the trigger question it belongs with.
@@ -701,6 +705,29 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
             r.source(obj(source));
             r.args[13] = i16::from(*index);
         }
+        Action::ChooseCounterReplacement { effect, .. } => {
+            // Existing replacement family, with distinct public effect features.
+            r.kind = 32;
+            r.args[19] = 1;
+            r.args[14] = clamp16(i64::from(effect.add));
+            r.args[15] = clamp16(i64::from(effect.multiplier));
+            match effect.id {
+                decklogic_sim::action::CounterReplacementId::Static {
+                    source,
+                    ability,
+                    op,
+                    ..
+                } => {
+                    r.source(obj(&source));
+                    r.args[16] = clamp16(i64::from(ability));
+                    r.args[17] = clamp16(i64::from(op));
+                }
+                decklogic_sim::action::CounterReplacementId::Turn { occurrence, .. } => {
+                    r.args[12] = 1;
+                    r.args[13] = clamp16(i64::from(occurrence));
+                }
+            }
+        }
         Action::ChooseNumber { number } => {
             r.kind = 33;
             r.args[13] = i16::from(*number);
@@ -759,4 +786,68 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
     enc.act_refs.extend_from_slice(&refs);
     enc.act_role.extend_from_slice(&roles);
     enc.act_args.extend_from_slice(&r.args);
+}
+
+#[cfg(test)]
+mod counter_replacement_tests {
+    use super::*;
+    use decklogic_sim::action::{CounterReplacement, CounterReplacementId};
+    #[test]
+    fn public_effects_and_occurrences_have_distinct_legal_rows_without_tensor_growth() {
+        let vocab = Vocab {
+            cards: HashMap::new(),
+            n_cards: 0,
+            size: 1,
+        };
+        let rows = Rows {
+            by_object: HashMap::from([(InstanceId(70), 0)]),
+            by_stack: HashMap::new(),
+        };
+        let mut encoded = Encoded::default();
+        let identities = [
+            CounterReplacementId::Static {
+                source: InstanceId(70),
+                incarnation: 1,
+                ability: 0,
+                op: 0,
+            },
+            CounterReplacementId::Turn {
+                seat: Seat::FIRST,
+                turn: 2,
+                occurrence: 0,
+            },
+            CounterReplacementId::Turn {
+                seat: Seat::FIRST,
+                turn: 2,
+                occurrence: 1,
+            },
+        ];
+        for (index, id) in identities.into_iter().enumerate() {
+            encode_action(
+                &mut encoded,
+                &vocab,
+                &rows,
+                Seat::FIRST,
+                &Action::ChooseCounterReplacement {
+                    event: 3,
+                    step: 0,
+                    effect: CounterReplacement {
+                        id,
+                        add: i32::from(index > 0),
+                        multiplier: if index == 0 { 2 } else { 1 },
+                    },
+                },
+            );
+        }
+        assert_eq!(ENCODING, "mlp-enc-v2");
+        assert_eq!(encoded.n_act(), 3);
+        assert_eq!(encoded.act_kind, vec![32; 3]);
+        let args: Vec<_> = encoded.act_args.chunks_exact(F_ARG).collect();
+        assert_ne!(args[0], args[1]);
+        assert_ne!(args[1], args[2]);
+        assert_eq!(encoded.act_refs[0], 0);
+        assert_eq!(encoded.act_refs[MAX_REFS], -1);
+        assert_eq!(F_ARG, 20);
+        assert_eq!(N_KINDS, 47);
+    }
 }

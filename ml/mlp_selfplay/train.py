@@ -54,6 +54,7 @@ import sys
 import time
 
 import numpy as np
+from compatibility import require_checkpoint
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -181,11 +182,11 @@ def main() -> int:
     torch.manual_seed(args.seed)
     # The architecture comes from the checkpoint (a resume's own, else --init's); older ones are the default net.
     source = path("ckpt.pt") if os.path.exists(path("ckpt.pt")) else args.init
-    arch = torch.load(source, map_location="cpu").get("sizes", {}) if source else {k: getattr(args, k) for k in sizes()}
+    arch = require_checkpoint(torch.load(source, map_location="cpu"), enc).get("sizes", {}) if source else {k: getattr(args, k) for k in sizes()}
     net = MlpNet(enc, **arch)
     ref = None  # the frozen --init net that eta > 0 pulls toward
     if args.init:
-        net.load_state_dict(torch.load(args.init, map_location="cpu")["net"])
+        net.load_state_dict(require_checkpoint(torch.load(args.init, map_location="cpu"), enc)["net"])
         if cfg.eta > 0:
             ref = MlpNet(enc, **arch)
             ref.load_state_dict(net.state_dict())
@@ -210,7 +211,7 @@ def main() -> int:
     if os.path.exists(path("state.json")):
         with open(path("state.json")) as handle:
             state = json.load(handle)
-        ckpt = torch.load(path("ckpt.pt"), map_location=args.device)
+        ckpt = require_checkpoint(torch.load(path("ckpt.pt"), map_location=args.device), enc)
         net.load_state_dict(ckpt["net"])
         opt.load_state_dict(ckpt["opt"])
     gauntlet = state.setdefault("gauntlet", {"results": {}})
@@ -283,7 +284,7 @@ def main() -> int:
         row["wall_s"] = time.time() - started
         with open(path("metrics.jsonl"), "a") as handle:
             handle.write(json.dumps(row) + "\n")
-        torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "sizes": net.sizes}, path("ckpt.pt"))
+        torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "sizes": net.sizes, "encoder": enc}, path("ckpt.pt"))
         with open(path("state.json"), "w") as handle:
             json.dump(state, handle)
         shown = " ".join(f"{p.split('@')[0]} {g['score']:.3f} w{g['weight']:.2f}" for p, g in row["gauntlet"].items())

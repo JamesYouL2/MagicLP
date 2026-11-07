@@ -19,6 +19,7 @@ import os
 import sys
 
 import numpy as np
+from compatibility import require_checkpoint
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -96,7 +97,7 @@ def main() -> int:
                   if name.startswith("imit-") and name.endswith(".bin")]
     with open(os.path.join(args.data, held + ".json")) as handle:
         enc = json.load(handle)["encoder"]
-    ckpt = torch.load(args.pt, map_location="cpu")
+    ckpt = require_checkpoint(torch.load(args.pt, map_location="cpu"), enc)
     net = MlpNet(enc, **ckpt.get("sizes", {}))
     net.load_state_dict(ckpt["net"])
     net.to(args.device).eval()

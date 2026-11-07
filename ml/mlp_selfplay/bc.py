@@ -202,7 +202,7 @@ def main() -> int:
             row.update({f"train_{k}": float(np.mean([p[k] for p in probed])) for k in ("ce", "acc")})
         flat = plain(net)
         save_weights(flat, os.path.join(args.work, f"bc-ep{epoch + 1}.bin"))
-        torch.save({"net": flat.state_dict(), "sizes": arch}, os.path.join(args.work, "bc.pt"))
+        torch.save({"net": flat.state_dict(), "sizes": arch, "encoder": enc}, os.path.join(args.work, "bc.pt"))
         with open(os.path.join(args.work, "bc.jsonl"), "a") as handle:
             handle.write(json.dumps(row) + "\n")
         print(json.dumps(row), flush=True)
