@@ -24,6 +24,9 @@ def main():
     torch.set_num_threads(2)
     enc = json.loads(subprocess.check_output([
         args.actor, "encoder", "--pack", args.pack, "--decks", args.decks], text=True))["encoder"]
+    # A numerical diagnostic, never a qualified model: the MLPW2 header carries no
+    # encoder identity. Dimensions and scales still come from the current actor.
+    enc.pop("encoding")
     torch.manual_seed(123)
     net = MlpNet(enc, emb=4, obj=8, trunk=8, head=4, attn=2, heads=4).eval()
     with torch.no_grad():
