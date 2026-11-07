@@ -27,6 +27,7 @@ and a compatible current checkpoint for new work; do not mutate ongoing runs.
 | `ppo.py` | Bounded E5 r4 PPO pilot: 20 × 100 games, CUDA, seed 31, fixed imitation KL anchor; resumes training and final comparisons. |
 | `ppo_compare.py` | Two sequential fresh r4 PPO runs, seeds 31/47, 5M recorded decisions each; compare the final four snapshots. |
 | `ppo_arms.py` | E7: matched r4 PPO arms at seeds 31/47 (control, reference refresh every 25 updates, refresh plus KL to uniform, opponent aux heads), SWA of each run's last four snapshots, then a detached, resumable 4-block evaluation queue. |
+| `ppo_refresh.py` | E8: reference-refresh interval sweep (every 5, 10, 50, 100 updates) at seeds 31/47, reusing E7's frozen code, binary and `control`/`refresh25` nets; each new final against Deep v18, quick v10 and both E7 references. |
 | `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
 | `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
 | `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
@@ -206,10 +207,35 @@ primary result. `status.json`, `summary.json` and `arms.log` report progress.
 A self-play shard in which the engine rejected a game is kept as
 `shard-N-rejected-K.*`, logged in the run's `rejected.jsonl`, and the update is
 replayed at game ids offset by 10^9 (at most three attempts). This was added on
-2026-11-06 after `aux` seed 31 hit one rejected Deep v18 game at update 303;
-the three seed-31 runs finished before then had no rejected games.
+2026-11-06 after `aux` seed 31 hit one rejected learner-vs-learner game
+(game 30331) at update 303; the three seed-31 runs finished before then had
+no rejected games. The cause was a sim bug: damage drove a planeswalker that
+Sanctum Lurker kept alive below zero loyalty, and the engine offered a `[-X]`
+at X = 0 that the cost payment refused (fixed in PR #382).
 `manifest.json` freezes the configuration and source hashes. Rerun the same
 command to resume; `--detach` escapes the SSH job.
+
+Result (2026-11-06, 120 reports): the reference refresh wins. Across both seeds
+and all four blocks, each arm's final net against the same-seed control final
+scored refresh25 0.585, refresh25-uniform 0.563 and aux 0.496. Against Deep v18
+the scores were control .522, refresh25 .598, refresh25-uniform .573 and aux .514.
+SWA scored .505-.511 against its own final net in every arm. The gain on the
+held-out curated10 pod is smaller than on training32 (about .57 vs .60 against
+the control).
+
+### E8: reference-refresh interval
+
+`ppo_refresh.py` runs alone in `C:\Users\simwork\work\ppo-refresh`. It imports
+`ppo.py` and `source/` from `../ppo-arms`, and refuses to start unless that code,
+the actor binary, the pack and both pods hash as E7's manifest records them.
+It trains refresh every 5, 10, 50 and 100 updates at seeds 31/47 (5M decisions
+each). E7's `control` (no refresh) and `refresh25` are reused read-only, and
+their hashes are frozen in E8's manifest, so the six intervals read as one
+curve. It runs 128 reports of 1,000 mirrored deals on E7's pods and seed
+blocks: each new final against Deep v18, quick v10, the same-seed E7 control
+and the same-seed E7 refresh25. The comparison with refresh25 is the primary
+one. SWA is skipped. Progress is in `status.json`, `summary.json` and
+`refresh.log`. Rerun the same `--detach` command to resume.
 
 ### Validation of saved policies
 
