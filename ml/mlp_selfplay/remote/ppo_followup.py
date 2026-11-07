@@ -19,7 +19,8 @@ Selection rule. For each candidate, pool its reports against the same-seed E7
 refresh25 final (E8: all eight blocks; E9: the four heldout-64 blocks only).
 SE is root-sum-square of the per-report paired SEs divided by the report count.
 The candidate with the largest pooled score wins only if that score minus 2 SE
-is above 0.5 and each training seed's own mean is above 0.5 (the SE counts
+is above 0.5 and each training seed's own mean is above 0.5 (a seed whose run
+stopped on a health rule makes the arm ineligible) (the SE counts
 deal noise only; seed-to-seed noise was ~0.018 in E5). Otherwise E7's choice stays: refresh every 25 updates, pod-96.
 If the combination equals an arm already trained (E7 refresh25, an E8 arm or
 an E9 arm), those runs are the 5M control. Otherwise a `combo` control is
@@ -99,6 +100,23 @@ def status(root: Path, state: str, **extra) -> None:
     print(json.dumps({"state": state, **extra}), flush=True)
 
 
+def unhealthy(train_dir: Path) -> dict | None:
+    """Why ppo.py stopped a run on a health rule (a skipped non-finite step, an
+    invalid action or a KL spike in its last update), or None."""
+    path = train_dir / "metrics.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    if not rows:
+        return None
+    last = rows[-1]
+    reasons = [k for k in ("skipped", "invalid") if last.get(k)]
+    reasons += ["kl_spike"] if "kl_spike" in last.get("alarms", []) else []
+    if not reasons:
+        return None
+    return {"reasons": reasons, "iteration": last["iteration"], "skipped": last.get("skipped"),
+            "invalid": last.get("invalid"), "kl": last.get("kl"),
+            "recorded_decisions": sum(r.get("recorded", 0) for r in rows)}
+
+
 def pooled(summary: dict, arm: str, pod: str | None = None) -> dict:
     rows = [r for r in summary.values() if r["a"] == arm and r["b"] == BASELINE
             and (pod is None or r["pod"] == pod)]
@@ -117,15 +135,20 @@ def pick(candidates: dict[str, dict], default: str) -> str:
     """The best pooled score wins only if it clears 0.5 by two (deal) standard
     errors and every training seed's own mean is above 0.5. The SE covers deal
     noise only; the per-seed condition is the guard against seed noise."""
+    if not candidates:
+        return default
     best = max(candidates, key=lambda arm: candidates[arm]["score"])
     c = candidates[best]
-    wins = c["score"] - 2 * c["se"] > 0.5 and all(v > 0.5 for v in c["by_seed"].values())
+    wins = (c["score"] - 2 * c["se"] > 0.5 and len(c["by_seed"]) == len(SEEDS)
+            and all(v > 0.5 for v in c["by_seed"].values()))
     return best if wins else default
 
 
 def select(e8_summary: dict, e9_summary: dict) -> dict:
-    e8 = {arm: pooled(e8_summary, arm) for arm in E8_ARMS}
-    e9 = {arm: pooled(e9_summary, arm, "heldout-64") for arm in E9_ARMS}
+    def has(summary, arm, pod=None):  # an arm whose every run stopped on a health rule has no reports
+        return any(r["a"] == arm and r["b"] == BASELINE and (pod is None or r["pod"] == pod) for r in summary.values())
+    e8 = {arm: pooled(e8_summary, arm) for arm in E8_ARMS if has(e8_summary, arm)}
+    e9 = {arm: pooled(e9_summary, arm, "heldout-64") for arm in E9_ARMS if has(e9_summary, arm, "heldout-64")}
     interval_arm = pick(e8, "refresh25")
     pool_arm = pick(e9, "pod96")
     interval = E8_ARMS.get(interval_arm, 25)
@@ -253,23 +276,36 @@ def main() -> int:
         raise RuntimeError("Frozen E10 configuration, selection or source changed; use a new root")
     write_json(manifest, frozen)
 
-    def train(run: str, seed: int, budget: int) -> Path:
+    failed = {}
+
+    def train(run: str, seed: int, budget: int) -> Path | None:
         out = root / run / f"seed-{seed}"
         status(root, "training", run=run, seed=seed, budget=budget)
         started = time.time()
+        if (out / "failed.json").exists():
+            failed[f"{run}-s{seed}"] = json.loads((out / "failed.json").read_text())
+            return None
         if not (out / "summary.json").exists():
             if (out / "timing.json").exists():
                 (out / "timing.json").unlink()
-            subprocess.run([sys.executable, "-u", str(Path(__file__).resolve()), "--root", str(root),
-                            "--base", str(base), "--pods", str(pods), "--e7", str(e7), "--e8", str(e8),
-                            "--e9", str(e9), "--train", run, str(seed), str(budget)], check=True)
+            command = [sys.executable, "-u", str(Path(__file__).resolve()), "--root", str(root),
+                       "--base", str(base), "--pods", str(pods), "--e7", str(e7), "--e8", str(e8),
+                       "--e9", str(e9), "--train", run, str(seed), str(budget)]
+            code = subprocess.run(command).returncode
+            if code:
+                why = unhealthy(out / "train")
+                if why is None:
+                    raise subprocess.CalledProcessError(code, command)
+                write_json(out / "failed.json", why)  # a result: reports needing this net are skipped
+                failed[f"{run}-s{seed}"] = why
+                return None
             write_json(out / "timing.json", {"driver_wall_s": time.time() - started})
         return out / "train"
 
     nets = {}
     for seed in SEEDS:
-        if kind == "e10":
-            train("combo", seed, BUDGET)
+        if kind == "e10" and train("combo", seed, BUDGET) is None:
+            raise RuntimeError(f"the combo control stopped on a health rule at seed {seed}")
         nets[("control", seed)] = control_dir / f"seed-{seed}" / "train" / "final.bin"
     soup = root / "soup.bin"
     if not soup.exists():
@@ -280,12 +316,21 @@ def main() -> int:
                                         "output_sha256": digest(soup)})
     nets[("soup", 0)] = soup
     pilot = train("pilot", PILOT_SEED, PILOT_BUDGET)
-    nets[("pilot", "final")] = pilot / "final.bin"
-    for mark in PILOT_MARKS:
-        nets[("pilot", mark)] = snapshot_at(ppo.completed_metrics(pilot), mark, pilot / "pool")
+    pilot_train = root / "pilot" / f"seed-{PILOT_SEED}" / "train"
+    if pilot is not None:
+        nets[("pilot", "final")] = pilot / "final.bin"
+    for mark in PILOT_MARKS:  # a pilot that stopped late still has its earlier snapshots
+        try:
+            snap = snapshot_at(ppo.completed_metrics(pilot_train), mark, pilot_train / "pool")
+        except RuntimeError:
+            continue
+        if snap.exists():
+            nets[("pilot", mark)] = snap
     for variant in VARIANTS:
         for seed in SEEDS:
-            nets[(variant, seed)] = train(variant, seed, BUDGET) / "final.bin"
+            out = train(variant, seed, BUDGET)
+            if out is not None:
+                nets[(variant, seed)] = out / "final.bin"
 
     verdict = root / "verdict"
     verdict.mkdir(exist_ok=True)
@@ -293,6 +338,8 @@ def main() -> int:
     summary = {}
     for k, task in enumerate(tasks):
         out = verdict / name(task)
+        if any(s != "deep18" and tuple(s) not in nets for s in (task["a"], task["b"])):
+            continue  # a net whose run stopped on a health rule
         spec = lambda s: DEEP if s == "deep18" else f"mlp:{nets[tuple(s)]}"  # noqa: E731
         pod_file = decks / "heldout-64.json" if task["pod"] == "heldout-64" else pods / f"{task['pod']}.json"
         path = Path(str(out) + ".json")
@@ -315,7 +362,7 @@ def main() -> int:
                                "score": report["score"], "paired_se": report["paired_se"],
                                "capped": totals.get("capped", 0), "wall_s": report.get("driver_wall_s")}
         write_json(root / "summary.json", summary)
-    status(root, "complete", reports=len(summary), selection=selection)
+    status(root, "complete", reports=len(summary), selection=selection, failed=failed)
     return 0
 
 

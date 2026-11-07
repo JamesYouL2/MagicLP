@@ -38,6 +38,9 @@ import time
 ARMS = {f"refresh{n}": ["--ref-refresh", str(n)] for n in (5, 10, 50, 100)}
 E7_ARMS = {"e7-control": "control", "e7-refresh25": "refresh25"}
 SEEDS = (31, 47)
+# Earlier drivers whose saved manifest may be resumed (they differ only in
+# failure handling).
+PRIOR_DRIVERS = {"0e8884532a0452127cb5263f4521139b691d9e4d8869c7fa614bef7d5fe08597"}
 BUDGET = 5_000_000
 SNAPSHOT_EVERY = 25
 LATE = 4
@@ -73,6 +76,23 @@ def detach(root: Path) -> None:
 def status(root: Path, state: str, **extra) -> None:
     write_json(root / "status.json", {"updated_unix": time.time(), "state": state, **extra})
     print(json.dumps({"state": state, **extra}), flush=True)
+
+
+def unhealthy(train_dir: Path) -> dict | None:
+    """Why ppo.py stopped a run on a health rule (a skipped non-finite step, an
+    invalid action or a KL spike in its last update), or None."""
+    path = train_dir / "metrics.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    if not rows:
+        return None
+    last = rows[-1]
+    reasons = [k for k in ("skipped", "invalid") if last.get(k)]
+    reasons += ["kl_spike"] if "kl_spike" in last.get("alarms", []) else []
+    if not reasons:
+        return None
+    return {"reasons": reasons, "iteration": last["iteration"], "skipped": last.get("skipped"),
+            "invalid": last.get("invalid"), "kl": last.get("kl"),
+            "recorded_decisions": sum(r.get("recorded", 0) for r in rows)}
 
 
 def plan() -> list[dict]:
@@ -151,22 +171,40 @@ def main() -> int:
               "driver_sha256": digest(Path(__file__).resolve()),
               "e7_final_sha256": {f"{label}-s{seed}": digest(p) for (label, seed), p in e7_runs.items()}}
     manifest = root / "manifest.json"
-    if manifest.exists() and json.loads(manifest.read_text()) != frozen:
-        raise RuntimeError("Frozen E8 configuration, source or E7 nets changed; use a new root")
+    if manifest.exists():  # a driver change on this list touched failure handling only
+        saved = json.loads(manifest.read_text())
+        history = saved.pop("driver_history", [])
+        if saved.get("driver_sha256") in PRIOR_DRIVERS and saved["driver_sha256"] != frozen["driver_sha256"]:
+            history.append(saved["driver_sha256"])
+            saved["driver_sha256"] = frozen["driver_sha256"]
+        frozen["driver_history"] = history
+        if saved != {k: v for k, v in frozen.items() if k != "driver_history"}:
+            raise RuntimeError("Frozen E8 configuration, source or E7 nets changed; use a new root")
     write_json(manifest, frozen)
 
     finals = {key: path for key, path in e7_runs.items()}
+    failed = {}
     for seed in SEEDS:
         for arm in ARMS:
             run = root / arm / f"seed-{seed}"
             status(root, "training", arm=arm, seed=seed)
             started = time.time()
+            if (run / "failed.json").exists():
+                failed[f"{arm}-s{seed}"] = json.loads((run / "failed.json").read_text())
+                continue
             if not (run / "summary.json").exists():
                 if (run / "timing.json").exists():
                     (run / "timing.json").unlink()  # a resumed run: wall time is no longer one span
-                subprocess.run([sys.executable, "-u", str(Path(__file__).resolve()), "--root", str(root),
-                                "--base", str(base), "--pods", str(pods), "--e7", str(e7),
-                                "--train", arm, str(seed)], check=True)
+                command = [sys.executable, "-u", str(Path(__file__).resolve()), "--root", str(root),
+                           "--base", str(base), "--pods", str(pods), "--e7", str(e7), "--train", arm, str(seed)]
+                code = subprocess.run(command).returncode
+                if code:
+                    why = unhealthy(run / "train")
+                    if why is None:
+                        raise subprocess.CalledProcessError(code, command)
+                    write_json(run / "failed.json", why)  # a result: this arm's reports are skipped
+                    failed[f"{arm}-s{seed}"] = why
+                    continue
                 write_json(run / "timing.json", {"driver_wall_s": time.time() - started})
             finals[(arm, seed)] = run / "train" / "final.bin"
 
@@ -176,6 +214,8 @@ def main() -> int:
     summary = {}
     for k, task in enumerate(tasks):
         out = verdict / name(task)
+        if any(s not in ANCHORS and (s, task["seed"]) not in finals for s in (task["a"], task["b"])):
+            continue  # a side whose training stopped on a health rule
         spec = lambda s: ANCHORS[s] if s in ANCHORS else f"mlp:{finals[(s, task['seed'])]}"  # noqa: E731
         path = Path(str(out) + ".json")
         if not path.exists():
@@ -196,7 +236,7 @@ def main() -> int:
                                "capped": totals.get("capped", 0), "games": totals.get("games"),
                                "wall_s": report.get("driver_wall_s")}
         write_json(root / "summary.json", summary)
-    status(root, "complete", reports=len(summary))
+    status(root, "complete", reports=len(summary), failed=failed)
     return 0
 
 

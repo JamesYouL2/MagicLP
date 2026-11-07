@@ -35,6 +35,17 @@ class SelectionTests(unittest.TestCase):
         one_seed = [(0.56, 0.01), (0.495, 0.01)] * 4  # pooled .5275, clears 2 SE, loses at seed 47
         self.assertEqual(f.select(self.e8(refresh10=one_seed), self.e9())["interval"], 25)
 
+    def test_an_arm_missing_a_seed_cannot_win(self):
+        e8 = self.e8(refresh100=[(0.6, 0.01)] * 8)
+        e8 = {k: v for k, v in e8.items() if not (v["a"] == "refresh100" and v["seed"] == 31)}
+        self.assertEqual(f.select(e8, self.e9())["interval"], 25)
+
+    def test_an_arm_with_no_reports_is_left_out(self):
+        e8 = {k: v for k, v in self.e8(refresh10=[(0.53, 0.01)] * 8).items() if v["a"] != "refresh100"}
+        s = f.select(e8, self.e9())
+        self.assertNotIn("refresh100", s["e8"])
+        self.assertEqual(s["interval"], 10)
+
     def test_clear_interval_winner_reuses_its_e8_runs(self):
         s = f.select(self.e8(refresh10=[(0.53, 0.01)] * 8), self.e9())
         self.assertEqual((s["interval"], s["pool"], s["control"]), (10, "pod96", ["e8", "refresh10"]))
@@ -80,6 +91,23 @@ class PlanTests(unittest.TestCase):
     def test_blocks_reuse_e9_heldout_and_e7_curated_seeds(self):
         self.assertEqual({s for p, s in f.BLOCKS if p == "heldout-64"}, {770000000, 780000000})
         self.assertEqual({s for p, s in f.BLOCKS if p == "curated10"}, {730000000, 740000000})
+
+
+class HealthTests(unittest.TestCase):
+    def test_a_skipped_step_in_the_last_update_is_a_health_stop(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            m = Path(d) / "metrics.jsonl"
+            self.assertIsNone(f.unhealthy(Path(d)))
+            rows = [{"iteration": 0, "recorded": 10, "skipped": 0, "invalid": 0, "alarms": [], "kl": 0.003}]
+            m.write_text("\n".join(json.dumps(r) for r in rows))
+            self.assertIsNone(f.unhealthy(Path(d)))
+            rows.append({"iteration": 1, "recorded": 10, "skipped": 2, "invalid": 0,
+                         "alarms": ["nonfinite_step"], "kl": 0.003})
+            m.write_text("\n".join(json.dumps(r) for r in rows))
+            why = f.unhealthy(Path(d))
+            self.assertEqual((why["reasons"], why["iteration"], why["recorded_decisions"]), (["skipped"], 1, 20))
 
 
 class SnapshotTests(unittest.TestCase):

@@ -88,6 +88,23 @@ def extra_flags(arm: str, decks: Path) -> list[str]:
     return [*REFRESH, "--decks", str(decks / ARMS[arm])]
 
 
+def unhealthy(train_dir: Path) -> dict | None:
+    """Why ppo.py stopped a run on a health rule (a skipped non-finite step, an
+    invalid action or a KL spike in its last update), or None."""
+    path = train_dir / "metrics.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    if not rows:
+        return None
+    last = rows[-1]
+    reasons = [k for k in ("skipped", "invalid") if last.get(k)]
+    reasons += ["kl_spike"] if "kl_spike" in last.get("alarms", []) else []
+    if not reasons:
+        return None
+    return {"reasons": reasons, "iteration": last["iteration"], "skipped": last.get("skipped"),
+            "invalid": last.get("invalid"), "kl": last.get("kl"),
+            "recorded_decisions": sum(r.get("recorded", 0) for r in rows)}
+
+
 def plan() -> list[dict]:
     """Every report, in run order: all of seed 31's, then seed 47's."""
     out = []
@@ -176,17 +193,28 @@ def main() -> int:
     write_json(manifest, frozen)
 
     finals = {(BASELINE[0], seed): p for seed, p in baseline.items()}
+    failed = {}
     for seed in SEEDS:
         for arm in ARMS:
             run = root / arm / f"seed-{seed}"
             status(root, "training", arm=arm, seed=seed)
             started = time.time()
+            if (run / "failed.json").exists():
+                failed[f"{arm}-s{seed}"] = json.loads((run / "failed.json").read_text())
+                continue
             if not (run / "summary.json").exists():
                 if (run / "timing.json").exists():
                     (run / "timing.json").unlink()  # a resumed run: wall time is no longer one span
-                subprocess.run([sys.executable, "-u", str(Path(__file__).resolve()), "--root", str(root),
-                                "--base", str(base), "--pods", str(pods), "--e7", str(e7),
-                                "--train", arm, str(seed)], check=True)
+                command = [sys.executable, "-u", str(Path(__file__).resolve()), "--root", str(root),
+                           "--base", str(base), "--pods", str(pods), "--e7", str(e7), "--train", arm, str(seed)]
+                code = subprocess.run(command).returncode
+                if code:
+                    why = unhealthy(run / "train")
+                    if why is None:
+                        raise subprocess.CalledProcessError(code, command)
+                    write_json(run / "failed.json", why)  # a result: this arm's reports are skipped
+                    failed[f"{arm}-s{seed}"] = why
+                    continue
                 write_json(run / "timing.json", {"driver_wall_s": time.time() - started})
             finals[(arm, seed)] = run / "train" / "final.bin"
 
@@ -196,6 +224,8 @@ def main() -> int:
     summary = {}
     for k, task in enumerate(tasks):
         out = verdict / name(task)
+        if any(s not in ANCHORS and (s, task["seed"]) not in finals for s in (task["a"], task["b"])):
+            continue  # a side whose training stopped on a health rule
         spec = lambda s: ANCHORS[s] if s in ANCHORS else f"mlp:{finals[(s, task['seed'])]}"  # noqa: E731
         path = Path(str(out) + ".json")
         if not path.exists():
@@ -216,7 +246,7 @@ def main() -> int:
                                "capped": totals.get("capped", 0), "games": totals.get("games"),
                                "wall_s": report.get("driver_wall_s")}
         write_json(root / "summary.json", summary)
-    status(root, "complete", reports=len(summary))
+    status(root, "complete", reports=len(summary), failed=failed)
     return 0
 
 

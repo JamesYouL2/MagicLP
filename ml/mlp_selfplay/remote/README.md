@@ -240,6 +240,18 @@ and the same-seed E7 refresh25. The comparison with refresh25 is the primary
 one. SWA is skipped. Progress is in `status.json`, `summary.json` and
 `refresh.log`. Rerun the same `--detach` command to resume.
 
+On 2026-11-07, refresh100 seed 31 stopped at update 363 (about 2.9M
+decisions). Two minibatch steps were non-finite. learn.py skipped them, so
+they were never applied, but ppo.py's health rule halts on any skipped step.
+The likely cause is the KL-to-reference term. With a reference 100 updates
+old, an action probability can underflow to zero, and `exp(logp)·(logp −
+ref_logp)` then turns into 0·∞. E8, E9 and E10 now record a run stopped by a
+health rule in its `failed.json` and skip the reports that need its net.
+`status.json` lists those runs when the queue completes. A crash with any
+other cause still stops the queue. E8 resumed the saved manifest because the
+earlier driver hash is listed in `PRIOR_DRIVERS`; that driver change touched
+failure handling only.
+
 ### E9: wider trophy deck pool
 
 Every MLP run before E9 (E5's imitation data, E7, E8) trained on the 96 decks
