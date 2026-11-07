@@ -105,11 +105,12 @@ fn counter_replacement_weights_require_current_encoder_identity() {
         .unwrap()
         .contains("unqualified"));
     let mut current = b"MLPW3".to_vec();
-    current.extend_from_slice(&2u32.to_le_bytes());
+    current.extend_from_slice(&3u32.to_le_bytes());
     current.extend_from_slice(&old[5..]);
     std::fs::write(&path, &current).unwrap();
     assert!(Net::load(path.to_str().unwrap(), vocab).is_ok());
-    current[5..9].copy_from_slice(&1u32.to_le_bytes());
+    // A v2 export has the wrong object width; it must refuse, never reshape.
+    current[5..9].copy_from_slice(&2u32.to_le_bytes());
     std::fs::write(&path, &current).unwrap();
     assert!(Net::load(path.to_str().unwrap(), vocab)
         .err()

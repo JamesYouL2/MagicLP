@@ -1,4 +1,4 @@
-//! `mlp-enc-v2`: one seat's `ActorView` and the offered `ActionSet` as small
+//! `mlp-enc-v3`: one seat's `ActorView` and the offered `ActionSet` as small
 //! integers. Every column is a raw integer; the network multiplies it by the
 //! column's fixed scale (`OBJ_SCALE`, `GLOBAL_SCALE`, `ARG_SCALE`), so Rust and
 //! Python feed the first layer bit-identical inputs.
@@ -18,10 +18,13 @@ use decklogic_sim::object::AttackState;
 use decklogic_sim::view::{ActorView, SeatSummary, StackKindView, VisibleObject};
 use std::collections::HashMap;
 
+/// v3 appends four public counter columns (SIM-313) and reads the corrected current
+/// `is_creature` (SIM-312), so a learner can see station progress. The object width
+/// moves; v2 weights and shards are refused, never reshaped.
 /// v2 adds semantic counter-replacement action features; tensor dimensions stay fixed.
 /// v1 weights remain shape-loadable, but are not qualified for these new features.
-pub const ENCODING: &str = "mlp-enc-v2";
-pub const F_OBJ: usize = 72;
+pub const ENCODING: &str = "mlp-enc-v3";
+pub const F_OBJ: usize = 76;
 pub const F_GLOBAL: usize = 66;
 pub const F_ARG: usize = 20;
 pub const N_GROUPS: usize = 8;
@@ -43,7 +46,7 @@ const F: f32 = 0.2;
 /// 30-61 keyword bits, 62-64 stack kind (spell, activated, triggered),
 /// 65 target count, 66 targets my object, 67 targets an opponent's object,
 /// 68 targets me, 69 targets the opponent, 70 depth from the stack top,
-/// 71 named by the question.
+/// 71 named by the question, 72 charge, 73 promotion, 74 peace, 75 indestructible.
 pub const OBJ_SCALE: [f32; F_OBJ] = {
     let mut s = [1.0; F_OBJ];
     s[8] = F;
@@ -56,6 +59,10 @@ pub const OBJ_SCALE: [f32; F_OBJ] = {
     s[24] = F;
     s[65] = T;
     s[70] = F;
+    s[72] = F;
+    s[73] = T;
+    s[74] = T;
+    s[75] = T;
     s
 };
 
@@ -319,6 +326,10 @@ fn push_object(
     f[14] = i8::from(object.summoning_sick);
     f[15] = clamp8(i64::from(object.plus_counters));
     f[16] = clamp8(i64::from(object.minus_counters));
+    f[72] = clamp8(i64::from(object.charge_counters));
+    f[73] = clamp8(i64::from(object.promotion_counters));
+    f[74] = clamp8(i64::from(object.peace_counters));
+    f[75] = clamp8(i64::from(object.indestructible_counters));
     if let Some(age) = object.board_age {
         f[17] = 1;
         f[18] = clamp8(i64::from(age.min(5)));
@@ -839,7 +850,7 @@ mod counter_replacement_tests {
                 },
             );
         }
-        assert_eq!(ENCODING, "mlp-enc-v2");
+        assert_eq!(ENCODING, "mlp-enc-v3");
         assert_eq!(encoded.n_act(), 3);
         assert_eq!(encoded.act_kind, vec![32; 3]);
         let args: Vec<_> = encoded.act_args.chunks_exact(F_ARG).collect();

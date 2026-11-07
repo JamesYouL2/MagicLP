@@ -49,7 +49,7 @@ def read_weights(path: str | Path) -> tuple[bytes, list[tuple[str, np.ndarray]]]
     header_end = pos + {b"MLPW1": 0, b"MLPW2": 8, b"MLPW3": 12}[magic]
     if len(data) < header_end:
         raise ValueError(f"{path}: truncated weight header")
-    if magic == b"MLPW3" and struct.unpack_from("<I", data, pos)[0] != 2:
+    if magic == b"MLPW3" and struct.unpack_from("<I", data, pos)[0] not in (2, 3):
         raise ValueError(f"{path}: unsupported weight encoder identity")
     header = data[:header_end]
     pos = header_end

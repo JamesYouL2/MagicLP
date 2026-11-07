@@ -1,4 +1,4 @@
-"""Read explicitly identified `mlp-enc-v1` and `mlp-enc-v2` shards written by the `mlp_actor` example.
+"""Read explicitly identified `mlp-enc-v1`, `mlp-enc-v2` and `mlp-enc-v3` shards written by the `mlp_actor` example.
 
 A shard is a stream of game blocks: a 32-byte header, then the game's
 decision rows, object rows and action rows (layouts below). Blocks arrive in
@@ -14,6 +14,7 @@ import numpy as np
 
 MAGIC = 0x4D4C5047
 MAGIC_V2 = 0x4D4C5048
+MAGIC_V3 = 0x4D4C5049
 
 HEADER = np.dtype(
     [
@@ -83,9 +84,9 @@ class Batch:
 def blocks(data: bytes, enc: dict):
     """Yield (header, dec, obj, act) for each game block."""
     encoding = enc.get("encoding", "mlp-enc-v1")
-    if encoding not in ("mlp-enc-v1", "mlp-enc-v2"):
+    if encoding not in ("mlp-enc-v1", "mlp-enc-v2", "mlp-enc-v3"):
         raise ValueError("unsupported shard encoder identity")
-    expected_magic = MAGIC_V2 if encoding == "mlp-enc-v2" else MAGIC
+    expected_magic = {"mlp-enc-v3": MAGIC_V3, "mlp-enc-v2": MAGIC_V2}.get(encoding, MAGIC)
     dec_t, obj_t, act_t = dtypes(enc)
     at = 0
     while at < len(data):
