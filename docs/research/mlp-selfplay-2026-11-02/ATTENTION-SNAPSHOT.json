@@ -1,0 +1,2376 @@
+{
+  "captured_utc": "2026-11-07T00:01:59.112043+00:00",
+  "summary": {
+    "complete": false,
+    "reports_completed": 25,
+    "reports_expected": 88,
+    "score_definition": "Mean paired half-draw score; draws/caps count half",
+    "limitations": [
+      "Exploratory historical FRA panels; confirmation seeds remain unused",
+      "training32 was seen in training; both pods are FRA",
+      "Intervals condition on fixed decks; training seeds are not pooled",
+      "Timing repeats replay deals and are not independent strength evidence",
+      "Chosen-action kinds do not isolate every targeting choice inside Cast",
+      "Frozen Deep v18; no latest-Deep v19 or production promotion claim"
+    ],
+    "gameplay": [
+      {
+        "name": "curated10-730000000-w4-seed-24-vs-w4-seed-24-timing-before",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "w4-seed-24",
+        "b": "w4-seed-24",
+        "purpose": "timing-before",
+        "score": 0.5,
+        "paired_se": 0.0,
+        "ci95": [
+          0.5,
+          0.5
+        ],
+        "z": null,
+        "ahead": 0,
+        "behind": 0,
+        "sign_p_one_sided": 1.0,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 2,
+        "wall_s": 18.8457146,
+        "games_per_second": 106.12492242666139
+      },
+      {
+        "name": "curated10-730000000-a1-seed-24-vs-n64-seed-24-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-24",
+        "b": "n64-seed-24",
+        "purpose": "strength",
+        "score": 0.51175,
+        "paired_se": 0.008007093795569718,
+        "ci95": [
+          0.4960560961606834,
+          0.5274439038393167
+        ],
+        "z": 1.4674487772956089,
+        "ahead": 141,
+        "behind": 118,
+        "sign_p_one_sided": 0.08575083676660997,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 3,
+        "wall_s": 14.5435605,
+        "games_per_second": 137.5179069802061
+      },
+      {
+        "name": "curated10-730000000-a1-seed-24-vs-w4-seed-24-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-24",
+        "b": "w4-seed-24",
+        "purpose": "strength",
+        "score": 0.49975,
+        "paired_se": 0.007356395452533398,
+        "ci95": [
+          0.4853314649130346,
+          0.5141685350869655
+        ],
+        "z": -0.033984034927578205,
+        "ahead": 109,
+        "behind": 111,
+        "sign_p_one_sided": 0.5801143338051099,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 5,
+        "wall_s": 19.0191661,
+        "games_per_second": 105.15708151894209
+      },
+      {
+        "name": "curated10-730000000-a1-seed-41-vs-n64-seed-41-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "b": "n64-seed-41",
+        "purpose": "strength",
+        "score": 0.502,
+        "paired_se": 0.007444892640355966,
+        "ci95": [
+          0.4874080104249023,
+          0.5165919895750977
+        ],
+        "z": 0.26864054280094696,
+        "ahead": 113,
+        "behind": 110,
+        "sign_p_one_sided": 0.4467485607342842,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 2,
+        "wall_s": 14.468205,
+        "games_per_second": 138.23414860378327
+      },
+      {
+        "name": "curated10-730000000-a1-seed-41-vs-w4-seed-41-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "b": "w4-seed-41",
+        "purpose": "strength",
+        "score": 0.4875,
+        "paired_se": 0.00778005650874589,
+        "ci95": [
+          0.472251089242858,
+          0.5027489107571419
+        ],
+        "z": -1.606672134829385,
+        "ahead": 109,
+        "behind": 135,
+        "sign_p_one_sided": 0.9581557220243069,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 2,
+        "wall_s": 18.9285449,
+        "games_per_second": 105.66052544271378
+      },
+      {
+        "name": "curated10-730000000-a1-seed-24-vs-deep-format-v18-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-24",
+        "b": "deep-format-v18",
+        "purpose": "strength",
+        "score": 0.45125,
+        "paired_se": 0.00803121646688333,
+        "ci95": [
+          0.4355088157249087,
+          0.4669911842750913
+        ],
+        "z": -6.070064255025416,
+        "ahead": 85,
+        "behind": 183,
+        "sign_p_one_sided": 0.9999999995256792,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 3,
+        "wall_s": 28.9395259,
+        "games_per_second": 69.10963251129142
+      },
+      {
+        "name": "curated10-730000000-a1-seed-24-vs-quick-blind-v10-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-24",
+        "b": "quick-blind-v10",
+        "purpose": "strength",
+        "score": 0.66775,
+        "paired_se": 0.00903488055076361,
+        "ci95": [
+          0.6500416341205033,
+          0.6854583658794966
+        ],
+        "z": 18.566930581702273,
+        "ahead": 389,
+        "behind": 52,
+        "sign_p_one_sided": 3.5644571376573535e-65,
+        "pairs": 1000,
+        "clears_descriptive_bar": true,
+        "capped_games": 3,
+        "wall_s": 9.9407474,
+        "games_per_second": 201.19211559484955
+      },
+      {
+        "name": "curated10-730000000-n64-seed-24-vs-deep-format-v18-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "n64-seed-24",
+        "b": "deep-format-v18",
+        "purpose": "strength",
+        "score": 0.446,
+        "paired_se": 0.00788328270114336,
+        "ci95": [
+          0.430548765905759,
+          0.461451234094241
+        ],
+        "z": -6.84993828677082,
+        "ahead": 78,
+        "behind": 185,
+        "sign_p_one_sided": 0.9999999999929627,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 4,
+        "wall_s": 27.5085914,
+        "games_per_second": 72.7045587655935
+      },
+      {
+        "name": "curated10-730000000-n64-seed-24-vs-quick-blind-v10-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "n64-seed-24",
+        "b": "quick-blind-v10",
+        "purpose": "strength",
+        "score": 0.65175,
+        "paired_se": 0.008880501157074458,
+        "ci95": [
+          0.6343442177321341,
+          0.669155782267866
+        ],
+        "z": 17.087999575239255,
+        "ahead": 356,
+        "behind": 52,
+        "sign_p_one_sided": 4.174778756887311e-57,
+        "pairs": 1000,
+        "clears_descriptive_bar": true,
+        "capped_games": 1,
+        "wall_s": 6.2405524,
+        "games_per_second": 320.4844494214967
+      },
+      {
+        "name": "curated10-730000000-n64-seed-24-vs-w4-seed-24-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "n64-seed-24",
+        "b": "w4-seed-24",
+        "purpose": "strength",
+        "score": 0.4805,
+        "paired_se": 0.007643832689049269,
+        "ci95": [
+          0.4655180879294634,
+          0.49548191207053655
+        ],
+        "z": -2.5510762458126757,
+        "ahead": 100,
+        "behind": 138,
+        "sign_p_one_sided": 0.9943423912403822,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 4,
+        "wall_s": 15.0927908,
+        "games_per_second": 132.51359715394716
+      },
+      {
+        "name": "curated10-730000000-w4-seed-24-vs-deep-format-v18-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "w4-seed-24",
+        "b": "deep-format-v18",
+        "purpose": "strength",
+        "score": 0.461,
+        "paired_se": 0.007780715875775155,
+        "ci95": [
+          0.4457497968834807,
+          0.47625020311651933
+        ],
+        "z": -5.012392255759448,
+        "ahead": 87,
+        "behind": 164,
+        "sign_p_one_sided": 0.9999996523943809,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 4,
+        "wall_s": 30.0001097,
+        "games_per_second": 66.6664228897803
+      },
+      {
+        "name": "curated10-730000000-w4-seed-24-vs-quick-blind-v10-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "w4-seed-24",
+        "b": "quick-blind-v10",
+        "purpose": "strength",
+        "score": 0.64825,
+        "paired_se": 0.00901613710123289,
+        "ci95": [
+          0.6305783712815836,
+          0.6659216287184164
+        ],
+        "z": 16.442740204086725,
+        "ahead": 356,
+        "behind": 59,
+        "sign_p_one_sided": 3.911284869438228e-53,
+        "pairs": 1000,
+        "clears_descriptive_bar": true,
+        "capped_games": 3,
+        "wall_s": 10.4326723,
+        "games_per_second": 191.70543677481368
+      },
+      {
+        "name": "curated10-730000000-a1-seed-41-vs-deep-format-v18-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "b": "deep-format-v18",
+        "purpose": "strength",
+        "score": 0.44975,
+        "paired_se": 0.007580890937575043,
+        "ci95": [
+          0.4348914537623529,
+          0.4646085462376471
+        ],
+        "z": -6.628508497719381,
+        "ahead": 71,
+        "behind": 171,
+        "sign_p_one_sided": 0.9999999999781402,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 3,
+        "wall_s": 30.1379204,
+        "games_per_second": 66.3615794804475
+      },
+      {
+        "name": "curated10-730000000-a1-seed-41-vs-quick-blind-v10-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "b": "quick-blind-v10",
+        "purpose": "strength",
+        "score": 0.6635,
+        "paired_se": 0.008665612664021098,
+        "ci95": [
+          0.6465153991785186,
+          0.6804846008214813
+        ],
+        "z": 18.867679221209407,
+        "ahead": 369,
+        "behind": 41,
+        "sign_p_one_sided": 2.1357247306772668e-67,
+        "pairs": 1000,
+        "clears_descriptive_bar": true,
+        "capped_games": 4,
+        "wall_s": 10.1937544,
+        "games_per_second": 196.19856644770647
+      },
+      {
+        "name": "curated10-730000000-a1-seed-41-vs-w4-seed-24-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "b": "w4-seed-24",
+        "purpose": "strength",
+        "score": 0.5065,
+        "paired_se": 0.007633217933218992,
+        "ci95": [
+          0.49153889285089075,
+          0.5214611071491092
+        ],
+        "z": 0.851541257811153,
+        "ahead": 123,
+        "behind": 110,
+        "sign_p_one_sided": 0.2159229026940926,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 0,
+        "wall_s": 18.8264858,
+        "games_per_second": 106.23331519470298
+      },
+      {
+        "name": "curated10-730000000-n64-seed-41-vs-deep-format-v18-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "n64-seed-41",
+        "b": "deep-format-v18",
+        "purpose": "strength",
+        "score": 0.449,
+        "paired_se": 0.007710931101913598,
+        "ci95": [
+          0.43388657504024936,
+          0.46411342495975066
+        ],
+        "z": -6.613987250818967,
+        "ahead": 74,
+        "behind": 177,
+        "sign_p_one_sided": 0.99999999998653,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 4,
+        "wall_s": 25.9519893,
+        "games_per_second": 77.06538319203145
+      },
+      {
+        "name": "curated10-730000000-n64-seed-41-vs-quick-blind-v10-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "n64-seed-41",
+        "b": "quick-blind-v10",
+        "purpose": "strength",
+        "score": 0.66575,
+        "paired_se": 0.008995574348414774,
+        "ci95": [
+          0.648118674277107,
+          0.6833813257228929
+        ],
+        "z": 18.42572731658973,
+        "ahead": 383,
+        "behind": 51,
+        "sign_p_one_sided": 2.555807197983041e-64,
+        "pairs": 1000,
+        "clears_descriptive_bar": true,
+        "capped_games": 1,
+        "wall_s": 6.3787961,
+        "games_per_second": 313.5387882989394
+      },
+      {
+        "name": "curated10-730000000-n64-seed-41-vs-w4-seed-24-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "n64-seed-41",
+        "b": "w4-seed-24",
+        "purpose": "strength",
+        "score": 0.497,
+        "paired_se": 0.0072486925402822505,
+        "ci95": [
+          0.4827925626210468,
+          0.5112074373789532
+        ],
+        "z": -0.4138677400549794,
+        "ahead": 106,
+        "behind": 110,
+        "sign_p_one_sided": 0.6331056123308048,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 8,
+        "wall_s": 15.3188653,
+        "games_per_second": 130.557972854556
+      },
+      {
+        "name": "curated10-730000000-w4-seed-41-vs-deep-format-v18-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "w4-seed-41",
+        "b": "deep-format-v18",
+        "purpose": "strength",
+        "score": 0.45025,
+        "paired_se": 0.007658073098605392,
+        "ci95": [
+          0.43524017672673343,
+          0.46525982327326654
+        ],
+        "z": -6.49641226447159,
+        "ahead": 73,
+        "behind": 175,
+        "sign_p_one_sided": 0.9999999999841663,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 5,
+        "wall_s": 29.6055118,
+        "games_per_second": 67.55498818973297
+      },
+      {
+        "name": "curated10-730000000-w4-seed-41-vs-quick-blind-v10-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "w4-seed-41",
+        "b": "quick-blind-v10",
+        "purpose": "strength",
+        "score": 0.67175,
+        "paired_se": 0.009104797352760511,
+        "ci95": [
+          0.6539045971885894,
+          0.6895954028114105
+        ],
+        "z": 18.863681787264223,
+        "ahead": 397,
+        "behind": 53,
+        "sign_p_one_sided": 1.595209266323685e-66,
+        "pairs": 1000,
+        "clears_descriptive_bar": true,
+        "capped_games": 1,
+        "wall_s": 10.4131864,
+        "games_per_second": 192.064169714661
+      },
+      {
+        "name": "curated10-730000000-w4-seed-41-vs-w4-seed-24-strength",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "w4-seed-41",
+        "b": "w4-seed-24",
+        "purpose": "strength",
+        "score": 0.515,
+        "paired_se": 0.0075965589386055386,
+        "ci95": [
+          0.5001107444803332,
+          0.5298892555196668
+        ],
+        "z": 1.9745782427580936,
+        "ahead": 132,
+        "behind": 104,
+        "sign_p_one_sided": 0.03930148810868906,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 6,
+        "wall_s": 19.7210738,
+        "games_per_second": 101.41435604789432
+      },
+      {
+        "name": "curated10-730000000-w4-seed-24-vs-w4-seed-24-timing-after",
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "w4-seed-24",
+        "b": "w4-seed-24",
+        "purpose": "timing-after",
+        "score": 0.5,
+        "paired_se": 0.0,
+        "ci95": [
+          0.5,
+          0.5
+        ],
+        "z": null,
+        "ahead": 0,
+        "behind": 0,
+        "sign_p_one_sided": 1.0,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 2,
+        "wall_s": 18.9127591,
+        "games_per_second": 105.7487164842067
+      },
+      {
+        "name": "curated10-740000000-w4-seed-24-vs-w4-seed-24-timing-before",
+        "pod": "curated10",
+        "eval_seed": 740000000,
+        "a": "w4-seed-24",
+        "b": "w4-seed-24",
+        "purpose": "timing-before",
+        "score": 0.5,
+        "paired_se": 0.0,
+        "ci95": [
+          0.5,
+          0.5
+        ],
+        "z": null,
+        "ahead": 0,
+        "behind": 0,
+        "sign_p_one_sided": 1.0,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 4,
+        "wall_s": 19.1691638,
+        "games_per_second": 104.33423287874456
+      },
+      {
+        "name": "curated10-740000000-a1-seed-24-vs-n64-seed-24-strength",
+        "pod": "curated10",
+        "eval_seed": 740000000,
+        "a": "a1-seed-24",
+        "b": "n64-seed-24",
+        "purpose": "strength",
+        "score": 0.49625,
+        "paired_se": 0.007235384460295685,
+        "ci95": [
+          0.4820686464578205,
+          0.5104313535421796
+        ],
+        "z": -0.5182862114070337,
+        "ahead": 102,
+        "behind": 111,
+        "sign_p_one_sided": 0.75334213068504,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 5,
+        "wall_s": 14.5155932,
+        "games_per_second": 137.78286374131787
+      },
+      {
+        "name": "curated10-740000000-a1-seed-24-vs-w4-seed-24-strength",
+        "pod": "curated10",
+        "eval_seed": 740000000,
+        "a": "a1-seed-24",
+        "b": "w4-seed-24",
+        "purpose": "strength",
+        "score": 0.491,
+        "paired_se": 0.007638871143850533,
+        "ci95": [
+          0.47602781255805293,
+          0.505972187441947
+        ],
+        "z": -1.1781845550890349,
+        "ahead": 109,
+        "behind": 126,
+        "sign_p_one_sided": 0.8798718327907793,
+        "pairs": 1000,
+        "clears_descriptive_bar": false,
+        "capped_games": 2,
+        "wall_s": 18.1615197,
+        "games_per_second": 110.12294307067266
+      }
+    ],
+    "matched_anchor_gains": [
+      {
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-24",
+        "control": "n64-seed-24",
+        "opponent": "deep-format-v18",
+        "score": 0.00525,
+        "paired_se": 0.010019247617601973,
+        "ci95": [
+          -0.014387725330499868,
+          0.02488772533049987
+        ],
+        "z": 0.5239914413110938,
+        "ahead": 165,
+        "behind": 149,
+        "sign_p_one_sided": 0.19865525885789528,
+        "pairs": 1000,
+        "clears_descriptive_bar": false
+      },
+      {
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-24",
+        "control": "w4-seed-24",
+        "opponent": "deep-format-v18",
+        "score": -0.00975,
+        "paired_se": 0.00955556101159143,
+        "ci95": [
+          -0.0284788995827192,
+          0.008978899582719203
+        ],
+        "z": -1.0203482546103473,
+        "ahead": 138,
+        "behind": 158,
+        "sign_p_one_sided": 0.8889129504397447,
+        "pairs": 1000,
+        "clears_descriptive_bar": false
+      },
+      {
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-24",
+        "control": "n64-seed-24",
+        "opponent": "quick-blind-v10",
+        "score": 0.016,
+        "paired_se": 0.008793254307781695,
+        "ci95": [
+          -0.0012347784432521214,
+          0.03323477844325212
+        ],
+        "z": 1.8195766254412329,
+        "ahead": 159,
+        "behind": 121,
+        "sign_p_one_sided": 0.013423107050281378,
+        "pairs": 1000,
+        "clears_descriptive_bar": false
+      },
+      {
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-24",
+        "control": "w4-seed-24",
+        "opponent": "quick-blind-v10",
+        "score": 0.0195,
+        "paired_se": 0.009680571443022538,
+        "ci95": [
+          0.0005260799716758253,
+          0.03847392002832417
+        ],
+        "z": 2.0143438964086164,
+        "ahead": 176,
+        "behind": 138,
+        "sign_p_one_sided": 0.01831337317270216,
+        "pairs": 1000,
+        "clears_descriptive_bar": true
+      },
+      {
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "control": "n64-seed-41",
+        "opponent": "deep-format-v18",
+        "score": 0.00075,
+        "paired_se": 0.008931220756660549,
+        "ci95": [
+          -0.016755192683054674,
+          0.018255192683054675
+        ],
+        "z": 0.08397508251497197,
+        "ahead": 140,
+        "behind": 138,
+        "sign_p_one_sided": 0.4760945393888147,
+        "pairs": 1000,
+        "clears_descriptive_bar": false
+      },
+      {
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "control": "w4-seed-41",
+        "opponent": "deep-format-v18",
+        "score": -0.0005,
+        "paired_se": 0.009101240716659601,
+        "ci95": [
+          -0.01833843180465282,
+          0.017338431804652818
+        ],
+        "z": -0.05493756462069639,
+        "ahead": 134,
+        "behind": 142,
+        "sign_p_one_sided": 0.7059598128800191,
+        "pairs": 1000,
+        "clears_descriptive_bar": false
+      },
+      {
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "control": "n64-seed-41",
+        "opponent": "quick-blind-v10",
+        "score": -0.00225,
+        "paired_se": 0.008993793739341914,
+        "ci95": [
+          -0.01987783572911015,
+          0.015377835729110152
+        ],
+        "z": -0.25017251509312854,
+        "ahead": 148,
+        "behind": 152,
+        "sign_p_one_sided": 0.6135567284546987,
+        "pairs": 1000,
+        "clears_descriptive_bar": false
+      },
+      {
+        "pod": "curated10",
+        "eval_seed": 730000000,
+        "a": "a1-seed-41",
+        "control": "w4-seed-41",
+        "opponent": "quick-blind-v10",
+        "score": -0.00825,
+        "paired_se": 0.008693101144442501,
+        "ci95": [
+          -0.0252884782431073,
+          0.0087884782431073
+        ],
+        "z": -0.949028414937312,
+        "ahead": 127,
+        "behind": 146,
+        "sign_p_one_sided": 0.8869805352000285,
+        "pairs": 1000,
+        "clears_descriptive_bar": false
+      }
+    ],
+    "holdout_differences": [
+      {
+        "a": "a1-seed-24",
+        "b": "n64-seed-24",
+        "n": 53368,
+        "ce_delta": -0.007468461990356445,
+        "acc_delta": 0.0029043621645929996,
+        "buckets": [
+          {
+            "breakdown": "by_kind",
+            "name": "Cast",
+            "n": 10841,
+            "ce_delta": -0.01725703477859497,
+            "acc_delta": 0.009131998893091131,
+            "candidate_ce": 0.43746960163116455,
+            "control_ce": 0.4547266364097595
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PlayLand",
+            "n": 7924,
+            "ce_delta": -0.0008885860443115234,
+            "acc_delta": 0.003281171125694038,
+            "candidate_ce": 0.48945534229278564,
+            "control_ce": 0.49034392833709717
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Activate",
+            "n": 4585,
+            "ce_delta": -0.007894456386566162,
+            "acc_delta": -0.001308615049073092,
+            "candidate_ce": 0.7558236122131348,
+            "control_ce": 0.7637180685997009
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Pass",
+            "n": 10869,
+            "ce_delta": -0.007116064429283142,
+            "acc_delta": 0.0007360382739902693,
+            "candidate_ce": 0.204511359333992,
+            "control_ce": 0.21162742376327515
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Pick",
+            "n": 1089,
+            "ce_delta": 0.015793800354003906,
+            "acc_delta": -0.008264462809917328,
+            "candidate_ce": 1.4208223819732666,
+            "control_ce": 1.4050285816192627
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AddBlock",
+            "n": 2249,
+            "ce_delta": -0.019736170768737793,
+            "acc_delta": 0.006224988883948401,
+            "candidate_ce": 0.51949143409729,
+            "control_ce": 0.5392276048660278
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AddAttacker",
+            "n": 8203,
+            "ce_delta": 0.0005888417363166809,
+            "acc_delta": 0.0006095330976472191,
+            "candidate_ce": 0.08019286394119263,
+            "control_ce": 0.07960402220487595
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseTriggerTargets",
+            "n": 1008,
+            "ce_delta": -0.011316508054733276,
+            "acc_delta": 0.003968253968253954,
+            "candidate_ce": 0.4635176956653595,
+            "control_ce": 0.4748342037200928
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneBlocking",
+            "n": 1014,
+            "ce_delta": -0.004984021186828613,
+            "acc_delta": 0.004930966469428033,
+            "candidate_ce": 0.2594170868396759,
+            "control_ce": 0.2644011080265045
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AssignTop",
+            "n": 1622,
+            "ce_delta": -0.004132002592086792,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.1453246772289276,
+            "control_ce": 0.1494566798210144
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AssignCombatDamage",
+            "n": 687,
+            "ce_delta": -0.02417464554309845,
+            "acc_delta": 0.004366812227074246,
+            "candidate_ce": 0.21248070895671844,
+            "control_ce": 0.2366553544998169
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PutOnLibrary",
+            "n": 238,
+            "ce_delta": -0.020577967166900635,
+            "acc_delta": 0.012605042016806678,
+            "candidate_ce": 0.29524290561676025,
+            "control_ce": 0.3158208727836609
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ActivateGranted",
+            "n": 182,
+            "ce_delta": 0.002612859010696411,
+            "acc_delta": -0.016483516483516536,
+            "candidate_ce": 0.2800557017326355,
+            "control_ce": 0.2774428427219391
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneSelecting",
+            "n": 27,
+            "ce_delta": -0.4668874740600586,
+            "acc_delta": 0.1111111111111111,
+            "candidate_ce": 1.5649495124816895,
+            "control_ce": 2.031836986541748
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseStoredChoice",
+            "n": 12,
+            "ce_delta": 0.0,
+            "acc_delta": 0.0,
+            "candidate_ce": 1.9459099769592285,
+            "control_ce": 1.9459099769592285
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DeclineOptional",
+            "n": 63,
+            "ce_delta": -0.027472883462905884,
+            "acc_delta": 0.04761904761904756,
+            "candidate_ce": 0.3136943280696869,
+            "control_ce": 0.3411672115325928
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneAttacking",
+            "n": 1411,
+            "ce_delta": -0.006999725475907326,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.008971242234110832,
+            "control_ce": 0.015970967710018158
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PayWard",
+            "n": 19,
+            "ce_delta": 0.006890028715133667,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.3876672089099884,
+            "control_ce": 0.38077718019485474
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PayOptionalCost",
+            "n": 110,
+            "ce_delta": 0.012227784842252731,
+            "acc_delta": -0.009090909090909038,
+            "candidate_ce": 0.0666491761803627,
+            "control_ce": 0.05442139133810997
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PutOnBottom",
+            "n": 11,
+            "ce_delta": -0.14380472898483276,
+            "acc_delta": 0.09090909090909094,
+            "candidate_ce": 0.6472710371017456,
+            "control_ce": 0.7910757660865784
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "RemoveCounter",
+            "n": 8,
+            "ce_delta": -0.004957378143444657,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.002609468763694167,
+            "control_ce": 0.0075668469071388245
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Mulligan",
+            "n": 11,
+            "ce_delta": 1.084341602108907e-05,
+            "acc_delta": 0.0,
+            "candidate_ce": 3.677430504467338e-05,
+            "control_ce": 2.5930889023584314e-05
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseColor",
+            "n": 185,
+            "ce_delta": 2.358382253930813e-07,
+            "acc_delta": 0.0,
+            "candidate_ce": 2.732118957737839e-07,
+            "control_ce": 3.7373670380702606e-08
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Keep",
+            "n": 1000,
+            "ce_delta": 2.8610322999611526e-09,
+            "acc_delta": 0.0,
+            "candidate_ce": 1.4066690923186798e-08,
+            "control_ce": 1.1205658623225645e-08
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "3-4",
+            "n": 17337,
+            "ce_delta": -0.005829036235809326,
+            "acc_delta": 0.002364884351387264,
+            "candidate_ce": 0.34926891326904297,
+            "control_ce": 0.3550979495048523
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "5-8",
+            "n": 11814,
+            "ce_delta": -0.014593899250030518,
+            "acc_delta": 0.004401557474183138,
+            "candidate_ce": 0.5080099701881409,
+            "control_ce": 0.5226038694381714
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "9-16",
+            "n": 4259,
+            "ce_delta": -0.014744460582733154,
+            "acc_delta": 0.0030523597088518706,
+            "candidate_ce": 0.8288566470146179,
+            "control_ce": 0.8436011075973511
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "2-2",
+            "n": 19137,
+            "ce_delta": -0.0024504810571670532,
+            "acc_delta": 0.0018811725975859117,
+            "candidate_ce": 0.13663692772388458,
+            "control_ce": 0.13908740878105164
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "17+",
+            "n": 821,
+            "ce_delta": -0.018773674964904785,
+            "acc_delta": 0.015834348355663774,
+            "candidate_ce": 1.0158493518829346,
+            "control_ce": 1.0346230268478394
+          }
+        ]
+      },
+      {
+        "a": "a1-seed-24",
+        "b": "w4-seed-24",
+        "n": 53368,
+        "ce_delta": 0.001982659101486206,
+        "acc_delta": -0.0011617448658371998,
+        "buckets": [
+          {
+            "breakdown": "by_kind",
+            "name": "Cast",
+            "n": 10841,
+            "ce_delta": 0.0038774609565734863,
+            "acc_delta": -0.0021215755004150294,
+            "candidate_ce": 0.43746960163116455,
+            "control_ce": 0.43359214067459106
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PlayLand",
+            "n": 7924,
+            "ce_delta": -0.0008701682090759277,
+            "acc_delta": -0.0006309944472489004,
+            "candidate_ce": 0.48945534229278564,
+            "control_ce": 0.4903255105018616
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Activate",
+            "n": 4585,
+            "ce_delta": 0.010231077671051025,
+            "acc_delta": -0.004362050163576936,
+            "candidate_ce": 0.7558236122131348,
+            "control_ce": 0.7455925345420837
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Pass",
+            "n": 10869,
+            "ce_delta": 0.004943162202835083,
+            "acc_delta": -0.0019321004692243182,
+            "candidate_ce": 0.204511359333992,
+            "control_ce": 0.19956819713115692
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Pick",
+            "n": 1089,
+            "ce_delta": 0.014837145805358887,
+            "acc_delta": -0.0045913682277317625,
+            "candidate_ce": 1.4208223819732666,
+            "control_ce": 1.4059852361679077
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AddBlock",
+            "n": 2249,
+            "ce_delta": -0.005681753158569336,
+            "acc_delta": 0.002223210315695834,
+            "candidate_ce": 0.51949143409729,
+            "control_ce": 0.5251731872558594
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AddAttacker",
+            "n": 8203,
+            "ce_delta": 0.0005945265293121338,
+            "acc_delta": -0.0004876264781178419,
+            "candidate_ce": 0.08019286394119263,
+            "control_ce": 0.0795983374118805
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseTriggerTargets",
+            "n": 1008,
+            "ce_delta": 0.006401807069778442,
+            "acc_delta": -0.0009920634920634885,
+            "candidate_ce": 0.4635176956653595,
+            "control_ce": 0.45711588859558105
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneBlocking",
+            "n": 1014,
+            "ce_delta": -0.0259435772895813,
+            "acc_delta": 0.017751479289940808,
+            "candidate_ce": 0.2594170868396759,
+            "control_ce": 0.2853606641292572
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AssignTop",
+            "n": 1622,
+            "ce_delta": -0.002269238233566284,
+            "acc_delta": -0.0030826140567201676,
+            "candidate_ce": 0.1453246772289276,
+            "control_ce": 0.1475939154624939
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AssignCombatDamage",
+            "n": 687,
+            "ce_delta": 0.004236847162246704,
+            "acc_delta": 0.0014556040756914523,
+            "candidate_ce": 0.21248070895671844,
+            "control_ce": 0.20824386179447174
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PutOnLibrary",
+            "n": 238,
+            "ce_delta": -0.01870390772819519,
+            "acc_delta": -0.004201680672269004,
+            "candidate_ce": 0.29524290561676025,
+            "control_ce": 0.31394681334495544
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ActivateGranted",
+            "n": 182,
+            "ce_delta": -0.01085546612739563,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.2800557017326355,
+            "control_ce": 0.29091116786003113
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneSelecting",
+            "n": 27,
+            "ce_delta": -0.31572723388671875,
+            "acc_delta": -0.037037037037037035,
+            "candidate_ce": 1.5649495124816895,
+            "control_ce": 1.8806767463684082
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseStoredChoice",
+            "n": 12,
+            "ce_delta": 0.0,
+            "acc_delta": 0.0,
+            "candidate_ce": 1.9459099769592285,
+            "control_ce": 1.9459099769592285
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DeclineOptional",
+            "n": 63,
+            "ce_delta": 0.014323532581329346,
+            "acc_delta": 0.031746031746031744,
+            "candidate_ce": 0.3136943280696869,
+            "control_ce": 0.29937079548835754
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneAttacking",
+            "n": 1411,
+            "ce_delta": -0.004941967315971851,
+            "acc_delta": 0.0007087172218284143,
+            "candidate_ce": 0.008971242234110832,
+            "control_ce": 0.013913209550082684
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PayWard",
+            "n": 19,
+            "ce_delta": -0.00655779242515564,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.3876672089099884,
+            "control_ce": 0.39422500133514404
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PayOptionalCost",
+            "n": 110,
+            "ce_delta": 0.005994077771902084,
+            "acc_delta": -0.018181818181818188,
+            "candidate_ce": 0.0666491761803627,
+            "control_ce": 0.06065509840846062
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PutOnBottom",
+            "n": 11,
+            "ce_delta": 0.26227760314941406,
+            "acc_delta": -0.09090909090909094,
+            "candidate_ce": 0.6472710371017456,
+            "control_ce": 0.38499343395233154
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "RemoveCounter",
+            "n": 8,
+            "ce_delta": 0.0005903576966375113,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.002609468763694167,
+            "control_ce": 0.002019111067056656
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Mulligan",
+            "n": 11,
+            "ce_delta": 2.947022176158498e-05,
+            "acc_delta": 0.0,
+            "candidate_ce": 3.677430504467338e-05,
+            "control_ce": 7.304083283088403e-06
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseColor",
+            "n": 185,
+            "ce_delta": 2.184402276839137e-07,
+            "acc_delta": 0.0,
+            "candidate_ce": 2.732118957737839e-07,
+            "control_ce": 5.477166808987022e-08
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Keep",
+            "n": 1000,
+            "ce_delta": -2.575942890103988e-07,
+            "acc_delta": 0.0,
+            "candidate_ce": 1.4066690923186798e-08,
+            "control_ce": 2.716609799335856e-07
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "3-4",
+            "n": 17337,
+            "ce_delta": -0.0008934438228607178,
+            "acc_delta": 0.00011536021226277171,
+            "candidate_ce": 0.34926891326904297,
+            "control_ce": 0.3501623570919037
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "5-8",
+            "n": 11814,
+            "ce_delta": 0.004331350326538086,
+            "acc_delta": -0.002116133401049547,
+            "candidate_ce": 0.5080099701881409,
+            "control_ce": 0.5036786198616028
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "9-16",
+            "n": 4259,
+            "ce_delta": 0.009018123149871826,
+            "acc_delta": -0.006339516318384586,
+            "candidate_ce": 0.8288566470146179,
+            "control_ce": 0.8198385238647461
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "2-2",
+            "n": 19137,
+            "ce_delta": 0.0021150410175323486,
+            "acc_delta": -0.0009405862987929003,
+            "candidate_ce": 0.13663692772388458,
+            "control_ce": 0.13452188670635223
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "17+",
+            "n": 821,
+            "ce_delta": -0.010660886764526367,
+            "acc_delta": 0.0073081607795371095,
+            "candidate_ce": 1.0158493518829346,
+            "control_ce": 1.026510238647461
+          }
+        ]
+      },
+      {
+        "a": "a1-seed-41",
+        "b": "n64-seed-41",
+        "n": 53368,
+        "ce_delta": -0.010118156671524048,
+        "acc_delta": 0.002510867935841765,
+        "buckets": [
+          {
+            "breakdown": "by_kind",
+            "name": "Cast",
+            "n": 10841,
+            "ce_delta": -0.019306540489196777,
+            "acc_delta": 0.007379393044922078,
+            "candidate_ce": 0.4415278136730194,
+            "control_ce": 0.4608343541622162
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PlayLand",
+            "n": 7924,
+            "ce_delta": 0.0002866089344024658,
+            "acc_delta": 0.0017667844522968323,
+            "candidate_ce": 0.48949098587036133,
+            "control_ce": 0.48920437693595886
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Activate",
+            "n": 4585,
+            "ce_delta": -0.009196579456329346,
+            "acc_delta": -0.0008724100327154316,
+            "candidate_ce": 0.7394713759422302,
+            "control_ce": 0.7486679553985596
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Pass",
+            "n": 10869,
+            "ce_delta": -0.009244322776794434,
+            "acc_delta": -0.0006440334897414024,
+            "candidate_ce": 0.20642441511154175,
+            "control_ce": 0.21566873788833618
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Pick",
+            "n": 1089,
+            "ce_delta": -0.0023679733276367188,
+            "acc_delta": 0.0027548209366391463,
+            "candidate_ce": 1.4040812253952026,
+            "control_ce": 1.4064491987228394
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AddBlock",
+            "n": 2249,
+            "ce_delta": -0.03231853246688843,
+            "acc_delta": 0.012894619831036014,
+            "candidate_ce": 0.4992603063583374,
+            "control_ce": 0.5315788388252258
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AddAttacker",
+            "n": 8203,
+            "ce_delta": -0.002858459949493408,
+            "acc_delta": 0.00012190661952948822,
+            "candidate_ce": 0.07611410319805145,
+            "control_ce": 0.07897256314754486
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseTriggerTargets",
+            "n": 1008,
+            "ce_delta": -0.028291136026382446,
+            "acc_delta": 0.005952380952380931,
+            "candidate_ce": 0.4603191614151001,
+            "control_ce": 0.48861029744148254
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneBlocking",
+            "n": 1014,
+            "ce_delta": -0.028266161680221558,
+            "acc_delta": -0.009861932938855955,
+            "candidate_ce": 0.294063001871109,
+            "control_ce": 0.32232916355133057
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AssignTop",
+            "n": 1622,
+            "ce_delta": -0.0037652254104614258,
+            "acc_delta": 0.004932182490752224,
+            "candidate_ce": 0.1497933566570282,
+            "control_ce": 0.15355858206748962
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AssignCombatDamage",
+            "n": 687,
+            "ce_delta": -0.02646738290786743,
+            "acc_delta": 0.0029112081513829047,
+            "candidate_ce": 0.21224024891853333,
+            "control_ce": 0.23870763182640076
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PutOnLibrary",
+            "n": 238,
+            "ce_delta": -0.01717400550842285,
+            "acc_delta": 0.01680672268907557,
+            "candidate_ce": 0.29644206166267395,
+            "control_ce": 0.3136160671710968
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ActivateGranted",
+            "n": 182,
+            "ce_delta": 0.02616247534751892,
+            "acc_delta": 0.01098901098901095,
+            "candidate_ce": 0.29388976097106934,
+            "control_ce": 0.2677272856235504
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneSelecting",
+            "n": 27,
+            "ce_delta": 0.1067650318145752,
+            "acc_delta": 0.0,
+            "candidate_ce": 1.875018835067749,
+            "control_ce": 1.7682538032531738
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseStoredChoice",
+            "n": 12,
+            "ce_delta": 0.0,
+            "acc_delta": 0.0,
+            "candidate_ce": 1.9459099769592285,
+            "control_ce": 1.9459099769592285
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DeclineOptional",
+            "n": 63,
+            "ce_delta": -0.021651506423950195,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.28141921758651733,
+            "control_ce": 0.30307072401046753
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneAttacking",
+            "n": 1411,
+            "ce_delta": -0.009389062412083149,
+            "acc_delta": 0.003543586109142516,
+            "candidate_ce": 0.008455910719931126,
+            "control_ce": 0.017844973132014275
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PayOptionalCost",
+            "n": 110,
+            "ce_delta": -0.0016338527202606201,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.07083679735660553,
+            "control_ce": 0.07247065007686615
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PayWard",
+            "n": 19,
+            "ce_delta": -0.00043001770973205566,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.39060407876968384,
+            "control_ce": 0.3910340964794159
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PutOnBottom",
+            "n": 11,
+            "ce_delta": 0.10105636715888977,
+            "acc_delta": 0.09090909090909094,
+            "candidate_ce": 0.5085256099700928,
+            "control_ce": 0.407469242811203
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "RemoveCounter",
+            "n": 8,
+            "ce_delta": -5.248142406344414e-05,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.004290184937417507,
+            "control_ce": 0.004342666361480951
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseColor",
+            "n": 185,
+            "ce_delta": 1.9459930911125412e-07,
+            "acc_delta": 0.0,
+            "candidate_ce": 2.6805773245541786e-07,
+            "control_ce": 7.345842334416375e-08
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Keep",
+            "n": 1000,
+            "ce_delta": -1.0490409541041856e-08,
+            "acc_delta": 0.0,
+            "candidate_ce": 4.768371253405235e-10,
+            "control_ce": 1.096724666638238e-08
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Mulligan",
+            "n": 11,
+            "ce_delta": -6.751485216227593e-06,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.0,
+            "control_ce": 6.751485216227593e-06
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "5-8",
+            "n": 11814,
+            "ce_delta": -0.011334002017974854,
+            "acc_delta": 0.004401557474183138,
+            "candidate_ce": 0.5093671679496765,
+            "control_ce": 0.5207011699676514
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "3-4",
+            "n": 17337,
+            "ce_delta": -0.011844098567962646,
+            "acc_delta": 0.0038645671108035184,
+            "candidate_ce": 0.34670203924179077,
+            "control_ce": 0.3585461378097534
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "9-16",
+            "n": 4259,
+            "ce_delta": -0.019913792610168457,
+            "acc_delta": -0.0007043907020427564,
+            "candidate_ce": 0.8197748064994812,
+            "control_ce": 0.8396885991096497
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "2-2",
+            "n": 19137,
+            "ce_delta": -0.0048252493143081665,
+            "acc_delta": 0.0003135287662643371,
+            "candidate_ce": 0.13745325803756714,
+            "control_ce": 0.1422785073518753
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "17+",
+            "n": 821,
+            "ce_delta": -0.028737306594848633,
+            "acc_delta": 0.01461632155907433,
+            "candidate_ce": 1.0046918392181396,
+            "control_ce": 1.0334291458129883
+          }
+        ]
+      },
+      {
+        "a": "a1-seed-41",
+        "b": "w4-seed-41",
+        "n": 53368,
+        "ce_delta": -0.001194596290588379,
+        "acc_delta": -0.0009368910208363834,
+        "buckets": [
+          {
+            "breakdown": "by_kind",
+            "name": "Cast",
+            "n": 10841,
+            "ce_delta": -0.0026322007179260254,
+            "acc_delta": 0.0036896965224610945,
+            "candidate_ce": 0.4415278136730194,
+            "control_ce": 0.44416001439094543
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PlayLand",
+            "n": 7924,
+            "ce_delta": 0.0003739893436431885,
+            "acc_delta": -0.003281171125694149,
+            "candidate_ce": 0.48949098587036133,
+            "control_ce": 0.48911699652671814
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Activate",
+            "n": 4585,
+            "ce_delta": 0.018600761890411377,
+            "acc_delta": -0.009596510359869193,
+            "candidate_ce": 0.7394713759422302,
+            "control_ce": 0.7208706140518188
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Pass",
+            "n": 10869,
+            "ce_delta": -0.0012861788272857666,
+            "acc_delta": 0.0012880669794830268,
+            "candidate_ce": 0.20642441511154175,
+            "control_ce": 0.20771059393882751
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Pick",
+            "n": 1089,
+            "ce_delta": -0.005586743354797363,
+            "acc_delta": -0.006427915518824601,
+            "candidate_ce": 1.4040812253952026,
+            "control_ce": 1.40966796875
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AddBlock",
+            "n": 2249,
+            "ce_delta": -0.010747730731964111,
+            "acc_delta": 0.00533570475767009,
+            "candidate_ce": 0.4992603063583374,
+            "control_ce": 0.5100080370903015
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AddAttacker",
+            "n": 8203,
+            "ce_delta": -0.0066159069538116455,
+            "acc_delta": -0.00109715957576495,
+            "candidate_ce": 0.07611410319805145,
+            "control_ce": 0.0827300101518631
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseTriggerTargets",
+            "n": 1008,
+            "ce_delta": 0.009537488222122192,
+            "acc_delta": -0.018849206349206282,
+            "candidate_ce": 0.4603191614151001,
+            "control_ce": 0.4507816731929779
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneBlocking",
+            "n": 1014,
+            "ce_delta": -0.022893935441970825,
+            "acc_delta": -0.001972386587771102,
+            "candidate_ce": 0.294063001871109,
+            "control_ce": 0.31695693731307983
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AssignTop",
+            "n": 1622,
+            "ce_delta": 0.006923019886016846,
+            "acc_delta": -0.002466091245376112,
+            "candidate_ce": 0.1497933566570282,
+            "control_ce": 0.14287033677101135
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "AssignCombatDamage",
+            "n": 687,
+            "ce_delta": -0.01340658962726593,
+            "acc_delta": -0.004366812227074135,
+            "candidate_ce": 0.21224024891853333,
+            "control_ce": 0.22564683854579926
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PutOnLibrary",
+            "n": 238,
+            "ce_delta": -0.021404564380645752,
+            "acc_delta": -0.025210084033613467,
+            "candidate_ce": 0.29644206166267395,
+            "control_ce": 0.3178466260433197
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ActivateGranted",
+            "n": 182,
+            "ce_delta": 0.008047610521316528,
+            "acc_delta": 0.02197802197802201,
+            "candidate_ce": 0.29388976097106934,
+            "control_ce": 0.2858421504497528
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneSelecting",
+            "n": 27,
+            "ce_delta": 0.13117778301239014,
+            "acc_delta": 0.0,
+            "candidate_ce": 1.875018835067749,
+            "control_ce": 1.7438410520553589
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseStoredChoice",
+            "n": 12,
+            "ce_delta": 0.0,
+            "acc_delta": 0.0,
+            "candidate_ce": 1.9459099769592285,
+            "control_ce": 1.9459099769592285
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DeclineOptional",
+            "n": 63,
+            "ce_delta": -0.022074997425079346,
+            "acc_delta": -0.031746031746031744,
+            "candidate_ce": 0.28141921758651733,
+            "control_ce": 0.3034942150115967
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "DoneAttacking",
+            "n": 1411,
+            "ce_delta": -0.003314386121928692,
+            "acc_delta": 0.0014174344436570507,
+            "candidate_ce": 0.008455910719931126,
+            "control_ce": 0.011770296841859818
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PayOptionalCost",
+            "n": 110,
+            "ce_delta": -0.02440781146287918,
+            "acc_delta": -0.00909090909090915,
+            "candidate_ce": 0.07083679735660553,
+            "control_ce": 0.09524460881948471
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PayWard",
+            "n": 19,
+            "ce_delta": 0.013476341962814331,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.39060407876968384,
+            "control_ce": 0.3771277368068695
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "PutOnBottom",
+            "n": 11,
+            "ce_delta": -0.4371528625488281,
+            "acc_delta": 0.09090909090909094,
+            "candidate_ce": 0.5085256099700928,
+            "control_ce": 0.9456784725189209
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "RemoveCounter",
+            "n": 8,
+            "ce_delta": 0.001838649157434702,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.004290184937417507,
+            "control_ce": 0.0024515357799828053
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "ChooseColor",
+            "n": 185,
+            "ce_delta": 1.726905978216564e-07,
+            "acc_delta": 0.0,
+            "candidate_ce": 2.6805773245541786e-07,
+            "control_ce": 9.536713463376145e-08
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Keep",
+            "n": 1000,
+            "ce_delta": -1.0848023923593075e-08,
+            "acc_delta": 0.0,
+            "candidate_ce": 4.768371253405235e-10,
+            "control_ce": 1.1324861048933599e-08
+          },
+          {
+            "breakdown": "by_kind",
+            "name": "Mulligan",
+            "n": 11,
+            "ce_delta": -5.49442711417214e-06,
+            "acc_delta": 0.0,
+            "candidate_ce": 0.0,
+            "control_ce": 5.49442711417214e-06
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "5-8",
+            "n": 11814,
+            "ce_delta": -0.0034520626068115234,
+            "acc_delta": -0.002539360081259545,
+            "candidate_ce": 0.5093671679496765,
+            "control_ce": 0.512819230556488
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "3-4",
+            "n": 17337,
+            "ce_delta": -0.0031166374683380127,
+            "acc_delta": -0.00011536021226277171,
+            "candidate_ce": 0.34670203924179077,
+            "control_ce": 0.3498186767101288
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "9-16",
+            "n": 4259,
+            "ce_delta": 0.003170311450958252,
+            "acc_delta": -0.002347969006809114,
+            "candidate_ce": 0.8197748064994812,
+            "control_ce": 0.816604495048523
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "2-2",
+            "n": 19137,
+            "ce_delta": 0.0008509308099746704,
+            "acc_delta": -0.0012541150650571264,
+            "candidate_ce": 0.13745325803756714,
+            "control_ce": 0.13660232722759247
+          },
+          {
+            "breakdown": "by_nact",
+            "name": "17+",
+            "n": 821,
+            "ce_delta": 0.0015541315078735352,
+            "acc_delta": 0.01948842874543244,
+            "candidate_ce": 1.0046918392181396,
+            "control_ce": 1.0031377077102661
+          }
+        ]
+      }
+    ]
+  },
+  "models": {
+    "w4-seed-24": {
+      "weight_sha256": "d9cf0b81085e0df5e489e27b4e0fd488b6386f2ba3e0a0f2cc4b3249ceaa047f",
+      "checkpoint_sha256": "6bc1d208463ca6f0e0540d51a32553ed961be6f2c18e25781c264725d7b973a3",
+      "metrics_sha256": "f6c1b921aab467f8f24bef8e814c229a50b108917140aab4382d46bf0d9620e0"
+    },
+    "a1-seed-24": {
+      "weight_sha256": "370a8d44793905cc803c13f80e7354ec9f3324a3368104d6b95f8a3893d10844",
+      "checkpoint_sha256": "08476bcc67d9df98e76749e0107aaad6b534f9a6568d8644ae62443a88f7b5c5",
+      "metrics_sha256": "a854a4a3ab44b86d75225c802d195fb014db0897f26d3b8d4be1490e0d98a3eb"
+    },
+    "n64-seed-24": {
+      "weight_sha256": "81f43c4306f8a1f61318298d4598821bb402c15ce76f107022c82ffc25946951",
+      "checkpoint_sha256": "e7e1ada189d4233b7f88ac4c43e78b78329a4e3cbb60ac79f98147cd39f027b5",
+      "metrics_sha256": "706872b2b6a68adbfa51751e7e3b129d0328b52ef4f9507cc26229a0112777f3"
+    },
+    "a1-seed-41": {
+      "weight_sha256": "271d3b87ea543f8602f651ecce3d42c62b65b7a8c29be6960ffdf4fe0bd58c36",
+      "checkpoint_sha256": "57b178e41742ebfba43cefd7e39922efef18305ea85b72802a11f3a80a5054fd",
+      "metrics_sha256": "9789a6119b73acea77df018a116b739349e3b19ae711ba610cb44281d5f48af1"
+    },
+    "n64-seed-41": {
+      "weight_sha256": "7303750487c355d90d60c0fc56cb82ac479a2b4a9bdba209a6cdc1dd72f1ee20",
+      "checkpoint_sha256": "18df1c4b97720bb5c0c3902a639af2d1e4aadfd50277567b65d5635aed92bd4c",
+      "metrics_sha256": "234f06ddc600cd036fc7c5482923e6f9511e90f96e046bc1baf5c2fe8aa04e17"
+    },
+    "w4-seed-41": {
+      "weight_sha256": "3e57791ce28b8609e9d0fcf0ef30a8c70cd91634ee60f5483a2c1fee334c1342",
+      "checkpoint_sha256": "6352a944059d784feded9b86834d41d4414e7fe3fcf91f490efbc10a861324d7",
+      "metrics_sha256": "929a89f0f3ad6f4da317a6625fa95dd39a29d34a54978c84f59ad3fc36565752"
+    }
+  },
+  "status": {
+    "updated_unix": 1794009708.5282402,
+    "state": "running",
+    "phase": "curated10-740000000-a1-seed-41-vs-n64-seed-41-strength-attempt-001",
+    "pid": 40652,
+    "command": [
+      "C:\\Users\\simwork\\work\\attention-e6\\target\\sim-dev\\examples\\mlp_actor.exe",
+      "eval",
+      "--pack",
+      "C:\\Users\\simwork\\work\\DeckLogic\\etl\\sim\\sim_FRA.json.gz",
+      "--decks",
+      "C:\\Users\\simwork\\work\\attention-e6-evaluation\\curated10.json",
+      "--a",
+      "mlp:C:\\Users\\simwork\\work\\attention-e6-evaluation\\policies\\a1-seed-41.bin",
+      "--b",
+      "mlp:C:\\Users\\simwork\\work\\attention-e6-evaluation\\policies\\n64-seed-41.bin",
+      "--knowledge",
+      "format-pool-v1",
+      "--workers",
+      "8",
+      "--pairs",
+      "1000",
+      "--limit",
+      "1000",
+      "--seed",
+      "740000000",
+      "--out",
+      "C:\\Users\\simwork\\work\\attention-e6-evaluation\\reports\\curated10-740000000-a1-seed-41-vs-n64-seed-41-strength-attempt-001"
+    ],
+    "elapsed_seconds": 0
+  },
+  "training": {
+    "a1-seed-24": [
+      {
+        "epoch": 1,
+        "steps": 31417,
+        "lr": 0.001,
+        "train_s": 1096.0388679504395,
+        "ce": 0.4260564469155811,
+        "acc": 0.8638315461930774,
+        "brier": 0.15657838838441032,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.4192779972439721,
+        "train_acc": 0.8703156181744167
+      },
+      {
+        "epoch": 2,
+        "steps": 31417,
+        "lr": 0.0009330127018922195,
+        "train_s": 1121.745899438858,
+        "ce": 0.4067132841973078,
+        "acc": 0.8720954667954218,
+        "brier": 0.15617488094028972,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.39667127501396904,
+        "train_acc": 0.8800031417892092
+      },
+      {
+        "epoch": 3,
+        "steps": 31417,
+        "lr": 0.00075,
+        "train_s": 1155.4967856407166,
+        "ce": 0.38679093207631793,
+        "acc": 0.8789151191711426,
+        "brier": 0.15408817213915643,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.38466569298789616,
+        "train_acc": 0.8831870379902068
+      },
+      {
+        "epoch": 4,
+        "steps": 31417,
+        "lr": 0.0005,
+        "train_s": 1135.4191327095032,
+        "ce": 0.3799953875087556,
+        "acc": 0.8844430236589341,
+        "brier": 0.15303798743656705,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3726512636457171,
+        "train_acc": 0.8895575943447295
+      },
+      {
+        "epoch": 5,
+        "steps": 31417,
+        "lr": 0.0002500000000000001,
+        "train_s": 1148.3774137496948,
+        "ce": 0.3736937007733754,
+        "acc": 0.8862053757622128,
+        "brier": 0.15051471871279534,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.36518468743278865,
+        "train_acc": 0.8924814542134603
+      },
+      {
+        "epoch": 6,
+        "steps": 31417,
+        "lr": 6.698729810778065e-05,
+        "train_s": 1185.0066521167755,
+        "ce": 0.35669035741261074,
+        "acc": 0.8915265775862194,
+        "brier": 0.15105364861942472,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.34887477187883287,
+        "train_acc": 0.8988337414605277
+      }
+    ],
+    "a1-seed-41": [
+      {
+        "epoch": 1,
+        "steps": 31417,
+        "lr": 0.001,
+        "train_s": 1143.6836919784546,
+        "ce": 0.42382140443438576,
+        "acc": 0.8662117231459845,
+        "brier": 0.157538898005372,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.4127666246323358,
+        "train_acc": 0.8746005086671739
+      },
+      {
+        "epoch": 2,
+        "steps": 31417,
+        "lr": 0.0009330127018922195,
+        "train_s": 1122.8693099021912,
+        "ce": 0.4056620413348788,
+        "acc": 0.8737441176459902,
+        "brier": 0.15635122507810592,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3908985109556289,
+        "train_acc": 0.8842701315879822
+      },
+      {
+        "epoch": 3,
+        "steps": 31417,
+        "lr": 0.00075,
+        "train_s": 1130.7127268314362,
+        "ce": 0.3883093953132629,
+        "acc": 0.8789535340808686,
+        "brier": 0.1561431824451401,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.37599974189485824,
+        "train_acc": 0.8885989978199913
+      },
+      {
+        "epoch": 4,
+        "steps": 31417,
+        "lr": 0.0005,
+        "train_s": 1177.2374334335327,
+        "ce": 0.37822312882968356,
+        "acc": 0.8835258989107041,
+        "brier": 0.15256715828464146,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3627020682607378,
+        "train_acc": 0.8942778042384556
+      },
+      {
+        "epoch": 5,
+        "steps": 31417,
+        "lr": 0.0002500000000000001,
+        "train_s": 1152.062578201294,
+        "ce": 0.37102813181423006,
+        "acc": 0.88627933490844,
+        "brier": 0.15055727061061633,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.35562967558701836,
+        "train_acc": 0.8974063424837022
+      },
+      {
+        "epoch": 6,
+        "steps": 31417,
+        "lr": 6.698729810778065e-05,
+        "train_s": 1097.6007461547852,
+        "ce": 0.3555534064769745,
+        "acc": 0.8917333171481178,
+        "brier": 0.15014677225124268,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3423347620736985,
+        "train_acc": 0.9027094602584839
+      }
+    ],
+    "n64-seed-24": [
+      {
+        "epoch": 1,
+        "steps": 31417,
+        "lr": 0.001,
+        "train_s": 894.9797549247742,
+        "ce": 0.4298003103051867,
+        "acc": 0.8621270656585693,
+        "brier": 0.15872780340058462,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.4224926659039089,
+        "train_acc": 0.8696971450533185
+      },
+      {
+        "epoch": 2,
+        "steps": 31417,
+        "lr": 0.0009330127018922195,
+        "train_s": 901.9265329837799,
+        "ce": 0.4076853394508362,
+        "acc": 0.8722454905509949,
+        "brier": 0.15644231012889318,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3994104989937374,
+        "train_acc": 0.878803721496037
+      },
+      {
+        "epoch": 3,
+        "steps": 31417,
+        "lr": 0.00075,
+        "train_s": 870.6888220310211,
+        "ce": 0.38799465128353666,
+        "acc": 0.8789348942892892,
+        "brier": 0.156183517404965,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.38805133530071806,
+        "train_acc": 0.8821015868868146
+      },
+      {
+        "epoch": 4,
+        "steps": 31417,
+        "lr": 0.0005,
+        "train_s": 856.5316998958588,
+        "ce": 0.38480180501937866,
+        "acc": 0.8809023584638324,
+        "brier": 0.15630693946565902,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.37953931944710867,
+        "train_acc": 0.8879852550370353
+      },
+      {
+        "epoch": 5,
+        "steps": 31417,
+        "lr": 0.0002500000000000001,
+        "train_s": 837.7227058410645,
+        "ce": 0.3782577557223184,
+        "acc": 0.8834881867681231,
+        "brier": 0.15130785746233805,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.37140596338680815,
+        "train_acc": 0.8903274876730782
+      },
+      {
+        "epoch": 6,
+        "steps": 31417,
+        "lr": 6.698729810778065e-05,
+        "train_s": 841.812203168869,
+        "ce": 0.36415853670665194,
+        "acc": 0.888622352055141,
+        "brier": 0.15189361998013087,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3560539654323033,
+        "train_acc": 0.895855154309954
+      }
+    ],
+    "n64-seed-41": [
+      {
+        "epoch": 1,
+        "steps": 31417,
+        "lr": 0.001,
+        "train_s": 843.7947194576263,
+        "ce": 0.4272485545703343,
+        "acc": 0.8652188096727643,
+        "brier": 0.15772608986922673,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.4139347161565508,
+        "train_acc": 0.8743441190038409
+      },
+      {
+        "epoch": 2,
+        "steps": 31417,
+        "lr": 0.0009330127018922195,
+        "train_s": 914.1711206436157,
+        "ce": 0.4107280969619751,
+        "acc": 0.8719082134110587,
+        "brier": 0.15579058017049516,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.39382880500384737,
+        "train_acc": 0.8832633325031826
+      },
+      {
+        "epoch": 3,
+        "steps": 31417,
+        "lr": 0.00075,
+        "train_s": 877.1871688365936,
+        "ce": 0.3955941413130079,
+        "acc": 0.8784289615494865,
+        "brier": 0.15456850613866532,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.37967159492628916,
+        "train_acc": 0.8882475921085903
+      },
+      {
+        "epoch": 4,
+        "steps": 31417,
+        "lr": 0.0005,
+        "train_s": 930.5385420322418,
+        "ce": 0.3871556392737797,
+        "acc": 0.8810709970338004,
+        "brier": 0.15336745338780539,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3701285251549312,
+        "train_acc": 0.8919389418193272
+      },
+      {
+        "epoch": 5,
+        "steps": 31417,
+        "lr": 0.0002500000000000001,
+        "train_s": 847.1592411994934,
+        "ce": 0.37718184079442707,
+        "acc": 0.883544385433197,
+        "brier": 0.15188727634293692,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3623271371637072,
+        "train_acc": 0.8932318431990487
+      },
+      {
+        "epoch": 6,
+        "steps": 31417,
+        "lr": 6.698729810778065e-05,
+        "train_s": 842.3370471000671,
+        "ce": 0.36567117486681255,
+        "acc": 0.8892219577516828,
+        "brier": 0.15114959010056087,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3510309500353677,
+        "train_acc": 0.8988344499043056
+      }
+    ],
+    "w4-seed-41": [
+      {
+        "epoch": 1,
+        "steps": 31417,
+        "lr": 0.001,
+        "train_s": 961.8056976795197,
+        "ce": 0.41531074047088623,
+        "acc": 0.868966383593423,
+        "brier": 0.15826995032174246,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.4028564691543579,
+        "train_acc": 0.880396442753928
+      },
+      {
+        "epoch": 2,
+        "steps": 31417,
+        "lr": 0.0009330127018922195,
+        "train_s": 959.5610613822937,
+        "ce": 0.40451283965791973,
+        "acc": 0.8777356743812561,
+        "brier": 0.1547992080450058,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.38892572266714914,
+        "train_acc": 0.8862051793507167
+      },
+      {
+        "epoch": 3,
+        "steps": 31417,
+        "lr": 0.00075,
+        "train_s": 953.2513279914856,
+        "ce": 0.3853631487914494,
+        "acc": 0.8808086769921439,
+        "brier": 0.1573611476591655,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3707916396004813,
+        "train_acc": 0.8895967091832843
+      },
+      {
+        "epoch": 4,
+        "steps": 31417,
+        "lr": 0.0005,
+        "train_s": 1035.1779096126556,
+        "ce": 0.3762089099202837,
+        "acc": 0.8843688539096287,
+        "brier": 0.15266868046351842,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.35973404560770306,
+        "train_acc": 0.8941874844687325
+      },
+      {
+        "epoch": 5,
+        "steps": 31417,
+        "lr": 0.0002500000000000001,
+        "train_s": 1050.1447415351868,
+        "ce": 0.36958334701401846,
+        "acc": 0.8872919593538556,
+        "brier": 0.1514779073851449,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.35179232273783,
+        "train_acc": 0.8973541685513088
+      },
+      {
+        "epoch": 6,
+        "steps": 31417,
+        "lr": 6.698729810778065e-05,
+        "train_s": 1007.0907647609711,
+        "ce": 0.3567475804260799,
+        "acc": 0.892669711794172,
+        "brier": 0.15031516126223973,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.33972266742161344,
+        "train_acc": 0.903312793799809
+      }
+    ],
+    "w4-seed-24": [
+      {
+        "epoch": 1,
+        "steps": 31417,
+        "lr": 0.001,
+        "train_s": 2237.2288472652435,
+        "ce": 0.42031994462013245,
+        "acc": 0.8675610721111298,
+        "brier": 0.15772697081168494,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.4128652364015579,
+        "train_acc": 0.8716457585493723
+      },
+      {
+        "epoch": 2,
+        "steps": 31417,
+        "lr": 0.0009330127018922195,
+        "train_s": 1958.5644342899323,
+        "ce": 0.3991091052691142,
+        "acc": 0.8758619328339895,
+        "brier": 0.15576059371232986,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3904619465271632,
+        "train_acc": 0.8809583882490793
+      },
+      {
+        "epoch": 3,
+        "steps": 31417,
+        "lr": 0.00075,
+        "train_s": 1179.2147181034088,
+        "ce": 0.3810730477174123,
+        "acc": 0.8811460137367249,
+        "brier": 0.15501368045806885,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3789583146572113,
+        "train_acc": 0.8867858250935873
+      },
+      {
+        "epoch": 4,
+        "steps": 31417,
+        "lr": 0.0005,
+        "train_s": 1212.9405117034912,
+        "ce": 0.3749287575483322,
+        "acc": 0.8843501508235931,
+        "brier": 0.15512894093990326,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.36867156128088635,
+        "train_acc": 0.8898589511712393
+      },
+      {
+        "epoch": 5,
+        "steps": 31417,
+        "lr": 0.0002500000000000001,
+        "train_s": 1122.8252787590027,
+        "ce": 0.36856726308663684,
+        "acc": 0.8883601327737173,
+        "brier": 0.1518046259880066,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3593098074197769,
+        "train_acc": 0.8956676721572876
+      },
+      {
+        "epoch": 6,
+        "steps": 31417,
+        "lr": 6.698729810778065e-05,
+        "train_s": 1216.0610885620117,
+        "ce": 0.3547074645757675,
+        "acc": 0.8926885525385538,
+        "brier": 0.15097376455863318,
+        "uniform_acc": 0.32327201599127314,
+        "train_ce": 0.3459664136171341,
+        "train_acc": 0.8994901478290558
+      }
+    ]
+  },
+  "sha256": {
+    "C:\\Users\\simwork\\work\\attention-e6-evaluation\\manifest.json": "a4f94d1f417b9870f40bfc361a871c1dd61811957b6c3088611cb20a50aff816",
+    "C:\\Users\\simwork\\work\\attention-e6-v2\\manifest.json": "9e84f4881c419c5dfa53dc7a5fdcb92476699054b73bde5f76fc653775ee0526",
+    "C:\\Users\\simwork\\work\\attention-e6-v2\\dataset.json": "91d95d65a7a884335613a61c76e54952ebe9daed02ccd6779c3c60fef2b5cba7"
+  },
+  "reports": {
+    "curated10-730000000-a1-seed-24-vs-deep-format-v18-strength.done.json": "b91cfe68299834eb9929a0c8eba6cd72720d81f6e4a7a9b490a012a5e95c571c",
+    "curated10-730000000-a1-seed-24-vs-n64-seed-24-strength.done.json": "0169efa9532567f4e7dfd7ced474f6cab463480201aab2b3023ebd76fffed955",
+    "curated10-730000000-a1-seed-24-vs-quick-blind-v10-strength.done.json": "18a40910e574b2906e21e9542009cba40a272b7addfb4fae92a40fbfe497623a",
+    "curated10-730000000-a1-seed-24-vs-w4-seed-24-strength.done.json": "f7e2eb9529edd2b6c22cf1a859243f5500feb4432ff7a577061f9c3f4eb8f563",
+    "curated10-730000000-a1-seed-41-vs-deep-format-v18-strength.done.json": "9c4319e4e23e1f16bc80ce60c436271170c13dbd0033bdd76cd3a5a647e3aeb6",
+    "curated10-730000000-a1-seed-41-vs-n64-seed-41-strength.done.json": "fcb92e289cf22402cc24a36454d3945f3414cb940f4cecdcf5be00ed62355318",
+    "curated10-730000000-a1-seed-41-vs-quick-blind-v10-strength.done.json": "caf23cfa719c8872256630b9e6114e34d7dcf536e5a8cf372a59a0a3074ba3e8",
+    "curated10-730000000-a1-seed-41-vs-w4-seed-24-strength.done.json": "dc048fba480ce5893ff6a88a50231a8131c50bde2b0fac7d1772f445fe9ecd2e",
+    "curated10-730000000-a1-seed-41-vs-w4-seed-41-strength.done.json": "860b25e6c3202ca38eccb97582e96de4c37d89fdf7cb2ffe978184367b7cf8ad",
+    "curated10-730000000-n64-seed-24-vs-deep-format-v18-strength.done.json": "9d9baedd8d46e65191df715d54fcddbdaa4808e0278799e72e7447d66f2085a3",
+    "curated10-730000000-n64-seed-24-vs-quick-blind-v10-strength.done.json": "399dd7700c69c0f405ca39a578e430b73f1329bfb63001c844c338390a4be8dd",
+    "curated10-730000000-n64-seed-24-vs-w4-seed-24-strength.done.json": "ebd6210b71721b917dce5c3f96edccfb849d2607ac406d075bed5611f89e8c68",
+    "curated10-730000000-n64-seed-41-vs-deep-format-v18-strength.done.json": "ab1137091d8998b352a41c3b97db21641014f940a09d4c09fa3ffcb4aea9e38b",
+    "curated10-730000000-n64-seed-41-vs-quick-blind-v10-strength.done.json": "e6adc3b891727dafb2f96f97b09a4474eeeb6c5e8e831585ba1e9b277c221baf",
+    "curated10-730000000-n64-seed-41-vs-w4-seed-24-strength.done.json": "904d8e2a16cc8024ca1ea37e6023f3056eba1d570dd92058e33ce98153e3adb6",
+    "curated10-730000000-w4-seed-24-vs-deep-format-v18-strength.done.json": "1b30bfb659ebc747a889df2c33fd145ec563da4cdd83181b0c84c705494fab7d",
+    "curated10-730000000-w4-seed-24-vs-quick-blind-v10-strength.done.json": "01dd6f33527e1e6a1f2bc41e3effc693080f530c876518bd3b88366be7c6c001",
+    "curated10-730000000-w4-seed-24-vs-w4-seed-24-timing-after.done.json": "d4ca2e50c6db37cf29697889fdd92cad6756d755c8583ee1a457419155e3cd02",
+    "curated10-730000000-w4-seed-24-vs-w4-seed-24-timing-before.done.json": "edaa86c37602e46ea9c187a5bdbe399cb3130390b1465f6af2e9142e8a16ca5b",
+    "curated10-730000000-w4-seed-41-vs-deep-format-v18-strength.done.json": "dcb1f6410fe2f6bd9c7b03f042e43a3a102fb88323004bfebf43af16ef02378b",
+    "curated10-730000000-w4-seed-41-vs-quick-blind-v10-strength.done.json": "17d5cea5b06809c3429953c1cef43555a920190a9967c7712433f987b3af60bc",
+    "curated10-730000000-w4-seed-41-vs-w4-seed-24-strength.done.json": "d9c01ff4edcf7c88ca96cab79572057454aefb91e891f78c0521ce7f05854578",
+    "curated10-740000000-a1-seed-24-vs-n64-seed-24-strength.done.json": "bc3285ebd81de4a0514004fe76a11e3be4f9b840b4c71fae597df294fc3a25ec",
+    "curated10-740000000-a1-seed-24-vs-w4-seed-24-strength.done.json": "55963f0ac49531be2a16b5a884ec6ae609c178914b562ec5a039454e379ab6ad",
+    "curated10-740000000-w4-seed-24-vs-w4-seed-24-timing-before.done.json": "3072b9a15faf70e27440b5cb57c2195447df165a3606273df8c3bcec9f4452bc"
+  },
+  "errors": {
+    "evaluation.err": "",
+    "experiment.err": ""
+  },
+  "note": "Interim aggregate snapshot; no per-game arrays. Unavailable rare/mid/common accuracy fields omitted from training rows. Status is historical at captured_utc. Raw reports remain on worker."
+}
