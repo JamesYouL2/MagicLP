@@ -8,10 +8,13 @@ here is a shipped bot or a ladder label. Design, gates and results:
 
 | File | What |
 |---|---|
-| `shard.py` | Reads the actor's `mlp-enc-v1` shards (game blocks of decision, object and action rows) into a flat `Batch`. |
-| `net.py` | The torch `MlpNet`, the same network as the actor's `net.rs`, `save_weights` (`MLPW1` plain, `MLPW2` attention), and the card-feature embedding (`CardEmbedding`, folded by `plain`, refit by `split`). |
-| `learn.py` | One PPO update (NashPG's KL-to-reference term behind `eta`, 0 in v0) and the tier 1 numbers read off a shard. |
-| `train.py` | The resumable loop: act, learn, snapshot to the opponent pool, probe against `random-v1`, alarms. `--init` starts from a `bc.py` net, `--eta` anchors to it by KL, `--card-features` as in `bc.py`. |
+| `shard.py` | Reads the actor's explicitly versioned `mlp-enc-v1` / `mlp-enc-v2` shards (game blocks of decision, object and action rows) into a flat `Batch`. |
+| `net.py` | The torch `MlpNet`, the same network as the actor's `net.rs`, `save_weights` (current encoder-v2 `MLPW3`; explicit legacy `MLPW1` plain / `MLPW2` attention), and the card-feature embedding (`CardEmbedding`, folded by `plain`, refit by `split`). |
+| `learn.py` | One PPO update (NashPG's KL-to-reference term behind `eta`, 0 in v0; optional KL(uniform ‖ π) and opponent auxiliary losses) and the tier 1 numbers read off a shard. |
+| `train.py` | The resumable loop: act, learn, snapshot to the opponent pool, probe against `random-v1`, alarms. `--init` starts from a `bc.py` net, `--eta` anchors to it by KL, `--card-features` as in `bc.py`. `--ref-refresh N` copies the net into the KL reference every N updates; `--uniform-coef`, `--aux-kind` and `--aux-hand` turn on the new loss terms. |
+| `health.py` | Training-health alarms `train.py` logs each update: advantage collapse, a saturated critic, and sustained entropy inflation or collapse, each against the run's own early baseline. They never stop a run. |
+| `aux_heads.py` | Opponent auxiliary targets and heads on the trunk output: the kind of the opponent's next chosen action and the multi-hot of the opponent's hand at that decision, labeled only in two-seat self-play games. |
+| `average.py` | Uniform weight averaging of `MLPW1`/`MLPW2` files (SWA over one run's snapshots, or a soup of branches from one checkpoint), numpy only, with a SHA-256 receipt. |
 | `bc.py` | Imitation: the actor's `imitate` mode writes teacher-labeled shards, and this trains a fresh net on them. `--student` turns it into DAgger, `--extra-data` adds earlier rounds, and the size flags set the architecture. |
 | `card_features.py` | The per-card feature table behind `--card-features` (embedding = W · features + a decayed delta). |
 | `diagnose.py` | Scores a trained net on a train sample and the holdout, by action kind. |
@@ -40,3 +43,11 @@ python train.py --actor BIN --pack etl/sim/sim_HOB.json.gz --decks TRAIN \
 `--decks` takes comma-separated deck files. `train.py` resumes from
 `DIR/state.json` and `DIR/ckpt.pt`, and writes one line per iteration to
 `DIR/metrics.jsonl`.
+
+Current encoder-v2 runs save full encoder metadata in checkpoints, including
+checkpoints with reference-refresh and auxiliary-head state. Initialization and
+resume reject old or unbound metadata even when tensor shapes match. Auxiliary
+heads remain training-only; snapshots and final exports retain MLPW3's explicit
+encoder version 2. `average.py` supports current MLPW3 SWA/soup and compatible
+legacy MLPW1/2 averages separately, preserves the input header, and refuses mixed
+encoder identities. Averaging does not qualify or upgrade historical weights.

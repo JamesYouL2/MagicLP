@@ -107,8 +107,9 @@ class MlpNet(nn.Module):
             x = block(x, pad)
         return x[obj_dec, pos]
 
-    def forward(self, t: dict) -> tuple[torch.Tensor, torch.Tensor]:
-        """Value per decision [D] and logit per offered action [A]."""
+    def forward(self, t: dict, trunk: bool = False):
+        """Value per decision [D] and logit per offered action [A]; with `trunk`, also the
+        trunk output [D, TRUNK] that training-only auxiliary heads (`aux_heads.py`) read."""
         n_dec = t["glob"].shape[0]
         x = torch.cat([self.emb(t["obj_vocab"]), t["obj_feat"] * self.obj_scale], dim=1)
         h_obj = torch.relu(self.obj2(torch.relu(self.obj1(x))))
@@ -139,7 +140,7 @@ class MlpNet(nn.Module):
         card = t["act_card"]
         z = z + self.a_card(self.emb(card)) * (card != 0).unsqueeze(1)
         logits = self.a_out(torch.relu(z)).squeeze(1)
-        return value, logits
+        return (value, logits, h) if trunk else (value, logits)
 
 
 class CardEmbedding(torch.nn.Module):

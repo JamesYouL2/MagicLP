@@ -6,6 +6,17 @@ workstation: 16 cores, an RTX 5090 and a non-admin account reached over ssh
 (PowerShell 5.1). They are recorded as they ran, with that account's paths
 (`C:\Users\simwork\work`). Change `$Runs` and the venv path before reusing them.
 
+For a new deployment from the current encoder-v2 source, include
+`compatibility.py`, `health.py` and `aux_heads.py` alongside train/net/learn/shard,
+and include `average.py` for the arms driver. Historical commands and completed
+results below retain their original meanings: their old checkpoints are not
+automatically qualified for this encoder. Current initialization, resume and
+remote final export require matching full checkpoint encoder metadata; an old
+or unbound E5 checkpoint is refused, not relabeled. Current SWA/soup preserves
+MLPW3's explicit encoder version 2 and cannot mix it with legacy MLPW1/2 weights.
+Compatible legacy averaging remains available offline. Use a separate run root
+and a compatible current checkpoint for new work; do not mutate ongoing runs.
+
 | File | What |
 |---|---|
 | `e1.ps1` | E1: plain Deep clones on 40k / 100k / 200k games, then their verdicts. |
@@ -15,6 +26,7 @@ workstation: 16 cores, an RTX 5090 and a non-admin account reached over ssh
 | `plain.py` | Plain Deep control: 400k games, w4, two training seeds on one fixed corpus; separate collection, training and verdict resumption. |
 | `ppo.py` | Bounded E5 r4 PPO pilot: 20 × 100 games, CUDA, seed 31, fixed imitation KL anchor; resumes training and final comparisons. |
 | `ppo_compare.py` | Two sequential fresh r4 PPO runs, seeds 31/47, 5M recorded decisions each; compare the final four snapshots. |
+| `ppo_arms.py` | E7: matched r4 PPO arms at seeds 31/47 (control, reference refresh every 25 updates, refresh plus KL to uniform, opponent aux heads), SWA of each run's last four snapshots, then a detached, resumable 4-block evaluation queue. |
 | `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
 | `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
 | `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
@@ -121,7 +133,7 @@ no automatic failure restart, external notification, PPO launch or promotion.
 
 The earlier PPO pilot and longer comparison are documented below.
 The pilot lives at `C:\Users\simwork\work\ppo-e5r4-pilot`, with `ppo.py`
-beside frozen `source/{train,net,learn,shard}.py`. The run copies E5 r4 into
+beside frozen `source/{train,net,learn,shard,health}.py`. The run copies E5 r4 into
 `control/`, checks its hashes on resume, and records source hashes and arguments
 in `manifest.json`. Start/resume with the worker venv's Python and this script;
 do not update the frozen sources in place. Only one instance can hold its lock.
@@ -141,7 +153,7 @@ checkpoint write requires inspecting `ckpt.pt`/`state.json` before restarting.
 ### Longer PPO comparison (2026-11-05)
 
 Deploy `ppo_compare.py`, the current `ppo.py`, `test_ppo.py`, and frozen
-`source/{train,net,learn,shard}.py` to
+`source/{train,net,learn,shard,health}.py` to
 `C:\Users\simwork\work\ppo-e5r4-5m`. The earlier pilot directory remains intact.
 Run/resume from this new directory using the existing venv:
 
@@ -178,6 +190,21 @@ Targeted resumption/selection checks:
 ```bash
 python -m unittest discover -s ml/mlp_selfplay/remote -p 'test_ppo.py' -v
 ```
+
+### E7: PPO arms
+
+`ppo_arms.py` runs in `C:\Users\simwork\work\ppo-arms` beside `ppo.py` and
+frozen `source/{train,net,learn,shard,health,aux_heads,average}.py`. Each of
+eight runs (four arms × seeds 31/47) is `ppo.py`'s validated configuration to
+5M recorded decisions, in its own child process, with only the arm's flags
+added. After each run, `swa.bin` averages its last four snapshots. The queue
+then plays 120 reports of 1,000 mirrored deals on the pinned E6 pods and the
+four E6 evaluation seed bases (curated10 at 730M/740M, training32 at 750M/760M):
+each final against Deep v18 and quick v10, each SWA against its final, and each
+treatment against the same-seed control final. That direct comparison is the
+primary result. `status.json`, `summary.json` and `arms.log` report progress.
+`manifest.json` freezes the configuration and source hashes. Rerun the same
+command to resume; `--detach` escapes the SSH job.
 
 ### Validation of saved policies
 
