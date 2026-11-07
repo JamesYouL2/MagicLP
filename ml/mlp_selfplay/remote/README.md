@@ -192,6 +192,11 @@ four E6 evaluation seed bases (curated10 at 730M/740M, training32 at 750M/760M):
 each final against Deep v18 and quick v10, each SWA against its final, and each
 treatment against the same-seed control final. That direct comparison is the
 primary result. `status.json`, `summary.json` and `arms.log` report progress.
+A self-play shard in which the engine rejected a game is kept as
+`shard-N-rejected-K.*`, logged in the run's `rejected.jsonl`, and the update is
+replayed at game ids offset by 10^9 (at most three attempts). This was added on
+2026-11-06 after `aux` seed 31 hit one rejected Deep v18 game at update 303;
+the three seed-31 runs finished before then had no rejected games.
 `manifest.json` freezes the configuration and source hashes. Rerun the same
 command to resume; `--detach` escapes the SSH job.
 
