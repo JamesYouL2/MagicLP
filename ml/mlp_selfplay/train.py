@@ -37,9 +37,11 @@ Weight files and snapshots are always the plain net.
 
 Tier 1, every iteration, to `metrics.jsonl`: alarms (no pool, pool stuck at 1
 for 100 iterations, KL >= 10x the run's median, smoothed brier skill <= 0,
-any invalid action, any skipped non-finite step); non-finite weights or KL
-after an update stop the run before anything is saved and the descriptive numbers (entropy, clip fraction,
-advantage std, AUC, explained variance, capped rate, decisions per game).
+any invalid action, any skipped non-finite step, and `health.py`'s
+collapse and entropy alarms against the run's own early baseline); non-finite
+weights or KL after an update stop the run before anything is saved; and the
+descriptive numbers (entropy, clip fraction, advantage std, AUC, explained
+variance, capped rate, decisions per game). The health alarms never stop a run.
 
     python train.py --actor BIN --pack P --decks a.json,b.json --eval-decks pod.json --work DIR
 """
@@ -57,6 +59,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import health  # noqa: E402
 from learn import Config, adapt_lr, describe, update  # noqa: E402
 from net import CardEmbedding, MlpNet, plain, save_weights, sizes, split  # noqa: E402
 from shard import read  # noqa: E402
@@ -270,6 +273,8 @@ def main() -> int:
         row["brier_skill_ema"] = state["brier_ema"]
         if it >= BRIER_WARMUP and state["brier_ema"] is not None and state["brier_ema"] <= 0:
             alarms.append("brier_skill_nonpositive")
+        health_alarms, row["health"] = health.check(state.setdefault("health", health.new_state()), row, it)
+        alarms += health_alarms
         row["alarms"] = alarms
 
         state["iteration"] = it + 1

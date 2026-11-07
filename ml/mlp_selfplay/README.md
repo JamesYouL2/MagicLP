@@ -12,6 +12,8 @@ here is a shipped bot or a ladder label. Design, gates and results:
 | `net.py` | The torch `MlpNet`, the same network as the actor's `net.rs`, `save_weights` (`MLPW1` plain, `MLPW2` attention), and the card-feature embedding (`CardEmbedding`, folded by `plain`, refit by `split`). |
 | `learn.py` | One PPO update (NashPG's KL-to-reference term behind `eta`, 0 in v0) and the tier 1 numbers read off a shard. |
 | `train.py` | The resumable loop: act, learn, snapshot to the opponent pool, probe against `random-v1`, alarms. `--init` starts from a `bc.py` net, `--eta` anchors to it by KL, `--card-features` as in `bc.py`. |
+| `health.py` | Training-health alarms `train.py` logs each update: advantage collapse, a saturated critic, and sustained entropy inflation or collapse, each against the run's own early baseline. They never stop a run. |
+| `average.py` | Uniform weight averaging of `MLPW1`/`MLPW2` files (SWA over one run's snapshots, or a soup of branches from one checkpoint), numpy only, with a SHA-256 receipt. |
 | `bc.py` | Imitation: the actor's `imitate` mode writes teacher-labeled shards, and this trains a fresh net on them. `--student` turns it into DAgger, `--extra-data` adds earlier rounds, and the size flags set the architecture. |
 | `card_features.py` | The per-card feature table behind `--card-features` (embedding = W · features + a decayed delta). |
 | `diagnose.py` | Scores a trained net on a train sample and the holdout, by action kind. |

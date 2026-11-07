@@ -1,4 +1,4 @@
-"""Bounded E5-r4 PPO pilot. Deploy beside frozen source/{train,net,learn,shard}.py.
+"""Bounded E5-r4 PPO pilot. Deploy beside frozen source/{train,net,learn,shard,health}.py.
 
 Run with the worker venv's Python; rerun the same command to resume. Keeps
 the imitation control and evaluation reports in its own directory. Completed

@@ -121,7 +121,7 @@ no automatic failure restart, external notification, PPO launch or promotion.
 
 The earlier PPO pilot and longer comparison are documented below.
 The pilot lives at `C:\Users\simwork\work\ppo-e5r4-pilot`, with `ppo.py`
-beside frozen `source/{train,net,learn,shard}.py`. The run copies E5 r4 into
+beside frozen `source/{train,net,learn,shard,health}.py`. The run copies E5 r4 into
 `control/`, checks its hashes on resume, and records source hashes and arguments
 in `manifest.json`. Start/resume with the worker venv's Python and this script;
 do not update the frozen sources in place. Only one instance can hold its lock.
@@ -141,7 +141,7 @@ checkpoint write requires inspecting `ckpt.pt`/`state.json` before restarting.
 ### Longer PPO comparison (2026-11-05)
 
 Deploy `ppo_compare.py`, the current `ppo.py`, `test_ppo.py`, and frozen
-`source/{train,net,learn,shard}.py` to
+`source/{train,net,learn,shard,health}.py` to
 `C:\Users\simwork\work\ppo-e5r4-5m`. The earlier pilot directory remains intact.
 Run/resume from this new directory using the existing venv:
 
