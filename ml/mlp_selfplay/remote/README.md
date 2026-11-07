@@ -30,6 +30,7 @@ and a compatible current checkpoint for new work; do not mutate ongoing runs.
 | `ppo_refresh.py` | E8: reference-refresh interval sweep (every 5, 10, 50, 100 updates) at seeds 31/47, reusing E7's frozen code, binary and `control`/`refresh25` nets; each new final against Deep v18, quick v10 and both E7 references. |
 | `trophy_pools.py`, `e9_mine.ps1` | E9 decks: mine every seatable FRA trophy deck against E7's frozen pack, then select `pool-1000`, `pool-all` and the held-out `heldout-64` pod while keeping BOT-94's reserved half clean. |
 | `ppo_decks.py` | E9: E7's refresh25 configuration on the wider trophy pools, against E7 refresh25 (pod-96 only), Deep v18 and quick v10 on heldout-64 plus E7's blocks. |
+| `ppo_followup.py` | E10: after E8/E9, picks the winning interval and pool by a preregistered rule, then a seed soup, a 15M pilot, three faster-update variants and a 0.5 Deep gauntlet share. |
 | `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
 | `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
 | `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
@@ -264,6 +265,31 @@ comparison that matters, since training32 is a subset of pod-96. `--wait-for`
 holds the queue until E8's `status.json` reads complete. Note that Deep's
 `format-pool-v1` knowledge is built from the decks being played, so the
 gauntlet opponent also sees the wider pool during training.
+
+### E10: cheap checks before a long run
+
+`ppo_followup.py` waits for E9's `status.json`. It then chooses the
+combination by a rule fixed before E8 or E9 reported. For each E8 interval
+(all eight blocks) and each E9 pool (the four heldout-64 blocks only), it
+pools the reports against the same-seed E7 refresh25. The best candidate wins
+only if its pooled score minus 2 SE is above 0.5 and both training seeds'
+means are above 0.5. Otherwise E7's choice stays: refresh every 25 updates,
+pod-96. If the combination is an arm that already exists, those runs are the
+5M control. Otherwise a `combo` control is trained at seeds 31/47.
+
+On that combination it runs, in order:
+
+1. A seed soup: the mean of the two control finals.
+2. A 15M-decision pilot at seed 31. Its snapshots nearest 5M and 10M play
+   Deep v18, and the final plays the 5M snapshot and the seed-31 control.
+3. Faster updates at seeds 31/47 and 5M decisions: `--lr-max 6e-4`;
+   `--lr-max 1e-3 --kl-target 0.02`; `--games 200`. The adaptive learning rate
+   sat at its 3e-4 cap throughout E7, with KL ~0.004 against a 0.01 target.
+4. `--gauntlet-frac 0.5` (0.3 before), seeds 31/47.
+
+That is 104 reports of 1,000 mirrored deals on heldout-64 (770M/780M) and
+curated10 (730M/740M). Each variant plays its same-seed control and Deep v18.
+The selection, with every pooled number, is frozen in `manifest.json`.
 
 ### Validation of saved policies
 
