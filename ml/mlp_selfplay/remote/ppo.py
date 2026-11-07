@@ -17,6 +17,10 @@ import sys
 import time
 
 
+REPLAYS = 3  # self-play attempts per update before an engine rejection stops the run
+REPLAY_ID_STRIDE = 1_000_000_000  # replayed games take ids far past any run's (2000 updates x 100 games)
+
+
 class BudgetReached(Exception):
     """Raised between saved updates; never interrupts an optimizer step."""
 
@@ -37,6 +41,35 @@ def late_snapshots(work, count):
     earlier = sorted(p for p in (work / "pool").glob("snap-*.bin")
                      if int(p.stem.split("-")[-1]) < completed)
     return [*earlier[-(count - 1):], work / "final.bin"] if count > 1 else [work / "final.bin"]
+
+
+def play_checked(run, mode, rest, out, log):
+    """Run the actor; a self-play shard with an engine-rejected game (a sim bug, about 1 in 30k games)
+    is kept as evidence and the update replayed at a disjoint game-id range, so no rejected game
+    reaches the learner. Anything else invalid stops the run."""
+    for attempt in range(1, REPLAYS + 1):
+        report = run(rest)
+        totals = report.get("totals", {})
+        if mode != "selfplay" or not totals.get("invalid") or totals.get("errors") or totals.get("internal"):
+            break
+        if attempt == REPLAYS:
+            break
+        stem = Path(out)
+        kept = []
+        for suffix in (".bin", ".json"):
+            if (stem.parent / (stem.name + suffix)).exists():
+                target = stem.parent / f"{stem.name}-rejected-{attempt}{suffix}"
+                os.replace(stem.parent / (stem.name + suffix), target)
+                kept.append(str(target))
+        first = rest.index("--first-id") + 1
+        rest = [*rest[:first], str(int(rest[first]) + REPLAY_ID_STRIDE), *rest[first + 1:]]
+        with open(log, "a") as handle:
+            handle.write(json.dumps({"output": out, "attempt": attempt, "invalid": totals["invalid"],
+                                     "kept": kept, "replay_first_id": int(rest[first])}) + "\n")
+    totals = report.get("totals", {})
+    if any(totals.get(k, 0) for k in ("invalid", "errors", "internal")):
+        raise RuntimeError(f"Actor correctness failure: {out}")
+    return report
 
 
 def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
@@ -117,6 +150,10 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
             if decision_budget and sum(r["recorded"] for r in rows) >= decision_budget:
                 raise BudgetReached()
         out = rest[rest.index("--out") + 1]
+        return play_checked(lambda r: run_actor(args, mode, r, decks, out), mode, list(rest), out,
+                            root / "rejected.jsonl")
+
+    def run_actor(args, mode, rest, decks, out):
         command = [args.actor, mode, "--pack", args.pack, "--decks", decks,
                    "--workers", str(args.workers), *rest]
         started = last = time.monotonic()
@@ -145,8 +182,6 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
             raise subprocess.CalledProcessError(code, command)
         report = json.loads(Path(out + ".json").read_text())
         totals = report.get("totals", {})
-        if any(totals.get(k, 0) for k in ("invalid", "errors", "internal")):
-            raise RuntimeError(f"Actor correctness failure: {out}")
         elapsed = time.monotonic() - started
         print(json.dumps({"phase": mode, "output": out, "completed_games": totals.get("games"),
                           "wall_s": elapsed, "batch_games_per_second": totals.get("games", 0) / elapsed}), flush=True)
