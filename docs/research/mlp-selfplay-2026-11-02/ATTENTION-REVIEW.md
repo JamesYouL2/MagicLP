@@ -5,7 +5,8 @@ This revision governs the run; [ATTENTION-PLAN.md](ATTENTION-PLAN.md) retains
 the original proposal. Research only: no seated policy or engine change.
 
 **Latest evidence:** [ATTENTION-RESULTS.md](ATTENTION-RESULTS.md) records all
-five completed fresh trainings and the timestamped initial gameplay snapshot.
+five completed fresh trainings, the final 88-report gameplay result and the
+decision (no matched attention PPO comparison; PPO continues from w4).
 The launch and handoff observations below retain their original timestamps.
 
 ## Findings

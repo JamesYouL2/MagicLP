@@ -1,15 +1,18 @@
-# E6: completed imitation training, preliminary gameplay
+# E6: attention imitation training and gameplay results
 
-Snapshot: **2026-11-06 16:01:59 PST / 2026-11-07 00:01:59 UTC**.
-All five fresh six-epoch trainings completed. The detached evaluator has
-started automatically: **25/88 reports complete**, with a running heartbeat
-and empty training/evaluation error logs at capture. The queue continues
-independently of this note. This is an interim result, not a final verdict.
+Final: **88/88 reports complete** (176,000 games), the evaluator state
+`complete` on 2026-11-06 with empty training/evaluation error logs. The
+final aggregate report is [ATTENTION-FINAL-RESULT.md](ATTENTION-FINAL-RESULT.md)
+(a copy of the evaluator's `RESULT.md`).
+[ATTENTION-SNAPSHOT.json](ATTENTION-SNAPSHOT.json) is the earlier 25-report
+capture and keeps its training curves, hashes and holdout breakdowns.
 
+**Verdict: attention does not show a strength gain at the imitation stage.**
 Attention improves imitation loss over the same-width plain model in both
-seeds, but its comparison with the wide model is mixed. The first completed
-gameplay block does not demonstrate a strength gain. Finish the planned
-evaluation before choosing the next training comparison.
+seeds, but it does not beat the wide plain model (w4) in play. Across both
+pods and both evaluation seeds, all 16 direct a1-vs-control intervals include
+50%. Every model loses to Deep18 by a similar margin. PPO continues from w4
+(E5 r4, seed 24), and the attention checkpoints are kept.
 
 ## Experiment and evidence
 
@@ -29,7 +32,7 @@ The other four fresh runs use attempt 001. An interrupted attempt restarts
 from initialization; this is not optimizer-state resume.
 
 [ATTENTION-SNAPSHOT.json](ATTENTION-SNAPSHOT.json) records all six learning
-curves, checkpoint/weight/metrics hashes, the 25 completed report hashes,
+curves, checkpoint/weight/metrics hashes, the 25 report hashes completed at that capture,
 gameplay statistics and holdout breakdowns. It contains aggregate evidence,
 not per-game streams. Training fields with unavailable NaN values are
 omitted; retained fields are finite JSON numbers. The live status in that
@@ -115,70 +118,72 @@ it does not show that attention has solved targeting or activation choices.
 Cast can contain targeting internally, so this breakdown cannot isolate all
 target-selection decisions.
 
-## Preliminary gameplay
+## Gameplay
 
 Each report uses 1,000 mirrored deals / 2,000 games, eight workers, a
-1,000-step limit, and half credit for draws/caps. Scores below are attention's
-score against its control. Intervals use the mirrored-pair scores, not
-independent individual games. These are unadjusted descriptive 95% intervals.
+1,000-step limit, and half credit for draws/caps. Intervals use the
+mirrored-pair scores, not independent individual games; they are unadjusted
+descriptive 95% intervals. The evaluation ran two pods (curated10, and
+training32, which was seen in training) at two evaluation seed bases each.
+Training seeds are not pooled.
 
-The snapshot contains one complete curated10 block at evaluation seed base
-730000000, its two timing controls, and three reports of the next block.
-There are no training32 results in this snapshot. The following table shows
-all completed primary direct comparisons, without choosing favorable panels.
+Direct a1 score against its same-seed control, every block:
 
-| Evaluation seed | Training seed | Control | a1 score | Paired 95% CI | One-sided sign p |
-|---:|---:|---|---:|---|---:|
-| 730000000 | 24 | n64 | 51.175% | 49.606–52.744% | 0.0858 |
-| 730000000 | 24 | w4 | 49.975% | 48.533–51.417% | 0.5801 |
-| 730000000 | 41 | n64 | 50.200% | 48.741–51.659% | 0.4467 |
-| 730000000 | 41 | w4 | 48.750% | 47.225–50.275% | 0.9582 |
-| 740000000 | 24 | n64 | 49.625% | 48.207–51.043% | 0.7533 |
-| 740000000 | 24 | w4 | 49.100% | 47.603–50.597% | 0.8799 |
+| Pod | Eval seed | Seed | vs n64 | vs w4 |
+|---|---:|---:|---:|---:|
+| curated10 | 730000000 | 24 | 51.18% (49.61–52.74) | 49.98% (48.53–51.42) |
+| curated10 | 730000000 | 41 | 50.20% (48.74–51.66) | 48.75% (47.23–50.28) |
+| curated10 | 740000000 | 24 | 49.63% (48.21–51.04) | 49.10% (47.60–50.60) |
+| curated10 | 740000000 | 41 | 50.72% (49.31–52.14) | 49.25% (47.78–50.72) |
+| training32 | 750000000 | 24 | 49.60% (48.16–51.04) | 50.42% (48.87–51.98) |
+| training32 | 750000000 | 41 | 49.48% (47.98–50.97) | 48.83% (47.34–50.31) |
+| training32 | 760000000 | 24 | 50.38% (48.83–51.92) | 50.62% (49.19–52.06) |
+| training32 | 760000000 | 41 | 51.20% (49.74–52.66) | 50.02% (48.59–51.46) |
+| **mean of four blocks** | | 24 | **50.20%** | **50.03%** |
+| | | 41 | **50.40%** | **49.21%** |
 
-Every completed primary interval includes 50%. This is inconclusive,
-not evidence of equivalence. Do not pool training seeds or select an arm
-from these incomplete historical panels.
+The smallest one-sided sign p for a1 is 0.056 (vs n64, seed 41, 760000000).
+Against w4, a1 is at or below 50% in five of eight blocks. In seed 41,
+a1 is below w4 in three of four blocks and averages 49.2%.
 
-For context, the complete first block gives these anchor scores:
+Anchor scores, mean of the four blocks (per block in the final report):
 
 | Model | vs Deep18 | vs quick10 |
 |---|---:|---:|
-| a1/24 | 45.125% | 66.775% |
-| n64/24 | 44.600% | 65.175% |
-| w4/24 | 46.100% | 64.825% |
-| a1/41 | 44.975% | 66.350% |
-| n64/41 | 44.900% | 66.575% |
-| w4/41 | 45.025% | 67.175% |
+| a1/24 | 46.46% | 69.94% |
+| n64/24 | 46.43% | 69.06% |
+| w4/24 | 46.92% | 69.61% |
+| a1/41 | 46.82% | 70.46% |
+| n64/41 | 46.56% | 69.54% |
+| w4/41 | 46.95% | 70.82% |
 
-Matched-deal attention-minus-control Deep18 gains also have intervals
-crossing zero in every available same-seed comparison; see the snapshot.
-These imitation policies do not beat Deep18 on this block. These are not
-PPO-trained results and cannot predict a future PPO margin against Deep19.
+w4 is the best Deep18 anchor score in both seeds, by 0.1–0.5 points.
+Matched-deal attention-minus-control gains against Deep18 have intervals
+that cross zero in all 16 comparisons. Against w4, the Deep18 gains are
+negative in six of eight. The one interval that excludes zero, +1.95 points
+vs w4 on quick10 (seed 24, 730000000), is one of 32 comparisons and does not
+replicate. These imitation policies do not beat Deep18. They are not
+PPO-trained results and do not predict a PPO margin against Deep19.
 
-First-block a1/n64 matches run at about 138 games/s, a1/w4 at 105–106,
-a1/quick10 at 196–201, and n64/quick10 at 314–321. Mixed-policy games/s
-depends on both policies and their trajectories. It is not isolated forward
-latency, and repeated r4 timing controls are not extra strength samples.
+Cost: on curated10, a1/w4 matches ran at 105–110 games/s and n64/w4 at
+131–134. Mixed-policy speed depends on both policies, so this is not an
+isolated forward latency. a1 also trained about 30% longer than n64. Caps total 110 over curated10's 40 strength reports and 420 over
+training32's 40, at most 21 in one 2,000-game report. Timing controls
+replay the same deals and are not strength samples.
 
-## Remaining work and decision
+## Decision
 
-Let the existing evaluator finish its 88 reports / 176,000 games. It will
-cover both evaluation seeds for curated10 and training32, update aggregate
-results after each report, and preserve receipts for resumption. Inspect it
-using the [read-only status command](../../../ml/mlp_selfplay/remote/README.md).
-The detached process survives an SSH disconnect; it does not automatically
-recover from a machine reboot or launch PPO when done.
+Attention's lower imitation loss does not turn into stronger play against
+any control or anchor. That rules out the planned matched PPO comparison
+of attention against w4. A PPO gain from attention is still possible, but
+nothing measured here predicts one, and the comparison would double the
+PPO budget. PPO continues from w4 (E5 r4, seed 24). The a1 and n64
+checkpoints, receipts and reports stay on the worker under
+`C:\Users\simwork\work` for later reuse. The blocking-loss gains above are
+the one descriptive lead for attention. Re-test it only on a PPO-trained base,
+not as another imitation comparison.
 
-After completion, review direct comparisons, matched anchor gains, caps and
-cost together. If attention remains competitive, a bounded, matched PPO
-comparison against plain w4 can test the proposed higher learning ceiling;
-use both training seeds, a fixed decision budget and recorded wall time.
-Do not discard n64's attribution evidence or claim a PPO gain from these BC
-results. Keep the already reserved confirmation panels unused until a
-candidate is selected. Additional attention blocks, vocabulary changes and
-transfer would each add a new factor and are not justified by this snapshot.
-
-Both current pods are FRA, training32 was seen during training, and the
-evaluation seeds are historical exploratory panels. No cross-format,
-latest-Deep or production-promotion claim follows from this note.
+The confirmation panels were never used. Both pods are FRA, training32 was
+seen in training, and the evaluation seeds are historical exploratory
+panels. No cross-format, latest-Deep or production-promotion claim follows
+from this note.
