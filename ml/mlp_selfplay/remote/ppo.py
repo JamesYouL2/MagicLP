@@ -1,4 +1,4 @@
-"""Bounded E5-r4 PPO pilot. Deploy beside frozen source/{train,net,learn,shard}.py.
+"""Bounded E5-r4 PPO pilot. Deploy beside frozen source/{train,net,learn,shard,health}.py.
 
 Run with the worker venv's Python; rerun the same command to resume. Keeps
 the imitation control and evaluation reports in its own directory. Completed
@@ -41,7 +41,7 @@ def late_snapshots(work, count):
 
 def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
          iters=20, snapshot_every=5, eval_limit=500, late_count=1,
-         eval_seeds=(710000000, 720000000)):
+         eval_seeds=(710000000, 720000000), extra=()):
     root = Path(root) if root else Path(__file__).resolve().parent
     base = Path(base) if base else root.parent
     source = Path(source) if source else root / "source"
@@ -97,7 +97,7 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
                "--device", "cuda", "--seed", str(seed), "--snapshot-every", str(snapshot_every),
                "--probe-pairs", "200", "--rate-pairs", "200", "--eta", "0.1",
                "--kl-target", "0.01", "--kl-stop", "0", "--lr-max", "0.0003",
-               "--gauntlet", "deep-format-v18@format-pool-v1"]
+               "--gauntlet", "deep-format-v18@format-pool-v1", *extra]
     inputs = [actor_bin, pack, decks, pod, base / "runs/cardfeat/fra.npz", control / "bc.pt", control / "policy.bin"]
     manifest = {"argv": options, "decision_budget": decision_budget,
                 "eval_limit": eval_limit, "late_count": late_count, "eval_seeds": list(eval_seeds),

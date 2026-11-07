@@ -29,7 +29,11 @@ not greedy, so the bound is a conservative read.
 warm start, `bc.py`), with that checkpoint's layer sizes; a resume ignores it.
 Without `--init`, `--emb/--obj/--trunk/--head/--depth` set the sizes. With
 `--eta` > 0 the loss adds eta * KL(pi || pi_init) toward that frozen `--init`
-net (NashPG's magnet, here an anchor to the imitation policy). `--card-features
+net (NashPG's magnet, here an anchor to the imitation policy); `--ref-refresh N`
+replaces that reference with the current net every N updates, NashPG's own
+schedule, and `--uniform-coef` adds the zero-avoiding KL(uniform || pi).
+`--aux-kind` / `--aux-hand` train the opponent next-action and hand heads of
+`aux_heads.py` on the trunk; they live in `ckpt.pt`, not in weight files. `--card-features
 NPZ` trains the embedding as `W . features + delta_card` (`bc.py`), with
 decoupled weight decay `--delta-decay` on the deltas; an `--init` net's plain
 table is refit to that form by least squares, so it starts as the same function.
@@ -37,9 +41,11 @@ Weight files and snapshots are always the plain net.
 
 Tier 1, every iteration, to `metrics.jsonl`: alarms (no pool, pool stuck at 1
 for 100 iterations, KL >= 10x the run's median, smoothed brier skill <= 0,
-any invalid action, any skipped non-finite step); non-finite weights or KL
-after an update stop the run before anything is saved and the descriptive numbers (entropy, clip fraction,
-advantage std, AUC, explained variance, capped rate, decisions per game).
+any invalid action, any skipped non-finite step, and `health.py`'s
+collapse and entropy alarms against the run's own early baseline); non-finite
+weights or KL after an update stop the run before anything is saved; and the
+descriptive numbers (entropy, clip fraction, advantage std, AUC, explained
+variance, capped rate, decisions per game). The health alarms never stop a run.
 
     python train.py --actor BIN --pack P --decks a.json,b.json --eval-decks pod.json --work DIR
 """
@@ -47,6 +53,7 @@ advantage std, AUC, explained variance, capped rate, decisions per game).
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import subprocess
@@ -57,6 +64,8 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import health  # noqa: E402
+from aux_heads import AuxHeads  # noqa: E402
 from learn import Config, adapt_lr, describe, update  # noqa: E402
 from net import CardEmbedding, MlpNet, plain, save_weights, sizes, split  # noqa: E402
 from shard import read  # noqa: E402
@@ -198,13 +207,22 @@ def main() -> int:
         if not isinstance(net.emb, CardEmbedding):
             net.emb = CardEmbedding(table, arch["emb"])
     net.to(args.device)
+    if cfg.ref_refresh > 0:
+        if ref is None:
+            raise SystemExit("--ref-refresh needs --eta > 0 and --init")
+        # The refreshed reference is a copy of the trained net, card-feature embedding included.
+        ref = copy.deepcopy(net).eval().requires_grad_(False)
+    heads = None
+    if cfg.aux_kind > 0 or cfg.aux_hand > 0:
+        heads = AuxHeads(arch["trunk"], arch["head"], enc["n_kinds"], enc["vocab"]).to(args.device)
+    extra = list(heads.parameters()) if heads is not None else []
     if args.card_features:
         delta = [net.emb.delta.weight]
-        rest = [p for p in net.parameters() if p is not net.emb.delta.weight]
+        rest = [p for p in net.parameters() if p is not net.emb.delta.weight] + extra
         opt = torch.optim.AdamW([{"params": rest, "weight_decay": 0.0},
                                  {"params": delta, "weight_decay": args.delta_decay}], lr=cfg.lr)
     else:
-        opt = torch.optim.Adam(net.parameters(), lr=cfg.lr)
+        opt = torch.optim.Adam([*net.parameters(), *extra], lr=cfg.lr)
     state = {"iteration": 0, "pool": [], "kl": [], "brier_ema": None, "pool_one_since": None,
              "config": vars(cfg), "init": args.init, "card_features": args.card_features, "encoder": enc["encoding"], "pack_checksum": enc_report["pack_checksum"]}
     if os.path.exists(path("state.json")):
@@ -213,6 +231,10 @@ def main() -> int:
         ckpt = torch.load(path("ckpt.pt"), map_location=args.device)
         net.load_state_dict(ckpt["net"])
         opt.load_state_dict(ckpt["opt"])
+        if cfg.ref_refresh > 0:
+            ref.load_state_dict(ckpt["ref"])
+        if heads is not None:
+            heads.load_state_dict(ckpt["aux"])
     gauntlet = state.setdefault("gauntlet", {"results": {}})
     gauntlet.setdefault("beaten", {})  # a drop-out-era state's "dropped" is ignored
     partners = [p for p in args.gauntlet.split(",") if p]
@@ -239,7 +261,7 @@ def main() -> int:
                "pool": len(state["pool"]), "gauntlet": standing, "gauntlet_changes": changes}
         learn_started = time.time()
         row["lr"] = opt.param_groups[0]["lr"]
-        row.update(update(net, opt, batch, cfg, ref, seed=args.seed * 100_003 + it))
+        row.update(update(net, opt, batch, cfg, ref, seed=args.seed * 100_003 + it, heads=heads))
         row["learn_s"] = time.time() - learn_started
         for group in opt.param_groups:
             group["lr"] = adapt_lr(group["lr"], row["kl"], cfg)
@@ -270,9 +292,14 @@ def main() -> int:
         row["brier_skill_ema"] = state["brier_ema"]
         if it >= BRIER_WARMUP and state["brier_ema"] is not None and state["brier_ema"] <= 0:
             alarms.append("brier_skill_nonpositive")
+        health_alarms, row["health"] = health.check(state.setdefault("health", health.new_state()), row, it)
+        alarms += health_alarms
         row["alarms"] = alarms
 
         state["iteration"] = it + 1
+        if cfg.ref_refresh > 0 and state["iteration"] % cfg.ref_refresh == 0:
+            ref.load_state_dict(net.state_dict())
+            row["ref_refreshed"] = True
         if state["iteration"] % args.snapshot_every == 0:
             snap = path("pool", f"snap-{state['iteration']:06d}.bin")
             save_weights(plain(net), snap)
@@ -283,7 +310,9 @@ def main() -> int:
         row["wall_s"] = time.time() - started
         with open(path("metrics.jsonl"), "a") as handle:
             handle.write(json.dumps(row) + "\n")
-        torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "sizes": net.sizes}, path("ckpt.pt"))
+        torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "sizes": net.sizes,
+                    **({"ref": ref.state_dict()} if cfg.ref_refresh > 0 else {}),
+                    **({"aux": heads.state_dict()} if heads is not None else {})}, path("ckpt.pt"))
         with open(path("state.json"), "w") as handle:
             json.dump(state, handle)
         shown = " ".join(f"{p.split('@')[0]} {g['score']:.3f} w{g['weight']:.2f}" for p, g in row["gauntlet"].items())

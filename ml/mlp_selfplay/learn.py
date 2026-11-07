@@ -3,8 +3,13 @@
 NashPG with eta = 0 is PPO: clipped surrogate on GAE advantages (gamma 1,
 lambda 0.98, per game-and-seat trajectory, terminal reward only), a value
 regression to the lambda-returns and an entropy bonus. With eta > 0 the loss
-adds eta * KL(pi || pi_ref) against a reference net (NashPG's magnet); v0
-runs eta = 0 and keeps the hook. With kl_target > 0 an update also stops early
+adds eta * KL(pi || pi_ref) against a reference net (NashPG's magnet), which
+`train.py` replaces with the current net every `ref_refresh` updates (0: never,
+the fixed imitation anchor). `uniform_coef` adds KL(uniform || pi), the
+zero-avoiding pull Jaxcalibur uses: its gradient on a decision's logits is
+pi - uniform, so it lifts near-zero actions instead of only flattening the top.
+`aux_kind` / `aux_hand` weight the training-only opponent heads of
+`aux_heads.py` on the trunk. With kl_target > 0 an update also stops early
 once a minibatch's KL to the acting policy passes kl_stop * kl_target.
 
 A sharp policy (the behaviour-cloned warm start spreads logits over 100 nats)
@@ -20,6 +25,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
+import aux_heads
 from net import MlpNet, tensors
 from shard import Batch, subset
 
@@ -40,6 +46,10 @@ class Config:
     kl_stop: float = 1.5  # with kl_target > 0, end the update once a minibatch's KL passes kl_stop * kl_target (0: never)
     lr_min: float = 1e-5
     lr_max: float = 3e-3
+    ref_refresh: int = 0  # with eta > 0, replace the reference by the current net every this many updates (0: never)
+    uniform_coef: float = 0.0  # weight of KL(uniform || pi) per decision
+    aux_kind: float = 0.0  # weight of the opponent next-action-kind head (aux_heads.py)
+    aux_hand: float = 0.0  # weight of the opponent-hand head (aux_heads.py)
 
 
 def adapt_lr(lr: float, kl: float, cfg: Config) -> float:
@@ -116,9 +126,19 @@ def describe(batch: Batch) -> dict:
     }
 
 
+def kl_from_uniform(logp_all: torch.Tensor, seg: torch.Tensor, nact: torch.Tensor) -> torch.Tensor:
+    """KL(uniform || pi) per decision: -log n - mean of the offered actions' log pi."""
+    mean_logp = logp_all.new_zeros(len(nact)).index_add(0, seg, logp_all) / nact
+    return -nact.log() - mean_logp
+
+
 def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
-           ref: MlpNet | None = None, seed: int = 0) -> dict:
+           ref: MlpNet | None = None, seed: int = 0, heads: aux_heads.AuxHeads | None = None) -> dict:
     adv, ret = gae(batch, cfg.lam)
+    use_aux = heads is not None and (cfg.aux_kind > 0 or cfg.aux_hand > 0)
+    lab = aux_heads.labels(batch) if use_aux else None
+    aux_sums = {"labeled": 0, "kind_ce": 0.0, "hand_bce": 0.0}
+    params = [*net.parameters(), *(heads.parameters() if use_aux else [])]
     old_logp = batch.dec["logp"].astype(np.float32)
     rng = np.random.default_rng(seed)
     n = len(batch.dec)
@@ -132,7 +152,10 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
             idx = np.sort(perm[start : start + cfg.minibatch])
             part = subset(batch, idx)
             t = tensors(part, dev)
-            value, logits = net(t)
+            if use_aux:
+                value, logits, h = net(t, trunk=True)
+            else:
+                value, logits = net(t)
             seg = t["act_dec"]
             logp_all = segment_log_softmax(logits, seg, len(idx))
             if cfg.kl_target > 0 and cfg.kl_stop > 0 and steps > 0:
@@ -159,15 +182,28 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
                 ref_logp = segment_log_softmax(ref_logits, seg, len(idx))
                 kl = torch.zeros(len(idx), device=dev).index_add(0, seg, logp_all.exp() * (logp_all - ref_logp))
                 loss = loss + cfg.eta * kl.mean()
+            if cfg.uniform_coef > 0:
+                nact = torch.as_tensor(part.dec["nact"].astype(np.float32), device=dev)
+                loss = loss + cfg.uniform_coef * kl_from_uniform(logp_all, seg, nact).mean()
+            aux_parts = {}
+            if use_aux:
+                kind = torch.as_tensor(lab["kind"][idx], device=dev)
+                hand = torch.as_tensor(aux_heads.hand_targets(batch, lab["next"][idx], heads.vocab), device=dev)
+                aux_loss, aux_parts = aux_heads.loss(heads, h, kind, hand, cfg.aux_kind, cfg.aux_hand)
+                loss = loss + aux_loss
             opt.zero_grad()
             loss.backward()
-            norm = torch.nn.utils.clip_grad_norm_(net.parameters(), cfg.max_grad_norm)
+            norm = torch.nn.utils.clip_grad_norm_(params, cfg.max_grad_norm)
             if not (torch.isfinite(loss) and torch.isfinite(norm)):
                 skipped += 1
                 continue
             opt.step()
             clipped += float(((ratio - 1).abs() > cfg.clip).float().mean())
             steps += 1
+            if aux_parts.get("labeled"):
+                aux_sums["labeled"] += aux_parts["labeled"]
+                aux_sums["kind_ce"] += aux_parts["kind_ce"] * aux_parts["labeled"]
+                aux_sums["hand_bce"] += aux_parts["hand_bce"] * aux_parts["labeled"]
 
     # Exact KL(old || new) over every offered action, after the update.
     with torch.no_grad():
@@ -177,6 +213,8 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         new = segment_log_softmax(logits.double(), seg, n)
         old = segment_log_softmax(torch.as_tensor(batch.act["logit"].astype(np.float64), device=dev), seg, n)
         kl = torch.zeros(n, dtype=torch.float64, device=dev).index_add(0, seg, old.exp() * (old - new))
+        nact = torch.as_tensor(batch.dec["nact"].astype(np.float64), device=dev)
+        kl_uniform = kl_from_uniform(new, seg, nact)
     v_old = batch.dec["value"].astype(np.float64)
     resid = np.var(ret - v_old)
     return {
@@ -187,4 +225,8 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         "steps": steps,
         "early_stop": stopped,
         "skipped": skipped,
+        "kl_uniform": float(kl_uniform.mean()) if n else float("nan"),
+        **({"aux_labeled_share": float((lab["kind"] >= 0).mean()) if n else float("nan"),
+            "aux_kind_ce": aux_sums["kind_ce"] / max(aux_sums["labeled"], 1),
+            "aux_hand_bce": aux_sums["hand_bce"] / max(aux_sums["labeled"], 1)} if use_aux else {}),
     }
