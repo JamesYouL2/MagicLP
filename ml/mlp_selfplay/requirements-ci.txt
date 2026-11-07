@@ -1,0 +1,8 @@
+# CI-25: what the ML Tooling job in .github/workflows/ci.yml adds to run this
+# directory's tests. Linux, Python 3.13 and CPU only: the job's interpreter must
+# match this wheel. A direct URL with its sha256 pins the exact artifact, and
+# keeps the PyTorch index away from the rest of the resolution, so no other package
+# can come from it. NumPy comes from the job's existing install. Local runs use
+# DECKLOGIC_ML_PYTHON instead; for training see ml/bot_eval/autonomy/requirements.txt.
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.11.0%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl#sha256=45025d7752dbc6b4c784c03afaee9c5f19730ce084b2e43fc9a2fe1677d9ff86
+pytest==8.4.2
