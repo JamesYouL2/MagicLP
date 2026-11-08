@@ -278,6 +278,18 @@ holds the queue until E8's `status.json` reads complete. Note that Deep's
 `format-pool-v1` knowledge is built from the decks being played, so the
 gauntlet opponent also sees the wider pool during training.
 
+On 2026-11-07, pool1000 seed 31 stopped at update 619. One self-play game in
+that shard ended on an engine internal error (`internal` 1, `invalid` 0).
+The replay covered only rejected games, and no health rule matched, so the
+queue stopped. `ppo.py` now replays an update whose shard has either fault
+and keeps the faulted shard as `shard-N-rejected-K`. The three hash guards
+accept the new file explicitly. `ppo.py` resumes a run frozen under a revision
+in `PRIOR_REVISIONS`. `ppo_decks.py` maps it to E7's hash through
+`PPO_REVISIONS` and resumes its manifest through `PRIOR_DRIVERS`. Each guard
+appends the hashes it replaced to the manifest's `revision_history`.
+`ppo_refresh.py` (E8, complete) has no such mapping and would refuse to
+resume.
+
 ### E10: cheap checks before a long run
 
 `ppo_followup.py` waits for E9's `status.json`. It then chooses the

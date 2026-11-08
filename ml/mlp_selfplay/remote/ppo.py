@@ -17,8 +17,13 @@ import sys
 import time
 
 
-REPLAYS = 3  # self-play attempts per update before an engine rejection stops the run
+REPLAYS = 3  # self-play attempts per update before an engine rejection or internal error stops the run
 REPLAY_ID_STRIDE = 1_000_000_000  # replayed games take ids far past any run's (2000 updates x 100 games)
+# Earlier revisions of this file that differ only in self-play fault handling; a run frozen
+# under one resumes under this one, recorded in its manifest's revision_history.
+# 10a992af: the copy deployed for E7-E9; 6af0c8e2: a94279a2a. Both replay only rejected shards.
+PRIOR_REVISIONS = {"10a992af505873253f8e43f4fd180a3ec075c61c026c3e4740085a62231dfaf7",
+                   "6af0c8e2733997a159c778a63ecd393da60d5d2c8894a3f85919af9ddcbe8310"}
 
 
 class BudgetReached(Exception):
@@ -44,13 +49,14 @@ def late_snapshots(work, count):
 
 
 def play_checked(run, mode, rest, out, log):
-    """Run the actor; a self-play shard with an engine-rejected game (a sim bug, about 1 in 30k games)
-    is kept as evidence and the update replayed at a disjoint game-id range, so no rejected game
-    reaches the learner. Anything else invalid stops the run."""
+    """Run the actor; a self-play shard with an engine-rejected game or an engine internal error (sim
+    bugs, about 1 in 30k games) is kept as evidence and the update replayed at a disjoint game-id range,
+    so no such game reaches the learner. Errors, and either fault outside self-play, stop the run."""
     for attempt in range(1, REPLAYS + 1):
         report = run(rest)
         totals = report.get("totals", {})
-        if mode != "selfplay" or not totals.get("invalid") or totals.get("errors") or totals.get("internal"):
+        faulted = totals.get("invalid", 0) + totals.get("internal", 0)
+        if mode != "selfplay" or not faulted or totals.get("errors"):
             break
         if attempt == REPLAYS:
             break
@@ -64,7 +70,8 @@ def play_checked(run, mode, rest, out, log):
         first = rest.index("--first-id") + 1
         rest = [*rest[:first], str(int(rest[first]) + REPLAY_ID_STRIDE), *rest[first + 1:]]
         with open(log, "a") as handle:
-            handle.write(json.dumps({"output": out, "attempt": attempt, "invalid": totals["invalid"],
+            handle.write(json.dumps({"output": out, "attempt": attempt, "invalid": totals.get("invalid", 0),
+                                     "internal": totals.get("internal", 0),
                                      "kept": kept, "replay_first_id": int(rest[first])}) + "\n")
     totals = report.get("totals", {})
     if any(totals.get(k, 0) for k in ("invalid", "errors", "internal")):
@@ -138,8 +145,18 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
                 "source_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                   for p in [*source.glob("*.py"), Path(__file__).resolve()]}}
     manifest_path = root / "manifest.json"
-    if manifest_path.exists() and json.loads(manifest_path.read_text()) != manifest:
-        raise RuntimeError("Frozen configuration/source changed; use a new run directory")
+    if manifest_path.exists():
+        saved = json.loads(manifest_path.read_text())
+        history = saved.pop("revision_history", [])
+        mine = Path(__file__).resolve().name
+        before, now = saved.get("source_sha256", {}).get(mine), manifest["source_sha256"][mine]
+        if before in PRIOR_REVISIONS and before != now:
+            history.append({mine: before})
+            saved["source_sha256"] = {**saved["source_sha256"], mine: now}
+        if saved != manifest:
+            raise RuntimeError("Frozen configuration/source changed; use a new run directory")
+        if history:
+            manifest["revision_history"] = history
     manifest_path.write_text(json.dumps(manifest, indent=2))
 
     def actor(args, mode, *rest, decks):

@@ -53,6 +53,19 @@ E7_BLOCKS = (("curated10", 730000000), ("curated10", 740000000),
 HELDOUT_BLOCKS = (("heldout-64", 770000000), ("heldout-64", 780000000))
 ANCHORS = {"deep18": "deep-format-v18", "quick10": "quick-blind-v10"}
 E7_DRIVER = "ppo_arms.py"
+# Deployed ppo.py revisions that differ from the one E7 froze only in self-play
+# fault handling, mapped to the E7 hash they stand in for. 1254c8df also replays
+# an update whose shard has an engine internal error (E9 pool1000 s31 stopped
+# on one at update 619) and resumes runs frozen under 10a992af. 45a3095e was
+# deployed for one failed resume on 2026-11-07 and froze E9's manifest.
+PPO_REVISIONS = {"1254c8df9f6908709b59e69a253f79231307719456a7b8254a00d5a31f28c40e":
+                 "10a992af505873253f8e43f4fd180a3ec075c61c026c3e4740085a62231dfaf7",
+                 "45a3095e5e3749bb2504bfb882e62797a62d787c7a4ec18a21acfc65aaecb57f":
+                 "10a992af505873253f8e43f4fd180a3ec075c61c026c3e4740085a62231dfaf7"}
+# Earlier E9 drivers whose saved manifest may be resumed (they differ only in
+# failure handling).
+PRIOR_DRIVERS = {"8b041dde9f9d5b082eb20dd21dcfbfa6970c7d449f66bcdd0bcafccb1b055cb4",
+                 "c1e13a058763958aab65810e20e8ae4cf2fe9e95b610191c6c2ccf3b23c13d5b"}
 
 
 def write_json(path: Path, value) -> None:
@@ -128,6 +141,7 @@ def check_against_e7(e7_manifest: dict, inputs: dict, sources: dict) -> None:
     for path, sha in inputs.items():
         if e7_manifest["input_sha256"].get(path) != sha:
             raise RuntimeError(f"{path} differs from E7's frozen input")
+    sources = {k: PPO_REVISIONS.get(v, v) if k == "ppo.py" else v for k, v in sources.items()}
     if sources != {k: v for k, v in e7_manifest["source_sha256"].items() if k != E7_DRIVER}:
         raise RuntimeError("E7's training source changed since its manifest was frozen")
     ours = {"budget": BUDGET, "snapshot_every": SNAPSHOT_EVERY, "late": LATE, "anchors": ANCHORS,
@@ -188,8 +202,19 @@ def main() -> int:
               "driver_sha256": digest(Path(__file__).resolve()),
               "baseline_sha256": {f"s{seed}": digest(p) for seed, p in baseline.items()}}
     manifest = root / "manifest.json"
-    if manifest.exists() and json.loads(manifest.read_text()) != frozen:
-        raise RuntimeError("Frozen E9 configuration, decks, source or E7 nets changed; use a new root")
+    if manifest.exists():  # listed driver and ppo.py revisions touched failure handling only
+        saved = json.loads(manifest.read_text())
+        history = saved.pop("revision_history", [])
+        if saved.get("driver_sha256") in PRIOR_DRIVERS and saved["driver_sha256"] != frozen["driver_sha256"]:
+            history.append({"driver_sha256": saved["driver_sha256"]})
+            saved["driver_sha256"] = frozen["driver_sha256"]
+        now, before = frozen["source_sha256"].get("ppo.py"), saved.get("source_sha256", {}).get("ppo.py")
+        if now != before and PPO_REVISIONS.get(now) == PPO_REVISIONS.get(before, before):
+            history.append({"ppo.py": before})
+            saved["source_sha256"] = {**saved["source_sha256"], "ppo.py": now}
+        if saved != frozen:
+            raise RuntimeError("Frozen E9 configuration, decks, source or E7 nets changed; use a new root")
+        frozen["revision_history"] = history
     write_json(manifest, frozen)
 
     finals = {(BASELINE[0], seed): p for seed, p in baseline.items()}
