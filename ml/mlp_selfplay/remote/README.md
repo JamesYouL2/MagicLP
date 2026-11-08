@@ -315,6 +315,11 @@ That is 104 reports of 1,000 mirrored deals on heldout-64 (770M/780M) and
 curated10 (730M/740M). Each variant plays its same-seed control and Deep v18.
 The selection, with every pooled number, is frozen in `manifest.json`.
 
+Three of E10's runs and its 15M pilot, plus E8 refresh100 at seed 31, stopped
+on `skipped` updates that were not unhealthy: `learn.update` split a batch of
+one more than a multiple of 2048 decisions into a one-decision tail minibatch,
+whose advantage standard deviation is NaN. The tail is now dropped.
+
 ### Validation of saved policies
 
 `ppo_validate.py` runs in `C:\Users\simwork\work\ppo-e5r4-validation` and
