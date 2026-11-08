@@ -8,14 +8,18 @@ relabeled (README). So E11 starts again from imitation, then trains long:
    decks at E5's 4x width, then DAgger rounds of 100k games (the previous net plays,
    Deep labels, a fresh net trains on every game so far). A round runs only while the
    last one beat the best before it by 0.01 against Deep (heldout-64, seeds 9001/9002),
-   at most three rounds, and only while C: keeps 30 GB free after it (a round writes about
-   27 GB of shards). The best round by that score is the PPO start.
+   at most two rounds (the clone and one DAgger round), and only while C: keeps 30 GB free
+   after it (a round writes about 27 GB of shards). The best round by that score is the PPO
+   start. Deep v20 imitates at about 12 games/s, so a 100k-game round takes about 3 h; the
+   cap was cut from three on 2026-11-08 because a DAgger round gained only ~0.01 in E4.
 2. **Long PPO** (`long`): E7's refresh25 recipe on `pool-all` (E9), seeds 31 and 47, one
    continuous run per seed grown 2.5M recorded decisions per mark for 16 marks (40M), with
    deep-format-v20 as the gauntlet partner. At each mark each seed's SWA is the uniform
    average of its last four 25-update snapshots at or before the mark, and the read soup
    L_k averages the two seeds' SWAs (both branch from the one clone).
-3. **Remix** (`remix`): the constant-remix question. R_1 = L_1; for k >= 2 each seed trains
+3. **Remix** (`remix`, off: REMIX = False since 2026-11-08). It doubled the PPO time, and
+   DeepStruggle gave no reason to expect a gain. The code is kept for a later run.
+   The constant-remix question. R_1 = L_1; for k >= 2 each seed trains
    2.5M decisions from R_{k-1} with a fresh optimizer (seed + 1000k) and R_k is the soup of
    those segments' SWAs. DeepStruggle never fed a soup back as training weights (its R44
    continued plain RL from a soup and drifted back; EMA training weights lost to SWA);
@@ -52,7 +56,7 @@ QUICK = "quick-blind-v10"
 GAUNTLET = f"{DEEP}@format-pool-v1"
 W4 = ["--emb", "64", "--obj", "128", "--trunk", "512", "--head", "256"]
 CLONE_GAMES = 100_000
-CLONE_ROUNDS = 3
+CLONE_ROUNDS = 2
 CLONE_SEED = 101
 CLONE_GAIN = 0.01
 CLONE_SEEDS = (9001, 9002)
@@ -64,6 +68,7 @@ MARKS = 16
 SNAPSHOT_EVERY = 25
 LATE = 4
 ITERS = 20_000
+REMIX = False
 REMIX_SEED_STRIDE = 1000
 HELDOUT = (770000000, 780000000)
 CURATED = (730000000, 740000000)
@@ -282,7 +287,7 @@ def main() -> int:
               "clone": {"games": CLONE_GAMES, "rounds": CLONE_ROUNDS, "seed": CLONE_SEED, "gain": CLONE_GAIN,
                         "eval_seeds": list(CLONE_SEEDS), "min_free_gb": MIN_FREE_GB, "round_gb": ROUND_GB},
               "seeds": list(SEEDS), "mark": MARK, "marks": MARKS, "snapshot_every": SNAPSHOT_EVERY, "late": LATE,
-              "iters": ITERS, "remix_seed_stride": REMIX_SEED_STRIDE, "heldout": list(HELDOUT),
+              "iters": ITERS, "remix": REMIX, "remix_seed_stride": REMIX_SEED_STRIDE, "heldout": list(HELDOUT),
               "curated": list(CURATED), "curated_every": CURATED_EVERY, "pairs": PAIRS,
               "knowledge": "format-pool-v1", "encoder": encoder, "input_sha256": inputs, "source_sha256": sources}
     manifest = root / "manifest.json"
@@ -401,7 +406,7 @@ def main() -> int:
     def failed(arm: str, run_dir: Path) -> None:
         summary["failed"][arm] = {"run": str(run_dir), **json.loads((run_dir / "failed.json").read_text())}
 
-    long_on, remix_on = True, True
+    long_on, remix_on = True, REMIX
     for k in range(0, MARKS + 1):
         nets = {"init": f"mlp:{init_bin}", "deep": DEEP, "quick": QUICK}
         if k >= 1 and long_on:
@@ -415,7 +420,7 @@ def main() -> int:
                 nets[f"S{seed}"] = f"mlp:{swa(trained, k * MARK, nets_dir / f'long-s{seed}-{tag(k)}.bin')}"
             if long_on:
                 nets["L"] = f"mlp:{soup([Path(nets[f'S{s}'][4:]) for s in SEEDS], nets_dir / f'L-{tag(k)}.bin')}"
-        if k == 1 and long_on:
+        if k == 1 and long_on and remix_on:
             r1 = nets_dir / f"R-{tag(1)}.bin"
             if not r1.exists():
                 shutil.copy2(nets_dir / f"L-{tag(1)}.bin", r1)
@@ -457,19 +462,25 @@ def main() -> int:
 
 
 def write_result(root: Path, summary: dict) -> None:
-    lines = ["# E11: Deep v20 clone, long PPO, rolling soup vs remix", "",
+    lines = ["# E11: Deep v20 clone, long PPO, rolling soup" + (" vs remix" if REMIX else ""), "",
              f"Clone rounds: {json.dumps(summary['clone'])}", "",
-             "| mark | decisions/seed | L vs Deep | R vs Deep | R vs L | L vs init | R vs init | S31 / S47 vs Deep |",
-             "|---|---|---|---|---|---|---|---|"]
+             "| mark | decisions/seed | L vs Deep |" + (" R vs Deep | R vs L |" if REMIX else "")
+             + " L vs init |" + (" R vs init |" if REMIX else "") + " S31 / S47 vs Deep |",
+             "|---|---|---|" + ("---|---|" if REMIX else "") + "---|" + ("---|" if REMIX else "") + "---|"]
     fmt = lambda p: f"{p['score']:.3f} ± {p['se']:.3f}" if p else ""  # noqa: E731
+    num = lambda v: f"{v:.3f}" if v is not None else ""  # noqa: E731
     for key, row in summary["marks"].items():
         k = int(key[1:])
         get = lambda a, b: row.get(f"{a}_vs_{b}_heldout-64_{HELDOUT[0]}")  # noqa: E731
-        num = lambda v: f"{v:.3f}" if v is not None else ""  # noqa: E731
         seeds = " / ".join(num(get(f"S{s}", "deep")) for s in SEEDS) if k else ""
-        lines.append(f"| {k} | {row['decisions_per_seed']:,} | {fmt(row.get('L_vs_deep') or (row.get('init_vs_deep') if not k else None))} "
-                     f"| {fmt(row.get('R_vs_deep'))} | {num(get('R', 'L'))} | {num(get('L', 'init'))} "
-                     f"| {num(get('R', 'init'))} | {seeds} |")
+        cells = [str(k), f"{row['decisions_per_seed']:,}",
+                 fmt(row.get("L_vs_deep") or (row.get("init_vs_deep") if not k else None))]
+        if REMIX:
+            cells += [fmt(row.get("R_vs_deep")), num(get("R", "L"))]
+        cells += [num(get("L", "init"))]
+        if REMIX:
+            cells += [num(get("R", "init"))]
+        lines.append("| " + " | ".join(cells + [seeds]) + " |")
     if summary["failed"]:
         lines += ["", f"Stopped arms: {json.dumps(summary['failed'])}"]
     lines += ["", "Heldout-64, 1,000 mirrored deals per report; vs Deep pools seeds 770M and 780M. Mark 0 is the clone."]

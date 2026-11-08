@@ -332,19 +332,23 @@ there, so E9's `pool-all` and `heldout-64` decks are copied in as they were.
 
 1. A 100k-game Deep v20 clone at w4 on `pool-all`, then DAgger rounds of 100k
    games while each round beats the best by 0.01 vs Deep (heldout-64, seeds
-   9001/9002). At most three rounds, and only while C: keeps 30 GB free
-   (about 27 GB of shards per round).
+   9001/9002). At most two rounds (the clone and one DAgger round), and only
+   while C: keeps 30 GB free (about 27 GB of shards per round). Deep v20
+   imitates at about 12 games/s, about 4.7x slower per game than v18, so a
+   round takes about 3 h. On 2026-11-08 the cap was cut from three, during
+   round 0, because E4's DAgger rounds gained only about 0.01 each.
 2. `long`: the refresh25 recipe on `pool-all` against a deep-format-v20
    gauntlet, seeds 31/47, one run per seed grown by 2.5M decisions per mark
    for 16 marks (40M per seed; `ppo.main(budget_may_grow=True)`). Each mark's soup
    L_k is the mean of the two seeds' SWAs, each SWA being the last four
    snapshots at or before the mark.
-3. `remix`: R_1 = L_1. For each later mark, both seeds train 2.5M decisions
+3. `remix` (off since 2026-11-08, `REMIX = False`; it doubled the PPO time
+   and DeepStruggle gave no reason to expect a gain): R_1 = L_1. For each later mark, both seeds train 2.5M decisions
    from R_{k-1} with a fresh optimizer, and R_k is the soup of those
    segments' SWAs. DeepStruggle never trained from a soup's weights; its R44
    tried continuing RL from one and gained nothing.
 
-Each mark plays L_k and R_k against Deep v20 on heldout-64 (770M/780M). It
+Each mark plays L_k (and R_k while remix is on) against Deep v20 on heldout-64 (770M/780M). It
 also plays each seed's SWA alone, the clone, R_k against L_k, curated10
 every fourth mark, and quick-blind-v10 at the end. `RESULT.md` and
 `summary.json` update after every mark, and `status.json` after every step.

@@ -1,6 +1,8 @@
 """Standard-library checks for the E11 long-run driver's pure helpers."""
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 import ppo_long as e
 
@@ -23,10 +25,15 @@ class MarkTests(unittest.TestCase):
 class CloneTests(unittest.TestCase):
     def test_rounds_continue_only_while_each_beats_the_best_by_the_gain(self):
         self.assertTrue(e.clone_continue([]))
-        self.assertTrue(e.clone_continue([0.40]))
-        self.assertTrue(e.clone_continue([0.40, 0.411]))
-        self.assertFalse(e.clone_continue([0.40, 0.405]))
-        self.assertFalse(e.clone_continue([0.40, 0.42, 0.45]))  # the round cap
+        self.assertEqual(e.clone_continue([0.40]), e.CLONE_ROUNDS > 1)
+        with mock.patch.object(e, "CLONE_ROUNDS", 3):
+            self.assertTrue(e.clone_continue([0.40, 0.411]))
+            self.assertFalse(e.clone_continue([0.40, 0.405]))
+            self.assertFalse(e.clone_continue([0.40, 0.42, 0.45]))  # the round cap
+
+    def test_the_cap_is_the_clone_and_one_dagger_round(self):
+        self.assertEqual(e.CLONE_ROUNDS, 2)
+        self.assertFalse(e.clone_continue([0.40, 0.45]))
 
     def test_pick_is_the_best_round_and_the_later_on_a_tie(self):
         self.assertEqual(e.clone_pick([0.40, 0.42, 0.41]), 1)
@@ -65,6 +72,17 @@ class PlanTests(unittest.TestCase):
         self.assertAlmostEqual(p["score"], 0.45)
         self.assertAlmostEqual(p["se"], 0.025)
         self.assertIsNone(e.pooled([]))
+
+
+class ResultTests(unittest.TestCase):
+    def test_result_table_has_no_remix_columns_while_remix_is_off(self):
+        row = {"decisions_per_seed": 2_500_000, "L_vs_deep": {"score": 0.5, "se": 0.01},
+               f"L_vs_init_heldout-64_{e.HELDOUT[0]}": 0.6}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(e, "REMIX", False):
+            e.write_result(Path(d), {"clone": {}, "marks": {"m01": row}, "failed": {}})
+            text = (Path(d) / "RESULT.md").read_text()
+        self.assertNotIn("R vs", text)
+        self.assertIn("| 1 | 2,500,000 | 0.500 ± 0.010 | 0.600 |  /  |", text)
 
 
 class HealthTests(unittest.TestCase):
