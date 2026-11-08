@@ -81,12 +81,20 @@ def play_checked(run, mode, rest, out, log):
 
 def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
          iters=20, snapshot_every=5, eval_limit=500, late_count=1,
-         eval_seeds=(710000000, 720000000), extra=()):
+         eval_seeds=(710000000, 720000000), extra=(), repo=None, init=None,
+         card_features=None, gauntlet="deep-format-v18@format-pool-v1", budget_may_grow=False):
+    """`repo` is the checkout whose actor build and pack are used (default base/DeckLogic);
+    `init` is a (checkpoint, weights) pair copied into control/ (default E5 r4's bc.pt and
+    bc-ep6.bin); `card_features` the card table (default base/runs/cardfeat/fra.npz). With
+    `budget_may_grow`, a resume may raise the decision budget (recorded in the manifest's
+    budget_history) so one run can be continued mark by mark; nothing else may change."""
     root = Path(root) if root else Path(__file__).resolve().parent
     base = Path(base) if base else root.parent
     source = Path(source) if source else root / "source"
     root.mkdir(parents=True, exist_ok=True)
-    repo = base / "DeckLogic"
+    repo = Path(repo) if repo else base / "DeckLogic"
+    card_features = Path(card_features) if card_features else base / "runs/cardfeat/fra.npz"
+    init = tuple(map(Path, init)) if init else (base / "runs/e5/r4/bc.pt", base / "runs/e5/r4/bc-ep6.bin")
     sys.path.insert(0, str(source))
     import train
 
@@ -115,8 +123,7 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
     msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
     control = root / "control"
     control.mkdir(exist_ok=True)
-    for src, name in [(base / "runs/e5/r4/bc.pt", "bc.pt"),
-                      (base / "runs/e5/r4/bc-ep6.bin", "policy.bin")]:
+    for src, name in [(init[0], "bc.pt"), (init[1], "policy.bin")]:
         dst = control / name
         digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
         if not dst.exists():
@@ -132,13 +139,13 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
     work.mkdir(exist_ok=True)
     options = ["--actor", str(actor_bin), "--pack", str(pack), "--decks", str(decks),
                "--eval-decks", str(pod), "--work", str(work), "--init", str(control / "bc.pt"),
-               "--card-features", str(base / "runs/cardfeat/fra.npz"), "--delta-decay", "1.0",
+               "--card-features", str(card_features), "--delta-decay", "1.0",
                "--iters", str(iters), "--games", "100", "--workers", "8", "--threads", "3",
                "--device", "cuda", "--seed", str(seed), "--snapshot-every", str(snapshot_every),
                "--probe-pairs", "200", "--rate-pairs", "200", "--eta", "0.1",
                "--kl-target", "0.01", "--kl-stop", "0", "--lr-max", "0.0003",
-               "--gauntlet", "deep-format-v18@format-pool-v1", *extra]
-    inputs = [actor_bin, pack, decks, pod, base / "runs/cardfeat/fra.npz", control / "bc.pt", control / "policy.bin"]
+               *(["--gauntlet", gauntlet] if gauntlet else []), *extra]
+    inputs = [actor_bin, pack, decks, pod, card_features, control / "bc.pt", control / "policy.bin"]
     manifest = {"argv": options, "decision_budget": decision_budget,
                 "eval_limit": eval_limit, "late_count": late_count, "eval_seeds": list(eval_seeds),
                 "input_sha256": {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},
@@ -153,10 +160,17 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
         if before in PRIOR_REVISIONS and before != now:
             history.append({mine: before})
             saved["source_sha256"] = {**saved["source_sha256"], mine: now}
+        budgets = saved.pop("budget_history", [])
+        if budget_may_grow and saved.get("decision_budget", 0) <= decision_budget:
+            if saved.get("decision_budget") != decision_budget:
+                budgets.append(saved.get("decision_budget"))
+            saved["decision_budget"] = decision_budget
         if saved != manifest:
             raise RuntimeError("Frozen configuration/source changed; use a new run directory")
         if history:
             manifest["revision_history"] = history
+        if budgets:
+            manifest["budget_history"] = budgets
     manifest_path.write_text(json.dumps(manifest, indent=2))
 
     def actor(args, mode, *rest, decks):
@@ -222,7 +236,7 @@ def main(root=None, *, base=None, source=None, seed=31, decision_budget=0,
     encoder = json.loads((work / "encoder.json").read_text())["encoder"]
     train.require_checkpoint(ckpt, encoder)
     net = train.MlpNet(encoder, **ckpt["sizes"])
-    net.emb = train.CardEmbedding(train.np.load(base / "runs/cardfeat/fra.npz")["table"], ckpt["sizes"]["emb"])
+    net.emb = train.CardEmbedding(train.np.load(card_features)["table"], ckpt["sizes"]["emb"])
     net.load_state_dict(ckpt["net"])
     train.save_weights(train.plain(net), str(work / "final.bin"))
     snapshots = late_snapshots(work, late_count)
