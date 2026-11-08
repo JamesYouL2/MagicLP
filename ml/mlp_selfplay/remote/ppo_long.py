@@ -13,8 +13,13 @@ relabeled (README). So E11 starts again from imitation, then trains long:
    start. Deep v20 imitates at about 12 games/s, so a 100k-game round takes about 3 h; the
    cap was cut from three on 2026-11-08 because a DAgger round gained only ~0.01 in E4.
 2. **Long PPO** (`long`): E7's refresh25 recipe on `pool-all` (E9), seeds 31 and 47, one
-   continuous run per seed grown 2.5M recorded decisions per mark for 16 marks (40M), with
-   deep-format-v20 as the gauntlet partner. At each mark each seed's SWA is the uniform
+   continuous run per seed grown 2.5M recorded decisions per mark, with deep-format-v20 as
+   the gauntlet partner. The run stops at a plateau, not a fixed mark: from mark 6 on, once
+   four marks in a row (10M decisions per seed) fail to beat the best earlier mark's L_k vs
+   Deep (pooled over both heldout seeds, the clone included) by 0.01, about 1.4 pooled
+   standard errors. Mark 40 (100M per seed) is the ceiling. The best mark's L_k is the
+   result: it is copied to `nets/best.bin` and also played against Deep on curated10 and
+   against quick-blind-v10. At each mark each seed's SWA is the uniform
    average of its last four 25-update snapshots at or before the mark, and the read soup
    L_k averages the two seeds' SWAs (both branch from the one clone).
 3. **Remix** (`remix`, off: REMIX = False since 2026-11-08). It doubled the PPO time, and
@@ -27,7 +32,7 @@ relabeled (README). So E11 starts again from imitation, then trains long:
 
 Each mark plays L_k and R_k against deep-format-v20 on heldout-64 (seeds 770M/780M), each
 seed's SWA alone against Deep (770M), both against the clone, R_k against L_k, and every
-fourth mark both against Deep on curated10 (730M/740M); quick-blind-v10 at the end.
+fourth mark both against Deep on curated10 (730M/740M).
 1,000 mirrored deals per report. A run that stops on a health rule writes `failed.json`
 and ends its arm; the other arm continues. Rerun the same command to resume: completed
 rounds, runs, soups and reports are kept and checked.
@@ -64,7 +69,10 @@ MIN_FREE_GB = 30
 ROUND_GB = 30
 SEEDS = (31, 47)
 MARK = 2_500_000
-MARKS = 16
+MAX_MARKS = 40
+PLATEAU_MIN = 6
+PLATEAU_PATIENCE = 4
+PLATEAU_GAIN = 0.01
 SNAPSHOT_EVERY = 25
 LATE = 4
 ITERS = 20_000
@@ -113,6 +121,28 @@ def clone_pick(means: list[float]) -> int:
     return max(range(len(means)), key=lambda k: (means[k], k))
 
 
+def plateaued(scores: list[float]) -> bool:
+    """scores[k] is L_k's pooled heldout score vs Deep (scores[0] the clone). True from mark
+    PLATEAU_MIN on once none of the last PLATEAU_PATIENCE marks beat the best earlier mark by
+    PLATEAU_GAIN."""
+    if len(scores) - 1 < PLATEAU_MIN:
+        return False
+    return max(scores[-PLATEAU_PATIENCE:]) < max(scores[:-PLATEAU_PATIENCE]) + PLATEAU_GAIN
+
+
+def best_mark(scores: list[float]) -> int | None:
+    """The trained mark with the best score; the later mark on a tie. None before mark 1."""
+    if len(scores) < 2:
+        return None
+    return max(range(1, len(scores)), key=lambda k: (scores[k], k))
+
+
+def final_plan() -> list[dict]:
+    """Extra reports for the picked mark's L soup."""
+    return [{"a": "L", "b": "deep", "pod": "curated10", "seed": s} for s in CURATED] + [
+        {"a": "L", "b": "quick", "pod": "heldout-64", "seed": HELDOUT[0]}]
+
+
 def tag(k: int) -> str:
     return f"k{k:02d}"
 
@@ -138,10 +168,6 @@ def plan(k: int, remix: bool, long: bool) -> list[dict]:
         for arm, on in (("L", long), ("R", remix and k >= 2)):
             if on:
                 out += [task(arm, "deep", "curated10", s) for s in CURATED]
-    if k == MARKS:
-        for arm, on in (("L", long), ("R", remix and k >= 2)):
-            if on:
-                out += [task(arm, "quick", "heldout-64", HELDOUT[0])]
     return out
 
 
@@ -286,7 +312,8 @@ def main() -> int:
     frozen = {"deep": DEEP, "quick": QUICK, "gauntlet": GAUNTLET, "flags": flags, "w4": W4,
               "clone": {"games": CLONE_GAMES, "rounds": CLONE_ROUNDS, "seed": CLONE_SEED, "gain": CLONE_GAIN,
                         "eval_seeds": list(CLONE_SEEDS), "min_free_gb": MIN_FREE_GB, "round_gb": ROUND_GB},
-              "seeds": list(SEEDS), "mark": MARK, "marks": MARKS, "snapshot_every": SNAPSHOT_EVERY, "late": LATE,
+              "seeds": list(SEEDS), "mark": MARK, "max_marks": MAX_MARKS,
+              "plateau": {"min": PLATEAU_MIN, "patience": PLATEAU_PATIENCE, "gain": PLATEAU_GAIN}, "snapshot_every": SNAPSHOT_EVERY, "late": LATE,
               "iters": ITERS, "remix": REMIX, "remix_seed_stride": REMIX_SEED_STRIDE, "heldout": list(HELDOUT),
               "curated": list(CURATED), "curated_every": CURATED_EVERY, "pairs": PAIRS,
               "knowledge": "format-pool-v1", "encoder": encoder, "input_sha256": inputs, "source_sha256": sources}
@@ -407,7 +434,8 @@ def main() -> int:
         summary["failed"][arm] = {"run": str(run_dir), **json.loads((run_dir / "failed.json").read_text())}
 
     long_on, remix_on = True, REMIX
-    for k in range(0, MARKS + 1):
+    scores: list[float] = []
+    for k in range(0, MAX_MARKS + 1):
         nets = {"init": f"mlp:{init_bin}", "deep": DEEP, "quick": QUICK}
         if k >= 1 and long_on:
             for seed in SEEDS:
@@ -455,9 +483,37 @@ def main() -> int:
         for t in tasks:
             row[f"{t['a']}_vs_{t['b']}_{t['pod']}_{t['seed']}"] = summary["reports"][report_name(k, t)]["score"]
         summary["marks"][tag(k)] = row
+        mine = row.get("L_vs_deep") if k else row.get("init_vs_deep")
+        if mine is None:
+            break  # the long arm stopped on a health rule
+        scores.append(mine["score"])
+        if plateaued(scores):
+            summary["stopped"] = {"mark": k, "reason": "plateau", "scores": scores}
+        elif k == MAX_MARKS:
+            summary["stopped"] = {"mark": k, "reason": "ceiling", "scores": scores}
         write_json(root / "summary.json", summary)
         write_result(root, summary)
-    status(root, "complete", failed=summary["failed"], marks=len(summary["marks"]))
+        if "stopped" in summary:
+            break
+    best = best_mark(scores)
+    if best is not None:
+        soup_bin = nets_dir / f"L-{tag(best)}.bin"
+        shutil.copy2(soup_bin, nets_dir / "best.bin")
+        picked = {"mark": best, "decisions_per_seed": best * MARK, "net": str(nets_dir / "best.bin"),
+                  "sha256": digest(soup_bin), "L_vs_deep": summary["marks"][tag(best)]["L_vs_deep"]}
+        nets = {"L": f"mlp:{soup_bin}", "deep": DEEP, "quick": QUICK}
+        tasks = final_plan()
+        for n, task in enumerate(tasks):
+            name = report_name(best, task)
+            status(root, "evaluating best", mark=best, done=n, total=len(tasks), report=name)
+            evaluate(name, nets[task["a"]], nets[task["b"]], pods[task["pod"]], task["seed"])
+        picked["curated10_vs_deep"] = pooled([summary["reports"][report_name(best, t)] for t in tasks[:2]])
+        picked["vs_quick"] = summary["reports"][report_name(best, tasks[2])]["score"]
+        summary["picked"] = picked
+        write_json(root / "summary.json", summary)
+        write_result(root, summary)
+    status(root, "complete", failed=summary["failed"], marks=len(summary["marks"]),
+           stopped=summary.get("stopped"), picked=summary.get("picked", {}).get("mark"))
     return 0
 
 
@@ -483,6 +539,13 @@ def write_result(root: Path, summary: dict) -> None:
         lines.append("| " + " | ".join(cells + [seeds]) + " |")
     if summary["failed"]:
         lines += ["", f"Stopped arms: {json.dumps(summary['failed'])}"]
+    if "stopped" in summary:
+        lines += ["", f"Stopped after mark {summary['stopped']['mark']} ({summary['stopped']['reason']})."]
+    if "picked" in summary:
+        p = summary["picked"]
+        lines += ["", f"Best: mark {p['mark']} ({p['decisions_per_seed']:,} decisions per seed), "
+                      f"L vs Deep {fmt(p['L_vs_deep'])}, curated10 vs Deep {fmt(p.get('curated10_vs_deep'))}, "
+                      f"vs quick {num(p.get('vs_quick'))}; saved as nets/best.bin."]
     lines += ["", "Heldout-64, 1,000 mirrored deals per report; vs Deep pools seeds 770M and 780M. Mark 0 is the clone."]
     (root / "RESULT.md").write_text("\n".join(lines) + "\n")
 

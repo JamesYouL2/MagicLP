@@ -31,7 +31,7 @@ and a compatible current checkpoint for new work; do not mutate ongoing runs.
 | `trophy_pools.py`, `e9_mine.ps1` | E9 decks: mine every seatable FRA trophy deck against E7's frozen pack, then select `pool-1000`, `pool-all` and the held-out `heldout-64` pod while keeping BOT-94's reserved half clean. |
 | `ppo_decks.py` | E9: E7's refresh25 configuration on the wider trophy pools, against E7 refresh25 (pod-96 only), Deep v18 and quick v10 on heldout-64 plus E7's blocks. |
 | `ppo_followup.py` | E10: after E8/E9, picks the winning interval and pool by a preregistered rule, then a seed soup, a 15M pilot, three faster-update variants and a 0.5 Deep gauntlet share. |
-| `ppo_long.py` | E11: a Deep v20 clone with DAgger on the encoder-v2 engine, then 40M-decision PPO runs read through rolling seed soups, against a remix arm that restarts training from each soup. |
+| `ppo_long.py` | E11: a Deep v20 clone with DAgger on the encoder-v2 engine, then PPO read through rolling seed soups until the soup's score against Deep plateaus (the remix arm is off). |
 | `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
 | `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
 | `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
@@ -339,9 +339,15 @@ there, so E9's `pool-all` and `heldout-64` decks are copied in as they were.
    round 0, because E4's DAgger rounds gained only about 0.01 each.
 2. `long`: the refresh25 recipe on `pool-all` against a deep-format-v20
    gauntlet, seeds 31/47, one run per seed grown by 2.5M decisions per mark
-   for 16 marks (40M per seed; `ppo.main(budget_may_grow=True)`). Each mark's soup
-   L_k is the mean of the two seeds' SWAs, each SWA being the last four
-   snapshots at or before the mark.
+   (`ppo.main(budget_may_grow=True)`). Each mark's soup L_k is the mean of the
+   two seeds' SWAs, each SWA being the last four snapshots at or before the
+   mark. Training stops at a plateau rather than a fixed mark (changed
+   2026-11-08, before PPO began). From mark 6 on, it stops once four marks in
+   a row (10M decisions per seed) fail to beat the best earlier L_k by 0.01
+   against Deep. The score is pooled over both heldout seeds, the clone counts
+   as mark 0, and 0.01 is about 1.4 pooled standard errors. Mark 40 (100M per
+   seed) is the ceiling. The best mark's soup is copied to `nets/best.bin` and
+   also played against Deep on curated10 and against quick-blind-v10.
 3. `remix` (off since 2026-11-08, `REMIX = False`; it doubled the PPO time
    and DeepStruggle gave no reason to expect a gain): R_1 = L_1. For each later mark, both seeds train 2.5M decisions
    from R_{k-1} with a fresh optimizer, and R_k is the soup of those
@@ -350,7 +356,7 @@ there, so E9's `pool-all` and `heldout-64` decks are copied in as they were.
 
 Each mark plays L_k (and R_k while remix is on) against Deep v20 on heldout-64 (770M/780M). It
 also plays each seed's SWA alone, the clone, R_k against L_k, curated10
-every fourth mark, and quick-blind-v10 at the end. `RESULT.md` and
+every fourth mark. `RESULT.md` and
 `summary.json` update after every mark, and `status.json` after every step.
 
 ### Validation of saved policies
