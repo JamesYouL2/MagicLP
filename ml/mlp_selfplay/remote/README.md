@@ -359,6 +359,32 @@ also plays each seed's SWA alone, the clone, R_k against L_k, curated10
 every fourth mark. `RESULT.md` and
 `summary.json` update after every mark, and `status.json` after every step.
 
+**Result (complete 2026-11-08 21:11 remote time, plateau stop after mark 9).**
+The clone scored 0.467 vs Deep v20 and the one DAgger round 0.483 (picked).
+L_k vs Deep v20, heldout-64, 1,000 mirrored deals per seed pooled over
+770M/780M (± is about 0.006 throughout):
+
+| mark | decisions/seed | L_k vs Deep | L_k vs clone | seed 31 / 47 SWA vs Deep |
+|---|---|---|---|---|
+| 0 | 0 | 0.474 | | |
+| 1 | 2.5M | 0.639 | 0.662 | 0.628 / 0.622 |
+| 2 | 5M | 0.659 | 0.678 | 0.654 / 0.641 |
+| 3 | 7.5M | 0.679 | 0.709 | 0.653 / 0.654 |
+| 4 | 10M | 0.686 | 0.707 | 0.659 / 0.663 |
+| 5 | 12.5M | 0.691 | 0.708 | 0.664 / 0.679 |
+| 6 | 15M | **0.701** | 0.732 | 0.644 / 0.671 |
+| 7 | 17.5M | 0.696 | 0.717 | 0.671 / 0.666 |
+| 8 | 20M | 0.689 | 0.721 | 0.668 / 0.652 |
+| 9 | 22.5M | 0.689 | 0.726 | 0.667 / 0.663 |
+
+Mark 6's soup is `e11\nets\best.bin`: 0.701 vs Deep v20 on heldout-64,
+0.665 on curated10, 0.827 vs quick-blind-v10. No mark from 6 to 9 beat the
+best earlier soup by 0.01 (mark 6 cleared mark 5 by 0.0095), so the rule
+stopped after mark 9. The soup of the two seeds sits 0.02-0.05 above either
+seed alone at every mark, and the single seeds level off near 0.66-0.68 from
+mark 5. Long training plus a soup therefore gains about 0.06 over 5M
+decisions (mark 2), then flattens by 15M per seed.
+
 ### Validation of saved policies
 
 `ppo_validate.py` runs in `C:\Users\simwork\work\ppo-e5r4-validation` and
