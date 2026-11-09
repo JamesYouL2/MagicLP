@@ -1,0 +1,265 @@
+diff --git a/src-tauri/sim/src/bin/simcli/rsch17_evaluate.rs b/src-tauri/sim/src/bin/simcli/rsch17_evaluate.rs
+index c5bc6f5f9..2b760e599 100644
+--- a/src-tauri/sim/src/bin/simcli/rsch17_evaluate.rs
++++ b/src-tauri/sim/src/bin/simcli/rsch17_evaluate.rs
+@@ -285,6 +285,26 @@ pub fn run(args: &[String]) -> Result<(), String> {
+     if arms.is_empty() {
+         return Err("no arm could be constructed from the frozen config".to_string());
+     }
++    // RESEARCH ONLY (MagicLP trials, 2026-11-09): write every arm's baseline and
++    // treatment forty as an mlp_actor pod file, then stop. Scratch training data;
++    // a pre-release pack's ids are provisional and never leave .scratch.
++    if let Ok(path) = std::env::var("DECKLOGIC_EXPORT_ARM_DECKS") {
++        let decks: Vec<serde_json::Value> = arms
++            .iter()
++            .flat_map(|arm| {
++                [("baseline", &arm.baseline), ("treatment", &arm.treatment)].map(|(side, deck)| {
++                    serde_json::json!({
++                        "label": format!("{}|{}|{}", arm.printed_name, arm.shell_id, side),
++                        "main": deck.iter().map(|g| g.0).collect::<Vec<u32>>(),
++                    })
++                })
++            })
++            .collect();
++        std::fs::write(&path, serde_json::to_vec(&decks).map_err(|e| e.to_string())?)
++            .map_err(|e| e.to_string())?;
++        println!("rsch17-evaluate: exported {} arm decks to {path}", decks.len());
++        return Ok(());
++    }
+     seat_roster_pool(&engine, &config, &arms, &mut populations);
+     if let Some(refusal) = coverage_refusal(config.knowledge_basis(), &arms, &populations) {
+         return Err(refusal);
+diff --git a/src-tauri/sim/src/lib.rs b/src-tauri/sim/src/lib.rs
+index d0d41882a..e7782a75a 100644
+--- a/src-tauri/sim/src/lib.rs
++++ b/src-tauri/sim/src/lib.rs
+@@ -96,8 +96,12 @@ pub use version::{
+ };
+ pub use view::SeatView;
+ 
+-#[cfg(test)]
++// The MLP research seat includes the `mlp_actor` example's encoder, which
++// names this crate by its external path.
+ extern crate self as decklogic_sim;
++/// `policy::mlp_seat::net` names the encoder as `crate::encode` (its path in the
++/// `mlp_actor` example); this alias keeps that one file shared.
++pub(crate) use policy::mlp_seat::encode;
+ #[cfg(test)]
+ #[path = "../tests/resolution_fixture_support.rs"]
+ mod resolution_fixture_support;
+diff --git a/src-tauri/sim/src/policy/mlp_seat/mod.rs b/src-tauri/sim/src/policy/mlp_seat/mod.rs
+new file mode 100644
+index 000000000..23f3ca0de
+--- /dev/null
++++ b/src-tauri/sim/src/policy/mlp_seat/mod.rs
+@@ -0,0 +1,145 @@
++//! Research seat (2026-11-09): MagicLP's no-search MLP policy as a
++//! [`PlayerSpec`](crate::run::head_to_head::PlayerSpec), so the tier slate
++//! (`rsch17-evaluate`) and head-to-head tools can seat it by label.
++//!
++//! The encoder and network are the `mlp_actor` example's own files, included
++//! by path so there is one source: a seat that encoded differently from the
++//! trainer would be a different player. The policy is greedy (argmax, lowest
++//! index on ties) and draws nothing from an rng, so a game stays a pure function
++//! of its seed tuple.
++//!
++//! Spec: `mlp-v3@<weights.bin>@<pack.json[.gz]>` (greedy) or `mlp-v3s@...`
++//! (sampled at temperature 1 from a splitmix64 stream seeded by the game seed
++//! `PlayerSpec::build` receives, so a game stays a pure function of its seed;
++//! greedy mirrors of one net stall into turn caps about 3% of the time on the
++//! TRK slate's decks, sampled ones about 0.05%). The pack fixes the card
++//! vocabulary the network was trained on (`Vocab::of`); weights trained on
++//! another pack's vocabulary are refused by `Net::load`'s row check. The label
++//! is `mlp-v3#sha256-<weights digest>`.
++
++#[path = "../../../examples/mlp_actor/encode.rs"]
++#[allow(dead_code, clippy::all)]
++pub mod encode;
++#[path = "../../../examples/mlp_actor/net.rs"]
++#[allow(dead_code, clippy::all)]
++pub mod net;
++
++use crate::action::{Action, ActionSet};
++use crate::cards::pack::SimPack;
++use crate::policy::Bot;
++use crate::run::game::Game;
++use sha2::{Digest, Sha256};
++use std::io::Read;
++use std::sync::Arc;
++
++/// A loaded MagicLP network and the vocabulary it reads cards through.
++pub struct MlpModel {
++    sampled: bool,
++    sha256: String,
++    vocab: encode::Vocab,
++    net: net::Net,
++}
++
++impl PartialEq for MlpModel {
++    fn eq(&self, other: &Self) -> bool {
++        self.sha256 == other.sha256
++    }
++}
++
++impl Eq for MlpModel {}
++
++impl std::fmt::Debug for MlpModel {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        write!(f, "MlpModel(sha256-{})", self.sha256)
++    }
++}
++
++impl MlpModel {
++    /// `spec` is `<weights.bin>@<pack.json[.gz]>`.
++    pub fn load(spec: &str, sampled: bool) -> Result<MlpModel, String> {
++        let (weights, pack) = spec
++            .rsplit_once('@')
++            .ok_or("mlp-v3@ needs <weights.bin>@<pack.json[.gz]>")?;
++        let raw = std::fs::read(pack).map_err(|e| format!("{pack}: {e}"))?;
++        let bytes = if raw.starts_with(&[0x1f, 0x8b]) {
++            let mut out = Vec::new();
++            flate2::read::GzDecoder::new(raw.as_slice())
++                .read_to_end(&mut out)
++                .map_err(|e| e.to_string())?;
++            out
++        } else {
++            raw
++        };
++        let pack = SimPack::load_json(&bytes).map_err(|e| e.to_string())?;
++        let vocab = encode::Vocab::of(&pack);
++        let net = net::Net::load(weights, vocab.size)?;
++        let digest = Sha256::digest(std::fs::read(weights).map_err(|e| format!("{weights}: {e}"))?);
++        let sha256 = digest.iter().map(|b| format!("{b:02x}")).collect();
++        Ok(MlpModel { sampled, sha256, vocab, net })
++    }
++
++    pub fn sha256(&self) -> &str {
++        &self.sha256
++    }
++
++    pub fn label(&self) -> String {
++        let family = if self.sampled { "mlp-v3s" } else { "mlp-v3" };
++        format!("{family}#sha256-{}", self.sha256)
++    }
++}
++
++/// The seated bot: one forward pass per decision, greedy.
++pub struct MlpBot {
++    model: Arc<MlpModel>,
++    rng: u64,
++}
++
++impl MlpBot {
++    pub fn new(model: Arc<MlpModel>, seed: u64) -> MlpBot {
++        MlpBot { model, rng: seed ^ 0x6d6c_702d_7633_7321 }
++    }
++
++    /// splitmix64, a uniform draw in [0, 1).
++    fn unit(&mut self) -> f64 {
++        self.rng = self.rng.wrapping_add(0x9e37_79b9_7f4a_7c15);
++        let mut z = self.rng;
++        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
++        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
++        z ^= z >> 31;
++        (z >> 11) as f64 / (1u64 << 53) as f64
++    }
++}
++
++impl Bot for MlpBot {
++    fn decide(&mut self, game: &Game<'_>, actions: &ActionSet) -> Action {
++        if actions.actions.len() <= 1 {
++            return actions.actions[0].clone();
++        }
++        let view = game.policy_value_view(actions.seat());
++        let enc = encode::encode(&self.model.vocab, &view, actions);
++        let out = self.model.net.forward(&enc);
++        let max = out.logits.iter().copied().fold(f32::NEG_INFINITY, f32::max);
++        let index = if self.model.sampled {
++            let weights: Vec<f64> = out.logits.iter().map(|l| f64::from(*l - max).exp()).collect();
++            let mut u = self.unit() * weights.iter().sum::<f64>();
++            let mut pick = weights.len() - 1;
++            for (i, w) in weights.iter().enumerate() {
++                u -= w;
++                if u < 0.0 {
++                    pick = i;
++                    break;
++                }
++            }
++            pick
++        } else {
++            out.logits.iter().position(|l| *l == max).unwrap_or(0)
++        };
++        actions.actions[index].clone()
++    }
++
++    /// The weights digest is in the label (`PlayerSpec::label`); the version
++    /// names the encoder and policy family.
++    fn version(&self) -> &'static str {
++        if self.model.sampled { "mlp-v3-sampled" } else { "mlp-v3-greedy" }
++    }
++}
+diff --git a/src-tauri/sim/src/policy/mod.rs b/src-tauri/sim/src/policy/mod.rs
+index a300a44f6..b26b05ea3 100644
+--- a/src-tauri/sim/src/policy/mod.rs
++++ b/src-tauri/sim/src/policy/mod.rs
+@@ -40,6 +40,8 @@ pub mod lethal_exact;
+ pub mod lethal_line;
+ pub mod levels;
+ pub mod mana_order;
++/// Research seat: MagicLP's no-search MLP policy (`mlp-v3@<weights>@<pack>`).
++pub mod mlp_seat;
+ pub mod paired_root;
+ pub mod player_spec;
+ pub mod proved_attack;
+diff --git a/src-tauri/sim/src/policy/player_spec.rs b/src-tauri/sim/src/policy/player_spec.rs
+index 602cbf400..da145ca98 100644
+--- a/src-tauri/sim/src/policy/player_spec.rs
++++ b/src-tauri/sim/src/policy/player_spec.rs
+@@ -223,6 +223,8 @@ pub enum PlayerSpec {
+     ResolveLethalV15BoundedV1,
+     /// Immutable racing exploiter with the conservative collection-time precheck.
+     RacingExploiterBoundedV1,
++    /// Research seat (2026-11-09): MagicLP's no-search MLP policy, greedy.
++    MlpV3(Arc<crate::policy::mlp_seat::MlpModel>),
+     /// BOT-110's immutable bundled learned-value candidate with bounded lethal.
+     ResolveLethalV26,
+     /// BOT-107's library-placement successor to v26.
+@@ -575,6 +577,14 @@ impl PlayerSpec {
+     /// asked for, which is the mistake RSCH-12 records about
+     /// `HeuristicActivatePolicy::new()` returning v1.
+     pub fn parse(spec: &str) -> Result<PlayerSpec, String> {
++        if let Some(rest) = spec.strip_prefix("mlp-v3@") {
++            return crate::policy::mlp_seat::MlpModel::load(rest, false)
++                .map(|model| PlayerSpec::MlpV3(Arc::new(model)));
++        }
++        if let Some(rest) = spec.strip_prefix("mlp-v3s@") {
++            return crate::policy::mlp_seat::MlpModel::load(rest, true)
++                .map(|model| PlayerSpec::MlpV3(Arc::new(model)));
++        }
+         if let Some(path) = spec.strip_prefix("learned-search-bounded-v1@") {
+             if path.is_empty() {
+                 return Err("learned-search-bounded-v1@ needs a model path".to_string());
+@@ -1322,6 +1332,7 @@ impl PlayerSpec {
+             | PlayerSpec::SearchPhaseHorizonV1 { .. }
+             | PlayerSpec::Hybrid { .. } => None,
+             PlayerSpec::LearnedSearchBoundedV1(_) => None,
++            PlayerSpec::MlpV3(_) => None,
+         }
+     }
+ 
+@@ -1387,6 +1398,7 @@ impl PlayerSpec {
+             PlayerSpec::LearnedSearchBoundedV1(model) => {
+                 format!("learned-search-bounded-v1#sha256-{}", model.sha256())
+             }
++            PlayerSpec::MlpV3(model) => model.label(),
+             PlayerSpec::LearnedResolveV1(model) => model.label(),
+             PlayerSpec::LearnedResolveBoundedV1(model) => {
+                 format!("learned-resolve-bounded-v1#sha256-{}", model.sha256())
+@@ -1934,6 +1946,7 @@ impl PlayerSpec {
+             PlayerSpec::RacingExploiterBoundedV1 => Box::new(
+                 HeuristicResolveLethalMulliganPolicy::racing_bounded_v1(required_basis()?),
+             ),
++            PlayerSpec::MlpV3(model) => Box::new(crate::policy::mlp_seat::MlpBot::new(Arc::clone(model), seed)),
+             PlayerSpec::LearnedSearchBoundedV1(model) => {
+                 Box::new(crate::policy::search::LearnedSearchBoundedPolicy::new(
+                     seed,

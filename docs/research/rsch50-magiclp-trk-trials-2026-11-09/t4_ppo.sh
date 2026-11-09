@@ -1,0 +1,14 @@
+# Trial 4: PPO from t3 on the slate's own 1954 arm decks + 16 funnel opponents.
+cd /c/Users/tom/Documents/GitHub/DeckLogic
+PY=ml/mlp_selfplay/.venv/Scripts/python.exe
+R="C:/Users/tom/Documents/GitHub/DeckLogic"
+W=.scratch/mlp-trk/t4
+mkdir -p $W
+date
+$PY ml/mlp_selfplay/train.py --actor "$R/target/release/examples/mlp_actor.exe" --pack "$R/etl/sim/sim_TRK.json.gz" \
+  --decks "$R/.scratch/mlp-trk/trk-arm-decks.json,$R/.scratch/mlp-trk/trk-funnel16.json" --eval-decks "$R/.scratch/mlp-trk/trk-funnel16.json" --work $W \
+  --init .scratch/mlp-trk/t3/plain-120.pt --card-features .scratch/mlp-trk/t1/cardfeat.npz --delta-decay 1.0 \
+  --iters 240 --games 200 --workers 28 --threads 4 --device cuda --seed 53 --snapshot-every 20 \
+  --probe-pairs 200 --rate-pairs 200 --eta 0.1 --kl-target 0.01 --kl-stop 0 --lr-max 0.0003 \
+  --gauntlet deep-format-v20@format-pool-v1
+date
