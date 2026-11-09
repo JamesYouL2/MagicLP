@@ -32,6 +32,9 @@ Without `--init`, `--emb/--obj/--trunk/--head/--depth` set the sizes. With
 net (NashPG's magnet, here an anchor to the imitation policy); `--ref-refresh N`
 replaces that reference with the current net every N updates, NashPG's own
 schedule, and `--uniform-coef` adds the zero-avoiding KL(uniform || pi).
+`--opponents A.bin,B.bin` seats those fixed nets where pool snapshots would sit (with
+`--pool-frac 1` every game is the learner against one of them: an exploiter run; the
+actor samples pool seats at temperature 1, so the fixed nets play sampled, not greedy).
 `--aux-kind` / `--aux-hand` train the opponent next-action and hand heads of
 `aux_heads.py` on the trunk; they live in `ckpt.pt`, not in weight files. `--card-features
 NPZ` trains the embedding as `W . features + delta_card` (`bc.py`), with
@@ -161,6 +164,8 @@ def main() -> int:
     parser.add_argument("--snapshot-every", type=int, default=5)
     parser.add_argument("--pool-max", type=int, default=12)
     parser.add_argument("--pool-frac", type=float, default=0.4)
+    parser.add_argument("--opponents", default="", help="fixed MLP weight files seated in place of the snapshot pool "
+                        "(an exploiter); snapshots are still saved")
     parser.add_argument("--probe-pairs", type=int, default=200)
     parser.add_argument("--rate-vs", default="quick-blind-v10", help="tier 3 tracker opponent; '' turns it off")
     parser.add_argument("--rate-pairs", type=int, default=200)
@@ -247,7 +252,7 @@ def main() -> int:
         shard = path(f"shard-{it}")
         standing = gauntlet_scores(gauntlet, partners, args)
         played = actor(args, "selfplay", "--net", path("latest.bin"),
-                       "--pool", ",".join(state["pool"]), "--pool-frac", str(args.pool_frac),
+                       "--pool", args.opponents or ",".join(state["pool"]), "--pool-frac", str(args.pool_frac),
                        *(["--gauntlet", ",".join(partners),
                           "--gauntlet-p", ",".join(f"{standing[p]['p']:.6f}" for p in partners)] if partners else []),
                        "--games", str(args.games), "--seed", str(args.seed),

@@ -32,6 +32,7 @@ and a compatible current checkpoint for new work; do not mutate ongoing runs.
 | `ppo_decks.py` | E9: E7's refresh25 configuration on the wider trophy pools, against E7 refresh25 (pod-96 only), Deep v18 and quick v10 on heldout-64 plus E7's blocks. |
 | `ppo_followup.py` | E10: after E8/E9, picks the winning interval and pool by a preregistered rule, then a seed soup, a 15M pilot, three faster-update variants and a 0.5 Deep gauntlet share. |
 | `ppo_long.py` | E11: a Deep v20 clone with DAgger on the encoder-v2 engine, then PPO read through rolling seed soups until the soup's score against Deep plateaus (the remix arm is off). |
+| `magiclp_checks.py` | E12: MagicLP (E11's best soup) against opponents it never trained with, an exploiter trained only against a frozen MagicLP, then PPO with MagicLP as the frozen KL teacher until a preregistered plateau. |
 | `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
 | `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
 | `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
@@ -384,6 +385,34 @@ stopped after mark 9. The soup of the two seeds sits 0.02-0.05 above either
 seed alone at every mark, and the single seeds level off near 0.66-0.68 from
 mark 5. Long training plus a soup therefore gains about 0.06 over 5M
 decisions (mark 2), then flattens by 15M per seed.
+
+### E12: MagicLP robustness, exploiter and frozen teacher (2026-11-09)
+
+`magiclp_checks.py` reuses E11's engine worktree, decks and card table and
+runs three resumable phases in a new root (`C:\Users\simwork\work\e12`):
+
+1. **Robustness.** MagicLP against Deep v18, Deep v10, `deep-blind-v2`,
+   `racing-exploiter-v1` and `beginner-blind-v3`, none of which it trained
+   with; against Deep v20 on fresh seeds 790M/800M (the 0.701 was picked as a
+   maximum over marks, so it is biased upward); and against its own past
+   (the clone, the mark 1 and 3 soups, each seed's mark 9 SWA).
+2. **Exploiter.** Seeds 31/47 start from MagicLP and play only a frozen
+   MagicLP (`train.py --opponents best.bin --pool-frac 1`, refresh25, no
+   gauntlet) for four marks of 2.5M decisions. Read fixed before launch:
+   the exploiter soup at or below 0.55 against MagicLP at every mark means no
+   cheap exploit, 0.60 or more at any mark means exploitable. Its score
+   against Deep tells a targeted exploit from a generally stronger policy.
+   The frozen seat plays sampled (the actor's pool seat); reports play greedy.
+3. **Frozen teacher.** Seeds 31/47 start from MagicLP with eta 0.1 toward a
+   frozen MagicLP (no reference refresh) and Deep v20 as gauntlet, marks of
+   2.5M. From mark 4, stop once four marks fail to beat the best earlier soup
+   (MagicLP's 0.701 included) by 0.01; ceiling mark 16. The best soup then
+   plays Deep v20 on the fresh seeds and beats MagicLP only if it clears
+   MagicLP's fresh-seed score by two combined standard errors.
+
+Deploy `magiclp_checks.py`, `ppo_long.py` and `ppo.py` to `e12\`, and the
+source modules (this branch's `train.py` adds `--opponents`) to
+`e12\source\`.
 
 ### Validation of saved policies
 
