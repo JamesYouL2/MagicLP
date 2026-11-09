@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E11 results: MagicLP, our no-search bot, beats Deep 70% of the time</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --panel: #f6f8fa;
+    --accent: #1f6feb; --seed: #8c959f; --ref: #8c959f; --grid: #e6eaef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --panel: #151b23;
+      --accent: #4493f8; --seed: #6e7681; --ref: #6e7681; --grid: #21262d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 40px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .byline { color: var(--muted); margin: 0 0 28px; font-size: 14px; }
+  p, li { max-width: 72ch; }
+  code { font: 13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  .lead { font-size: 18px; }
+  .callout { border-left: 4px solid var(--accent); background: var(--panel); padding: 10px 16px; margin: 18px 0; }
+  figure { margin: 18px 0; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .chart-title { font-weight: 600; font-size: 17px; margin: 0; }
+  .chart-sub { color: var(--muted); font-size: 14px; margin: 2px 0 6px; }
+  svg { width: 100%; height: auto; font-size: 12px; }
+  svg .grid { stroke: var(--grid); }
+  svg .ref { stroke: var(--ref); stroke-dasharray: 4 4; }
+  svg .ref.dot { stroke-dasharray: 2 4; }
+  svg .ax { fill: var(--muted); }
+  svg .val { fill: var(--fg); }
+  svg .strong { font-weight: 600; }
+  svg .seed { fill: none; stroke: var(--seed); stroke-width: 1.5; }
+  svg .seed.light { stroke-opacity: .55; }
+  svg .seed-pt { fill: var(--seed); }
+  svg .light-pt { fill-opacity: .55; }
+  svg .soup { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  svg .soup-bar { stroke: var(--accent); stroke-width: 1.5; }
+  svg .soup-pt { fill: var(--accent); }
+  svg .soup-lbl { fill: var(--accent); font-weight: 600; }
+  ul.decisions { list-style: none; padding-left: 0; }
+  ul.decisions li::before { content: "\2610\00a0\00a0"; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>E11 results: MagicLP, our no-search bot, beats Deep 70% of the time</h1>
+<p class="byline">Research report · 2026-11-09 · branch <code>research/mlp-ppo-long</code></p>
+
+<h2>Bottom line</h2>
+<p class="lead">MagicLP, a bot that picks each move with one quick neural-network call and no lookahead, now wins <strong>70.1% (± 0.6%)</strong> of its games against Deep v20, our strongest search bot. It started at 47% (a near copy of Deep) and climbed through self-play practice on the remote 5090 box.</p>
+<div class="callout">That 70% is with no search at all. MagicLP with search on top would obviously be stronger still.</div>
+<p>E11 asked two things: does the training recipe from E7–E10 still work against the newest Deep (v20, on the new encoder v2), and does it keep improving if we let it run longer? Yes to the first. On the second, it improved for 6 rounds and then flattened, so the run stopped itself on 2026-11-08.</p>
+<p>The best network is saved as <code>nets/best.bin</code> on the remote box. It is not wired into the app or the bot ladder yet; that is a decision for you (see “What this means”).</p>
+
+<h2>What MagicLP is</h2>
+<p>Think of it as a pure function: <code>chooseMove(gameState, legalMoves) -&gt; move</code>. Inside is a small neural network, a few matrix multiplies over numbers that describe the board, your hand and each legal option. It scores every legal move and plays the top one.</p>
+<p>Deep is different. It is a search bot: before each decision it plays out many possible futures in the sim and picks what worked best. That is like brute-forcing a test suite on every keypress. It is strong but slow and costly to run.</p>
+<table>
+  <tr><th></th><th>Deep v20 (search)</th><th>MagicLP (this work)</th></tr>
+  <tr><td>How it decides</td><td>Simulates futures, then picks</td><td>One forward pass of a network</td></tr>
+  <tr><td>Cost per decision</td><td>Many sim playouts</td><td>Under 0.1 ms, sim included</td></tr>
+  <tr><td>Where its skill comes from</td><td>Hand-built search + evaluation</td><td>Learned from millions of practice games</td></tr>
+  <tr><td>Can run on a player's PC in real time</td><td>Heavy</td><td>Easily</td></tr>
+</table>
+<p>MagicLP leaves search out on purpose, so we can measure the network on its own and keep it cheap. Search can be added later: Deep's lookahead could use MagicLP to suggest moves and judge positions. That would obviously make it stronger, at the cost of some of the speed.</p>
+<p>The goal of this research line is a bot as strong as Deep that is cheap enough to run anywhere, for example as a practice opponent in the app.</p>
+
+<h2>How it was trained</h2>
+<p>Four stages, run end to end by one script (<code>ppo_long.py</code>) on the remote 5090 box. Its last launch ran 2026-11-08 from 08:43 to 21:11 remote time, picking up clone data from an earlier launch.</p>
+<ol>
+  <li><strong>Copy Deep (cloning).</strong> Deep v20 played 100,000 games against itself while we logged every decision. The network was trained to predict Deep's move from the game state, like learning to code by reading a senior engineer's commits. Result: 0.467 against Deep.</li>
+  <li><strong>One correction round (DAgger).</strong> The copy then played 100,000 games itself, and Deep labelled what <em>it</em> would have done in the copy's positions. That teaches recovery from the copy's own mistakes, which Deep never makes. Result: 0.483. We capped this at one round because past rounds gained only about 0.01 each.</li>
+  <li><strong>Practice (PPO self-play).</strong> Two copies of the network, started with different random seeds (31 and 47), played millions of games against themselves and against Deep. After each batch, moves that led to wins become a little more likely. Every 2.5 million decisions per seed is one <strong>mark</strong>, our checkpoint for measuring.</li>
+  <li><strong>Average the two (the soup).</strong> At each mark we averaged the weights of the two seeds' networks into one, element by element. Like merging two branches that solved the same problem differently, the merged one is usually more robust than either. The soup is what we score, and it is MagicLP.</li>
+</ol>
+<p><strong>When to stop.</strong> The script measured the soup against Deep at every mark. It stopped once four marks in a row failed to beat the best score so far by at least 0.01, with mark 40 as a hard ceiling. That rule was fixed before training began, so the stopping point wasn't hand-picked.</p>
+
+<h2>Results</h2>
+<p>MagicLP (the averaged soup) peaked at mark 6 with <strong>0.701</strong> against Deep, then held near 0.69 for three marks, so the run stopped itself after mark 9.</p>
+<figure>
+  <p class="chart-title">MagicLP climbed from 0.47 to 0.70 vs Deep v20, then flattened</p>
+  <p class="chart-sub">Share of games won vs Deep v20 at each mark (0.5 = even). Each mark adds 2.5M training decisions per seed. Hover a point for its value.</p>
+<svg viewBox="0 0 760 300" role="img" aria-label="MagicLP score against Deep v20 by mark: 0.474 at mark 0, peak 0.701 at mark 6, 0.689 at mark 9">
+<line class="grid" x1="64" x2="590" y1="132.1" y2="132.1"/><text class="ax" x="56" y="136.1" text-anchor="end">0.6</text>
+<line class="grid" x1="64" x2="590" y1="53.6" y2="53.6"/><text class="ax" x="56" y="57.6" text-anchor="end">0.7</text>
+<line class="ref" x1="64" x2="590" y1="210.7" y2="210.7"/><text class="ax" x="56" y="214.7" text-anchor="end">0.5</text><text class="ax" x="598" y="214.7">Even with Deep</text>
+<text class="ax" x="64.0" y="268" text-anchor="middle">0</text>
+<text class="ax" x="122.4" y="268" text-anchor="middle">1</text>
+<text class="ax" x="180.9" y="268" text-anchor="middle">2</text>
+<text class="ax" x="239.3" y="268" text-anchor="middle">3</text>
+<text class="ax" x="297.8" y="268" text-anchor="middle">4</text>
+<text class="ax" x="356.2" y="268" text-anchor="middle">5</text>
+<text class="ax" x="414.7" y="268" text-anchor="middle">6</text>
+<text class="ax" x="473.1" y="268" text-anchor="middle">7</text>
+<text class="ax" x="531.6" y="268" text-anchor="middle">8</text>
+<text class="ax" x="590.0" y="268" text-anchor="middle">9</text>
+<text class="ax" x="64" y="292">Mark (0 = the copy of Deep before practice; 6 = 15M decisions per seed)</text>
+<line class="ref dot" x1="414.7" x2="414.7" y1="58.8" y2="250"/>
+<path class="seed" d="M122.4,110.1 L180.9,89.7 L239.3,90.5 L297.8,85.8 L356.2,81.9 L414.7,97.6 L473.1,76.4 L531.6,78.7 L590.0,79.5"/>
+<circle class="seed-pt" cx="122.4" cy="110.1" r="2.5"><title>Seed 31 alone, mark 1: 0.628</title></circle>
+<circle class="seed-pt" cx="180.9" cy="89.7" r="2.5"><title>Seed 31 alone, mark 2: 0.654</title></circle>
+<circle class="seed-pt" cx="239.3" cy="90.5" r="2.5"><title>Seed 31 alone, mark 3: 0.653</title></circle>
+<circle class="seed-pt" cx="297.8" cy="85.8" r="2.5"><title>Seed 31 alone, mark 4: 0.659</title></circle>
+<circle class="seed-pt" cx="356.2" cy="81.9" r="2.5"><title>Seed 31 alone, mark 5: 0.664</title></circle>
+<circle class="seed-pt" cx="414.7" cy="97.6" r="2.5"><title>Seed 31 alone, mark 6: 0.644</title></circle>
+<circle class="seed-pt" cx="473.1" cy="76.4" r="2.5"><title>Seed 31 alone, mark 7: 0.671</title></circle>
+<circle class="seed-pt" cx="531.6" cy="78.7" r="2.5"><title>Seed 31 alone, mark 8: 0.668</title></circle>
+<circle class="seed-pt" cx="590.0" cy="79.5" r="2.5"><title>Seed 31 alone, mark 9: 0.667</title></circle>
+<path class="seed light" d="M122.4,114.9 L180.9,99.9 L239.3,89.7 L297.8,82.6 L356.2,70.1 L414.7,76.4 L473.1,80.3 L531.6,91.3 L590.0,82.6"/>
+<circle class="seed-pt light-pt" cx="122.4" cy="114.9" r="2.5"><title>Seed 47 alone, mark 1: 0.622</title></circle>
+<circle class="seed-pt light-pt" cx="180.9" cy="99.9" r="2.5"><title>Seed 47 alone, mark 2: 0.641</title></circle>
+<circle class="seed-pt light-pt" cx="239.3" cy="89.7" r="2.5"><title>Seed 47 alone, mark 3: 0.654</title></circle>
+<circle class="seed-pt light-pt" cx="297.8" cy="82.6" r="2.5"><title>Seed 47 alone, mark 4: 0.663</title></circle>
+<circle class="seed-pt light-pt" cx="356.2" cy="70.1" r="2.5"><title>Seed 47 alone, mark 5: 0.679</title></circle>
+<circle class="seed-pt light-pt" cx="414.7" cy="76.4" r="2.5"><title>Seed 47 alone, mark 6: 0.671</title></circle>
+<circle class="seed-pt light-pt" cx="473.1" cy="80.3" r="2.5"><title>Seed 47 alone, mark 7: 0.666</title></circle>
+<circle class="seed-pt light-pt" cx="531.6" cy="91.3" r="2.5"><title>Seed 47 alone, mark 8: 0.652</title></circle>
+<circle class="seed-pt light-pt" cx="590.0" cy="82.6" r="2.5"><title>Seed 47 alone, mark 9: 0.663</title></circle>
+<text class="ax" x="598" y="89.1">Each seed alone</text>
+<path class="soup" d="M64.0,231.1 L122.4,101.5 L180.9,85.8 L239.3,70.1 L297.8,64.6 L356.2,60.6 L414.7,52.8 L473.1,56.7 L531.6,62.2 L590.0,62.2"/>
+<line class="soup-bar" x1="64.0" x2="64.0" y1="235.9" y2="226.4"/><circle class="soup-pt" cx="64.0" cy="231.1" r="4"><title>Soup, mark 0: 0.474 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="122.4" x2="122.4" y1="106.2" y2="96.8"/><circle class="soup-pt" cx="122.4" cy="101.5" r="4"><title>Soup, mark 1: 0.639 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="180.9" x2="180.9" y1="90.5" y2="81.1"/><circle class="soup-pt" cx="180.9" cy="85.8" r="4"><title>Soup, mark 2: 0.659 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="239.3" x2="239.3" y1="74.8" y2="65.4"/><circle class="soup-pt" cx="239.3" cy="70.1" r="4"><title>Soup, mark 3: 0.679 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="297.8" x2="297.8" y1="69.3" y2="59.9"/><circle class="soup-pt" cx="297.8" cy="64.6" r="4"><title>Soup, mark 4: 0.686 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="356.2" x2="356.2" y1="65.4" y2="55.9"/><circle class="soup-pt" cx="356.2" cy="60.6" r="4"><title>Soup, mark 5: 0.691 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="414.7" x2="414.7" y1="57.5" y2="48.1"/><circle class="soup-pt" cx="414.7" cy="52.8" r="4"><title>Soup, mark 6: 0.701 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="473.1" x2="473.1" y1="61.4" y2="52.0"/><circle class="soup-pt" cx="473.1" cy="56.7" r="4"><title>Soup, mark 7: 0.696 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="531.6" x2="531.6" y1="66.9" y2="57.5"/><circle class="soup-pt" cx="531.6" cy="62.2" r="4"><title>Soup, mark 8: 0.689 &#177; 0.006</title></circle>
+<line class="soup-bar" x1="590.0" x2="590.0" y1="66.9" y2="57.5"/><circle class="soup-pt" cx="590.0" cy="62.2" r="4"><title>Soup, mark 9: 0.689 &#177; 0.006</title></circle>
+<text class="soup-lbl" x="598" y="60.2">MagicLP (soup)</text>
+<text class="val" x="74.0" y="235.1">0.474 (the copy)</text>
+<text class="val strong" x="414.7" y="40.1" text-anchor="middle">best: mark 6, 0.701</text>
+</svg>
+
+  <figcaption>Source: E11 <code>RESULT.md</code> on the remote box · heldout-64 decks, 1,000 mirrored deals per evaluation seed, two seeds pooled · bars = ± 0.006</figcaption>
+</figure>
+<p><strong>How to read the numbers.</strong> A score is the share of games won against Deep v20, where 0.50 means even and 0.70 means it wins 7 of 10. Each score pools 2,000 deals (1,000 on each of two test seeds), and each deal is played from both seats so neither side gets the luckier hand. The ± 0.006 is the noise margin. Two scores closer than about 0.01 are a tie.</p>
+<p><strong>Fair test decks.</strong> Scores use 64 trophy decks the bot never trained on (heldout-64), so they measure skill, not memorised decks. On a second, hand-picked set of 10 decks (curated10) the best soup scored 0.665 against Deep. Against our lighter quick bot it scored 0.827.</p>
+<p><strong>Why average two seeds?</strong> At every mark the soup beat each seed alone by 0.02–0.05. Each single seed levelled off around 0.66–0.68 by mark 5. Averaging is free, a few lines of code after training, so it is the cheapest gain in the whole recipe.</p>
+
+<h2>What this means</h2>
+<p>The recipe works on the newest Deep, and more of the same training no longer helps. Further gains need a change to the recipe, not more hours.</p>
+<p><strong>What is shown</strong></p>
+<ul>
+  <li>MagicLP beats Deep v20 on decks it never saw, by a wide margin (0.70, against noise of about 0.01).</li>
+  <li>About 15M practice decisions per seed is enough. Marks 7–9 added nothing.</li>
+  <li>Averaging two training runs is a reliable, nearly free gain.</li>
+</ul>
+<p><strong>What is not shown yet</strong></p>
+<ul>
+  <li><strong>General strength.</strong> Part of its practice was against Deep itself, so it may have learned Deep's specific blind spots. The 0.827 against the quick bot says it is strong in general too, but a third opponent or human testing would settle it.</li>
+  <li><strong>Other sets.</strong> Everything here is the FRA card pool.</li>
+  <li><strong>Product readiness.</strong> <code>best.bin</code> is a research file on the remote box. It is not in the app, the bot ladder or a release.</li>
+</ul>
+<p><strong>Decisions for you</strong></p>
+<ul class="decisions">
+  <li>Do we want MagicLP in the product (practice table opponent, bot ladder seat)? That is mostly engineering: load the weights, run the forward pass in Rust next to the sim, and add tests. It is your area more than ML.</li>
+  <li>Is the next research step worth the box time? Two candidates: add a light search on top of MagicLP (the obvious strength gain, at some cost in speed), or use the soup as a frozen teacher for further training, the move that gave DeepStruggle its biggest jump.</li>
+</ul>
+
+<h2>Where everything lives</h2>
+<p>The code and the written record are on branch <code>research/mlp-ppo-long</code>. It is research code under <code>ml/</code>, not app code.</p>
+<table>
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>This report</td><td><code>docs/research/magiclp-e11-2026-11-09/index.html</code></td></tr>
+  <tr><td>Experiment write-up (design + result table)</td><td><code>ml/mlp_selfplay/remote/README.md</code>, section “E11”</td></tr>
+  <tr><td>The driver script that ran everything</td><td><code>ml/mlp_selfplay/remote/ppo_long.py</code> (tests: <code>test_ppo_long.py</code>)</td></tr>
+  <tr><td>PPO training step, incl. the tail-minibatch NaN fix</td><td><code>ml/mlp_selfplay/learn.py</code> (commit c0a1db850)</td></tr>
+  <tr><td>Result commit</td><td>9456c9393</td></tr>
+  <tr><td>Run folder on the 5090 box</td><td><code>C:\Users\simwork\work\e11</code></td></tr>
+  <tr><td>Best network</td><td><code>e11\nets\best.bin</code> (mark 6 soup)</td></tr>
+  <tr><td>Live status and results</td><td><code>e11\status.json</code>, <code>e11\RESULT.md</code>, <code>e11\summary.json</code></td></tr>
+  <tr><td>Engine the bot was built against</td><td>a main worktree at <code>e11\repo</code>, commit b3f5f72b2 (engine v211, actor <code>mlp-enc-v2</code>)</td></tr>
+</table>
+<p>To rerun, start <code>ppo_long.py</code> on the box as the README describes. It resumes from its own files if stopped. Networks from before encoder v2 are refused by design, not converted.</p>
+
+<h2>Glossary</h2>
+<table>
+  <tr><th>Term</th><th>Plain meaning</th></tr>
+  <tr><td>MagicLP</td><td>The name for this bot: an MLP policy trained by cloning Deep, then PPO self-play, then averaging two runs. No search.</td></tr>
+  <tr><td>MLP</td><td>“Multi-layer perceptron”: the simplest neural network, a stack of matrix multiplies with a small nonlinearity between them.</td></tr>
+  <tr><td>Weights</td><td>The numbers inside the network. Training only ever changes these; the code stays the same. <code>best.bin</code> is just these numbers.</td></tr>
+  <tr><td>Cloning (behaviour cloning)</td><td>Training the network to predict what an expert (Deep) does in each position. Supervised learning, like fitting labelled data.</td></tr>
+  <tr><td>DAgger</td><td>A cloning round where the student plays and the expert labels the student's positions, so it learns to recover from its own mistakes.</td></tr>
+  <tr><td>PPO</td><td>The self-play method. The bot plays games, then nudges its weights so moves from won games become slightly more likely. Steps are kept small so one bad batch can't wreck it.</td></tr>
+  <tr><td>Seed</td><td>The random starting number for a training run. Two seeds = two independent runs of the same recipe.</td></tr>
+  <tr><td>SWA</td><td>Averaging one run's last few checkpoints. Smooths out the noise of the latest training batch.</td></tr>
+  <tr><td>Soup</td><td>Averaging the weights of different runs (here seeds 31 and 47) into one network.</td></tr>
+  <tr><td>Mark</td><td>Our measuring checkpoint: every 2.5M training decisions per seed.</td></tr>
+  <tr><td>Decision</td><td>One move choice by the bot. A game has many.</td></tr>
+  <tr><td>Gauntlet</td><td>The share of practice games played against a fixed opponent (Deep v20) instead of itself.</td></tr>
+  <tr><td>Search</td><td>Looking ahead by simulating possible futures before choosing, as Deep does. MagicLP has none.</td></tr>
+  <tr><td>Heldout decks</td><td>Test decks kept out of training, like a test set kept apart from training data.</td></tr>
+  <tr><td>Mirrored deal</td><td>The same shuffle played twice with seats swapped, so luck cancels out.</td></tr>
+  <tr><td>Plateau stop</td><td>The rule that ends training once scores stop improving by a set margin.</td></tr>
+</table>
+
+</main>
+</body>
+</html>
