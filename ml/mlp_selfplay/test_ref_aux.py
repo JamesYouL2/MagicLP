@@ -121,6 +121,18 @@ class LossTest(unittest.TestCase):
         for a, b in zip(results[0][1], results[1][1]):
             torch.testing.assert_close(a, b, atol=0, rtol=0)
 
+    def test_a_one_decision_tail_minibatch_is_dropped_not_skipped(self):
+        # 17 decisions at minibatch 8: chunks 8, 8 and 1. The lone decision's advantage std is
+        # NaN; before the fix it made one non-finite (skipped) step per epoch and stopped runs.
+        batch = make_batch([[0, 1] * 4, [0, 1, 1, 0, 0, 1, 1, 0, 1]], masks=[3, 3])
+        self.assertEqual(len(batch.dec), 17)
+        model = net(2)
+        opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+        row = update(model, opt, batch, Config(minibatch=8, epochs=2), seed=4)
+        self.assertEqual(row["skipped"], 0)
+        self.assertEqual(row["steps"], 4)
+        self.assertTrue(all(bool(torch.isfinite(p).all()) for p in model.parameters()))
+
     def test_aux_update_trains_heads_and_reports(self):
         batch = make_batch([[0, 1] * 6, [0, 1, 1, 0] * 3, [0, 1, 0]], masks=[3, 3, 2])
         model = net(1)

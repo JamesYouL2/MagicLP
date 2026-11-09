@@ -27,6 +27,11 @@ and a compatible current checkpoint for new work; do not mutate ongoing runs.
 | `ppo.py` | Bounded E5 r4 PPO pilot: 20 × 100 games, CUDA, seed 31, fixed imitation KL anchor; resumes training and final comparisons. |
 | `ppo_compare.py` | Two sequential fresh r4 PPO runs, seeds 31/47, 5M recorded decisions each; compare the final four snapshots. |
 | `ppo_arms.py` | E7: matched r4 PPO arms at seeds 31/47 (control, reference refresh every 25 updates, refresh plus KL to uniform, opponent aux heads), SWA of each run's last four snapshots, then a detached, resumable 4-block evaluation queue. |
+| `ppo_refresh.py` | E8: reference-refresh interval sweep (every 5, 10, 50, 100 updates) at seeds 31/47, reusing E7's frozen code, binary and `control`/`refresh25` nets; each new final against Deep v18, quick v10 and both E7 references. |
+| `trophy_pools.py`, `e9_mine.ps1` | E9 decks: mine every seatable FRA trophy deck against E7's frozen pack, then select `pool-1000`, `pool-all` and the held-out `heldout-64` pod while keeping BOT-94's reserved half clean. |
+| `ppo_decks.py` | E9: E7's refresh25 configuration on the wider trophy pools, against E7 refresh25 (pod-96 only), Deep v18 and quick v10 on heldout-64 plus E7's blocks. |
+| `ppo_followup.py` | E10: after E8/E9, picks the winning interval and pool by a preregistered rule, then a seed soup, a 15M pilot, three faster-update variants and a 0.5 Deep gauntlet share. |
+| `ppo_long.py` | E11: a Deep v20 clone with DAgger on the encoder-v2 engine, then PPO read through rolling seed soups until the soup's score against Deep plateaus (the remix arm is off). |
 | `attention.py` | E6: six-epoch attention, same-width MLP and wide MLP controls on the frozen r4 corpus, seeds 24/41. |
 | `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
 | `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
@@ -203,8 +208,182 @@ four E6 evaluation seed bases (curated10 at 730M/740M, training32 at 750M/760M):
 each final against Deep v18 and quick v10, each SWA against its final, and each
 treatment against the same-seed control final. That direct comparison is the
 primary result. `status.json`, `summary.json` and `arms.log` report progress.
+A self-play shard in which the engine rejected a game is kept as
+`shard-N-rejected-K.*`, logged in the run's `rejected.jsonl`, and the update is
+replayed at game ids offset by 10^9 (at most three attempts). This was added on
+2026-11-06 after `aux` seed 31 hit one rejected learner-vs-learner game
+(game 30331) at update 303; the three seed-31 runs finished before then had
+no rejected games. The cause was a sim bug: damage drove a planeswalker that
+Sanctum Lurker kept alive below zero loyalty, and the engine offered a `[-X]`
+at X = 0 that the cost payment refused (fixed in PR #382).
 `manifest.json` freezes the configuration and source hashes. Rerun the same
 command to resume; `--detach` escapes the SSH job.
+
+Result (2026-11-06, 120 reports): the reference refresh wins. Across both seeds
+and all four blocks, each arm's final net against the same-seed control final
+scored refresh25 0.585, refresh25-uniform 0.563 and aux 0.496. Against Deep v18
+the scores were control .522, refresh25 .598, refresh25-uniform .573 and aux .514.
+SWA scored .505-.511 against its own final net in every arm. The gain on the
+held-out curated10 pod is smaller than on training32 (about .57 vs .60 against
+the control).
+
+### E8: reference-refresh interval
+
+`ppo_refresh.py` runs alone in `C:\Users\simwork\work\ppo-refresh`. It imports
+`ppo.py` and `source/` from `../ppo-arms`, and refuses to start unless that code,
+the actor binary, the pack and both pods hash as E7's manifest records them.
+It trains refresh every 5, 10, 50 and 100 updates at seeds 31/47 (5M decisions
+each). E7's `control` (no refresh) and `refresh25` are reused read-only, and
+their hashes are frozen in E8's manifest, so the six intervals read as one
+curve. It runs 128 reports of 1,000 mirrored deals on E7's pods and seed
+blocks: each new final against Deep v18, quick v10, the same-seed E7 control
+and the same-seed E7 refresh25. The comparison with refresh25 is the primary
+one. SWA is skipped. Progress is in `status.json`, `summary.json` and
+`refresh.log`. Rerun the same `--detach` command to resume.
+
+On 2026-11-07, refresh100 seed 31 stopped at update 363 (about 2.9M
+decisions). Two minibatch steps were non-finite. learn.py skipped them, so
+they were never applied, but ppo.py's health rule halts on any skipped step.
+The likely cause is the KL-to-reference term. With a reference 100 updates
+old, an action probability can underflow to zero, and `exp(logp)·(logp −
+ref_logp)` then turns into 0·∞. E8, E9 and E10 now record a run stopped by a
+health rule in its `failed.json` and skip the reports that need its net.
+`status.json` lists those runs when the queue completes. A crash with any
+other cause still stops the queue. E8 resumed the saved manifest because the
+earlier driver hash is listed in `PRIOR_DRIVERS`; that driver change touched
+failure handling only.
+
+### E9: wider trophy deck pool
+
+Every MLP run before E9 (E5's imitation data, E7, E8) trained on the 96 decks
+in `fra-pod-96.json`. `e9_mine.ps1` mines every FRA PremierDraft trophy deck
+whose cards E7's frozen pack models (`decklogic-etl sim-trophy`). It builds
+the tool in a separate worktree, so E7's actor binary is never rebuilt. Then
+`trophy_pools.py` writes the pools into `ppo-decks/decks/`. BOT-94 reserves
+decks whose `sha256(draft_id)` starts below 128 for benchmark pods, and pod-96
+is the first 96 of those in row order. `heldout-64` is the next 64 reserved
+decks. The training pools are pod-96 plus unreserved decks only (`pool-1000`:
+904 more, by hash; `pool-all`: every one). Later BOT-94 pods therefore stay
+clean. `selection.json` records counts, hashes, and how many held-out cards
+pod-96 never contains.
+
+`ppo_decks.py` trains E7's refresh25 configuration with only `--decks`
+changed, at seeds 31/47 and 5M decisions, under the same E7 hash guard as E8.
+It reuses E7 refresh25 as the pod-96 baseline. It runs 80 reports of 1,000
+mirrored deals. On each of six blocks (heldout-64 at evaluation seeds
+770M/780M, plus E7's curated10 and training32 blocks), each new final plays
+Deep v18, quick v10 and the same-seed E7 refresh25. On the two heldout-64
+blocks, E7 refresh25 also plays Deep v18 and quick v10. heldout-64 is the
+comparison that matters, since training32 is a subset of pod-96. `--wait-for`
+holds the queue until E8's `status.json` reads complete. Note that Deep's
+`format-pool-v1` knowledge is built from the decks being played, so the
+gauntlet opponent also sees the wider pool during training.
+
+On 2026-11-07, pool1000 seed 31 stopped at update 619. One self-play game in
+that shard ended on an engine internal error (`internal` 1, `invalid` 0).
+The replay covered only rejected games, and no health rule matched, so the
+queue stopped. `ppo.py` now replays an update whose shard has either fault
+and keeps the faulted shard as `shard-N-rejected-K`. The three hash guards
+accept the new file explicitly. `ppo.py` resumes a run frozen under a revision
+in `PRIOR_REVISIONS`. `ppo_decks.py` maps it to E7's hash through
+`PPO_REVISIONS` and resumes its manifest through `PRIOR_DRIVERS`. Each guard
+appends the hashes it replaced to the manifest's `revision_history`.
+`ppo_refresh.py` (E8, complete) has no such mapping and would refuse to
+resume.
+
+### E10: cheap checks before a long run
+
+`ppo_followup.py` waits for E9's `status.json`. It then chooses the
+combination by a rule fixed before E8 or E9 reported. For each E8 interval
+(all eight blocks) and each E9 pool (the four heldout-64 blocks only), it
+pools the reports against the same-seed E7 refresh25. The best candidate wins
+only if its pooled score minus 2 SE is above 0.5 and both training seeds'
+means are above 0.5. Otherwise E7's choice stays: refresh every 25 updates,
+pod-96. If the combination is an arm that already exists, those runs are the
+5M control. Otherwise a `combo` control is trained at seeds 31/47.
+
+On that combination it runs, in order:
+
+1. A seed soup: the mean of the two control finals.
+2. A 15M-decision pilot at seed 31. Its snapshots nearest 5M and 10M play
+   Deep v18, and the final plays the 5M snapshot and the seed-31 control.
+3. Faster updates at seeds 31/47 and 5M decisions: `--lr-max 6e-4`;
+   `--lr-max 1e-3 --kl-target 0.02`; `--games 200`. The adaptive learning rate
+   sat at its 3e-4 cap throughout E7, with KL ~0.004 against a 0.01 target.
+4. `--gauntlet-frac 0.5` (0.3 before), seeds 31/47.
+
+That is 104 reports of 1,000 mirrored deals on heldout-64 (770M/780M) and
+curated10 (730M/740M). Each variant plays its same-seed control and Deep v18.
+The selection, with every pooled number, is frozen in `manifest.json`.
+
+Three of E10's runs and its 15M pilot, plus E8 refresh100 at seed 31, stopped
+on `skipped` updates that were not unhealthy: `learn.update` split a batch of
+one more than a multiple of 2048 decisions into a one-decision tail minibatch,
+whose advantage standard deviation is NaN. The tail is now dropped.
+
+### E11: Deep v20 clone, long PPO, rolling soup vs remix (2026-11-08)
+
+Deep v20 runs only on main's engine (sim-engine-v211) and `mlp-enc-v2`
+actor, which refuse every earlier PPO net, so `ppo_long.py` starts again from
+imitation in its own root, `C:\Users\simwork\work\e11`. The actor is built
+from a detached main worktree at `e11\repo` (b3f5f72b2, its own `target/`),
+with the card table regenerated from that pack. FRA's card set is unchanged
+there, so E9's `pool-all` and `heldout-64` decks are copied in as they were.
+
+1. A 100k-game Deep v20 clone at w4 on `pool-all`, then DAgger rounds of 100k
+   games while each round beats the best by 0.01 vs Deep (heldout-64, seeds
+   9001/9002). At most two rounds (the clone and one DAgger round), and only
+   while C: keeps 30 GB free (about 27 GB of shards per round). Deep v20
+   imitates at about 12 games/s, about 4.7x slower per game than v18, so a
+   round takes about 3 h. On 2026-11-08 the cap was cut from three, during
+   round 0, because E4's DAgger rounds gained only about 0.01 each.
+2. `long`: the refresh25 recipe on `pool-all` against a deep-format-v20
+   gauntlet, seeds 31/47, one run per seed grown by 2.5M decisions per mark
+   (`ppo.main(budget_may_grow=True)`). Each mark's soup L_k is the mean of the
+   two seeds' SWAs, each SWA being the last four snapshots at or before the
+   mark. Training stops at a plateau rather than a fixed mark (changed
+   2026-11-08, before PPO began). From mark 6 on, it stops once four marks in
+   a row (10M decisions per seed) fail to beat the best earlier L_k by 0.01
+   against Deep. The score is pooled over both heldout seeds, the clone counts
+   as mark 0, and 0.01 is about 1.4 pooled standard errors. Mark 40 (100M per
+   seed) is the ceiling. The best mark's soup is copied to `nets/best.bin` and
+   also played against Deep on curated10 and against quick-blind-v10.
+3. `remix` (off since 2026-11-08, `REMIX = False`; it doubled the PPO time
+   and DeepStruggle gave no reason to expect a gain): R_1 = L_1. For each later mark, both seeds train 2.5M decisions
+   from R_{k-1} with a fresh optimizer, and R_k is the soup of those
+   segments' SWAs. DeepStruggle never trained from a soup's weights; its R44
+   tried continuing RL from one and gained nothing.
+
+Each mark plays L_k (and R_k while remix is on) against Deep v20 on heldout-64 (770M/780M). It
+also plays each seed's SWA alone, the clone, R_k against L_k, curated10
+every fourth mark. `RESULT.md` and
+`summary.json` update after every mark, and `status.json` after every step.
+
+**Result (complete 2026-11-08 21:11 remote time, plateau stop after mark 9).**
+The clone scored 0.467 vs Deep v20 and the one DAgger round 0.483 (picked).
+L_k vs Deep v20, heldout-64, 1,000 mirrored deals per seed pooled over
+770M/780M (± is about 0.006 throughout):
+
+| mark | decisions/seed | L_k vs Deep | L_k vs clone | seed 31 / 47 SWA vs Deep |
+|---|---|---|---|---|
+| 0 | 0 | 0.474 | | |
+| 1 | 2.5M | 0.639 | 0.662 | 0.628 / 0.622 |
+| 2 | 5M | 0.659 | 0.678 | 0.654 / 0.641 |
+| 3 | 7.5M | 0.679 | 0.709 | 0.653 / 0.654 |
+| 4 | 10M | 0.686 | 0.707 | 0.659 / 0.663 |
+| 5 | 12.5M | 0.691 | 0.708 | 0.664 / 0.679 |
+| 6 | 15M | **0.701** | 0.732 | 0.644 / 0.671 |
+| 7 | 17.5M | 0.696 | 0.717 | 0.671 / 0.666 |
+| 8 | 20M | 0.689 | 0.721 | 0.668 / 0.652 |
+| 9 | 22.5M | 0.689 | 0.726 | 0.667 / 0.663 |
+
+Mark 6's soup is `e11\nets\best.bin`: 0.701 vs Deep v20 on heldout-64,
+0.665 on curated10, 0.827 vs quick-blind-v10. No mark from 6 to 9 beat the
+best earlier soup by 0.01 (mark 6 cleared mark 5 by 0.0095), so the rule
+stopped after mark 9. The soup of the two seeds sits 0.02-0.05 above either
+seed alone at every mark, and the single seeds level off near 0.66-0.68 from
+mark 5. Long training plus a soup therefore gains about 0.06 over 5M
+decisions (mark 2), then flattens by 15M per seed.
 
 ### Validation of saved policies
 

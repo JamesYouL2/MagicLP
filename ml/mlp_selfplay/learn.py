@@ -15,7 +15,8 @@ once a minibatch's KL to the acting policy passes kl_stop * kl_target.
 A sharp policy (the behaviour-cloned warm start spreads logits over 100 nats)
 can move one action's log-probability far in a step; the log-ratio is clamped
 before exp, and a step whose loss or gradient is not finite is skipped and
-counted (`skipped`), never applied.
+counted (`skipped`), never applied. A final minibatch of one decision is dropped
+(its advantage std is undefined).
 """
 
 from __future__ import annotations
@@ -150,6 +151,12 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         perm = rng.permutation(n)
         for start in range(0, n, cfg.minibatch):
             idx = np.sort(perm[start : start + cfg.minibatch])
+            if len(idx) < 2:
+                # A one-decision tail (the batch is 1 more than a multiple of the minibatch) has no
+                # advantage spread: its std is NaN, which made the step non-finite, skipped, and
+                # stopped the run on the health rule (E8 refresh100 s31, the E10 pilot and three
+                # E10 arms). Dropping it loses one decision per epoch.
+                continue
             part = subset(batch, idx)
             t = tensors(part, dev)
             if use_aux:
