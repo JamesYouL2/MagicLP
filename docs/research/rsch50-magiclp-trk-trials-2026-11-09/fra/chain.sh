@@ -1,7 +1,7 @@
 # FRA test chain after the clone: PPO -> evals -> sampled MagicLP slate -> tiers.
 set -e
 cd /c/Users/tom/Documents/GitHub/DeckLogic
-PY=ml/mlp_selfplay/.venv/Scripts/python.exe
+PY="$USERPROFILE/.venvs/decklogic-mlp/Scripts/python.exe"  # CUDA torch venv kept OUTSIDE the checkout: one inside it overflows the gate's git status --ignored
 R="C:/Users/tom/Documents/GitHub/DeckLogic"
 ACT="$R/target/release/examples/mlp_actor.exe"
 PACK="$R/etl/sim/sim_FRA.json.gz"

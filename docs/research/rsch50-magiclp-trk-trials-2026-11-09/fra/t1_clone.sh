@@ -1,7 +1,7 @@
 # FRA test: clone Deep v20 on the 96 human trophy decks + the slate's 1720 arm decks + 16 funnel opponents.
 set -e
 cd /c/Users/tom/Documents/GitHub/DeckLogic
-PY=ml/mlp_selfplay/.venv/Scripts/python.exe
+PY="$USERPROFILE/.venvs/decklogic-mlp/Scripts/python.exe"  # CUDA torch venv kept OUTSIDE the checkout: one inside it overflows the gate's git status --ignored
 R="C:/Users/tom/Documents/GitHub/DeckLogic"
 W=.scratch/mlp-fra/t1
 ACT="$R/target/release/examples/mlp_actor.exe"

@@ -1,6 +1,6 @@
 # Trial 2: PPO self-play from the TRK clone (t1), E11's settings, 14 CPU workers + the 5090.
 cd /c/Users/tom/Documents/GitHub/DeckLogic
-PY=ml/mlp_selfplay/.venv/Scripts/python.exe
+PY="$USERPROFILE/.venvs/decklogic-mlp/Scripts/python.exe"  # CUDA torch venv kept OUTSIDE the checkout: one inside it overflows the gate's git status --ignored
 R="C:/Users/tom/Documents/GitHub/DeckLogic"
 W=.scratch/mlp-trk/t2
 mkdir -p $W

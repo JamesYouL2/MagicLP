@@ -1,7 +1,7 @@
 # Trial 1: clone Deep v20 on the 20 TRK candidate decks (name-bound), then score vs Deep.
 set -e
 cd /c/Users/tom/Documents/GitHub/DeckLogic
-PY=ml/mlp_selfplay/.venv/Scripts/python.exe
+PY="$USERPROFILE/.venvs/decklogic-mlp/Scripts/python.exe"  # CUDA torch venv kept OUTSIDE the checkout: one inside it overflows the gate's git status --ignored
 W=.scratch/mlp-trk/t1
 ACT="C:/Users/tom/Documents/GitHub/DeckLogic/target/release/examples/mlp_actor.exe"
 PACK=etl/sim/sim_TRK.json.gz

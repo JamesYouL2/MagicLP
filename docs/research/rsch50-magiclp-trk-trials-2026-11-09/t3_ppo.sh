@@ -1,6 +1,6 @@
 # Trial 3: PPO continued from t2 iteration 120 on the slate funnel decks + the 20 candidate decks.
 cd /c/Users/tom/Documents/GitHub/DeckLogic
-PY=ml/mlp_selfplay/.venv/Scripts/python.exe
+PY="$USERPROFILE/.venvs/decklogic-mlp/Scripts/python.exe"  # CUDA torch venv kept OUTSIDE the checkout: one inside it overflows the gate's git status --ignored
 R="C:/Users/tom/Documents/GitHub/DeckLogic"
 W=.scratch/mlp-trk/t3
 mkdir -p $W

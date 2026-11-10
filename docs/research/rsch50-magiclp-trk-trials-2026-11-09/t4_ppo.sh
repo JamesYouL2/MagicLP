@@ -1,6 +1,6 @@
 # Trial 4: PPO from t3 on the slate's own 1954 arm decks + 16 funnel opponents.
 cd /c/Users/tom/Documents/GitHub/DeckLogic
-PY=ml/mlp_selfplay/.venv/Scripts/python.exe
+PY="$USERPROFILE/.venvs/decklogic-mlp/Scripts/python.exe"  # CUDA torch venv kept OUTSIDE the checkout: one inside it overflows the gate's git status --ignored
 R="C:/Users/tom/Documents/GitHub/DeckLogic"
 W=.scratch/mlp-trk/t4
 mkdir -p $W
