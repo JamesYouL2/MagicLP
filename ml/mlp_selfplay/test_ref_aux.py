@@ -12,7 +12,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aux_heads  # noqa: E402
-from learn import Config, kl_from_uniform, segment_log_softmax, update  # noqa: E402
+from learn import Config, gap_penalty, kl_from_uniform, segment_log_softmax, update  # noqa: E402
 from net import MlpNet, tensors  # noqa: E402
 from shard import HEADER, Batch, dtypes  # noqa: E402
 
@@ -159,6 +159,32 @@ class LossTest(unittest.TestCase):
             cfg = Config(minibatch=64, epochs=4, uniform_coef=coef, entropy_coef=0.0, value_coef=0.0, clip=10.0)
             outs.append(update(model, opt, batch, cfg, seed=1)["kl_uniform"])
         self.assertLess(outs[1], outs[0])
+
+    def test_gap_penalty_counts_only_the_excess_past_the_gap(self):
+        logits = torch.tensor([0.0, -3.0, -10.0, 2.0, 2.0])  # decision 0: gaps 0, 3, 10; decision 1: 0, 0
+        seg = torch.tensor([0, 0, 0, 1, 1])
+        loss, share = gap_penalty(logits, seg, torch.tensor([3.0, 2.0]), gap=7.0)
+        np.testing.assert_allclose(loss.numpy(), [9.0 / 3, 0.0], rtol=1e-6)
+        np.testing.assert_allclose(share.numpy(), [1.0 / 3, 0.0], rtol=1e-6)
+
+    def test_gap_term_pulls_saturated_actions_back_and_is_off_by_default(self):
+        batch = make_batch([[0, 1] * 10], masks=[3])
+        t = tensors(batch)
+        nact = torch.as_tensor(batch.dec["nact"].astype(np.float32))
+        after, rows = {}, {}
+        for coef in (0.0, 50.0):
+            model = net(2)
+            with torch.no_grad():
+                model.a_out.weight.mul_(300.0)  # a sharp policy, like the imitation warm start
+            opt = torch.optim.Adam(model.parameters(), lr=1e-2)
+            cfg = Config(minibatch=64, epochs=4, gap_coef=coef, gap=0.5, entropy_coef=0.0, value_coef=0.0, clip=10.0)
+            rows[coef] = update(model, opt, batch, cfg, seed=1)
+            with torch.no_grad():
+                after[coef] = float(gap_penalty(model(t)[1], t["act_dec"], nact, 0.5)[0].mean())
+        self.assertNotIn("gap_loss", rows[0.0])
+        self.assertGreater(rows[50.0]["gap_share"], 0.0)
+        self.assertGreater(after[0.0], 0.0)
+        self.assertLess(after[50.0], after[0.0])
 
     def test_refresh_copy_matches_the_net(self):
         model = net(3)

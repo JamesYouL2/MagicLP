@@ -51,6 +51,8 @@ class Config:
     uniform_coef: float = 0.0  # weight of KL(uniform || pi) per decision
     aux_kind: float = 0.0  # weight of the opponent next-action-kind head (aux_heads.py)
     aux_hand: float = 0.0  # weight of the opponent-hand head (aux_heads.py)
+    gap_coef: float = 0.0  # weight of the logit-gap penalty (DeepStruggle R34): mean relu(top - z - gap)^2 per decision
+    gap: float = 7.0  # logits an offered action may sit below the decision's top one before the penalty acts
 
 
 def adapt_lr(lr: float, kl: float, cfg: Config) -> float:
@@ -133,6 +135,16 @@ def kl_from_uniform(logp_all: torch.Tensor, seg: torch.Tensor, nact: torch.Tenso
     return -nact.log() - mean_logp
 
 
+def gap_penalty(logits: torch.Tensor, seg: torch.Tensor, nact: torch.Tensor, gap: float) -> tuple[torch.Tensor, torch.Tensor]:
+    """Per decision: the mean over offered actions of relu(top - z - gap)^2, and the share of
+    offered actions more than `gap` below the top one. A saturated action has a policy gradient
+    of about e^-gap, so PPO alone cannot revisit it; this term is the only force that can."""
+    top = torch.full_like(nact, float("-inf")).scatter_reduce(0, seg, logits, "amax")
+    excess = torch.relu(top[seg] - logits - gap)
+    zero = torch.zeros_like(nact)
+    return zero.index_add(0, seg, excess * excess) / nact, zero.index_add(0, seg, (excess > 0).to(nact.dtype)) / nact
+
+
 def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
            ref: MlpNet | None = None, seed: int = 0, heads: aux_heads.AuxHeads | None = None) -> dict:
     adv, ret = gae(batch, cfg.lam)
@@ -145,6 +157,7 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
     n = len(batch.dec)
     dev = next(net.parameters()).device
     clipped, steps, stopped, skipped = 0.0, 0, False, 0
+    gap_loss_sum, gap_share_sum = 0.0, 0.0
     for _ in range(cfg.epochs):
         if stopped:
             break
@@ -192,6 +205,10 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
             if cfg.uniform_coef > 0:
                 nact = torch.as_tensor(part.dec["nact"].astype(np.float32), device=dev)
                 loss = loss + cfg.uniform_coef * kl_from_uniform(logp_all, seg, nact).mean()
+            if cfg.gap_coef > 0:
+                nact = torch.as_tensor(part.dec["nact"].astype(np.float32), device=dev)
+                gap_loss, gap_share = gap_penalty(logits, seg, nact, cfg.gap)
+                loss = loss + cfg.gap_coef * gap_loss.mean()
             aux_parts = {}
             if use_aux:
                 kind = torch.as_tensor(lab["kind"][idx], device=dev)
@@ -207,6 +224,9 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
             opt.step()
             clipped += float(((ratio - 1).abs() > cfg.clip).float().mean())
             steps += 1
+            if cfg.gap_coef > 0:
+                gap_loss_sum += float(gap_loss.detach().mean())
+                gap_share_sum += float(gap_share.mean())
             if aux_parts.get("labeled"):
                 aux_sums["labeled"] += aux_parts["labeled"]
                 aux_sums["kind_ce"] += aux_parts["kind_ce"] * aux_parts["labeled"]
@@ -233,6 +253,8 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         "early_stop": stopped,
         "skipped": skipped,
         "kl_uniform": float(kl_uniform.mean()) if n else float("nan"),
+        # Before the coefficient, averaged over the applied steps: the penalty and the share of offered actions past the gap.
+        **({"gap_loss": gap_loss_sum / max(steps, 1), "gap_share": gap_share_sum / max(steps, 1)} if cfg.gap_coef > 0 else {}),
         **({"aux_labeled_share": float((lab["kind"] >= 0).mean()) if n else float("nan"),
             "aux_kind_ce": aux_sums["kind_ce"] / max(aux_sums["labeled"], 1),
             "aux_hand_bce": aux_sums["hand_bce"] / max(aux_sums["labeled"], 1)} if use_aux else {}),
