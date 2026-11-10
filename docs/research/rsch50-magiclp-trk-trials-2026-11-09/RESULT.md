@@ -85,3 +85,50 @@ inherits Deep's sense of a good card.
   tuple), key the vocabulary by Oracle ID so a set survives its re-key and new
   sets can share card features, and build one command per set (clone, PPO on
   thousands of generated decks, grade).
+
+## The decisive test: FRA against 17Lands (run the same evening)
+
+FRA has a strong MagicLP recipe (E11) and a human answer key. Same pipeline as
+TRK, on this machine (scripts in `fra/`):
+
+1. The FRA slate's inputs were regenerated on the current pack (the old pools
+   were validated against an older pack): 400 pools, 2 holdout pools, two
+   funnels with RSCH-40's recipe. 860 arms after the same two unshellable
+   cards are dropped.
+2. Clone of Deep v20, 40,000 games on the 96 human trophy decks + the slate's
+   1,720 arm decks + 16 funnel opponents: 89.4% move agreement, **0.412 vs Deep
+   on curated10** (unseen human decks).
+3. PPO, 360 iterations (about 5.8M decisions, one seed): **0.460 vs Deep on
+   curated10, 0.528 ± 0.012 on the arm decks it grades.** E11 reached 0.665 on
+   curated10 with about 2.5x the clone games and two 15M-decision seeds
+   averaged.
+4. Sampled MagicLP slate: 935,680 games in about 32 min, 0.4% caps.
+   Population reliability is 0.359 (grading net) / 0.483 pooled.
+
+Against 17Lands FRA PremierDraft IWD (RSCH-48's set, 247 cards, `fra/score.json`):
+
+| Source | rho vs people | MagicLP minus it, 95% |
+|---|---|---|
+| day-0 prior | **0.549** | -0.60 to -0.29 |
+| Deep table e149-c1 | 0.288 | -0.32 to -0.04 |
+| Deep table e149 | 0.354 | -0.36 to -0.14 |
+| Deep table e176 | 0.248 | -0.26 to -0.03 |
+| Deep table e184 | 0.252 | -0.27 to -0.03 |
+| **MagicLP (this run)** | **0.101** | |
+
+MagicLP agrees with the Deep tables at 0.38-0.57 and with the prior at 0.06.
+
+**Verdict at this scale: worse than Deep against people, every interval
+excluding zero, and far below the prior.** Its low reliability (0.36) bounds how
+well it could agree with anything, so part of the gap is noise. Nothing here
+suggests its card values sit closer to people's than Deep's: it is a noisier
+copy of them, on TRK and on FRA alike.
+
+**What this means for the roadmap.** Set-specific MagicLP models are not a route
+to more trustworthy grades on their own. They are a fast, strong player. Their
+value is practice opponents (no GPU, about 0.15 ms per move) and cheap
+simulation. Grades should keep leaning on the prior, with a minority simulator
+weight (DRAFT-94), and be scored against 17Lands when it matures (RSCH-45). A
+full E11-scale FRA run (about 12 h) would settle whether the shortfall is only
+scale. It is worth running only if a fast grader is wanted for reasons other
+than agreement with people.

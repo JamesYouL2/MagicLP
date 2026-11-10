@@ -1,0 +1,4 @@
+.scratch/mlp-fra/slate/ledger.json fra-magiclp-t2-sampled-v213-0fdcfb45703b
+  mlp-v3s@C:/Users/tom/Documents/GitHub/DeckLogic/.scratch/mlp-fra/t2/pool/snap-000180.bin@C:/Users/tom/Documents/GitHub/DeckLogic/etl/sim/sim_FRA.json.gz: rho=0.316 over 287 cards (fra-v47-funnel-0-8 vs fra-v47-funnel-1-8)
+  mlp-v3s@C:/Users/tom/Documents/GitHub/DeckLogic/.scratch/mlp-fra/t2/pool/snap-000360.bin@C:/Users/tom/Documents/GitHub/DeckLogic/etl/sim/sim_FRA.json.gz: rho=0.359 over 287 cards (fra-v47-funnel-0-8 vs fra-v47-funnel-1-8)
+  pooled effect: rho=0.483 over 287 cards
