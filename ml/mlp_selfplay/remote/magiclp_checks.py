@@ -82,6 +82,10 @@ SOURCES = ("train", "net", "learn", "shard", "compatibility", "health", "aux_hea
 
 # ---- pure helpers (tested in test_magiclp_checks.py without torch) ----
 
+class InvalidReport(RuntimeError):
+    """An eval report with the wrong game count or any invalid, errored or internal game."""
+
+
 def teacher_stop(scores: list[float]) -> bool:
     """scores[k] is F_k's pooled heldout score vs Deep (scores[0] MagicLP's E11 score). True
     from mark TEACHER_MIN on once none of the last TEACHER_PATIENCE marks beat the best
@@ -237,7 +241,7 @@ def main() -> int:
         totals = report["totals"]
         if report["pairs"] != PAIRS or totals.get("games") != 2 * PAIRS or any(
                 totals.get(x, 0) for x in ("invalid", "errors", "internal")):
-            raise RuntimeError(f"Invalid report {path}")
+            raise InvalidReport(f"invalid report {path.name}: {totals}")
         row = {"a": a, "b": b, "seed": seed, "score": report["score"], "paired_se": report["paired_se"],
                "capped": totals.get("capped", 0), "wall_s": report.get("driver_wall_s")}
         summary["reports"][name] = row
@@ -253,10 +257,13 @@ def main() -> int:
         status(root, "robust", done=n, total=len(jobs), report=name)
         try:
             summary["robust"][name] = evaluate(name, a, b, seed)["score"]
-        except subprocess.CalledProcessError as error:
+        except (subprocess.CalledProcessError, InvalidReport) as error:
+            # The actor exits 0 when every game errors (a blind policy under format-pool-v1
+            # knowledge does), so an invalid report is this label's failure as well.
             if not may_fail:
                 raise
-            summary["errors"][name] = f"actor exit {error.returncode}"
+            summary["errors"][name] = (f"actor exit {error.returncode}"
+                                       if isinstance(error, subprocess.CalledProcessError) else str(error))
         save()
     magiclp_fresh = e.pooled([summary["reports"][f"robust-{DEEP}-{s}"] for s in FRESH])
     summary["robust"]["magiclp_fresh_vs_deep"] = magiclp_fresh
