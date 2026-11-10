@@ -1,0 +1,28 @@
+# MagicLP's Rust actor, built against a pinned DeckLogic simulator.
+#
+# The actor's source keeps the path it had in DeckLogic
+# (src-tauri/sim/examples/mlp_actor/) so its history reads straight through
+# the split. Move it freely; only `path` below needs to follow.
+[package]
+name = "magiclp-actor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "mlp_actor"
+path = "src-tauri/sim/examples/mlp_actor/main.rs"
+
+[dependencies]
+# The simulator pin. Bump `rev` to adopt a newer engine; the engine stamp the
+# actor reports (ENGINE_VERSION) changes with it, so re-run the parity check
+# (learner/check_actor.py) and a baseline evaluation after every bump.
+decklogic-sim = { git = "https://github.com/Unrealities-Media/DeckLogic", rev = "26af1370a168d0286eb3449cf4de70edd21583e3" }
+
+# What the actor uses directly, at the simulator's own versions.
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+flate2 = "1"
+
+[profile.release]
+debug = 0
