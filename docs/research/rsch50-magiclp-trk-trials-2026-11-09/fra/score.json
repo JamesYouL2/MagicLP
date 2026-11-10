@@ -1,0 +1,41 @@
+{
+ "cards": 247,
+ "graded_by": "mlp-v3s@C:/Users/tom/Documents/GitHub/DeckLogic/.scratch/mlp-fra/t2/pool/snap-000360.bin@C:/Users/tom/Documents/GitHub/DeckLogic/etl/sim/sim_FRA.json.gz",
+ "rho_vs_human": {
+  "MagicLP": 0.101,
+  "prior": 0.549,
+  "Deep 9-c1": 0.288,
+  "Deep e149": 0.354,
+  "Deep e176": 0.248,
+  "Deep e184": 0.252
+ },
+ "magiclp_minus_95": {
+  "prior": [
+   -0.597,
+   -0.293
+  ],
+  "Deep 9-c1": [
+   -0.322,
+   -0.044
+  ],
+  "Deep e149": [
+   -0.36,
+   -0.141
+  ],
+  "Deep e176": [
+   -0.264,
+   -0.03
+  ],
+  "Deep e184": [
+   -0.268,
+   -0.034
+  ]
+ },
+ "magiclp_vs": {
+  "prior": 0.062,
+  "Deep 9-c1": 0.377,
+  "Deep e149": 0.572,
+  "Deep e176": 0.568,
+  "Deep e184": 0.57
+ }
+}

@@ -414,6 +414,22 @@ Deploy `magiclp_checks.py`, `ppo_long.py` and `ppo.py` to `e12\`, and the
 source modules (this branch's `train.py` adds `--opponents`) to
 `e12\source\`.
 
+Interim read at 2026-11-09 20:54 remote, with the run still going (phase 2
+at mark 4 of 4, phase 3 not started):
+
+- Fresh seeds against Deep v20: 0.685 and 0.684, pooled 0.685 ± 0.006. The
+  picked 0.701 overstated MagicLP by about 0.016.
+- Unseen opponents: 0.698 vs Deep v18, 0.720 vs Deep v10, 0.810 vs
+  `racing-exploiter-v1`. `deep-blind-v2` and `beginner-blind-v3` were not
+  run: they need `blind-public-v1` knowledge, the eval passes one
+  `--knowledge format-pool-v1` for both seats, and the actor returns a
+  zero-game report. The driver now records that as the label's failure
+  instead of stopping (the first launch died on it two minutes in).
+- Its own past: 0.732 vs the clone, 0.566 vs the mark 1 soup, 0.515 vs the
+  mark 3 soup, 0.519 and 0.538 vs the seed 31 and 47 mark 9 SWAs.
+- Exploiter soup against MagicLP at marks 1-3: 0.505, 0.500, 0.503 (single
+  seeds 0.46-0.49). No exploit so far; mark 4 decides the preregistered read.
+
 ### Validation of saved policies
 
 `ppo_validate.py` runs in `C:\Users\simwork\work\ppo-e5r4-validation` and

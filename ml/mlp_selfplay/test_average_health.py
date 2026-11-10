@@ -126,7 +126,7 @@ class AverageTest(unittest.TestCase):
         path = self.export("current.bin", net(1, encoding="mlp-enc-v2"))
         data = path.read_bytes()
         for bad in (data[:5] + struct.pack("<I", 1) + data[9:],
-                    data[:5] + struct.pack("<I", 3) + data[9:], data[:16]):
+                    data[:5] + struct.pack("<I", 4) + data[9:], data[:16]):
             path.write_bytes(bad)
             with self.assertRaises(ValueError):
                 average.read_weights(path)

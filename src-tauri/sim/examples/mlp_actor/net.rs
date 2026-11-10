@@ -1,4 +1,4 @@
-//! The `mlp-enc-v2` network, forward only. Weights come from the Python
+//! The `mlp-enc-v3` network, forward only. Weights come from the Python
 //! learner as an `MLPW1` file: magic, tensor count, then per tensor its name,
 //! shape and little-endian f32 data, named as in the torch `state_dict`
 //! (`Linear` weights are `[out, in]`).
@@ -249,7 +249,7 @@ impl Net {
     pub fn load(path: &str, vocab: usize) -> Result<Net, String> {
         let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
         if !bytes.starts_with(b"MLPW3") {
-            return Err("weights lack mlp-enc-v2 identity; legacy MLPW1/2 weights are unqualified for this encoder".into());
+            return Err("weights lack mlp-enc-v3 identity; legacy MLPW1/2 weights are unqualified for this encoder".into());
         }
         Self::from_bytes(&bytes, vocab)
     }
@@ -263,8 +263,8 @@ impl Net {
         }
         let mut at = 5;
         let (blocks, heads) = if bytes.starts_with(b"MLPW3") {
-            if read_u32(bytes, &mut at)? != 2 {
-                return Err("weights encoder identity mismatch (expected mlp-enc-v2)".into());
+            if read_u32(bytes, &mut at)? != 3 {
+                return Err("weights encoder identity mismatch (expected mlp-enc-v3)".into());
             }
             let blocks = read_u32(bytes, &mut at)? as usize;
             let heads = read_u32(bytes, &mut at)? as usize;

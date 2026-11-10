@@ -1,5 +1,5 @@
 """Encoder identity is independent of tensor shape."""
-CURRENT_ENCODING = "mlp-enc-v2"
+CURRENT_ENCODING = "mlp-enc-v3"
 
 def require_checkpoint(checkpoint, encoder):
     if checkpoint.get("encoder") != encoder:

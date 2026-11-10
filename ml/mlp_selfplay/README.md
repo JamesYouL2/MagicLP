@@ -8,7 +8,7 @@ here is a shipped bot or a ladder label. Design, gates and results:
 
 | File | What |
 |---|---|
-| `shard.py` | Reads the actor's explicitly versioned `mlp-enc-v1` / `mlp-enc-v2` shards (game blocks of decision, object and action rows) into a flat `Batch`. |
+| `shard.py` | Reads the actor's explicitly versioned `mlp-enc-v1` / `mlp-enc-v2` / `mlp-enc-v3` shards (game blocks of decision, object and action rows) into a flat `Batch`. |
 | `net.py` | The torch `MlpNet`, the same network as the actor's `net.rs`, `save_weights` (current encoder-v2 `MLPW3`; explicit legacy `MLPW1` plain / `MLPW2` attention), and the card-feature embedding (`CardEmbedding`, folded by `plain`, refit by `split`). |
 | `learn.py` | One PPO update (NashPG's KL-to-reference term behind `eta`, 0 in v0; optional KL(uniform ‖ π) and opponent auxiliary losses) and the tier 1 numbers read off a shard. |
 | `train.py` | The resumable loop: act, learn, snapshot to the opponent pool, probe against `random-v1`, alarms. `--init` starts from a `bc.py` net, `--eta` anchors to it by KL, `--card-features` as in `bc.py`. `--ref-refresh N` copies the net into the KL reference every N updates; `--uniform-coef`, `--aux-kind` and `--aux-hand` turn on the new loss terms. |
