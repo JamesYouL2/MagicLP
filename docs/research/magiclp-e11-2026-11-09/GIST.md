@@ -177,7 +177,7 @@ Score is the share of games won; 0.5 is even.
 | PPO, soup of two seeds, best checkpoint | 0.701 ± 0.006 |
 | Same network, fresh evaluation seeds | 0.685 ± 0.006 |
 
-The fresh-seed 0.685 is the fair number; 0.701 was the best of ten checkpoints.
+The fresh-seed 0.685 is the fair number; 0.701 was the best of nine checkpoints.
 
 Robustness checks, still running as of 2026-11-09:
 
