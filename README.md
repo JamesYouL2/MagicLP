@@ -1,0 +1,94 @@
+# MagicLP
+
+MagicLP is a small neural network that plays Magic: The Gathering Limited inside a
+rules simulator. It picks each move with one forward pass and no lookahead. It was
+trained by cloning a search bot called Deep, then by PPO self-play, and the final
+weights are an average of two training runs.
+
+This repository holds the training code, the Rust actor that plays the games, and
+the research notes. It does not hold the simulator, the card data or trained
+weights (see [What you need to run it](#what-you-need-to-run-it)).
+
+## Results
+
+Win rates over mirrored deals on 64 held-out decks, ± one standard error.
+
+| Opponent | MagicLP's win rate |
+|---|---|
+| Deep v20, the search bot it was cloned from | 0.685 ± 0.006 |
+| The Deep v20 clone it started from | 0.732 ± 0.009 |
+| A bot trained only to beat MagicLP | 0.500 (no weakness found) |
+
+One result goes the other way. When its play is used to grade cards, MagicLP's
+grades agree with human results less than Deep's do: a rank correlation of 0.101
+on one set, against 0.25 to 0.35 for Deep. Winning games in the simulator and
+valuing cards as people do are different things.
+
+MagicLP has no search by choice, which measures the network alone and keeps a
+decision under 0.1 ms. Search on top of it would make it stronger.
+
+## Where to read more
+
+| Note | What it covers |
+|---|---|
+| [Write-up](docs/research/magiclp-e11-2026-11-09/GIST.md) | Architecture and training recipe, in enough detail to rebuild it for another game |
+| [Design](docs/research/mlp-selfplay-2026-11-02/DESIGN.md) | The original plan, its gates, and the results of each stage |
+| [Robustness checks](docs/research/magiclp-e12-2026-11-09/RESULT.md) | Fresh-seed scores, the exploiter, and training with MagicLP as teacher |
+| [Card-grading trials](docs/research/rsch50-magiclp-trk-trials-2026-11-09/RESULT.md) | MagicLP's card grades against human results |
+| [Attention experiments](docs/research/mlp-selfplay-2026-11-02/ATTENTION-FINAL-RESULT.md) | Object attention gave no gain over the plain network |
+| [Experiment log](ml/mlp_selfplay/remote/README.md) | Every remote run, with its design and result table |
+
+## Layout
+
+| Path | What |
+|---|---|
+| `ml/mlp_selfplay/` | The Python learner: shard reader, network, PPO update, cloning, weight averaging, tests. Its [README](ml/mlp_selfplay/README.md) describes each file. |
+| `ml/mlp_selfplay/remote/` | Drivers for the long runs on a Windows GPU machine |
+| `src-tauri/sim/examples/mlp_actor/` | The Rust actor: plays games with the current network and writes training shards |
+| `docs/research/` | The notes listed above, with their evidence files |
+| `Cargo.toml`, `Cargo.lock` | The actor's build, pinned to one simulator commit |
+
+The paths are the ones this code had in DeckLogic, the project it was split from
+in November 2026, so `git log --follow` reads through the split.
+
+## What you need to run it
+
+The actor is built against `decklogic-sim`, the rules simulator from DeckLogic,
+by git revision. DeckLogic is a private repository, so the build needs read access
+to it. The card packs (`etl/sim/sim_*.json.gz`) and sample decks also come from
+DeckLogic at the same commit.
+
+Trained weights are not in this repository.
+
+## Build and check
+
+```bash
+cargo build --release                 # target/release/mlp_actor(.exe)
+python -m venv .venv
+.venv/bin/pip install numpy torch==2.11.0 pytest==8.4.2 \
+    --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/python -m pytest ml/mlp_selfplay -q
+.venv/bin/python ml/mlp_selfplay/check_actor.py --actor target/release/mlp_actor \
+    --pack <DeckLogic>/etl/sim/sim_HOB.json.gz \
+    --decks <DeckLogic>/bots/sample/hob/decks.json --work out/check
+```
+
+A CPU build of torch is enough for the tests and for small runs. `check_actor.py`
+compares the Rust and Python networks on the same positions, checks that every
+recorded choice was legal, and checks that the output is identical across worker
+counts.
+
+The actor binary is `target/release/mlp_actor`. The `remote/` drivers and `.ps1`
+scripts were written before the split and still name
+`target/release/examples/mlp_actor.exe`; change the path when you first run one.
+
+## The simulator pin
+
+`Cargo.toml` names the simulator commit under `decklogic-sim`. To adopt a newer
+engine, change `rev`, rebuild, then rerun `check_actor.py` and a baseline
+evaluation. Every result records the engine version it was played on, and results
+are only comparable within one version.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
