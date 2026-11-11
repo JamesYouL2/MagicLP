@@ -18,8 +18,9 @@ file. Raw runs are in gitignored `.scratch/mlp-trk/`.
   renumbering). Nothing live reads those files.
 - **A tier-slate seat.** `mlp-v3@<weights>@<pack>` (greedy) and `mlp-v3s@...`
   (sampled, splitmix64 seeded by the game seed, so a game stays a pure function
-  of its seed) as a `PlayerSpec`. The patch is `mlp-seat.patch`, uncommitted
-  in `../DeckLogic-mlpseat`. Committing it changes the TRK admission tuple's
+  of its seed) as a `PlayerSpec`. The patch is uncommitted in
+  `../DeckLogic-mlpseat`; it is a diff against DeckLogic's simulator source, so
+  it is kept with DeckLogic and not in this repository. Committing it changes the TRK admission tuple's
   `policy_sources_sha256` (`admission_tuple.py:175` hashes `src/policy/*.rs`) and
   stales 13 admitted rows, so it waits until after release and a re-freeze. The
   patch also has a research-only `DECKLOGIC_EXPORT_ARM_DECKS` switch in
