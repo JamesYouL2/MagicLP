@@ -78,9 +78,25 @@ compares the Rust and Python networks on the same positions, checks that every
 recorded choice was legal, and checks that the output is identical across worker
 counts.
 
-The actor binary is `target/release/mlp_actor`. The `remote/` drivers and `.ps1`
-scripts were written before the split and still name
-`target/release/examples/mlp_actor.exe`; change the path when you first run one.
+### A kit for the remote drivers
+
+The `remote/` drivers were written before the split. They take a DeckLogic checkout
+as `repo` and read four files from it: the actor at
+`target/release/examples/mlp_actor.exe`, the FRA pack and two deck lists.
+`kit.py` builds those four from the pin and lays them out the same way, so a
+driver takes the kit folder as `repo` and no DeckLogic clone is needed:
+
+```bash
+python ml/mlp_selfplay/remote/kit.py build               # kits/<sim rev>-<commit>/
+python ml/mlp_selfplay/remote/kit.py same KIT_A KIT_B    # two machines, same kit?
+python ml/mlp_selfplay/remote/kit.py data --decklogic <DeckLogic> KIT
+```
+
+The data files come from cargo's own checkout of the pinned commit. Each kit has a
+`manifest.json` with both commits, a sha256 per file and a fingerprint: the hash
+of a small fixed-seed shard, which is the same on every machine for one engine and
+one actor source. `same` compares the fingerprint and the data files, not the
+binaries, which differ by platform.
 
 ## The simulator pin
 
