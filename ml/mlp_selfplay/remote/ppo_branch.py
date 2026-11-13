@@ -41,6 +41,23 @@ writes `failed.json` and is dropped; the others continue. Rerun the same command
 
 Deploy beside `ppo.py`, `ppo_long.py` and `source/` (as for E12, with this branch's
 learn.py, which adds the gap penalty). E11's actor build, decks and card table are reused.
+
+E14 (`--exp e14`, its own root) is the same experiment one step on. E13's `lrdown` and
+`fullbatch` both won (0.548 against the control on the fresh seeds) and both were still
+rising at mark 10; `gap` and longer training at E11's recipe did not win. Both winners make
+each update move the net less, so E14 asks whether moving it less again pays. It resumes
+E13's two `lrdown` runs at their mark 10 (47.5M decisions per seed, E14's mark 0) for ten
+more marks:
+
+- `control`: `lrdown` unchanged (cap 1e-4). Its read against E13's mark-10 `lrdown` soup is
+  the training-length test: is `lrdown` still improving?
+- `both`: `lrdown` plus `fullbatch`, the two E13 winners together (a fifth of the steps).
+- `lrdown2`: the cap cut again, to 3e-5 (DeepStruggle R46's second step).
+
+Tracking seeds, MagicLP and Deep v20 are as in E13; the verdict seeds are 830M/840M, which
+have picked nothing (810M/820M chose `lrdown` as the base).
+
+    & C:/Users/simwork/work/venv/Scripts/python.exe -u C:/Users/simwork/work/e14/ppo_branch.py --exp e14 --detach
 """
 from __future__ import annotations
 
@@ -79,6 +96,19 @@ ARMS = {
     "gap": ["--gap-coef", "0.001", "--gap", "7"],
 }
 WIN_SE = 2.0
+EXPERIMENT = "e13"
+TITLE = "E13: late branches from the E11 plateau"
+BASE_TEXT = "E11's mark-9 soup"
+LRDOWN = ARMS["lrdown"]
+E14 = {
+    "EXPERIMENT": "e14",
+    "TITLE": "E14: smaller steps from E13's lrdown runs",
+    "BASE_TEXT": "E13's mark-10 lrdown soup",
+    "BRANCH": 19,  # E11's 9 marks and E13's 10
+    "FRESH": (830000000, 840000000),
+    "ARMS": {CONTROL: [*LRDOWN], "both": [*LRDOWN, *ARMS["fullbatch"]], "lrdown2": ["--lr-max", "0.00003"]},
+}
+E14_SOURCE = ("lrdown", 10)  # the E13 arm and mark E14 resumes
 STAT_KEYS = ("lr", "kl", "entropy", "clip_frac", "steps", "gap_share", "gap_loss", "learn_s", "act_s")
 SOURCES = ("train", "net", "learn", "shard", "compatibility", "health", "aux_heads", "average", "bc",
            "card_features")
@@ -86,17 +116,25 @@ SOURCES = ("train", "net", "learn", "shard", "compatibility", "health", "aux_hea
 
 # ---- pure helpers (tested in test_ppo_branch.py without torch) ----
 
+def configure(name: str) -> None:
+    """Select the experiment. The module's constants are E13's; E14 rebinds the ones it changes."""
+    if name == "e14":
+        globals().update(E14)
+    elif name != "e13":
+        raise ValueError(f"unknown experiment {name}")
+
+
 def tag(j: int) -> str:
     return f"k{j:02d}"
 
 
 def budget(j: int) -> int:
-    """Recorded decisions per seed at E13 mark j, E11's 22.5M included."""
+    """Recorded decisions per seed at mark j, everything before the branch point included."""
     return (BRANCH + j) * MARK
 
 
 def branch_point(recorded: list[int], iteration: int) -> int:
-    """The decisions of an E11 run that is safe to branch: its metrics match its saved state
+    """The decisions of a source run that is safe to branch: its metrics match its saved state
     and it stopped at mark BRANCH, not short of it and not past it."""
     if len(recorded) != iteration:
         raise RuntimeError(f"{len(recorded)} metric rows but the saved state is at update {iteration}")
@@ -162,7 +200,7 @@ def block_stats(rows: list[dict], lo: int, hi: int) -> dict:
 def detach(root: Path) -> None:
     command = [sys.executable, "-u", str(Path(__file__).resolve()),
                *[a for a in sys.argv[1:] if a != "--detach"]]
-    with (root / "e13.log").open("ab") as out, (root / "e13.err").open("ab") as err:
+    with (root / f"{EXPERIMENT}.log").open("ab") as out, (root / f"{EXPERIMENT}.err").open("ab") as err:
         proc = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                                 creationflags=0x01000208)  # breakaway, detached, new process group
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -182,7 +220,7 @@ def status(root: Path, state: str, **extra) -> None:
 
 
 def branch(src: Path, dst: Path) -> None:
-    """Copy an E11 run's resumable state into a new run directory. `src` is only read."""
+    """Copy a source run's resumable state into a new run directory. `src` is only read."""
     if (dst / "branch.json").exists():
         return
     state = json.loads((src / "train" / "state.json").read_text())
@@ -206,10 +244,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent))
     parser.add_argument("--e11", default="C:/Users/simwork/work/e11")
+    parser.add_argument("--e13", default="C:/Users/simwork/work/e13", help="E14 only: the finished E13 root")
+    parser.add_argument("--exp", choices=("e13", "e14"), default="e13")
     parser.add_argument("--detach", action="store_true")
     parser.add_argument("--train", nargs=4, metavar=("RUN_DIR", "SEED", "BUDGET", "ARM"), help=argparse.SUPPRESS)
     args = parser.parse_args()
-    root, e11 = Path(args.root), Path(args.e11)
+    root, e11, e13 = Path(args.root), Path(args.e11), Path(args.e13)
+    configure(args.exp)
     if args.detach:
         detach(root)
         return 0
@@ -220,7 +261,13 @@ def main() -> int:
     heldout = decks / "heldout-64.json"
     table = e11 / "cardfeat.npz"
     magiclp = e11 / "nets" / "best.bin"
-    base = e11 / "nets" / f"L-{tag(BRANCH)}.bin"
+    if EXPERIMENT == "e14":
+        arm, mark = E14_SOURCE
+        base = e13 / "nets" / f"{arm}-{tag(mark)}.bin"
+        runs = {seed: e13 / arm / f"seed-{seed}" for seed in SEEDS}
+    else:
+        base = e11 / "nets" / f"L-{tag(BRANCH)}.bin"
+        runs = {seed: e11 / "long" / f"seed-{seed}" for seed in SEEDS}
     e11_summary = json.loads((e11 / "summary.json").read_text())
     clone = e11 / "clone" / e11_summary["clone"]["picked"]
     init = (clone / "bc.pt", clone / "bc-ep6.bin")  # E11's own start: each copied control/ must match it
@@ -241,18 +288,17 @@ def main() -> int:
     # ---- prepare: identities and the frozen manifest ----
     if e.digest(magiclp) != e11_summary["picked"]["sha256"]:
         raise RuntimeError("e11/nets/best.bin is not E11's picked soup")
-    sources_e11 = {seed: e11 / "long" / f"seed-{seed}" for seed in SEEDS}
     inputs = {str(p): e.digest(p) for p in [actor_bin, pack, table, heldout, decks / "pool-all.json", magiclp, base,
-                                            *init, *(run / "train" / "ckpt.pt" for run in sources_e11.values())]}
+                                            *init, *(run / "train" / "ckpt.pt" for run in runs.values())]}
     sources = {p.name: e.digest(p) for p in [*(source / f"{m}.py" for m in SOURCES), root / "ppo.py",
                                              root / "ppo_long.py", Path(__file__).resolve()]}
-    frozen = {"deep": DEEP, "gauntlet": GAUNTLET, "flags": flags, "seeds": list(SEEDS), "mark": MARK,
+    frozen = {"experiment": EXPERIMENT, "deep": DEEP, "gauntlet": GAUNTLET, "flags": flags, "seeds": list(SEEDS), "mark": MARK,
               "branch": BRANCH, "branch_slack": BRANCH_SLACK, "marks": MARKS, "snapshot_every": SNAPSHOT_EVERY,
               "late": LATE, "iters": ITERS, "pairs": PAIRS, "heldout": list(HELDOUT), "fresh": list(FRESH),
               "win_se": WIN_SE, "knowledge": "format-pool-v1", "input_sha256": inputs, "source_sha256": sources}
     manifest = root / "manifest.json"
     if manifest.exists() and json.loads(manifest.read_text()) != frozen:
-        raise RuntimeError("Frozen E13 configuration, inputs or source changed; use a new root")
+        raise RuntimeError("Frozen configuration, inputs or source changed; use a new root")
     e.write_json(manifest, frozen)
 
     nets_dir = root / "nets"
@@ -293,7 +339,7 @@ def main() -> int:
             status(root, "training", arm=arm, run=str(run_dir), seed=seed, budget=target)
             started = time.time()
             command = [sys.executable, "-u", str(Path(__file__).resolve()), "--root", str(root), "--e11", str(e11),
-                       "--train", str(run_dir), str(seed), str(target), arm]
+                       "--e13", str(e13), "--exp", EXPERIMENT, "--train", str(run_dir), str(seed), str(target), arm]
             code = subprocess.run(command).returncode
             if code:
                 why = e.unhealthy(e.metrics(run_dir / "train"))
@@ -332,7 +378,7 @@ def main() -> int:
             for seed in SEEDS:
                 run = root / arm / f"seed-{seed}"
                 run.parent.mkdir(exist_ok=True)
-                branch(sources_e11[seed], run)
+                branch(runs[seed], run)
                 trained = train(run, seed, budget(j), arm)
                 if trained is None:
                     summary["failed"][arm] = {"run": str(run), "mark": j,
@@ -377,8 +423,9 @@ def main() -> int:
 def write_result(root: Path, summary: dict) -> None:
     fmt = lambda p: f"{p['score']:.3f} ± {p['se']:.3f}" if p else ""  # noqa: E731
     arms = list(ARMS)
-    lines = ["# E13: late branches from the E11 plateau", "",
-             "Soup of both seeds' SWAs per arm. Tracking seeds 770M/780M; mark 0 is E11's mark-9 soup.", "",
+    fresh_text = "/".join(f"{seed // 10**6}M" for seed in FRESH)
+    lines = [f"# {TITLE}", "",
+             f"Soup of both seeds' SWAs per arm. Tracking seeds 770M/780M; mark 0 is {BASE_TEXT}.", "",
              "## Against MagicLP", "", "| mark | decisions/seed | " + " | ".join(arms) + " |",
              "|---|---|" + "---|" * len(arms)]
     for key, row in summary["marks"].items():
@@ -401,11 +448,11 @@ def write_result(root: Path, summary: dict) -> None:
         lines += ["", f"Stopped arms: {json.dumps(summary['failed'])}"]
     last = summary["marks"].get(tag(MARKS))
     if summary["verdicts"] and last:
-        lines += ["", f"## Verdict at mark {MARKS}, fresh seeds 810M/820M", ""]
+        lines += ["", f"## Verdict at mark {MARKS}, fresh seeds {fresh_text}", ""]
         for name, got in summary["verdicts"].items():
             if got is None:
                 continue
-            what = ("control against E11's mark-9 soup (does longer training pay?)" if name == "longer_training"
+            what = (f"control against {BASE_TEXT} (does longer training pay?)" if name == "longer_training"
                     else f"{name} against control")
             seeds = " / ".join(f"{s:.3f}" for s in got["seeds"])
             lines.append(f"- {what}: {fmt(got)} (seeds {seeds}): {'wins' if got['wins'] else 'does not win'}.")

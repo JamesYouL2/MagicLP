@@ -129,5 +129,48 @@ class VerdictTests(unittest.TestCase):
         self.assertIn("- gap: vs MagicLP 0.535 ± 0.004, vs Deep v20 0.710 ± 0.004.", text)
 
 
+class E14Tests(unittest.TestCase):
+    def setUp(self):
+        saved = {key: getattr(b, key) for key in b.E14}
+        self.addCleanup(lambda: [setattr(b, key, value) for key, value in saved.items()])
+        b.configure("e14")
+
+    def test_e14_counts_from_e13s_last_mark(self):
+        self.assertEqual(b.budget(0), 47_500_000)
+        self.assertEqual(b.budget(b.MARKS), 72_500_000)
+        self.assertEqual(b.branch_point([47_500_000, 9_000], 2), 47_509_000)
+        with self.assertRaises(RuntimeError):
+            b.branch_point([22_500_000], 1)
+
+    def test_every_e14_arm_keeps_a_lowered_cap_and_both_adds_the_full_batch(self):
+        self.assertEqual(b.ARMS["control"], ["--lr-max", "0.0001"])
+        self.assertEqual(b.ARMS["both"], ["--lr-max", "0.0001", "--minibatch", "16384"])
+        self.assertEqual(b.ARMS["lrdown2"], ["--lr-max", "0.00003"])
+
+    def test_e14_reads_its_verdict_on_seeds_e13_never_used(self):
+        names = [b.report_name(b.MARKS, t) for t in b.plan(b.MARKS, list(b.ARMS))]
+        self.assertEqual(len(names), (3 * 3 + 2 * 2) + (3 * 4 + 2 * 2) + 2)
+        self.assertIn("m10-830000000-both-vs-control", names)
+        self.assertIn("m10-840000000-control-vs-base", names)
+        self.assertFalse([n for n in names if "810000000" in n or "820000000" in n])
+
+    def test_e14_result_names_its_own_base_and_seeds(self):
+        p = lambda s: {"score": s, "se": 0.004, "reports": 2}  # noqa: E731
+        summary = {"marks": {b.tag(b.MARKS): {"decisions_per_seed": b.budget(b.MARKS), "both_vs_control": p(0.52)}},
+                   "training": {}, "failed": {}, "reports": {},
+                   "verdicts": {"longer_training": {**p(0.52), "seeds": [0.52, 0.52], "wins": True}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            b.write_result(Path(tmp), summary)
+            text = (Path(tmp) / "RESULT.md").read_text(encoding="utf-8")
+        self.assertIn("# E14: smaller steps from E13's lrdown runs", text)
+        self.assertIn("fresh seeds 830M/840M", text)
+        self.assertIn("control against E13's mark-10 lrdown soup (does longer training pay?)", text)
+        self.assertIn("| 10 | 72,500,000 |", text)
+
+    def test_an_unknown_experiment_is_refused(self):
+        with self.assertRaises(ValueError):
+            b.configure("e15")
+
+
 if __name__ == "__main__":
     unittest.main()
