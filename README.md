@@ -15,11 +15,19 @@ Win rates over mirrored deals on 64 held-out decks, ± one standard error.
 
 | Opponent | MagicLP's win rate |
 |---|---|
-| Deep v20, the search bot it was cloned from | 0.685 ± 0.006 |
-| The Deep v20 clone it started from | 0.732 ± 0.009 |
-| A bot trained only to beat MagicLP | 0.500 (no weakness found) |
+| Deep v20, the search bot it was cloned from | 0.726 ± 0.006 |
+| Deep v21, a newer Deep that chooses its land drops | 0.702 ± 0.006 |
+| The first MagicLP | 0.554 ± 0.006 |
 
-One result goes the other way. When its play is used to grade cards, MagicLP's
+MagicLP changed on 2026-11-13. The current one is the first MagicLP trained further
+with a smaller learning rate
+([E13, E14](docs/research/magiclp-e14-2026-11-13/RESULT.md),
+[E15](docs/research/magiclp-e15-2026-11-13/RESULT.md)). The results below this
+line were measured on the first MagicLP and have not been repeated: it scored
+0.685 ± 0.006 against Deep v20 and 0.732 ± 0.009 against the Deep v20 clone it
+started from, and a bot trained only to beat it reached 0.500 (no weakness found).
+
+One result goes the other way. When its play is used to grade cards, the first MagicLP's
 grades agree with human results less than Deep's do: a rank correlation of 0.101
 on one set, against 0.25 to 0.35 for Deep. Winning games in the simulator and
 valuing cards as people do are different things.
