@@ -1,0 +1,49 @@
+{
+  "kit": {
+    "magiclp": "af660fcb89e1e9355da46d4a717375bbb92bbcf8",
+    "simulator": "270627f1e2319581d2b84389fec5c2a28f3acb15",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "6d6b807f69410b846ca9ad46da85f80b7afb41cd2442f1b13ac73d6b76199e9d",
+      "etl/sim/sim_FRA.json.gz": "072150cb40d16ffc0b2df34f908add74fa3a9698fb2d9f113c72689e82d51570",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "abf956d8bf6c52de667d71ecdfac7c29a752f56e8bbffadcb9c4eaea12377d3c"
+  },
+  "pairs": 1000,
+  "win_se": 2.0,
+  "replay": [
+    790000000,
+    800000000
+  ],
+  "unused": [
+    850000000,
+    860000000
+  ],
+  "candidate": "lrdown2",
+  "input_sha256": {
+    "e11/decks/heldout-64.json": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+    "e11/nets/best.bin": "6b895d6668825c262d3fa49e38196391fca615b014789296c4b93500100eef21",
+    "e14/nets/lrdown2-k10.bin": "02559a5eec4bbb74919a78bf9564e5a5747fdba5f188fc866babef738c5a6fd2",
+    "e14/nets/control-k10.bin": "37afe0c21ed57b9c683a7793b88741b4515992130a21d738dd2991b60d12bfb6",
+    "e14/nets/both-k10.bin": "08691e7be0449e80ddb0affb7f4f1b5e8901763d192cddeab4078c1264b9448f",
+    "e12/evals/robust-deep-format-v20-790000000.json": "520236c5dcbeef36dc3c79d59357cd1e586e246d140eadc9039db2b76d0ccf94",
+    "e12/evals/robust-deep-format-v20-800000000.json": "c7bcd1c55902d1f434570f937122eb0bfd750ed689051d06f974d65f473c9685"
+  },
+  "widened_sha256": {
+    "magiclp": "86438315853f13600626bd114a97e69c24a35e43adf50571374e5eeb5970b7b3",
+    "lrdown2": "94c7d2d1a0cb074685ce660ebcad95cec4532e54e623e733916dea083252a2ac",
+    "control": "a78fa4424157afbbaa27efc873a19084571a64e15806b3b15dfd037f4c63a1c5",
+    "both": "2b6756b64d2413e480fb3da41a9a8af1f5e5b245ed281728006642167b3ab41f"
+  }
+}
