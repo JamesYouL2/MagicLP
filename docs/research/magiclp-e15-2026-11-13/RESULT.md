@@ -31,3 +31,13 @@ deep-format-v21 against deep-format-v20: 0.526 ± 0.005.
 The preregistered candidate is lrdown2; the other two are description.
 
 Heldout-64, 1,000 mirrored deals per report. The rule: above 0.5 by more than 2 pooled standard errors and above 0.5 on both seeds.
+
+## Decision (2026-11-13)
+
+The lrdown2 soup is MagicLP from here on. It is E14's `lrdown2-k10.bin` (sha256 `02559a5e…`,
+mlp-enc-v2) widened by `widen.py` to mlp-enc-v3: `magiclp-2.bin`, sha256
+`94c7d2d1a0cb074685ce660ebcad95cec4532e54e623e733916dea083252a2ac`. The first MagicLP is E11's
+`best.bin` (sha256 `6b895d66…`; widened `86438315…`).
+
+`check_actor.py` on this pin (24 games, 3,403 recorded decisions): value, logit and
+log-probability errors below 2e-7, and the 1-worker and 3-worker shards are identical.
