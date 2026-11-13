@@ -3,10 +3,13 @@
 DeckLogic 270627f1e adds deep-format-v21 (Deep chooses its land drop) and has bots decide
 on a masked SeatGame. Before the pin moves on main, three questions, in order:
 
-A. Is the new engine comparable? MagicLP against deep-format-v20 on E12's fresh seeds is
-   replayed on the new kit. An evaluation is deterministic, so every pair score must equal
-   E12's recorded one. If any differs, the experiment stops there: nothing later would be
-   comparable with E11-E14.
+A. How far has the engine moved the baseline? E11-E14 ran on sim-engine-v211 with mlp-enc-v2;
+   this pin is sim-engine-v213 with mlp-enc-v3, so every net here is the old one widened by
+   `widen.py` (same weights, the four new object columns ignored). MagicLP against
+   deep-format-v20 is replayed on E12's fresh seeds and compared deal for deal with E12's
+   reports. The engine changed, so the scores need not be identical; "unchanged" means the
+   mean paired difference is within two of its standard errors. B and C run either way:
+   they compare nets with each other on one engine.
 B. How do the nets stand against deep-format-v21? MagicLP and E14's three mark-10 soups
    against v20 and v21 on unused seeds, and v21 against v20 for scale.
 C. Does E14's lrdown2 soup replace MagicLP? lrdown2 against MagicLP on the same unused
@@ -16,7 +19,7 @@ C. Does E14's lrdown2 soup replace MagicLP? lrdown2 against MagicLP on the same 
     python new_engine.py --kit KIT --runs RUNS --root OUT [--workers 12]
 
 KIT is a kit.py folder built from this commit; RUNS holds the e11, e12 and e14 folders of the
-earlier experiments. Finished reports are reused, so rerunning the command resumes.
+earlier experiments; OUT/nets holds the widened best.bin and {lrdown2,control,both}-k10.bin. Finished reports are reused, so rerunning the command resumes.
 """
 from __future__ import annotations
 
@@ -62,6 +65,14 @@ def pooled(rows: list[dict]) -> dict:
             "wins": score - WIN_SE * se > 0.5 and all(r["score"] > 0.5 for r in rows)}
 
 
+def paired(old: list[float], new: list[float]) -> dict:
+    """Mean and standard error of new - old over the same deals, and how many deals agree."""
+    diffs = [b - a for a, b in zip(old, new, strict=True)]
+    mean = sum(diffs) / len(diffs)
+    var = sum((d - mean) ** 2 for d in diffs) / (len(diffs) - 1)
+    return {"diff": mean, "se": math.sqrt(var / len(diffs)), "same_deals": sum(d == 0 for d in diffs), "deals": len(diffs)}
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -81,11 +92,14 @@ def write_result(root: Path, summary: dict) -> None:
     replay = summary.get("replay")
     if replay:
         lines += ["## A. Replay of E12's MagicLP against deep-format-v20", "",
-                  "| seed | E12 (old pin) | new pin | pair scores identical |", "|---|---|---|---|"]
-        lines += [f"| {r['seed']} | {r['old']:.5f} | {r['new']:.5f} | {'yes' if r['identical'] else 'NO'} |"
-                  for r in replay]
-        lines += ["", "Comparable with E11-E14." if all(r["identical"] for r in replay)
-                  else "NOT comparable: stopped here.", ""]
+                  "| seed | E12 (v211, enc v2) | here (v213, widened) | paired difference | deals with the same result |",
+                  "|---|---|---|---|---|"]
+        lines += [f"| {r['seed']} | {r['old']:.4f} | {r['new']:.4f} | {r['diff']:+.4f} ± {r['se']:.4f} | "
+                  f"{r['same_deals']} of {r['deals']} |" for r in replay]
+        both = summary.get("replay_pooled")
+        if both:
+            lines += ["", f"Both seeds: {both['diff']:+.4f} ± {both['se']:.4f}: "
+                      + ("unchanged within two standard errors." if both["unchanged"] else "the baseline moved."), ""]
     table = summary.get("against")
     if table:
         lines += [f"## B. Against Deep, unused seeds {UNUSED[0]:,} / {UNUSED[1]:,}", "",
@@ -117,14 +131,19 @@ def main() -> int:
     actor = kit / "target/release/examples/mlp_actor.exe"
     pack = kit / "etl/sim/sim_FRA.json.gz"
     heldout = runs / "e11/decks/heldout-64.json"
-    nets = {"magiclp": runs / "e11/nets/best.bin",
-            **{soup: runs / f"e14/nets/{soup}-k10.bin" for soup in SOUPS}}
+    nets = {"magiclp": root / "nets/best.bin", **{soup: root / f"nets/{soup}-k10.bin" for soup in SOUPS}}
+    sources = {"magiclp": runs / "e11/nets/best.bin", **{soup: runs / f"e14/nets/{soup}-k10.bin" for soup in SOUPS}}
+    for who, path in nets.items():  # each widened net must come from the net it is named for
+        receipt = json.loads(Path(str(path) + ".json").read_text())
+        if receipt["widened_from"]["sha256"] != digest(sources[who]) or receipt["output_sha256"] != digest(path):
+            raise RuntimeError(f"{path} is not the widened {sources[who]}")
     old = {seed: runs / f"e12/evals/robust-{V20}-{seed}.json" for seed in REPLAY}
     (root / "evals").mkdir(parents=True, exist_ok=True)
 
     frozen = {"kit": json.loads((kit / "manifest.json").read_text()), "pairs": PAIRS, "win_se": WIN_SE,
               "replay": list(REPLAY), "unused": list(UNUSED), "candidate": CANDIDATE,
-              "input_sha256": {str(p.relative_to(runs)): digest(p) for p in [heldout, *nets.values(), *old.values()]}}
+              "input_sha256": {str(p.relative_to(runs)): digest(p) for p in [heldout, *sources.values(), *old.values()]},
+              "widened_sha256": {who: digest(path) for who, path in nets.items()}}
     manifest = root / "manifest.json"
     if manifest.exists() and json.loads(manifest.read_text()) != frozen:
         raise RuntimeError("Frozen configuration or inputs changed; use a new root")
@@ -164,17 +183,18 @@ def main() -> int:
         write_json(root / "summary.json", summary)
         write_result(root, summary)
 
-    # A. the replay decides whether anything else is worth running
+    # A. the replay
     summary["replay"] = []
     for seed in REPLAY:
         before = json.loads(old[seed].read_text())
         got = evaluate({"a": "magiclp", "b": V20, "seed": seed})
         summary["replay"].append({"seed": seed, "old": before["score"], "new": got["score"],
-                                  "identical": before["pair_scores"] == got["pair_scores"]})
+                                  **paired(before["pair_scores"], got["pair_scores"])})
         save()
-    if not all(r["identical"] for r in summary["replay"]):
-        print("replay differs: stopping", flush=True)
-        return 1
+    diff = sum(r["diff"] for r in summary["replay"]) / len(REPLAY)
+    se = math.sqrt(sum(r["se"] ** 2 for r in summary["replay"])) / len(REPLAY)
+    summary["replay_pooled"] = {"diff": diff, "se": se, "unchanged": abs(diff) <= WIN_SE * se}
+    save()
 
     # B and C
     rows = {name(task): evaluate(task) for task in plan()}
