@@ -356,7 +356,7 @@ fn play(
                 let action = match &mut seats[seat.index()] {
                     Seated::Other(bot, record) => {
                         let t = Instant::now();
-                        let action = bot.act(&game, &actions);
+                        let action = bot.act_seated(&game, &actions);
                         result.time.other_bot_ns += ns(t);
                         let index = actions.actions.iter().position(|a| *a == action);
                         if let (true, Some(index)) = (*record && actions.actions.len() > 1, index) {
@@ -378,7 +378,7 @@ fn play(
                     }
                     Seated::Dagger(mlp, teacher, beta) => {
                         let t = Instant::now();
-                        let label = teacher.act(&game, &actions);
+                        let label = teacher.act_seated(&game, &actions);
                         result.time.other_bot_ns += ns(t);
                         let view = game.policy_value_view(seat);
                         let enc = encode::encode(shared.vocab, &view, &actions);
