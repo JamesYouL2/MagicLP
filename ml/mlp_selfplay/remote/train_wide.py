@@ -162,6 +162,7 @@ def main() -> int:
     def play(a: str, b: str, seed: int, pairs: int, out: Path) -> dict:
         path = Path(str(out) + ".json")
         if not path.exists():
+            out.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run([str(actor), "eval", "--pack", str(pack), "--decks", str(heldout), "--a", a, "--b", b,
                             "--knowledge", "format-pool-v1", "--workers", str(args.workers), "--pairs", str(pairs),
                             "--limit", str(pairs), "--seed", str(seed), "--out", str(out)], check=True)
