@@ -577,8 +577,11 @@ fn write_block(
     file.write_all(&block).map_err(|e| e.to_string())
 }
 
-fn run_workers(workers: usize, tasks: u64, job: impl Fn(u64) -> Result<(), String> + Sync) {
+/// Runs `tasks` jobs on `workers` threads and returns how many failed. A failed job is
+/// reported on stderr and skipped, so callers record the count in `Totals::errors`.
+fn run_workers(workers: usize, tasks: u64, job: impl Fn(u64) -> Result<(), String> + Sync) -> u64 {
     let cursor = AtomicU64::new(0);
+    let failed = AtomicU64::new(0);
     std::thread::scope(|scope| {
         for _ in 0..workers {
             scope.spawn(|| loop {
@@ -588,10 +591,12 @@ fn run_workers(workers: usize, tasks: u64, job: impl Fn(u64) -> Result<(), Strin
                 }
                 if let Err(e) = job(t) {
                     eprintln!("task {t}: {e}");
+                    failed.fetch_add(1, Ordering::Relaxed);
                 }
             });
         }
     });
+    failed.into_inner()
 }
 
 fn selfplay(
@@ -643,7 +648,7 @@ fn selfplay(
     let shard = Mutex::new(std::io::BufWriter::with_capacity(1 << 20, file));
     let totals = Mutex::new(Totals::default());
     let n = decks.len() as u64;
-    run_workers(number(args, "--workers", 3)? as usize, games, |t| {
+    let errors = run_workers(number(args, "--workers", 3)? as usize, games, |t| {
         let id = first_id + t;
         let mut rng =
             Rng(base.wrapping_mul(0x2545_F491_4F6C_DD1D) ^ id.wrapping_mul(0x9E37_79B9_7F4A_7C15));
@@ -710,7 +715,8 @@ fn selfplay(
         .map_err(|_| "shard lock poisoned")?
         .flush()
         .map_err(|e| e.to_string())?;
-    let totals = totals.into_inner().map_err(|_| "totals lock")?;
+    let mut totals = totals.into_inner().map_err(|_| "totals lock")?;
+    totals.errors = errors;
     Ok(
         serde_json::json!({ "mode": "selfplay", "pool": pool.len(), "pool_frac": pool_frac, "gauntlet": flag(args, "--gauntlet").unwrap_or(""), "gauntlet_p": gauntlet_p, "temperature": temperature, "totals": totals }),
     )
@@ -801,7 +807,7 @@ fn imitate(
     let shard = Mutex::new(std::io::BufWriter::with_capacity(1 << 20, file));
     let totals = Mutex::new(Totals::default());
     let n = decks.len() as u64;
-    run_workers(number(args, "--workers", 3)? as usize, games, |t| {
+    let errors = run_workers(number(args, "--workers", 3)? as usize, games, |t| {
         let id = first_id + t;
         let mut rng =
             Rng(base.wrapping_mul(0x2545_F491_4F6C_DD1D) ^ id.wrapping_mul(0x9E37_79B9_7F4A_7C15));
@@ -845,7 +851,8 @@ fn imitate(
         .map_err(|_| "shard lock poisoned")?
         .flush()
         .map_err(|e| e.to_string())?;
-    let totals = totals.into_inner().map_err(|_| "totals lock")?;
+    let mut totals = totals.into_inner().map_err(|_| "totals lock")?;
+    totals.errors = errors;
     Ok(
         serde_json::json!({ "mode": "imitate", "teacher": required("--teacher")?, "student": flag(args, "--student"), "beta": beta, "totals": totals }),
     )
@@ -874,7 +881,7 @@ fn eval(
     let scores = Mutex::new(Vec::<(u64, f64)>::new());
     let totals = Mutex::new(Totals::default());
     let mlp = [matches!(a, Side::Mlp(_)), matches!(b, Side::Mlp(_))];
-    run_workers(number(args, "--workers", 3)? as usize, tasks, |task| {
+    let errors = run_workers(number(args, "--workers", 3)? as usize, tasks, |task| {
         let t = task * total / tasks;
         let (i, j) = deck_pairs[(t / per) as usize];
         let seated = [decks[i].as_slice(), decks[j].as_slice()];
@@ -882,6 +889,8 @@ fn eval(
         let (a_seed, b_seed) = pair_bot_seeds(seed);
         let on_play = pair_on_play(seed);
         let mut score = 0.0;
+        // A pair counts only when both games finish, so a failure cannot half-count it.
+        let mut played = Vec::with_capacity(2);
         for a_seat in [Seat::FIRST, Seat::SECOND] {
             let a_basis = knowledge.basis_for_seat(seated, a_seat);
             let b_basis = knowledge.basis_for_seat(seated, a_seat.other());
@@ -909,11 +918,13 @@ fn eval(
                 seat_is_mlp[0] && a_seat == Seat::FIRST,
                 seat_is_mlp[1] && a_seat == Seat::SECOND,
             ];
-            totals
-                .lock()
-                .map_err(|_| "totals lock")?
-                .add(&result, only_a);
+            played.push((result, only_a));
         }
+        let mut totals = totals.lock().map_err(|_| "totals lock")?;
+        for (result, only_a) in &played {
+            totals.add(result, *only_a);
+        }
+        drop(totals);
         scores
             .lock()
             .map_err(|_| "scores lock")?
@@ -925,7 +936,8 @@ fn eval(
     let n = scores.len() as f64;
     let mean = scores.iter().map(|s| s.1).sum::<f64>() / n;
     let var = scores.iter().map(|s| (s.1 - mean).powi(2)).sum::<f64>() / (n - 1.0).max(1.0);
-    let totals = totals.into_inner().map_err(|_| "totals lock")?;
+    let mut totals = totals.into_inner().map_err(|_| "totals lock")?;
+    totals.errors = errors;
     Ok(serde_json::json!({
         "mode": "eval",
         "a": required("--a")?, "b": required("--b")?,
