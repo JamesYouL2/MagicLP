@@ -55,7 +55,7 @@ class TrainingCompatibility(unittest.TestCase):
                 "--eval-decks", "unused", "--work", str(self.work), "--init", str(self.init),
                 "--iters", str(iters), "--games", "2", "--threads", "1", "--workers", "1",
                 "--snapshot-every", "1", "--rate-vs", "", "--eta", "0.1", "--ref-refresh", "1",
-                "--aux-kind", "0.1", "--aux-hand", "0.1", "--epochs", "1"]
+                "--aux-kind", "0.1", "--aux-hand", "0.1", "--aux-card", "0.1", "--epochs", "1"]
         with patch.object(sys, "argv", argv), patch.object(train, "actor", self.actor), \
              patch.object(train, "read", return_value=self.batch), \
              patch.object(train, "probe", return_value={"vs_random": 0.5}):
@@ -72,7 +72,7 @@ class TrainingCompatibility(unittest.TestCase):
         ref.load_state_dict(checkpoint["ref"])
         for name, value in model.state_dict().items():
             torch.testing.assert_close(value, ref.state_dict()[name], rtol=0, atol=0)
-        heads = AuxHeads(16, 8, self.enc["n_kinds"], self.enc["vocab"])
+        heads = AuxHeads(16, 8, self.enc["n_kinds"], self.enc["vocab"], cards=True)
         heads.load_state_dict(checkpoint["aux"])
         self.assertGreater(len(checkpoint["opt"]["param_groups"][0]["params"]), len(list(model.parameters())))
         self.assertEqual(self.run_train(2), 0)
@@ -80,6 +80,7 @@ class TrainingCompatibility(unittest.TestCase):
         rows = [json.loads(row) for row in (self.work / "metrics.jsonl").read_text().splitlines()]
         self.assertEqual([row["iteration"] for row in rows], [0, 1])
         self.assertTrue(all(row["ref_refreshed"] and row["aux_labeled_share"] > 0 for row in rows))
+        self.assertTrue(all(row["aux_card_ce"] > 0 and row["aux_target_ce"] > 0 for row in rows))
         state = json.loads((self.work / "state.json").read_text())
         self.assertEqual(state["encoder"], self.enc["encoding"])
         self.assertIn("health", state)
