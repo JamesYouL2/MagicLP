@@ -8,7 +8,7 @@ adds eta * KL(pi || pi_ref) against a reference net (NashPG's magnet), which
 the fixed imitation anchor). `uniform_coef` adds KL(uniform || pi), the
 zero-avoiding pull Jaxcalibur uses: its gradient on a decision's logits is
 pi - uniform, so it lifts near-zero actions instead of only flattening the top.
-`aux_kind` / `aux_hand` weight the training-only opponent heads of
+`aux_kind` / `aux_hand` / `aux_card` weight the training-only opponent heads of
 `aux_heads.py` on the trunk. With kl_target > 0 an update also stops early
 once a minibatch's KL to the acting policy passes kl_stop * kl_target.
 
@@ -51,6 +51,7 @@ class Config:
     uniform_coef: float = 0.0  # weight of KL(uniform || pi) per decision
     aux_kind: float = 0.0  # weight of the opponent next-action-kind head (aux_heads.py)
     aux_hand: float = 0.0  # weight of the opponent-hand head (aux_heads.py)
+    aux_card: float = 0.0  # weight of the opponent next-action source- and target-card heads (aux_heads.py)
     gap_coef: float = 0.0  # weight of the logit-gap penalty (DeepStruggle R34): mean relu(top - z - gap)^2 per decision
     gap: float = 7.0  # logits an offered action may sit below the decision's top one before the penalty acts
 
@@ -148,9 +149,9 @@ def gap_penalty(logits: torch.Tensor, seg: torch.Tensor, nact: torch.Tensor, gap
 def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
            ref: MlpNet | None = None, seed: int = 0, heads: aux_heads.AuxHeads | None = None) -> dict:
     adv, ret = gae(batch, cfg.lam)
-    use_aux = heads is not None and (cfg.aux_kind > 0 or cfg.aux_hand > 0)
+    use_aux = heads is not None and (cfg.aux_kind > 0 or cfg.aux_hand > 0 or cfg.aux_card > 0)
     lab = aux_heads.labels(batch) if use_aux else None
-    aux_sums = {"labeled": 0, "kind_ce": 0.0, "hand_bce": 0.0}
+    aux_sums = {"labeled": 0, "kind_ce": 0.0, "hand_bce": 0.0, "card_ce": 0.0, "target_ce": 0.0}
     params = [*net.parameters(), *(heads.parameters() if use_aux else [])]
     old_logp = batch.dec["logp"].astype(np.float32)
     rng = np.random.default_rng(seed)
@@ -213,7 +214,10 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
             if use_aux:
                 kind = torch.as_tensor(lab["kind"][idx], device=dev)
                 hand = torch.as_tensor(aux_heads.hand_targets(batch, lab["next"][idx], heads.vocab), device=dev)
-                aux_loss, aux_parts = aux_heads.loss(heads, h, kind, hand, cfg.aux_kind, cfg.aux_hand)
+                card = torch.as_tensor(lab["card"][idx], device=dev)
+                target = torch.as_tensor(lab["target"][idx], device=dev)
+                aux_loss, aux_parts = aux_heads.loss(heads, h, kind, hand, cfg.aux_kind, cfg.aux_hand,
+                                                     card, target, cfg.aux_card)
                 loss = loss + aux_loss
             opt.zero_grad()
             loss.backward()
@@ -231,6 +235,8 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
                 aux_sums["labeled"] += aux_parts["labeled"]
                 aux_sums["kind_ce"] += aux_parts["kind_ce"] * aux_parts["labeled"]
                 aux_sums["hand_bce"] += aux_parts["hand_bce"] * aux_parts["labeled"]
+                for part in ("card_ce", "target_ce"):
+                    aux_sums[part] += aux_parts.get(part, 0.0) * aux_parts["labeled"]
 
     # Exact KL(old || new) over every offered action, after the update.
     with torch.no_grad():
@@ -257,5 +263,8 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         **({"gap_loss": gap_loss_sum / max(steps, 1), "gap_share": gap_share_sum / max(steps, 1)} if cfg.gap_coef > 0 else {}),
         **({"aux_labeled_share": float((lab["kind"] >= 0).mean()) if n else float("nan"),
             "aux_kind_ce": aux_sums["kind_ce"] / max(aux_sums["labeled"], 1),
-            "aux_hand_bce": aux_sums["hand_bce"] / max(aux_sums["labeled"], 1)} if use_aux else {}),
+            "aux_hand_bce": aux_sums["hand_bce"] / max(aux_sums["labeled"], 1),
+            **({"aux_card_ce": aux_sums["card_ce"] / max(aux_sums["labeled"], 1),
+                "aux_target_ce": aux_sums["target_ce"] / max(aux_sums["labeled"], 1)} if cfg.aux_card > 0 else {})}
+           if use_aux else {}),
     }

@@ -35,8 +35,8 @@ schedule, and `--uniform-coef` adds the zero-avoiding KL(uniform || pi).
 `--opponents A.bin,B.bin` seats those fixed nets where pool snapshots would sit (with
 `--pool-frac 1` every game is the learner against one of them: an exploiter run; the
 actor samples pool seats at temperature 1, so the fixed nets play sampled, not greedy).
-`--aux-kind` / `--aux-hand` train the opponent next-action and hand heads of
-`aux_heads.py` on the trunk; they live in `ckpt.pt`, not in weight files. `--card-features
+`--aux-kind` / `--aux-hand` / `--aux-card` train the opponent next-action kind, hand
+and next-action card heads of `aux_heads.py` on the trunk; they live in `ckpt.pt`, not in weight files. `--card-features
 NPZ` trains the embedding as `W . features + delta_card` (`bc.py`), with
 decoupled weight decay `--delta-decay` on the deltas; an `--init` net's plain
 table is refit to that form by least squares, so it starts as the same function.
@@ -219,8 +219,9 @@ def main() -> int:
         # The refreshed reference is a copy of the trained net, card-feature embedding included.
         ref = copy.deepcopy(net).eval().requires_grad_(False)
     heads = None
-    if cfg.aux_kind > 0 or cfg.aux_hand > 0:
-        heads = AuxHeads(arch["trunk"], arch["head"], enc["n_kinds"], enc["vocab"]).to(args.device)
+    if cfg.aux_kind > 0 or cfg.aux_hand > 0 or cfg.aux_card > 0:
+        heads = AuxHeads(arch["trunk"], arch["head"], enc["n_kinds"], enc["vocab"],
+                         cards=cfg.aux_card > 0).to(args.device)
     extra = list(heads.parameters()) if heads is not None else []
     if args.card_features:
         delta = [net.emb.delta.weight]

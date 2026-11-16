@@ -1,4 +1,4 @@
-"""Training-only auxiliary heads: the opponent's next action kind and the opponent's hand.
+"""Training-only auxiliary heads: the opponent's next action (its kind and cards) and hand.
 
 Jaxcalibur reports an opponent-action auxiliary loss as "substantially stronger";
 predicting hidden state (the opponent's hand) is the matching imperfect-information
@@ -12,7 +12,13 @@ decision is in the same game block:
 
 * `kind`: the action kind the opponent chose there (`N_KINDS` classes);
 * `hand`: the cards in the opponent's own hand there (object group 2 of its
-  observation), as a multi-hot over the encoder vocabulary.
+  observation), as a multi-hot over the encoder vocabulary;
+* `card` / `target`: the card identities of that action's first source and first target
+  object (the vocabulary id of the referenced row; a source-less action falls back to
+  the card it names, `act.card`; 0 when there is none). With the kind, they name the
+  action: "casts this card at that creature", not just "casts something". A cast or a
+  land drop takes its card from the opponent's hand, so the source head is also a
+  hidden-information target.
 
 The hand is read at the opponent's next decision, so it can include cards drawn since
 the labeled decision; that is the information a model could act on next. Decisions
@@ -54,7 +60,25 @@ def labels(batch: Batch) -> dict:
                 nxt[d] = other
                 kind[d] = chosen_kind[other]
             upcoming[seat[d]] = d
-    return {"kind": kind, "next": nxt}
+    card = np.full(n, -1, dtype=np.int64)
+    target = np.full(n, -1, dtype=np.int64)
+    has = nxt >= 0
+    if has.any():
+        rows = (offsets + batch.dec["chosen"].astype(np.int64))[nxt[has]]
+        refs = batch.refs_global[rows]
+        role = batch.act["role"][rows]
+        vocab = batch.obj["vocab"].astype(np.int64)
+        source = first_ref(refs, (refs >= 0) & (role == 0), vocab)
+        card[has] = np.where(source > 0, source, batch.act["card"][rows])
+        target[has] = first_ref(refs, (refs >= 0) & (role != 0), vocab)
+    return {"kind": kind, "next": nxt, "card": card, "target": target}
+
+
+def first_ref(refs: np.ndarray, ok: np.ndarray, vocab: np.ndarray) -> np.ndarray:
+    """Per row, the vocabulary id of the first ref where `ok`, else 0."""
+    any_ok = ok.any(1)
+    pick = refs[np.arange(len(refs)), ok.argmax(1)] if len(refs) else np.zeros(0, np.int64)
+    return np.where(any_ok, vocab[np.maximum(pick, 0)], 0)
 
 
 def hand_targets(batch: Batch, nxt: np.ndarray, vocab: int) -> np.ndarray:
@@ -72,9 +96,18 @@ def hand_targets(batch: Batch, nxt: np.ndarray, vocab: int) -> np.ndarray:
 
 
 class AuxHeads(nn.Module):
-    def __init__(self, trunk: int, head: int, n_kinds: int, vocab: int):
+    """With `cards`, also the source- and target-card heads (absent otherwise, so a
+    checkpoint from before them loads unchanged)."""
+
+    def __init__(self, trunk: int, head: int, n_kinds: int, vocab: int, cards: bool = False):
         super().__init__()
         self.vocab = vocab
+        self.cards = cards
+        if cards:
+            self.card1 = nn.Linear(trunk, head)
+            self.card2 = nn.Linear(head, vocab)
+            self.target1 = nn.Linear(trunk, head)
+            self.target2 = nn.Linear(head, vocab)
         self.kind1 = nn.Linear(trunk, head)
         self.kind2 = nn.Linear(head, n_kinds)
         self.hand1 = nn.Linear(trunk, head)
@@ -85,10 +118,15 @@ class AuxHeads(nn.Module):
     def forward(self, h: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         return self.kind2(torch.relu(self.kind1(h))), self.hand2(torch.relu(self.hand1(h)))
 
+    def card_logits(self, h: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        return self.card2(torch.relu(self.card1(h))), self.target2(torch.relu(self.target1(h)))
+
 
 def loss(heads: AuxHeads, h: torch.Tensor, kind: torch.Tensor, hand: torch.Tensor,
-         kind_coef: float, hand_coef: float) -> tuple[torch.Tensor, dict]:
-    """The weighted auxiliary loss over the labeled rows of one minibatch, and its parts."""
+         kind_coef: float, hand_coef: float, card: torch.Tensor | None = None,
+         target: torch.Tensor | None = None, card_coef: float = 0.0) -> tuple[torch.Tensor, dict]:
+    """The weighted auxiliary loss over the labeled rows of one minibatch, and its parts.
+    `card_coef` weights the sum of the source- and target-card cross-entropies."""
     keep = kind >= 0
     if not bool(keep.any()):
         return h.new_zeros(()), {"labeled": 0}
@@ -97,4 +135,13 @@ def loss(heads: AuxHeads, h: torch.Tensor, kind: torch.Tensor, hand: torch.Tenso
     hand_bce = nn.functional.binary_cross_entropy_with_logits(
         hand_logits, hand[keep], reduction="none").sum(1).mean() / HAND_NORM
     total = kind_coef * kind_ce + hand_coef * hand_bce
-    return total, {"labeled": int(keep.sum()), "kind_ce": float(kind_ce.detach()), "hand_bce": float(hand_bce.detach())}
+    parts = {"labeled": int(keep.sum()), "kind_ce": float(kind_ce.detach()), "hand_bce": float(hand_bce.detach())}
+    if card_coef > 0:
+        if not heads.cards or card is None or target is None:
+            raise ValueError("card_coef needs AuxHeads(cards=True) and card and target labels")
+        card_out, target_out = heads.card_logits(h[keep])
+        card_ce = nn.functional.cross_entropy(card_out, card[keep])
+        target_ce = nn.functional.cross_entropy(target_out, target[keep])
+        total = total + card_coef * (card_ce + target_ce)
+        parts.update(card_ce=float(card_ce.detach()), target_ce=float(target_ce.detach()))
+    return total, parts

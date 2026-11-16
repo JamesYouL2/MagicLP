@@ -86,6 +86,38 @@ class LabelTest(unittest.TestCase):
         self.assertFalse(hand[:, 3].sum() > 1)  # the battlefield object (vocab 3) never counts as hand
 
 
+    def test_card_and_target_are_the_opponents_chosen_action_rows(self):
+        batch = make_batch([[0, 1, 0, 1], [0, 1]], masks=[3, 1])
+        offsets = np.concatenate([[0], np.cumsum(batch.dec["nact"].astype(np.int64))[:-1]])
+        chosen = offsets + batch.dec["chosen"].astype(np.int64)
+        # Decision 1's chosen action: source object row 1, target object row 2 (vocab 3).
+        batch.act["refs"][chosen[1]] = [1, 2]
+        batch.act["role"][chosen[1]] = [0, 1]
+        # Decision 2's chosen action has no source: it falls back to the card it names.
+        batch.act["refs"][chosen[2]] = [-1, -1]
+        batch.act["card"][chosen[2]] = 7
+        lab = aux_heads.labels(batch)
+        np.testing.assert_array_equal(lab["next"], [1, 2, 3, -1, -1, -1])
+        self.assertEqual(lab["card"][0], batch.obj["vocab"][batch.obj_offset[1] + 1])  # decision 1 holds {1, 2}: 2
+        self.assertEqual(lab["card"][0], 2)
+        self.assertEqual(lab["target"][0], 3)
+        self.assertEqual(lab["card"][1], 7)
+        self.assertEqual(lab["target"][1], 0)
+        src = batch.act["refs"][chosen[3], 0]
+        self.assertEqual(lab["card"][2], batch.obj["vocab"][batch.obj_offset[3] + src])
+        np.testing.assert_array_equal(lab["card"][3:], -1)  # no later opponent decision; one-seat game
+        np.testing.assert_array_equal(lab["target"][3:], -1)
+
+    def test_heads_without_cards_keep_the_old_state_dict(self):
+        old = set(aux_heads.AuxHeads(16, 8, 5, 9).state_dict())
+        new = set(aux_heads.AuxHeads(16, 8, 5, 9, cards=True).state_dict())
+        self.assertEqual(old, {k for k in new if not k.startswith(("card", "target"))})
+        with self.assertRaises(ValueError):
+            aux_heads.loss(aux_heads.AuxHeads(16, 8, 5, 9), torch.zeros(2, 16), torch.zeros(2, dtype=torch.long),
+                           torch.zeros(2, 9), 0.1, 0.1, torch.zeros(2, dtype=torch.long),
+                           torch.zeros(2, dtype=torch.long), card_coef=0.1)
+
+
 class LossTest(unittest.TestCase):
     def test_kl_from_uniform(self):
         seg = torch.tensor([0, 0, 0, 1, 1])
@@ -147,6 +179,21 @@ class LossTest(unittest.TestCase):
         self.assertTrue(np.isfinite(row["aux_hand_bce"]) and row["aux_hand_bce"] > 0)
         self.assertGreaterEqual(row["kl_uniform"], 0)
         self.assertTrue(any(not torch.equal(a, b) for a, b in zip(before, heads.parameters())))
+
+    def test_card_update_trains_card_heads_and_reports(self):
+        batch = make_batch([[0, 1] * 6, [0, 1, 1, 0] * 3, [0, 1, 0]], masks=[3, 3, 2])
+        model = net(1)
+        heads = aux_heads.AuxHeads(16, 8, 5, 9, cards=True)
+        before = {k: p.detach().clone() for k, p in heads.named_parameters()}
+        opt = torch.optim.Adam([*model.parameters(), *heads.parameters()], lr=1e-3)
+        row = update(model, opt, batch, Config(minibatch=8, aux_kind=0.1, aux_hand=0.1, aux_card=0.1), seed=3, heads=heads)
+        self.assertTrue(np.isfinite(row["aux_card_ce"]) and row["aux_card_ce"] > 0)
+        self.assertTrue(np.isfinite(row["aux_target_ce"]) and row["aux_target_ce"] > 0)
+        for name in ("card1.weight", "card2.weight", "target1.weight", "target2.weight"):
+            self.assertFalse(torch.equal(before[name], dict(heads.named_parameters())[name]))
+        plain = update(net(1), torch.optim.Adam(net(1).parameters()), batch, Config(minibatch=8, aux_kind=0.1),
+                       seed=3, heads=aux_heads.AuxHeads(16, 8, 5, 9))
+        self.assertNotIn("aux_card_ce", plain)
 
     def test_uniform_term_lowers_kl_from_uniform(self):
         batch = make_batch([[0, 1] * 10], masks=[3])
