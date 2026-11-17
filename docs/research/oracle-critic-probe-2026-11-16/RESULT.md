@@ -50,8 +50,11 @@ explained at all.
   head uses, and adding it is worth only +0.012 R².
 - The residual heads overfit quickly: validation loss was best after the first epoch for
   every variant. The multi-hot hand variants overfit most, so they are lower bounds.
-- With GAE λ = 0.98, PPO's advantages are close to Monte Carlo returns. A better critic would
-  change them little even if the gain were larger.
+- At GAE λ = 0.98 the value already does real work in PPO's advantages. On these 20,000
+  games, λ = 0.98 cuts the advantage standard deviation from 0.395 (Monte Carlo, λ = 1) to
+  0.249, and in the first quarter of the game from 0.486 to 0.260. Its correlation with the
+  Monte Carlo advantage is 0.91. A better critic would still change the advantages only a
+  little, because it explains little more.
 - An earlier 4,000-game run that refit the value from scratch (`report-4k-refit.json`) was
   limited by data: refitting alone lost to MagicLP's own value (R² 0.374 vs 0.382). That is
   why the final design fits a residual.
