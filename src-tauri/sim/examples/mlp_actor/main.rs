@@ -31,6 +31,7 @@
 
 mod encode;
 mod net;
+mod noise;
 
 use decklogic_sim::action::{Action, ActionSet, Decision, Outcome, Question, Window};
 use decklogic_sim::cards::pack::SimPack;
@@ -968,10 +969,11 @@ fn main() -> Result<(), String> {
         "selfplay" => selfplay(&args, &shared, &decks)?,
         "eval" => eval(&args, &shared, &decks)?,
         "imitate" => imitate(&args, &shared, &decks)?,
+        "noise" => noise::noise(&args, &shared, &decks)?,
         "encoder" => serde_json::json!({ "mode": "encoder" }),
         _ => {
             return Err(
-                "usage: mlp_actor selfplay|eval|imitate|encoder --pack P --decks D ...".into(),
+                "usage: mlp_actor selfplay|eval|imitate|noise|encoder --pack P --decks D ...".into(),
             )
         }
     };

@@ -1,0 +1,21 @@
+{
+  "capped_replays": 17,
+  "depths": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "errors": 0,
+  "games": 2500,
+  "max_cand": 6,
+  "mode": "noise",
+  "pack_checksum": "7394528a935b351d02c93b336656517f92cab09571a79664148dddc43b84b197",
+  "probe_p": 0.006,
+  "probe_refusals": 0,
+  "probes": 1947,
+  "replays": 10000,
+  "temperature": 1.0,
+  "wall_s": 2419.941655334,
+  "worlds": 8
+}
