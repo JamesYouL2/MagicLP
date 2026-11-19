@@ -1,0 +1,1369 @@
+{
+  "marks": {
+    "1": {
+      "decisions": {
+        "control": 15884385,
+        "lam95": 2646637,
+        "lam90": 2658681
+      },
+      "track": {
+        "control": {
+          "magiclp": {
+            "score": 0.503125,
+            "se": 0.004967479010798373,
+            "seeds": [
+              0.50875,
+              0.4975
+            ],
+            "wins": false
+          },
+          "deep-format-v21": {
+            "score": 0.69175,
+            "se": 0.009089943045177224,
+            "seeds": [
+              0.69175
+            ],
+            "wins": true
+          }
+        },
+        "lam95": {
+          "magiclp": {
+            "score": 0.5035000000000001,
+            "se": 0.004933805446730392,
+            "seeds": [
+              0.49725,
+              0.50975
+            ],
+            "wins": false
+          },
+          "deep-format-v21": {
+            "score": 0.69025,
+            "se": 0.009189770910604269,
+            "seeds": [
+              0.69025
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.493375,
+            "se": 0.004845722639906554,
+            "seeds": [
+              0.49025,
+              0.4965
+            ],
+            "wins": false
+          }
+        },
+        "lam90": {
+          "magiclp": {
+            "score": 0.508375,
+            "se": 0.004850819758280812,
+            "seeds": [
+              0.50525,
+              0.5115
+            ],
+            "wins": false
+          },
+          "deep-format-v21": {
+            "score": 0.705,
+            "se": 0.008989204959605986,
+            "seeds": [
+              0.705
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.4975,
+            "se": 0.004865559954791824,
+            "seeds": [
+              0.5,
+              0.495
+            ],
+            "wins": false
+          }
+        }
+      }
+    },
+    "2": {
+      "decisions": {
+        "control": 15884385,
+        "lam95": 5231192,
+        "lam90": 5230113
+      },
+      "track": {
+        "control": {
+          "magiclp": {
+            "score": 0.508625,
+            "se": 0.005028035452889682,
+            "seeds": [
+              0.517,
+              0.50025
+            ],
+            "wins": false
+          },
+          "deep-format-v21": {
+            "score": 0.68625,
+            "se": 0.009210497856835444,
+            "seeds": [
+              0.68625
+            ],
+            "wins": true
+          }
+        },
+        "lam95": {
+          "magiclp": {
+            "score": 0.5193749999999999,
+            "se": 0.005154754443071785,
+            "seeds": [
+              0.5175,
+              0.52125
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.71325,
+            "se": 0.008791429162924925,
+            "seeds": [
+              0.71325
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.51025,
+            "se": 0.005045953740290254,
+            "seeds": [
+              0.515,
+              0.5055
+            ],
+            "wins": true
+          }
+        },
+        "lam90": {
+          "magiclp": {
+            "score": 0.5133749999999999,
+            "se": 0.005176337154913818,
+            "seeds": [
+              0.5155,
+              0.51125
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.69725,
+            "se": 0.00911663592289121,
+            "seeds": [
+              0.69725
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.500875,
+            "se": 0.0051397131268219355,
+            "seeds": [
+              0.501,
+              0.50075
+            ],
+            "wins": false
+          }
+        }
+      }
+    },
+    "3": {
+      "decisions": {
+        "control": 15884385,
+        "lam95": 7808957,
+        "lam90": 7796159
+      },
+      "track": {
+        "control": {
+          "magiclp": {
+            "score": 0.514375,
+            "se": 0.005186817420147945,
+            "seeds": [
+              0.5175,
+              0.51125
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.7095,
+            "se": 0.009072875347268165,
+            "seeds": [
+              0.7095
+            ],
+            "wins": true
+          }
+        },
+        "lam95": {
+          "magiclp": {
+            "score": 0.514,
+            "se": 0.005286061146301918,
+            "seeds": [
+              0.524,
+              0.504
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.708,
+            "se": 0.008821213851495344,
+            "seeds": [
+              0.708
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.501,
+            "se": 0.005319873217573042,
+            "seeds": [
+              0.497,
+              0.505
+            ],
+            "wins": false
+          }
+        },
+        "lam90": {
+          "magiclp": {
+            "score": 0.522125,
+            "se": 0.0053226170374287875,
+            "seeds": [
+              0.52275,
+              0.5215
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.698,
+            "se": 0.008965287300269643,
+            "seeds": [
+              0.698
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.5009999999999999,
+            "se": 0.005299996694806995,
+            "seeds": [
+              0.5015,
+              0.5005
+            ],
+            "wins": false
+          }
+        }
+      }
+    },
+    "4": {
+      "decisions": {
+        "control": 15884385,
+        "lam95": 10399065,
+        "lam90": 10369411
+      },
+      "track": {
+        "control": {
+          "magiclp": {
+            "score": 0.51225,
+            "se": 0.005368826039558656,
+            "seeds": [
+              0.50925,
+              0.51525
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.70125,
+            "se": 0.008959140790483381,
+            "seeds": [
+              0.70125
+            ],
+            "wins": true
+          }
+        },
+        "lam95": {
+          "magiclp": {
+            "score": 0.522,
+            "se": 0.005224343261359535,
+            "seeds": [
+              0.52875,
+              0.51525
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.704,
+            "se": 0.008879067396851834,
+            "seeds": [
+              0.704
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.51125,
+            "se": 0.00525804057998235,
+            "seeds": [
+              0.51975,
+              0.50275
+            ],
+            "wins": true
+          }
+        },
+        "lam90": {
+          "magiclp": {
+            "score": 0.5293749999999999,
+            "se": 0.005378252269322466,
+            "seeds": [
+              0.5295,
+              0.52925
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.7015,
+            "se": 0.009191421665457037,
+            "seeds": [
+              0.7015
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.513125,
+            "se": 0.005482030831456238,
+            "seeds": [
+              0.51425,
+              0.512
+            ],
+            "wins": true
+          }
+        }
+      }
+    },
+    "5": {
+      "decisions": {
+        "control": 15884385,
+        "lam95": 13007146,
+        "lam90": 12965293
+      },
+      "track": {
+        "control": {
+          "magiclp": {
+            "score": 0.505,
+            "se": 0.0053194233724169,
+            "seeds": [
+              0.50625,
+              0.50375
+            ],
+            "wins": false
+          },
+          "deep-format-v21": {
+            "score": 0.6955,
+            "se": 0.008978327258479713,
+            "seeds": [
+              0.6955
+            ],
+            "wins": true
+          }
+        },
+        "lam95": {
+          "magiclp": {
+            "score": 0.5273749999999999,
+            "se": 0.005220577200013528,
+            "seeds": [
+              0.5235,
+              0.53125
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.7035,
+            "se": 0.008953653886426357,
+            "seeds": [
+              0.7035
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.51125,
+            "se": 0.005276246419214783,
+            "seeds": [
+              0.5125,
+              0.51
+            ],
+            "wins": true
+          }
+        },
+        "lam90": {
+          "magiclp": {
+            "score": 0.52225,
+            "se": 0.005574768766217777,
+            "seeds": [
+              0.52825,
+              0.51625
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.69725,
+            "se": 0.009013111209436701,
+            "seeds": [
+              0.69725
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.514,
+            "se": 0.005143386352703163,
+            "seeds": [
+              0.51725,
+              0.51075
+            ],
+            "wins": true
+          }
+        }
+      }
+    },
+    "6": {
+      "decisions": {
+        "control": 15884385,
+        "lam95": 15570209,
+        "lam90": 15576071
+      },
+      "track": {
+        "control": {
+          "magiclp": {
+            "score": 0.504125,
+            "se": 0.005334399234233441,
+            "seeds": [
+              0.51,
+              0.49825
+            ],
+            "wins": false
+          },
+          "deep-format-v21": {
+            "score": 0.702,
+            "se": 0.009063837661451853,
+            "seeds": [
+              0.702
+            ],
+            "wins": true
+          }
+        },
+        "lam95": {
+          "magiclp": {
+            "score": 0.531125,
+            "se": 0.0053118275939065904,
+            "seeds": [
+              0.5305,
+              0.53175
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.71075,
+            "se": 0.008900908024671667,
+            "seeds": [
+              0.71075
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.5109999999999999,
+            "se": 0.005437158052483623,
+            "seeds": [
+              0.5105,
+              0.5115
+            ],
+            "wins": true
+          }
+        },
+        "lam90": {
+          "magiclp": {
+            "score": 0.529625,
+            "se": 0.005537990720127333,
+            "seeds": [
+              0.53075,
+              0.5285
+            ],
+            "wins": true
+          },
+          "deep-format-v21": {
+            "score": 0.7105,
+            "se": 0.009035839551275569,
+            "seeds": [
+              0.7105
+            ],
+            "wins": true
+          },
+          "control": {
+            "score": 0.508,
+            "se": 0.005276439098441243,
+            "seeds": [
+              0.50025,
+              0.51575
+            ],
+            "wins": false
+          }
+        }
+      }
+    }
+  },
+  "failed": {},
+  "reports": {
+    "m01-770000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 1,
+      "score": 0.50875,
+      "paired_se": 0.006858058797536641
+    },
+    "m01-780000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 1,
+      "score": 0.4975,
+      "paired_se": 0.007188213993783142
+    },
+    "m01-770000000-control-vs-deep-format-v21": {
+      "a": "control",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 1,
+      "score": 0.69175,
+      "paired_se": 0.009089943045177224
+    },
+    "m01-770000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 1,
+      "score": 0.49725,
+      "paired_se": 0.006881300007250823
+    },
+    "m01-780000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 1,
+      "score": 0.50975,
+      "paired_se": 0.007072301955866684
+    },
+    "m01-770000000-lam95-vs-deep-format-v21": {
+      "a": "lam95",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 1,
+      "score": 0.69025,
+      "paired_se": 0.009189770910604269
+    },
+    "m01-770000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 1,
+      "score": 0.50525,
+      "paired_se": 0.0067327756362267465
+    },
+    "m01-780000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 1,
+      "score": 0.5115,
+      "paired_se": 0.0069850942399900095
+    },
+    "m01-770000000-lam90-vs-deep-format-v21": {
+      "a": "lam90",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 1,
+      "score": 0.705,
+      "paired_se": 0.008989204959605986
+    },
+    "m01-770000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 1,
+      "score": 0.49025,
+      "paired_se": 0.0067555958712445345
+    },
+    "m01-780000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 1,
+      "score": 0.4965,
+      "paired_se": 0.006948815441212667
+    },
+    "m01-770000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 1,
+      "score": 0.5,
+      "paired_se": 0.006785723693611909
+    },
+    "m01-780000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 1,
+      "score": 0.495,
+      "paired_se": 0.006974858324629196
+    },
+    "m02-770000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 2,
+      "score": 0.517,
+      "paired_se": 0.006727277031329728
+    },
+    "m02-780000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 2,
+      "score": 0.50025,
+      "paired_se": 0.007474510405759409
+    },
+    "m02-770000000-control-vs-deep-format-v21": {
+      "a": "control",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 2,
+      "score": 0.68625,
+      "paired_se": 0.009210497856835444
+    },
+    "m02-770000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 2,
+      "score": 0.5175,
+      "paired_se": 0.007061771634555971
+    },
+    "m02-780000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 2,
+      "score": 0.52125,
+      "paired_se": 0.007511148704083414
+    },
+    "m02-770000000-lam95-vs-deep-format-v21": {
+      "a": "lam95",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 2,
+      "score": 0.71325,
+      "paired_se": 0.008791429162924925
+    },
+    "m02-770000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 2,
+      "score": 0.5155,
+      "paired_se": 0.007119370438138125
+    },
+    "m02-780000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 2,
+      "score": 0.51125,
+      "paired_se": 0.007516144618747706
+    },
+    "m02-770000000-lam90-vs-deep-format-v21": {
+      "a": "lam90",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 2,
+      "score": 0.69725,
+      "paired_se": 0.00911663592289121
+    },
+    "m02-770000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 2,
+      "score": 0.515,
+      "paired_se": 0.007207770248277357
+    },
+    "m02-780000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 2,
+      "score": 0.5055,
+      "paired_se": 0.007063614134750326
+    },
+    "m02-770000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 2,
+      "score": 0.501,
+      "paired_se": 0.0070656863731645555
+    },
+    "m02-780000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 2,
+      "score": 0.50075,
+      "paired_se": 0.007466102074053071
+    },
+    "m03-770000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 3,
+      "score": 0.5175,
+      "paired_se": 0.006909521799046022
+    },
+    "m03-780000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 3,
+      "score": 0.51125,
+      "paired_se": 0.007737622910707691
+    },
+    "m03-770000000-control-vs-deep-format-v21": {
+      "a": "control",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 3,
+      "score": 0.7095,
+      "paired_se": 0.009072875347268165
+    },
+    "m03-770000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 3,
+      "score": 0.524,
+      "paired_se": 0.007321379829144454
+    },
+    "m03-780000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 3,
+      "score": 0.504,
+      "paired_se": 0.0076267402713851296
+    },
+    "m03-770000000-lam95-vs-deep-format-v21": {
+      "a": "lam95",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 3,
+      "score": 0.708,
+      "paired_se": 0.008821213851495344
+    },
+    "m03-770000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 3,
+      "score": 0.52275,
+      "paired_se": 0.007506749548825323
+    },
+    "m03-780000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 3,
+      "score": 0.5215,
+      "paired_se": 0.007547828808320947
+    },
+    "m03-770000000-lam90-vs-deep-format-v21": {
+      "a": "lam90",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 3,
+      "score": 0.698,
+      "paired_se": 0.008965287300269643
+    },
+    "m03-770000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 3,
+      "score": 0.497,
+      "paired_se": 0.007317413787981625
+    },
+    "m03-780000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 3,
+      "score": 0.505,
+      "paired_se": 0.007723966575514177
+    },
+    "m03-770000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 3,
+      "score": 0.5015,
+      "paired_se": 0.007561741196968518
+    },
+    "m03-780000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 3,
+      "score": 0.5005,
+      "paired_se": 0.007428319455296024
+    },
+    "m04-770000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 4,
+      "score": 0.50925,
+      "paired_se": 0.007443611008431604
+    },
+    "m04-780000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 4,
+      "score": 0.51525,
+      "paired_se": 0.007738851809366049
+    },
+    "m04-770000000-control-vs-deep-format-v21": {
+      "a": "control",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 4,
+      "score": 0.70125,
+      "paired_se": 0.008959140790483381
+    },
+    "m04-770000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 4,
+      "score": 0.52875,
+      "paired_se": 0.007055899887556758
+    },
+    "m04-780000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 4,
+      "score": 0.51525,
+      "paired_se": 0.007706447094921735
+    },
+    "m04-770000000-lam95-vs-deep-format-v21": {
+      "a": "lam95",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 4,
+      "score": 0.704,
+      "paired_se": 0.008879067396851834
+    },
+    "m04-770000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 4,
+      "score": 0.5295,
+      "paired_se": 0.007386427371152335
+    },
+    "m04-780000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 4,
+      "score": 0.52925,
+      "paired_se": 0.007819404106489231
+    },
+    "m04-770000000-lam90-vs-deep-format-v21": {
+      "a": "lam90",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 4,
+      "score": 0.7015,
+      "paired_se": 0.009191421665457037
+    },
+    "m04-770000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 4,
+      "score": 0.51975,
+      "paired_se": 0.0071132296135817345
+    },
+    "m04-780000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 4,
+      "score": 0.50275,
+      "paired_se": 0.007745316483361305
+    },
+    "m04-770000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 4,
+      "score": 0.51425,
+      "paired_se": 0.0076185615427047425
+    },
+    "m04-780000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 4,
+      "score": 0.512,
+      "paired_se": 0.00788467933198094
+    },
+    "m05-770000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 5,
+      "score": 0.50625,
+      "paired_se": 0.007387693517974071
+    },
+    "m05-780000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 5,
+      "score": 0.50375,
+      "paired_se": 0.007655523792957908
+    },
+    "m05-770000000-control-vs-deep-format-v21": {
+      "a": "control",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 5,
+      "score": 0.6955,
+      "paired_se": 0.008978327258479713
+    },
+    "m05-770000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 5,
+      "score": 0.5235,
+      "paired_se": 0.00728016145087112
+    },
+    "m05-780000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 5,
+      "score": 0.53125,
+      "paired_se": 0.007484447504956826
+    },
+    "m05-770000000-lam95-vs-deep-format-v21": {
+      "a": "lam95",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 5,
+      "score": 0.7035,
+      "paired_se": 0.008953653886426357
+    },
+    "m05-770000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 5,
+      "score": 0.52825,
+      "paired_se": 0.00765330062852046
+    },
+    "m05-780000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 5,
+      "score": 0.51625,
+      "paired_se": 0.008107969947938722
+    },
+    "m05-770000000-lam90-vs-deep-format-v21": {
+      "a": "lam90",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 5,
+      "score": 0.69725,
+      "paired_se": 0.009013111209436701
+    },
+    "m05-770000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 5,
+      "score": 0.5125,
+      "paired_se": 0.007443060469265991
+    },
+    "m05-780000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 5,
+      "score": 0.51,
+      "paired_se": 0.007480371378210922
+    },
+    "m05-770000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 5,
+      "score": 0.51725,
+      "paired_se": 0.007022410679513972
+    },
+    "m05-780000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 5,
+      "score": 0.51075,
+      "paired_se": 0.007516877073688295
+    },
+    "m06-770000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 6,
+      "score": 0.51,
+      "paired_se": 0.0073623504537752805
+    },
+    "m06-780000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 6,
+      "score": 0.49825,
+      "paired_se": 0.007721337743976505
+    },
+    "m06-770000000-control-vs-deep-format-v21": {
+      "a": "control",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 6,
+      "score": 0.702,
+      "paired_se": 0.009063837661451853
+    },
+    "m06-770000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 6,
+      "score": 0.5305,
+      "paired_se": 0.007288543947378906
+    },
+    "m06-780000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 6,
+      "score": 0.53175,
+      "paired_se": 0.007729112282576585
+    },
+    "m06-770000000-lam95-vs-deep-format-v21": {
+      "a": "lam95",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 6,
+      "score": 0.71075,
+      "paired_se": 0.008900908024671667
+    },
+    "m06-770000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 770000000,
+      "mark": 6,
+      "score": 0.53075,
+      "paired_se": 0.007901225655989523
+    },
+    "m06-780000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 780000000,
+      "mark": 6,
+      "score": 0.5285,
+      "paired_se": 0.007761958386773198
+    },
+    "m06-770000000-lam90-vs-deep-format-v21": {
+      "a": "lam90",
+      "b": "deep-format-v21",
+      "seed": 770000000,
+      "mark": 6,
+      "score": 0.7105,
+      "paired_se": 0.009035839551275569
+    },
+    "m06-770000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 6,
+      "score": 0.5105,
+      "paired_se": 0.007529704273505409
+    },
+    "m06-780000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 6,
+      "score": 0.5115,
+      "paired_se": 0.007845655122697172
+    },
+    "m06-770000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 770000000,
+      "mark": 6,
+      "score": 0.50025,
+      "paired_se": 0.007356395452533388
+    },
+    "m06-780000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 780000000,
+      "mark": 6,
+      "score": 0.51575,
+      "paired_se": 0.007566153856761296
+    },
+    "m06-930000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 930000000,
+      "mark": 6,
+      "score": 0.509,
+      "paired_se": 0.007355140929859814
+    },
+    "m06-940000000-control-vs-magiclp": {
+      "a": "control",
+      "b": "magiclp",
+      "seed": 940000000,
+      "mark": 6,
+      "score": 0.51425,
+      "paired_se": 0.007797129775291187
+    },
+    "m06-930000000-control-vs-deep-format-v21": {
+      "a": "control",
+      "b": "deep-format-v21",
+      "seed": 930000000,
+      "mark": 6,
+      "score": 0.69,
+      "paired_se": 0.00898502814301277
+    },
+    "m06-940000000-control-vs-deep-format-v21": {
+      "a": "control",
+      "b": "deep-format-v21",
+      "seed": 940000000,
+      "mark": 6,
+      "score": 0.70075,
+      "paired_se": 0.009081266811789319
+    },
+    "m06-930000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 930000000,
+      "mark": 6,
+      "score": 0.519,
+      "paired_se": 0.007934226613347495
+    },
+    "m06-940000000-lam95-vs-magiclp": {
+      "a": "lam95",
+      "b": "magiclp",
+      "seed": 940000000,
+      "mark": 6,
+      "score": 0.513,
+      "paired_se": 0.0077631350797384745
+    },
+    "m06-930000000-lam95-vs-deep-format-v21": {
+      "a": "lam95",
+      "b": "deep-format-v21",
+      "seed": 930000000,
+      "mark": 6,
+      "score": 0.71,
+      "paired_se": 0.008943152686831449
+    },
+    "m06-940000000-lam95-vs-deep-format-v21": {
+      "a": "lam95",
+      "b": "deep-format-v21",
+      "seed": 940000000,
+      "mark": 6,
+      "score": 0.71175,
+      "paired_se": 0.0088700685237272
+    },
+    "m06-930000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 930000000,
+      "mark": 6,
+      "score": 0.52225,
+      "paired_se": 0.007953344780228865
+    },
+    "m06-940000000-lam90-vs-magiclp": {
+      "a": "lam90",
+      "b": "magiclp",
+      "seed": 940000000,
+      "mark": 6,
+      "score": 0.52625,
+      "paired_se": 0.007377524338513949
+    },
+    "m06-930000000-lam90-vs-deep-format-v21": {
+      "a": "lam90",
+      "b": "deep-format-v21",
+      "seed": 930000000,
+      "mark": 6,
+      "score": 0.70775,
+      "paired_se": 0.00890824305316679
+    },
+    "m06-940000000-lam90-vs-deep-format-v21": {
+      "a": "lam90",
+      "b": "deep-format-v21",
+      "seed": 940000000,
+      "mark": 6,
+      "score": 0.71425,
+      "paired_se": 0.008992513708791524
+    },
+    "m06-930000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 930000000,
+      "mark": 6,
+      "score": 0.507,
+      "paired_se": 0.0077708678013710605
+    },
+    "m06-940000000-lam95-vs-control": {
+      "a": "lam95",
+      "b": "control",
+      "seed": 940000000,
+      "mark": 6,
+      "score": 0.51075,
+      "paired_se": 0.007550095459094621
+    },
+    "m06-930000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 930000000,
+      "mark": 6,
+      "score": 0.514,
+      "paired_se": 0.007499015617748501
+    },
+    "m06-940000000-lam90-vs-control": {
+      "a": "lam90",
+      "b": "control",
+      "seed": 940000000,
+      "mark": 6,
+      "score": 0.51575,
+      "paired_se": 0.007236491159692242
+    }
+  },
+  "speed": {
+    "control": {
+      "update_s": 5.7693882093429565,
+      "act_s": 1.566293261256,
+      "learn_s": 4.033283659934997,
+      "decisions_per_s": 1827.022141261046,
+      "adv_std": 0.2525132909726838,
+      "explained_var": 0.5798034787543696
+    },
+    "lam95": {
+      "update_s": 5.600716933250427,
+      "act_s": 1.549095955416,
+      "learn_s": 3.896087014198303,
+      "decisions_per_s": 1830.5249349657834,
+      "adv_std": 0.18241139361075612,
+      "explained_var": 0.7263643859548876
+    },
+    "lam90": {
+      "update_s": 5.737442103385925,
+      "act_s": 1.5418497861040001,
+      "learn_s": 4.040479821205139,
+      "decisions_per_s": 1820.1686068147067,
+      "adv_std": 0.1346330323989615,
+      "explained_var": 0.8332697270067937
+    }
+  },
+  "verdict": {
+    "control": {
+      "magiclp": {
+        "score": 0.511625,
+        "se": 0.0053594153326373085,
+        "seeds": [
+          0.509,
+          0.51425
+        ],
+        "wins": true
+      },
+      "deep-format-v21": {
+        "score": 0.695375,
+        "se": 0.00638749046256896,
+        "seeds": [
+          0.69,
+          0.70075
+        ],
+        "wins": true
+      }
+    },
+    "lam95": {
+      "magiclp": {
+        "score": 0.516,
+        "se": 0.005550185091918506,
+        "seeds": [
+          0.519,
+          0.513
+        ],
+        "wins": true
+      },
+      "deep-format-v21": {
+        "score": 0.7108749999999999,
+        "se": 0.00629797776265518,
+        "seeds": [
+          0.71,
+          0.71175
+        ],
+        "wins": true
+      },
+      "control": {
+        "score": 0.508875,
+        "se": 0.005417340856634063,
+        "seeds": [
+          0.507,
+          0.51075
+        ],
+        "wins": false
+      }
+    },
+    "lam90": {
+      "magiclp": {
+        "score": 0.52425,
+        "se": 0.0054241026575498974,
+        "seeds": [
+          0.52225,
+          0.52625
+        ],
+        "wins": true
+      },
+      "deep-format-v21": {
+        "score": 0.7110000000000001,
+        "se": 0.006328943377395192,
+        "seeds": [
+          0.70775,
+          0.71425
+        ],
+        "wins": true
+      },
+      "control": {
+        "score": 0.514875,
+        "se": 0.005210615115788631,
+        "seeds": [
+          0.514,
+          0.51575
+        ],
+        "wins": true
+      }
+    }
+  }
+}
