@@ -96,3 +96,12 @@ invalid or KL-spike update (`failed` is empty).
 
 The `control` soup is E19's `runs/e19/nets/lam90-k06.bin` on boxadmin (sha256
 `8f3a5a94fde8303d59b74b1e404bdc095b6642f22fb6ba085fafefb66ccc7e06`).
+
+## Decision (2026-11-21)
+
+The `control` soup is MagicLP from here on: `magiclp-3.bin`, a byte-for-byte copy of E19's
+`lam90-k06.bin` (sha256 `8f3a5a94fde8303d59b74b1e404bdc095b6642f22fb6ba085fafefb66ccc7e06`,
+mlp-enc-v3, no widening). E19 chose it on seeds 930M/940M; on 950M/960M, which chose nothing
+about it, it scores 0.536 ± 0.006 against MagicLP-2 (`magiclp-2.bin`, sha256 `94c7d2d1…`) and
+0.711 ± 0.006 against Deep v21. E21 trains it on with the same recipe until a long plateau
+(`remote/train_long.py`).
