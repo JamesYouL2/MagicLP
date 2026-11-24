@@ -285,7 +285,8 @@ def make_plan(name: str, kit_manifest: dict, info: dict, incumbent: dict, old_de
     return plan
 
 
-def plan(kit: Path, name: str | None, marks: int, incumbent: str | None, trailers: list[str]) -> Path:
+def plan(kit: Path, name: str | None, marks: int, incumbent: str | None, trailers: list[str],
+         dry_run: bool = False) -> Path | None:
     manifest = json.loads((kit / "manifest.json").read_text())
     info = actor_info(kit / kits.ACTOR, kit)
     listing = remote(f"ls {RUNS}; echo ==; ls {RUNS}/magiclp").split("==")
@@ -298,6 +299,9 @@ def plan(kit: Path, name: str | None, marks: int, incumbent: str | None, trailer
     body = make_plan(name, manifest, info, {"name": label, "path": path, "sha256": sha}, previous_deep(), marks,
                      seeds.allocate(2))
     out = seeds.PLANS / f"{name.lower()}.json"
+    if dry_run:
+        print(json.dumps(body, indent=2))
+        return None
     if out.exists():
         raise RuntimeError(f"{out} exists")
     out.parent.mkdir(exist_ok=True)
@@ -486,13 +490,14 @@ def main() -> int:
     p.add_argument("--name")
     p.add_argument("--marks", type=int, default=16)
     p.add_argument("--incumbent", help="path under the box's runs folder (default: the highest magiclp/magiclp-N.bin)")
+    p.add_argument("--dry-run", action="store_true", help="print the plan; write and commit nothing")
     for name in ("ship", "launch", "status", "fetch", "promote"):
         sub.add_parser(name).add_argument("plan", type=Path)
     args = parser.parse_args()
     if args.command == "bump":
         bump(args.rev, args.trailer, args.jobs, args.build)
     elif args.command == "plan":
-        plan(args.kit.resolve(), args.name, args.marks, args.incumbent, args.trailer)
+        plan(args.kit.resolve(), args.name, args.marks, args.incumbent, args.trailer, args.dry_run)
     elif args.command == "cycle":
         out = plan(bump(args.rev, args.trailer, args.jobs, args.build), None, args.marks, None, args.trailer)
         ship(out)
