@@ -58,3 +58,13 @@ the first resumed updates matched the last ones before the stop (KL about 0.0015
 
 L_26 is `runs/e22/nets/L26.bin` on boxadmin (sha256
 `28f90eb465a85b74a485b45399a91fee7e3144c161a9a8cef35e54127eb9ecf5`).
+
+## Decision (2026-11-24)
+
+L_26 is MagicLP from here on: `magiclp-4.bin`, a byte-for-byte copy of E22's `L26.bin`
+(sha256 `28f90eb465a85b74a485b45399a91fee7e3144c161a9a8cef35e54127eb9ecf5`, the plain net, as
+MagicLP-3). It is MagicLP-3 (`magiclp-3.bin`, sha256 `8f3a5a94…`) trained about 70M more decisions
+per seed with the same recipe. On 990M/1000M it scores 0.515 ± 0.004 against L_12, 0.529 ± 0.005
+against MagicLP-3 and 0.739 ± 0.006 against Deep v21; the last two are on the seeds that decided
+the promotion, as with MagicLP-3's 0.536. E23 trains on to mark 44 (`train_more.py --stage e23`)
+and plays its best mark against L_26 on unused seeds 1010M/1020M, 4,000 deals each.
