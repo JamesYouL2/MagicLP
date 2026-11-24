@@ -234,6 +234,9 @@ fn question_parts(question: &Question) -> (usize, Vec<InstanceId>) {
         Question::BeholdJace { .. } => (14, vec![]),
         Question::TriggerTargets { source, .. } => (15, vec![*source]),
         Question::StoredChoice { source, .. } => (16, vec![*source]),
+        // The frozen v3 tensor has no dedicated resolution-keyword slot.
+        // Reuse its named-choice family, retaining both public objects.
+        Question::KeywordChoice { source, card, .. } => (16, vec![*source, *card]),
         Question::PickOnePerCardType { source, .. } => (17, vec![*source]),
         Question::CastCardCopies { source, .. } => (18, vec![*source]),
         Question::CastProducedWithinBudget { source, .. } => (19, vec![*source]),
@@ -707,6 +710,9 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
             r.args[7] = payment.len() as i16;
         }
         Action::ChooseStoredChoice { .. } => r.kind = 30,
+        // Like creature-type names in v3, keyword answers are not separately
+        // represented. Distinguishing them needs a new encoding and retraining.
+        Action::ChooseKeyword { .. } => r.kind = 30,
         Action::ChooseOddOrEven { parity } => {
             r.kind = 31;
             r.args[12] = i16::from(*parity == Parity::Odd);
@@ -739,6 +745,29 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
                 }
             }
         }
+        Action::ChooseWouldDieReplacement { effect, .. } => {
+            use decklogic_sim::action::WouldDieEffectId;
+
+            r.kind = 32;
+            r.args[19] = 2;
+            if let Some(controller) = effect.follow_up_controller {
+                r.args[usize::from(controller != seat)] = 1;
+            }
+            match effect.id {
+                WouldDieEffectId::Static {
+                    source,
+                    ability,
+                    op,
+                    ..
+                } => {
+                    r.source(obj(&source));
+                    r.args[16] = clamp16(i64::from(ability));
+                    r.args[17] = clamp16(i64::from(op));
+                }
+                WouldDieEffectId::MarkedForExile => r.args[12] = 1,
+                WouldDieEffectId::Finality => r.args[12] = 2,
+            }
+        }
         Action::ChooseNumber { number } => {
             r.kind = 33;
             r.args[13] = i16::from(*number);
@@ -760,6 +789,10 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
         Action::SelectForProliferate(id) => {
             r.kind = 39;
             r.source(obj(id));
+        }
+        Action::SelectPlayerForProliferate { player } => {
+            r.kind = 39;
+            r.args[usize::from(*player != seat)] = 1;
         }
         Action::DoneSelecting => r.kind = 40,
         Action::SearchAndFail => r.kind = 41,
