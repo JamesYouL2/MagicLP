@@ -1,0 +1,439 @@
+"""Engine cycle: move MagicLP to a newer DeckLogic, then baseline and retrain it on the box. Run locally.
+
+    python engine_cycle.py bump [--rev REV]     pin DeckLogic main (or REV), port the actor, build, check, commit, kit
+    python engine_cycle.py plan --kit KIT       write and commit plans/eNN.json for the kit (next E, fresh seeds)
+    python engine_cycle.py ship PLAN            upload the kit and the committed ml/ to the box; write the run script
+    python engine_cycle.py launch PLAN          start the run script (it waits while another driver runs)
+    python engine_cycle.py status PLAN          running or not, the log's tail, RESULT.md
+    python engine_cycle.py fetch PLAN           copy RESULT.md, summary.json, manifest.json into docs/research/
+    python engine_cycle.py promote PLAN         after a verdict win: the best soup becomes the next magiclp-N.bin
+    python engine_cycle.py cycle [--rev REV] [--launch]    bump, plan, ship (and launch)
+
+bump ports the actor by a three-way merge per file: DeckLogic keeps its own copy of the actor and updates it
+when the engine's questions and actions change, so the base is DeckLogic's copy at the old pin, theirs is
+DeckLogic's copy at the new pin, and ours is MagicLP's. A conflict, a failed build, a changed encoding, or
+a changed card list stops before anything is committed and leaves the tree for a person to finish. Then
+kit.py builds the kit and check_actor.py checks the Rust actor against the torch net on it.
+
+plan reads the engine and the seated Deep from the kit's actor, the incumbent (the highest magiclp-N.bin on
+the box) and its sha256, and the Deep it was last measured against (the previous plan's, else E21-E23's
+deep-format-v21). retrain.py runs the plan on the box. Promotion stays a separate, explicit step; the
+README's Results table is updated by hand.
+
+The box drops large TCP segments, so every ssh and scp here goes through mss_proxy.py.
+Run with the project venv's python (bump runs check_actor.py, which needs torch).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import gzip
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+
+import kit as kits  # noqa: E402
+import retrain  # noqa: E402
+import seeds  # noqa: E402
+
+BOX = "boxadmin"
+WORK = "/home/james/work"
+RUNS = f"{WORK}/runs"
+PY = f"{WORK}/venv/bin/python"
+ACTOR_DIR = "src-tauri/sim/examples/mlp_actor"
+PIN = re.compile(r'(decklogic-sim = \{ git = "[^"]+", rev = ")([0-9a-f]{40})(")')
+LEGACY_DEEP = "deep-format-v21"  # what E21-E23 measured against (train_long.DEEP)
+# Any MagicLP driver, train.py run or game batch. Bracketed so pgrep never matches its own command line.
+BUSY = "[t]rain[a-z0-9_]*\\.py|[m]lp_actor"
+SSH = ["-o", f"ProxyCommand=python3 {HERE / 'mss_proxy.py'} %h %p", "-o", "ConnectTimeout=20"]
+
+
+# ---------- local helpers ----------
+
+def run(*command: str, cwd: Path = ROOT, capture: bool = True) -> str:
+    done = subprocess.run(command, cwd=cwd, check=True, text=True, capture_output=capture)
+    return done.stdout.strip() if capture else ""
+
+
+def pinned(text: str) -> str:
+    found = PIN.findall(text)
+    if len(found) != 1:
+        raise RuntimeError("Cargo.toml must pin decklogic-sim by one 40-character rev")
+    return found[0][1]
+
+
+def repin(text: str, rev: str) -> str:
+    if not re.fullmatch(r"[0-9a-f]{40}", rev):
+        raise ValueError(f"not a full commit: {rev}")
+    return PIN.sub(lambda m: m.group(1) + rev + m.group(3), text)
+
+
+def source_url(text: str) -> str:
+    return re.search(r'decklogic-sim = \{ git = "([^"]+)"', text).group(1)
+
+
+def resolve(rev: str, url: str) -> str:
+    """A full commit as is; otherwise a branch or tag of DeckLogic, looked up on the remote."""
+    if re.fullmatch(r"[0-9a-f]{40}", rev):
+        return rev
+    lines = run("git", "ls-remote", url, f"refs/heads/{rev}", f"refs/tags/{rev}", f"refs/tags/{rev}^{{}}").splitlines()
+    refs = dict(reversed(line.split()) for line in lines)
+    found = refs.get(f"refs/tags/{rev}^{{}}") or refs.get(f"refs/tags/{rev}") or refs.get(f"refs/heads/{rev}")
+    if not found:
+        raise RuntimeError(f"{rev} is neither a full commit nor a branch or tag of {url}")
+    return found
+
+
+def merge_actions(old: set[str], new: set[str], ours: set[str]) -> dict[str, str]:
+    """What to do with each of DeckLogic's actor files at the new pin.
+
+    merge: MagicLP has it; three-way merge from DeckLogic's old copy (empty if it had none).
+    add: DeckLogic added it since the old pin and MagicLP does not have it.
+    skip: DeckLogic had it at the old pin and MagicLP chose not to keep it.
+    Files only MagicLP has are its own and are left alone; so are files DeckLogic removed.
+    """
+    out = {}
+    for name in sorted(new):
+        out[name] = "merge" if name in ours else ("skip" if name in old else "add")
+    return out
+
+
+def checkout_root() -> tuple[str, Path, Path]:
+    """The pinned rev, the root of cargo's checkout of it, and cargo's target directory."""
+    meta = json.loads(run("cargo", "metadata", "--format-version", "1"))
+    rev, root = kits.simulator(meta)
+    return rev, root, Path(meta["target_directory"])
+
+
+def actor_info(binary: Path, source: Path) -> dict:
+    """The actor's encoder report: encoding, engine stamp, seated Deep, pack checksum."""
+    return json.loads(run(str(binary), "encoder", "--pack", str(source / kits.DATA[0]), "--decks", str(source / kits.DATA[1])))
+
+
+def card_ids(source: Path) -> list[int]:
+    pack = json.loads(gzip.decompress((source / kits.DATA[0]).read_bytes()))
+    return [card["grp_id"] for card in pack["cards"]]
+
+
+def actor_files(folder: Path) -> set[str]:
+    return {p.name for p in folder.iterdir() if p.is_file()} if folder.exists() else set()
+
+
+def commit(paths: list[str], message: str, trailers: list[str]) -> str:
+    run("git", "add", *paths)
+    run("git", "commit", "-q", "-m", message + ("\n\n" + "\n".join(trailers) if trailers else ""))
+    return run("git", "rev-parse", "HEAD")
+
+
+def bump(rev: str | None, trailers: list[str]) -> Path:
+    if run("git", "status", "--porcelain", "--untracked-files=no"):
+        raise RuntimeError("uncommitted changes; bump commits, so start from a clean tree")
+    cargo = ROOT / "Cargo.toml"
+    old = pinned(cargo.read_text())
+    new = resolve(rev or "main", source_url(cargo.read_text()))
+    if new == old:
+        raise RuntimeError(f"already pinned at {old[:9]}")
+    run("cargo", "build", "--release", "--locked", capture=False)
+    _, old_src, target = checkout_root()
+    binary = target / "release" / f"mlp_actor{kits.EXE}"
+    before, old_ids = actor_info(binary, old_src), card_ids(old_src)
+
+    cargo.write_text(repin(cargo.read_text(), new))
+    run("cargo", "update", "-p", "decklogic-sim", capture=False)
+    got, new_src, _ = checkout_root()
+    if got != new:
+        raise RuntimeError(f"cargo resolved {got[:9]}, not {new[:9]}")
+    ours_dir, old_dir, new_dir = ROOT / ACTOR_DIR, old_src / ACTOR_DIR, new_src / ACTOR_DIR
+    actions = merge_actions(actor_files(old_dir), actor_files(new_dir), actor_files(ours_dir))
+    conflicts = []
+    for name, action in actions.items():
+        if action == "add":
+            (ours_dir / name).write_bytes((new_dir / name).read_bytes())
+        elif action == "merge":
+            with tempfile.NamedTemporaryFile() as empty:
+                base = old_dir / name if (old_dir / name).exists() else Path(empty.name)
+                code = subprocess.run(["git", "merge-file", "-L", "MagicLP", "-L", f"DeckLogic {old[:9]}",
+                                       "-L", f"DeckLogic {new[:9]}", str(ours_dir / name), str(base), str(new_dir / name)]).returncode
+            if code:
+                conflicts.append(name)
+    if conflicts:
+        raise RuntimeError(f"merge conflicts in {conflicts} under {ACTOR_DIR}; resolve, build, then commit by hand")
+    if subprocess.run(["cargo", "build", "--release"], cwd=ROOT).returncode:
+        raise RuntimeError("the actor does not build on the new pin; the merged tree is left for a person to fix")
+    after = actor_info(binary, new_src)
+    if after["encoder"] != before["encoder"]:
+        changed = sorted(k for k in after["encoder"] if after["encoder"][k] != before["encoder"].get(k))
+        raise RuntimeError(f"the encoding changed ({changed}); old nets need widen.py or retraining, not this cycle")
+    if card_ids(new_src) != old_ids:
+        raise RuntimeError("the pack's card list changed; the nets' card rows no longer line up")
+
+    added = [n for n, a in actions.items() if a == "add"]
+    message = (f"engine: DeckLogic {old[:9]} -> {new[:9]} ({before['engine']} -> {after['engine']}, "
+               f"seated Deep {after['deep']})\n\nThe actor was merged from DeckLogic's own copy"
+               + (f" (new files: {', '.join(added)})" if added else "") + ". Same encoding and card list.")
+    commit(["Cargo.toml", "Cargo.lock", ACTOR_DIR], message, trailers)
+    kit = kits.build(None, None)
+    with tempfile.TemporaryDirectory() as work:
+        run(sys.executable, str(HERE.parent / "check_actor.py"), "--actor", str(kit / kits.ACTOR), "--pack",
+            str(kit / kits.DATA[0]), "--decks", str(kit / kits.DATA[1]), "--work", work, capture=False)
+    print(json.dumps({"from": old, "to": new, "engine": after["engine"], "deep": after["deep"], "kit": str(kit)}, indent=2))
+    return kit
+
+
+# ---------- plans ----------
+
+def next_name(box_runs: list[str], docs: list[str], plans: list[str]) -> str:
+    numbers = [int(m.group(1)) for text in [*box_runs, *docs, *plans]
+               for m in [re.search(r"(?:^|magiclp-)e(\d+)(?:$|[-.])", text)] if m]
+    return f"E{max(numbers, default=0) + 1}"
+
+
+def latest_magiclp(names: list[str]) -> str:
+    found = [(int(m.group(1)), n) for n in names for m in [re.fullmatch(r"magiclp-(\d+)\.bin", n)] if m]
+    if not found:
+        raise RuntimeError("no magiclp-N.bin on the box")
+    return max(found)[1]
+
+
+def previous_deep(plans: Path = seeds.PLANS) -> str:
+    done = sorted(plans.glob("e*.json"), key=lambda p: int(re.sub(r"\D", "", p.stem))) if plans.exists() else []
+    return json.loads(done[-1].read_text())["deep"] if done else LEGACY_DEEP
+
+
+def make_plan(name: str, kit_manifest: dict, info: dict, incumbent: dict, old_deep: str, marks: int,
+              fresh: list[int]) -> dict:
+    plan = {"name": name, "simulator": kit_manifest["simulator"], "engine": info["engine"], "deep": info["deep"],
+            "old_deep": old_deep, "incumbent": incumbent, "marks": marks, "track": [770_000_000, 780_000_000],
+            "fresh": fresh, **retrain.DEFAULTS}
+    if max(plan["pairs"], plan["track_pairs"], plan["verdict_pairs"]) > seeds.MAX_PAIRS:
+        raise ValueError("more deals per seed than the seed spacing allows")
+    return plan
+
+
+def plan(kit: Path, name: str | None, marks: int, incumbent: str | None, trailers: list[str]) -> Path:
+    manifest = json.loads((kit / "manifest.json").read_text())
+    info = actor_info(kit / kits.ACTOR, kit)
+    listing = remote(f"ls {RUNS}; echo ==; ls {RUNS}/magiclp").split("==")
+    path = incumbent or "magiclp/" + latest_magiclp(listing[1].split())
+    sha = remote(f"sha256sum {shlex.quote(f'{RUNS}/{path}')}").split()[0]
+    label = re.sub(r"[^a-z0-9]", "", Path(path).stem.lower())
+    docs = [p.name for p in (ROOT / "docs/research").iterdir()]
+    plans = [p.name for p in seeds.PLANS.glob("*.json")] if seeds.PLANS.exists() else []
+    name = name or next_name(listing[0].split(), docs, plans)
+    body = make_plan(name, manifest, info, {"name": label, "path": path, "sha256": sha}, previous_deep(), marks,
+                     seeds.allocate(2))
+    out = seeds.PLANS / f"{name.lower()}.json"
+    if out.exists():
+        raise RuntimeError(f"{out} exists")
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(body, indent=2) + "\n")
+    retrain.load_plan(out)
+    commit([str(out)], f"research(mlp): {name} plan: {label} on {info['engine']} against {info['deep']}", trailers)
+    print(out.read_text(), end="")
+    return out
+
+
+# ---------- the box ----------
+
+def remote(script: str, tries: int = 3) -> str:
+    """Run a bash script on the box (sent on stdin, so no quoting) and return its stdout. ssh's own failures
+    (exit 255) are retried; the script's are not."""
+    for attempt in range(tries):
+        done = subprocess.run(["ssh", *SSH, BOX, "bash -s"], input=script, text=True, capture_output=True)
+        if done.returncode != 255:
+            break
+    if done.returncode:
+        raise RuntimeError(f"box script failed ({done.returncode}): {done.stderr.strip()[-2000:]}")
+    return done.stdout.strip()
+
+
+def scp(*args: str) -> None:
+    for attempt in range(3):
+        if subprocess.run(["scp", "-q", *SSH, *args]).returncode == 0:
+            return
+    raise RuntimeError(f"scp {' '.join(args)} failed")
+
+
+def tag(plan_body: dict) -> str:
+    return plan_body["name"].lower()
+
+
+def run_script(plan_body: dict, kit_name: str) -> str:
+    e = tag(plan_body)
+    deploy = f"{WORK}/MagicLP-{e}/ml/mlp_selfplay/remote"
+    return "\n".join([
+        "#!/bin/sh",
+        f"# {plan_body['name']} (engine cycle): start or resume. Waits while another MagicLP driver or game batch",
+        "# runs, then hands over to retrain.py. Launched by engine_cycle.py launch; rerun it the same way to resume.",
+        f"while pgrep -f '{BUSY}' >/dev/null; do sleep 300; done",
+        f"cd {deploy}",
+        f"exec {PY} -u retrain.py --plan plans/{e}.json --kit {RUNS}/kits/{kit_name} --runs {RUNS} --root {RUNS}/{e}",
+        ""])
+
+
+def find_kit(plan_body: dict) -> Path:
+    found = [p for p in (ROOT / "kits").glob("*/manifest.json")
+             if json.loads(p.read_text())["simulator"] == plan_body["simulator"] and json.loads(p.read_text())["platform"] == "linux"]
+    if not found:
+        raise RuntimeError(f"no linux kit for simulator {plan_body['simulator'][:9]} under kits/")
+    return max(found, key=lambda p: p.stat().st_mtime).parent
+
+
+def ship(plan_path: Path) -> None:
+    body = retrain.load_plan(plan_path)
+    e, kit = tag(body), find_kit(body)
+    rel = plan_path.resolve().relative_to(ROOT)
+    if run("git", "status", "--porcelain", "--untracked-files=no") or not run("git", "ls-files", str(rel)):
+        raise RuntimeError("commit the plan and all changes first; the box gets HEAD")
+    manifest = json.loads((kit / "manifest.json").read_text())
+    want = {**manifest["files"], "manifest.json": kits.digest((kit / "manifest.json").read_bytes())}
+    check = "cd {d} && sha256sum " + " ".join(shlex.quote(n) for n in want)
+    there = f"{RUNS}/kits/{kit.name}"
+    have = remote(f"[ -d {there} ] && ({check.format(d=there)}) || true")
+    if dict(reversed(line.split(None, 1)) for line in have.splitlines()) != want:
+        remote(f"rm -rf {there}.tmp")
+        scp("-r", str(kit), f"{BOX}:{there}.tmp")
+        got = dict(reversed(line.split(None, 1)) for line in remote(check.format(d=f"{there}.tmp")).splitlines())
+        if got != want:
+            raise RuntimeError("kit upload does not match its manifest")
+        remote(f"rm -rf {there} && mv {there}.tmp {there}")
+    print(f"kit {kit.name} on the box")
+
+    # the incumbent must already be there
+    sha = remote(f"sha256sum {shlex.quote(RUNS + '/' + body['incumbent']['path'])}").split()[0]
+    if sha != body["incumbent"]["sha256"]:
+        raise RuntimeError("the box's incumbent is not the plan's")
+
+    deploy = f"{WORK}/MagicLP-{e}"
+    files = run("git", "ls-files", "ml").split()
+    local = {f: kits.digest((ROOT / f).read_bytes()) for f in files}
+    have = remote(f"cd {deploy} 2>/dev/null && sha256sum {' '.join(files)} 2>/dev/null || true")
+    got = dict(reversed(line.split(None, 1)) for line in have.splitlines())
+    if got and got != local:
+        raise RuntimeError(f"{deploy} exists with other code; a run's code is frozen, so use a new plan")
+    if not got:
+        with tempfile.TemporaryDirectory() as tmp:
+            tgz = Path(tmp) / f"{e}.tgz"
+            run("git", "archive", "-o", str(tgz), "HEAD", "ml")
+            scp(str(tgz), f"{BOX}:{deploy}.tgz")
+        remote(f"mkdir -p {deploy} && tar xzf {deploy}.tgz -C {deploy} && rm {deploy}.tgz")
+        got = dict(reversed(line.split(None, 1)) for line in remote(f"cd {deploy} && sha256sum {' '.join(files)}").splitlines())
+        if got != local:
+            raise RuntimeError("deployed code does not match HEAD")
+        out = remote(f"cd {deploy}/ml/mlp_selfplay/remote && {PY} -m unittest -q test_retrain test_seeds 2>&1 | tail -1")
+        if out != "OK":
+            raise RuntimeError(f"tests on the box: {out}")
+    print(f"code at {deploy}")
+    script = run_script(body, kit.name)
+    remote(f"cat > {RUNS}/{e}-run.sh <<'EOF'\n{script}EOF\nchmod +x {RUNS}/{e}-run.sh")
+    print(f"run script {RUNS}/{e}-run.sh\n\n{script}")
+
+
+def state(body: dict) -> str:
+    e = tag(body)
+    return remote(f"if pgrep -f '[r]etrain\\.py --plan plans/{e}\\.json' >/dev/null; then echo running; "
+                  f"elif pgrep -f '[{e[0]}]{e[1:]}-run\\.sh' >/dev/null; then echo waiting; else echo stopped; fi")
+
+
+def launch(plan_path: Path) -> None:
+    body = retrain.load_plan(plan_path)
+    e = tag(body)
+    now = state(body)
+    if now != "stopped":
+        print(f"{body['name']} is already {now}")
+        return
+    remote(f"setsid nohup sh {RUNS}/{e}-run.sh >> {RUNS}/{e}-driver.log 2>&1 < /dev/null &")
+    print(f"{body['name']}: {state(body)} (log {RUNS}/{e}-driver.log)")
+
+
+def status(plan_path: Path) -> None:
+    body = retrain.load_plan(plan_path)
+    e = tag(body)
+    print(state(body))
+    print(remote(f"tail -3 {RUNS}/{e}-driver.log 2>/dev/null; echo; cat {RUNS}/{e}/RESULT.md 2>/dev/null"))
+
+
+def fetch(plan_path: Path) -> Path:
+    body = retrain.load_plan(plan_path)
+    e = tag(body)
+    started = remote(f"stat -c %Y {RUNS}/{e}/manifest.json")
+    date = datetime.datetime.fromtimestamp(int(started), datetime.timezone.utc).date().isoformat()
+    found = sorted((ROOT / "docs/research").glob(f"magiclp-{e}-*"))
+    out = found[0] if found else ROOT / "docs/research" / f"magiclp-{e}-{date}"
+    out.mkdir(parents=True, exist_ok=True)
+    for name in ("RESULT.md", "summary.json", "manifest.json"):
+        scp(f"{BOX}:{RUNS}/{e}/{name}", str(out / name))
+    print(out)
+    return out
+
+
+def promote(plan_path: Path) -> None:
+    body = retrain.load_plan(plan_path)
+    e = tag(body)
+    summary = json.loads(remote(f"cat {RUNS}/{e}/summary.json"))
+    verdict = summary.get("verdict", {}).get("incumbent")
+    if not verdict or not verdict["wins"]:
+        raise RuntimeError(f"{body['name']} has no verdict win over {body['incumbent']['name']}")
+    names = remote(f"ls {RUNS}/magiclp").split()
+    n = int(re.fullmatch(r"magiclp-(\d+)\.bin", latest_magiclp(names)).group(1)) + 1
+    best = summary["best_net"]
+    target = f"{RUNS}/magiclp/magiclp-{n}.bin"
+    receipt = {"copied_from": {"path": best["path"], "sha256": best["sha256"],
+                               "what": f"{body['name']} L_{summary['stopped']['best']} on {body['engine']}"},
+               "verdict": verdict, "plan": body["name"]}
+    remote(f"set -e; test ! -e {target}; cp -p {shlex.quote(best['path'])} {target}; "
+           f"[ \"$(sha256sum {target} | cut -d' ' -f1)\" = {best['sha256']} ]; "
+           f"cat > {target}.json <<'EOF'\n{json.dumps(receipt, indent=2)}\nEOF")
+    local = ROOT / "runs/magiclp" / f"magiclp-{n}.bin"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    scp(f"{BOX}:{target}", str(local))
+    if kits.digest(local.read_bytes()) != best["sha256"]:
+        raise RuntimeError("downloaded net differs")
+    print(f"MagicLP-{n} is {body['name']}'s L_{summary['stopped']['best']} ({best['sha256'][:12]}…). "
+          "Update the README's Results table by hand.")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--trailer", action="append", default=[], help="a line appended to commits this makes")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("bump", "cycle"):
+        p = sub.add_parser(name)
+        p.add_argument("--rev", help="DeckLogic commit (default: main)")
+        p.add_argument("--marks", type=int, default=16)
+        if name == "cycle":
+            p.add_argument("--launch", action="store_true")
+    p = sub.add_parser("plan")
+    p.add_argument("--kit", type=Path, required=True)
+    p.add_argument("--name")
+    p.add_argument("--marks", type=int, default=16)
+    p.add_argument("--incumbent", help="path under the box's runs folder (default: the highest magiclp/magiclp-N.bin)")
+    for name in ("ship", "launch", "status", "fetch", "promote"):
+        sub.add_parser(name).add_argument("plan", type=Path)
+    args = parser.parse_args()
+    if args.command == "bump":
+        bump(args.rev, args.trailer)
+    elif args.command == "plan":
+        plan(args.kit.resolve(), args.name, args.marks, args.incumbent, args.trailer)
+    elif args.command == "cycle":
+        out = plan(bump(args.rev, args.trailer), None, args.marks, None, args.trailer)
+        ship(out)
+        if args.launch:
+            launch(out)
+    else:
+        {"ship": ship, "launch": launch, "status": status, "fetch": fetch, "promote": promote}[args.command](args.plan)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
