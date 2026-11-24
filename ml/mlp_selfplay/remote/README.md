@@ -37,6 +37,10 @@ and a compatible current checkpoint for new work; do not mutate ongoing runs.
 | `attention_eval.py` | E6: detached, resumable gameplay queue; waits for Stage A, then compares every arm. |
 | `attention_results.py` / `attention_status.py` | Paired reports/error differences and a read-only training/evaluation health snapshot. |
 | `upload.sh` | Copies a local file into the box over a tmux-driven ssh session in small chunks (see below). |
+| `engine_cycle.py` | Engine cycle, run locally: bump DeckLogic and port the actor, write a plan, ship it to the Linux box, launch, stop, status, fetch, promote (see below). |
+| `retrain.py` | Engine cycle, on the box: from `plans/eNN.json`, baseline the incumbent on the new engine, fine-tune it mark by mark against the seated Deep, then a verdict on fresh seeds. |
+| `seeds.py` | The seed ledger: every evaluation seed used so far, and the next unused verdict seeds. |
+| `mss_proxy.py` | ssh `ProxyCommand` that clamps the TCP segment size; without it, uploads to the Linux box stall. |
 
 ## Setup (no admin, no WSL)
 
@@ -487,6 +491,63 @@ Deep v18 comparisons do not measure main's newer Deep v19.
   - `[Environment]::TickCount64` does not exist; use `[uint32][Environment]::TickCount` for uptime.
   - `Get-PSDrive` reports 0 free to a non-admin, so use `[IO.DriveInfo]`.
   - The System event log and `Get-Process -IncludeUserName` are denied.
+
+## Engine cycle (Linux box, 2026-11-24)
+
+When DeckLogic moves, MagicLP follows in three steps: pin the new engine, measure the incumbent on it
+against the newly seated Deep, then retrain it there. `engine_cycle.py` does each step and is run
+locally with the project venv. Its commits get the `--trailer` lines you pass.
+
+```
+python engine_cycle.py bump --build box     # pin DeckLogic main (or --rev X), port the actor, commit, kit, parity
+python engine_cycle.py plan --kit kits/<kit> # writes and commits plans/eNN.json (--dry-run to preview)
+python engine_cycle.py ship plans/eNN.json   # kit and committed ml/ to the box, tests there, run script
+python engine_cycle.py launch plans/eNN.json # starts once no other driver or game batch is running
+python engine_cycle.py status plans/eNN.json # also: stop (launch resumes), fetch, promote
+python engine_cycle.py cycle --build box [--launch]   # bump, plan, ship (and launch)
+```
+
+- **bump.** DeckLogic keeps its own copy of the actor and updates it when the engine's questions and
+  actions change. bump merges each file three ways: DeckLogic's copy at the old pin is the base,
+  DeckLogic's at the new pin is theirs, and MagicLP's is ours. New DeckLogic files are added. Files
+  MagicLP dropped (`encode_json.rs`) or added (`noise.rs`) are left alone. bump stops before
+  committing on any of:
+  - a merge conflict;
+  - a changed card list;
+  - with `--build local`, a failed build or a changed encoding.
+
+  With `--build box`, the box builds the kit: DeckLogic's lib needs over 3 GB to compile. bump pushes
+  the pinned DeckLogic commit and MagicLP's HEAD to the box's bare repos in `/home/james/git`, which
+  the box's git and cargo fetch from. There it compares the encoding and runs `check_actor.py`, then
+  copies the kit to `kits/`. A changed encoding at that point means `git reset --hard HEAD~1`, because
+  old nets would need `widen.py` or retraining.
+- **plan.** Reads from the kit's actor (`mlp_actor encoder` now reports both):
+  - `engine`: the engine stamp;
+  - `deep`: the player DeckLogic seats as Deep.
+
+  It also takes:
+  - the incumbent: the highest `magiclp/magiclp-N.bin` on the box, with its sha256;
+  - `old_deep`: the previous plan's Deep, else deep-format-v21;
+  - the next E number;
+  - two verdict seeds from `seeds.py`, above every seed used before.
+
+  The defaults are E21's budget: marks of 250 updates, soups of the last four 25-update snapshots,
+  4,000 deals per seed against the incumbent, and 16 marks.
+- **retrain.py.** Builds the card-feature table from the new pack and the init checkpoint from the
+  incumbent. It then:
+  1. Baseline: the incumbent against the new and the old Deep, and the new Deep against the old.
+  2. Training: each mark trains seeds 31 and 47 on E21's recipe, from the incumbent with a fresh
+     optimizer, with the new Deep in the gauntlet. L_k is tracked against the incumbent on both
+     tracking seeds.
+  3. Verdict: the best mark against the incumbent, by E13's rule.
+
+  It freezes the plan, the kit, its inputs and its source in `manifest.json`, so rerunning resumes and
+  a changed input refuses. It writes `RESULT.md` and `summary.json` (`best_net` among them).
+- **promote** copies the best soup to the next `magiclp-N.bin`, with a receipt, and only after a
+  verdict win. Updating the README's Results table and writing the research note stay manual.
+
+Every ssh and scp goes through `mss_proxy.py`. Plain uploads to the box stall after the first window,
+but with the segment size clamped to 1,000 bytes a 13 MB copy takes about 5 s.
 
 ## Driving it from tmux
 
