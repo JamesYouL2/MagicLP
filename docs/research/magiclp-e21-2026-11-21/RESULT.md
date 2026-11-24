@@ -55,4 +55,4 @@ L_12 is `runs/e21/nets/L12.bin` on boxadmin (sha256
 ## Decision (2026-11-23)
 
 L_12 is not promoted. Its runs continue for a fixed 16 marks with no plateau stop in E22
-(`remote/train_more.py`, committed in 0231ddd), whose best mark plays L_12 on unused seeds.
+(`remote/train_more.py`, first committed as "research(mlp): E22 driver"), whose best mark plays L_12 on unused seeds.
