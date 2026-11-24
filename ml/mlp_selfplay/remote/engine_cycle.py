@@ -1,6 +1,6 @@
 """Engine cycle: move MagicLP to a newer DeckLogic, then baseline and retrain it on the box. Run locally.
 
-    python engine_cycle.py bump [--rev REV]     pin DeckLogic main (or REV), port the actor, build, check, commit, kit
+    python engine_cycle.py bump [--rev REV] [--build box]   pin DeckLogic main (or REV), port the actor, check, commit, kit
     python engine_cycle.py plan --kit KIT       write and commit plans/eNN.json for the kit (next E, fresh seeds)
     python engine_cycle.py ship PLAN            upload the kit and the committed ml/ to the box; write the run script
     python engine_cycle.py launch PLAN          start the run script (it waits while another driver runs)
@@ -49,6 +49,7 @@ import seeds  # noqa: E402
 BOX = "boxadmin"
 WORK = "/home/james/work"
 RUNS = f"{WORK}/runs"
+GIT = "/home/james/git"  # the box's bare repos; its git and cargo fetch from these
 PY = f"{WORK}/venv/bin/python"
 ACTOR_DIR = "src-tauri/sim/examples/mlp_actor"
 PIN = re.compile(r'(decklogic-sim = \{ git = "[^"]+", rev = ")([0-9a-f]{40})(")')
@@ -135,7 +136,22 @@ def commit(paths: list[str], message: str, trailers: list[str]) -> str:
     return run("git", "rev-parse", "HEAD")
 
 
-def bump(rev: str | None, trailers: list[str], jobs: int | None = None) -> Path:
+def engine_stamp(source: Path) -> str:
+    """The engine stamp, from DeckLogic's source (for the commit message, before anything is built)."""
+    text = (source / "src-tauri/sim/src/version.rs").read_text()
+    return re.search(r'pub const ENGINE_VERSION: &str = "([^"]+)";', text).group(1)
+
+
+def same_encoding(before: dict, after: dict) -> None:
+    if after["encoder"] != before["encoder"]:
+        changed = sorted(k for k in after["encoder"] if after["encoder"][k] != before["encoder"].get(k))
+        raise RuntimeError(f"the encoding changed ({changed}); old nets need widen.py or retraining, not this cycle")
+
+
+def bump(rev: str | None, trailers: list[str], jobs: int | None = None, where: str = "local") -> Path:
+    """Pin DeckLogic at REV (default main), port the actor, check, commit, kit. where="box" builds the kit and
+    checks it on the box (for machines short of memory: DeckLogic's lib needs over 3 GB to compile) and copies
+    it back; then the encoding is compared after the commit, and a mismatch says to drop the commit."""
     if run("git", "status", "--porcelain", "--untracked-files=no"):
         raise RuntimeError("uncommitted changes; bump commits, so start from a clean tree")
     cargo = ROOT / "Cargo.toml"
@@ -144,7 +160,7 @@ def bump(rev: str | None, trailers: list[str], jobs: int | None = None) -> Path:
     if new == old:
         raise RuntimeError(f"already pinned at {old[:9]}")
     j = ["-j", str(jobs)] if jobs else []
-    run("cargo", "build", "--release", "--locked", *j, capture=False)
+    run("cargo", "build", "--release", "--locked", *j, capture=False)  # the old pin: built already, or it was
     _, old_src, target = checkout_root()
     binary = target / "release" / f"mlp_actor{kits.EXE}"
     before, old_ids = actor_info(binary, old_src), card_ids(old_src)
@@ -169,26 +185,73 @@ def bump(rev: str | None, trailers: list[str], jobs: int | None = None) -> Path:
                 conflicts.append(name)
     if conflicts:
         raise RuntimeError(f"merge conflicts in {conflicts} under {ACTOR_DIR}; resolve, build, then commit by hand")
-    if subprocess.run(["cargo", "build", "--release", *j], cwd=ROOT).returncode:
-        raise RuntimeError("the actor does not build on the new pin (or the build was killed: try --jobs 2); "
-                           "the merged tree is left for a person to fix or `git checkout -- .`")
-    after = actor_info(binary, new_src)
-    if after["encoder"] != before["encoder"]:
-        changed = sorted(k for k in after["encoder"] if after["encoder"][k] != before["encoder"].get(k))
-        raise RuntimeError(f"the encoding changed ({changed}); old nets need widen.py or retraining, not this cycle")
     if card_ids(new_src) != old_ids:
         raise RuntimeError("the pack's card list changed; the nets' card rows no longer line up")
+    if where == "local":
+        if subprocess.run(["cargo", "build", "--release", *j], cwd=ROOT).returncode:
+            raise RuntimeError("the actor does not build on the new pin (or the build was killed: try --build box); "
+                               "the merged tree is left for a person to fix or `git checkout -- .`")
+        same_encoding(before, actor_info(binary, new_src))
 
     added = [n for n, a in actions.items() if a == "add"]
-    message = (f"engine: DeckLogic {old[:9]} -> {new[:9]} ({before['engine']} -> {after['engine']}, "
-               f"seated Deep {after['deep']})\n\nThe actor was merged from DeckLogic's own copy"
-               + (f" (new files: {', '.join(added)})" if added else "") + ". Same encoding and card list.")
+    message = (f"engine: DeckLogic {old[:9]} -> {new[:9]} ({before['engine']} -> {engine_stamp(new_src)})\n\n"
+               "The actor was merged from DeckLogic's own copy" + (f" (new files: {', '.join(added)})" if added else "")
+               + ". Same encoding and card list.")
     commit(["Cargo.toml", "Cargo.lock", ACTOR_DIR], message, trailers)
-    kit = kits.build(None, jobs)
-    with tempfile.TemporaryDirectory() as work:
-        run(sys.executable, str(HERE.parent / "check_actor.py"), "--actor", str(kit / kits.ACTOR), "--pack",
-            str(kit / kits.DATA[0]), "--decks", str(kit / kits.DATA[1]), "--work", work, capture=False)
+    if where == "box":
+        kit = box_kit(new_src, before, jobs)
+    else:
+        kit = kits.build(None, jobs)
+        with tempfile.TemporaryDirectory() as work:
+            run(sys.executable, str(HERE.parent / "check_actor.py"), "--actor", str(kit / kits.ACTOR), "--pack",
+                str(kit / kits.DATA[0]), "--decks", str(kit / kits.DATA[1]), "--work", work, capture=False)
+    after = actor_info(kit / kits.ACTOR, kit)
     print(json.dumps({"from": old, "to": new, "engine": after["engine"], "deep": after["deep"], "kit": str(kit)}, indent=2))
+    return kit
+
+
+def push(repo: Path, rev: str, url: str, ref: str) -> None:
+    env = {**os.environ, "GIT_SSH_COMMAND": "ssh " + " ".join(shlex.quote(a) for a in SSH)}
+    for attempt in range(3):
+        if subprocess.run(["git", "-C", str(repo), "push", "-q", "-f", url, f"{rev}:{ref}"], env=env).returncode == 0:
+            return
+    raise RuntimeError(f"git push of {rev[:9]} to {url} failed")
+
+
+def box_kit(source: Path, before: dict, jobs: int | None) -> Path:
+    """Build HEAD's kit on the box, check it there, copy it to kits/. The box fetches DeckLogic from its own
+    bare repo (a git insteadOf), so the pinned commit is pushed there first, and MagicLP's HEAD beside it."""
+    head, rev = run("git", "rev-parse", "HEAD"), pinned((ROOT / "Cargo.toml").read_text())
+    db = source.parents[2] / "db" / source.parent.name  # cargo's bare clone beside its checkouts
+    push(db, rev, f"{BOX}:{GIT}/DeckLogic.git", f"refs/heads/magiclp-pin/{rev[:9]}")
+    push(ROOT, head, f"{BOX}:{GIT}/MagicLP.git", f"refs/heads/engine-cycle/{head[:9]}")
+    name, build = f"{rev[:9]}-{head[:9]}", f"{WORK}/MagicLP-build"
+    there = f"{RUNS}/kits/{name}"
+    remote(f"""set -e
+export PATH="$HOME/.cargo/bin:$PATH"
+[ -d {build}/.git ] || git clone -q {GIT}/MagicLP.git {build}
+cd {build}
+git fetch -q origin refs/heads/engine-cycle/{head[:9]}
+git checkout -q --detach {head}
+nice {PY} ml/mlp_selfplay/remote/kit.py build {f'--jobs {jobs}' if jobs else '--jobs 4'} >&2
+rm -rf {there} && mkdir -p {RUNS}/kits && cp -r kits/{name} {there}
+""")
+    after = json.loads(remote(f"{there}/{kits.ACTOR} encoder --pack {there}/{kits.DATA[0]} --decks {there}/{kits.DATA[1]}"))
+    try:
+        same_encoding(before, after)
+    except RuntimeError as e:
+        raise RuntimeError(f"{e}. Drop the bump with `git reset --hard HEAD~1`") from None
+    print(remote(f"w=$(mktemp -d); cd {build} && nice {PY} ml/mlp_selfplay/check_actor.py --actor {there}/{kits.ACTOR} "
+                 f"--pack {there}/{kits.DATA[0]} --decks {there}/{kits.DATA[1]} --work $w > $w.log 2>&1; s=$?; "
+                 "tail -5 $w.log; rm -rf $w $w.log; exit $s"))  # a failed check raises here
+    kit = ROOT / "kits" / name
+    if kit.exists():
+        raise RuntimeError(f"{kit} exists")
+    scp("-r", f"{BOX}:{there}", str(kit))
+    manifest = json.loads((kit / "manifest.json").read_text())
+    if any(kits.digest((kit / f).read_bytes()) != sha for f, sha in manifest["files"].items()):
+        raise RuntimeError("downloaded kit differs from its manifest")
+    os.chmod(kit / kits.ACTOR, 0o755)
     return kit
 
 
@@ -255,7 +318,7 @@ def remote(script: str, tries: int = 3) -> str:
         if done.returncode != 255:
             break
     if done.returncode:
-        raise RuntimeError(f"box script failed ({done.returncode}): {done.stderr.strip()[-2000:]}")
+        raise RuntimeError(f"box script failed ({done.returncode}): {done.stderr.strip()[-2000:]}\n{done.stdout.strip()[-2000:]}")
     return done.stdout.strip()
 
 
@@ -414,6 +477,8 @@ def main() -> int:
         p.add_argument("--rev", help="DeckLogic commit (default: main)")
         p.add_argument("--marks", type=int, default=16)
         p.add_argument("--jobs", type=int, help="cargo build jobs (fewer uses less memory)")
+        p.add_argument("--build", choices=("local", "box"), default="local",
+                       help="where to build and check the kit (box: DeckLogic's lib needs over 3 GB to compile)")
         if name == "cycle":
             p.add_argument("--launch", action="store_true")
     p = sub.add_parser("plan")
@@ -425,11 +490,11 @@ def main() -> int:
         sub.add_parser(name).add_argument("plan", type=Path)
     args = parser.parse_args()
     if args.command == "bump":
-        bump(args.rev, args.trailer, args.jobs)
+        bump(args.rev, args.trailer, args.jobs, args.build)
     elif args.command == "plan":
         plan(args.kit.resolve(), args.name, args.marks, args.incumbent, args.trailer)
     elif args.command == "cycle":
-        out = plan(bump(args.rev, args.trailer, args.jobs), None, args.marks, None, args.trailer)
+        out = plan(bump(args.rev, args.trailer, args.jobs, args.build), None, args.marks, None, args.trailer)
         ship(out)
         if args.launch:
             launch(out)
