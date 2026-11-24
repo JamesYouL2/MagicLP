@@ -5,6 +5,7 @@
     python engine_cycle.py ship PLAN            upload the kit and the committed ml/ to the box; write the run script
     python engine_cycle.py launch PLAN          start the run script (it waits while another driver runs)
     python engine_cycle.py status PLAN          running or not, the log's tail, RESULT.md
+    python engine_cycle.py stop PLAN            stop the run (launch resumes it)
     python engine_cycle.py fetch PLAN           copy RESULT.md, summary.json, manifest.json into docs/research/
     python engine_cycle.py promote PLAN         after a verdict win: the best soup becomes the next magiclp-N.bin
     python engine_cycle.py cycle [--rev REV] [--launch]    bump, plan, ship (and launch)
@@ -429,7 +430,18 @@ def status(plan_path: Path) -> None:
     body = retrain.load_plan(plan_path)
     e = tag(body)
     print(state(body))
-    print(remote(f"tail -3 {RUNS}/{e}-driver.log 2>/dev/null; echo; cat {RUNS}/{e}/RESULT.md 2>/dev/null"))
+    print(remote(f"tail -3 {RUNS}/{e}-driver.log 2>/dev/null || echo 'no log yet'; echo; "
+                 f"cat {RUNS}/{e}/RESULT.md 2>/dev/null || true"))
+
+
+def stop(plan_path: Path) -> None:
+    """Stop the run: its process group (launch starts it in its own session), so train.py and the game batches
+    go too. launch resumes it: finished reports and snapshots are kept."""
+    body = retrain.load_plan(plan_path)
+    e = tag(body)
+    remote(f"for p in $(pgrep -f '[r]etrain\\.py --plan plans/{e}\\.json|[{e[0]}]{e[1:]}-run\\.sh'); do "
+           "kill -- -$(ps -o pgid= $p | tr -d ' ') 2>/dev/null; done; true")
+    print(f"{body['name']}: {state(body)}")
 
 
 def fetch(plan_path: Path) -> Path:
@@ -491,7 +503,7 @@ def main() -> int:
     p.add_argument("--marks", type=int, default=16)
     p.add_argument("--incumbent", help="path under the box's runs folder (default: the highest magiclp/magiclp-N.bin)")
     p.add_argument("--dry-run", action="store_true", help="print the plan; write and commit nothing")
-    for name in ("ship", "launch", "status", "fetch", "promote"):
+    for name in ("ship", "launch", "status", "stop", "fetch", "promote"):
         sub.add_parser(name).add_argument("plan", type=Path)
     args = parser.parse_args()
     if args.command == "bump":
@@ -504,7 +516,7 @@ def main() -> int:
         if args.launch:
             launch(out)
     else:
-        {"ship": ship, "launch": launch, "status": status, "fetch": fetch, "promote": promote}[args.command](args.plan)
+        {"ship": ship, "launch": launch, "status": status, "stop": stop, "fetch": fetch, "promote": promote}[args.command](args.plan)
     return 0
 
 
