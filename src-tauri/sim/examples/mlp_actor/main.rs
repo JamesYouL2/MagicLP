@@ -979,6 +979,12 @@ fn main() -> Result<(), String> {
     };
     report["encoder"] = encoder_json(&vocab);
     report["pack_checksum"] = engine.pack_checksum.clone().into();
+    // What this build plays on: the engine stamp and the player DeckLogic seats as Deep.
+    report["engine"] = decklogic_sim::version::ENGINE_VERSION.into();
+    report["deep"] = decklogic_sim::policy::levels::search_level("deep")
+        .map(|level| level.player_version())
+        .unwrap_or("unknown")
+        .into();
     report["wall_s"] = start.elapsed().as_secs_f64().into();
     let text = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
     match flag(&args, "--out") {
