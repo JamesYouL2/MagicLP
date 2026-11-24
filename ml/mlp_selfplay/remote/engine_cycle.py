@@ -135,7 +135,7 @@ def commit(paths: list[str], message: str, trailers: list[str]) -> str:
     return run("git", "rev-parse", "HEAD")
 
 
-def bump(rev: str | None, trailers: list[str]) -> Path:
+def bump(rev: str | None, trailers: list[str], jobs: int | None = None) -> Path:
     if run("git", "status", "--porcelain", "--untracked-files=no"):
         raise RuntimeError("uncommitted changes; bump commits, so start from a clean tree")
     cargo = ROOT / "Cargo.toml"
@@ -143,7 +143,8 @@ def bump(rev: str | None, trailers: list[str]) -> Path:
     new = resolve(rev or "main", source_url(cargo.read_text()))
     if new == old:
         raise RuntimeError(f"already pinned at {old[:9]}")
-    run("cargo", "build", "--release", "--locked", capture=False)
+    j = ["-j", str(jobs)] if jobs else []
+    run("cargo", "build", "--release", "--locked", *j, capture=False)
     _, old_src, target = checkout_root()
     binary = target / "release" / f"mlp_actor{kits.EXE}"
     before, old_ids = actor_info(binary, old_src), card_ids(old_src)
@@ -168,8 +169,9 @@ def bump(rev: str | None, trailers: list[str]) -> Path:
                 conflicts.append(name)
     if conflicts:
         raise RuntimeError(f"merge conflicts in {conflicts} under {ACTOR_DIR}; resolve, build, then commit by hand")
-    if subprocess.run(["cargo", "build", "--release"], cwd=ROOT).returncode:
-        raise RuntimeError("the actor does not build on the new pin; the merged tree is left for a person to fix")
+    if subprocess.run(["cargo", "build", "--release", *j], cwd=ROOT).returncode:
+        raise RuntimeError("the actor does not build on the new pin (or the build was killed: try --jobs 2); "
+                           "the merged tree is left for a person to fix or `git checkout -- .`")
     after = actor_info(binary, new_src)
     if after["encoder"] != before["encoder"]:
         changed = sorted(k for k in after["encoder"] if after["encoder"][k] != before["encoder"].get(k))
@@ -182,7 +184,7 @@ def bump(rev: str | None, trailers: list[str]) -> Path:
                f"seated Deep {after['deep']})\n\nThe actor was merged from DeckLogic's own copy"
                + (f" (new files: {', '.join(added)})" if added else "") + ". Same encoding and card list.")
     commit(["Cargo.toml", "Cargo.lock", ACTOR_DIR], message, trailers)
-    kit = kits.build(None, None)
+    kit = kits.build(None, jobs)
     with tempfile.TemporaryDirectory() as work:
         run(sys.executable, str(HERE.parent / "check_actor.py"), "--actor", str(kit / kits.ACTOR), "--pack",
             str(kit / kits.DATA[0]), "--decks", str(kit / kits.DATA[1]), "--work", work, capture=False)
@@ -411,6 +413,7 @@ def main() -> int:
         p = sub.add_parser(name)
         p.add_argument("--rev", help="DeckLogic commit (default: main)")
         p.add_argument("--marks", type=int, default=16)
+        p.add_argument("--jobs", type=int, help="cargo build jobs (fewer uses less memory)")
         if name == "cycle":
             p.add_argument("--launch", action="store_true")
     p = sub.add_parser("plan")
@@ -422,11 +425,11 @@ def main() -> int:
         sub.add_parser(name).add_argument("plan", type=Path)
     args = parser.parse_args()
     if args.command == "bump":
-        bump(args.rev, args.trailer)
+        bump(args.rev, args.trailer, args.jobs)
     elif args.command == "plan":
         plan(args.kit.resolve(), args.name, args.marks, args.incumbent, args.trailer)
     elif args.command == "cycle":
-        out = plan(bump(args.rev, args.trailer), None, args.marks, None, args.trailer)
+        out = plan(bump(args.rev, args.trailer, args.jobs), None, args.marks, None, args.trailer)
         ship(out)
         if args.launch:
             launch(out)
