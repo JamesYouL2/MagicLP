@@ -16,7 +16,7 @@ E22, E23 = e22.STAGES["e22"], e22.STAGES["e23"]
 
 class StageTest(unittest.TestCase):
     def test_e22_is_what_ran(self):
-        # 0231ddd's constants, which E22 ran with (docs/research/magiclp-e22-2026-11-23/manifest.json).
+        # The constants E22 ran with (docs/research/magiclp-e22-2026-11-23/manifest.json).
         self.assertEqual((E22.first, E22.last, E22.incumbent, E22.fresh, E22.verdict_pairs),
                          (13, 28, "L12", (990_000_000, 1_000_000_000), 2000))
 

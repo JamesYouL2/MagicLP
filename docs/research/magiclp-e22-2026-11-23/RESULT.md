@@ -35,8 +35,8 @@ Same seeds, description only:
 Heldout-64, mirrored deals. Fixed budget: marks 13-28, no plateau stop. The verdict rule: above 0.5 by more than 2 pooled standard errors and above 0.5 on both seeds.
 ## Reading
 
-Everything above is the driver's own output (`remote/train_more.py` as committed in 0231ddd,
-now its `e22` stage; box `~/work/runs/e22`). Launched 2026-11-24 00:47 UTC, finished 13:23 UTC
+Everything above is the driver's own output (`remote/train_more.py` as first committed, "research(mlp): E22
+driver", now its `e22` stage; box `~/work/runs/e22`). Launched 2026-11-24 00:47 UTC, finished 13:23 UTC
 (12.6 hours); no run stopped on a skipped, invalid or KL-spike update (`failed` is empty).
 The runs resumed E21's at update 3,000 with their optimizer, reference net and KL state, and
 the first resumed updates matched the last ones before the stop (KL about 0.0015, learning rate
