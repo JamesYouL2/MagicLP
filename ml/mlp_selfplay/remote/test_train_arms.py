@@ -61,6 +61,12 @@ class PlanTest(unittest.TestCase):
     def test_a_shared_partner_net_is_fine(self):
         load(arms=arms(x={"partners": [NET]}, y={"partners": ["deep", NET]}))
 
+    def test_a_partner_net_can_be_reported_against(self):
+        plan = load(arms=arms(x={"partners": [NET]}), describe=[["control", "exploit5"]])
+        tasks = train_arms.stage_tasks(plan, 1, "track", set(plan["arms"]))
+        self.assertIn(("control", "exploit5"), {(t["a"], t["b"]) for t in tasks})
+        self.assertEqual(train_arms.label(plan, "exploit5"), "exploit5")
+
     def test_committed_plans_load(self):
         for path in sorted(seeds.PLANS.glob("*.json")):
             if json.loads(path.read_text()).get("driver") != train_arms.DRIVER:

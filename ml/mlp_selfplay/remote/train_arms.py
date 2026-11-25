@@ -25,6 +25,7 @@ Reports, all on heldout-64 with mirrored deals. Players are arm names, `incumben
   and decided once, at the last mark, on the plan's fresh seeds (verdict_pairs each) by E13's rule (above 0.5
   by more than two pooled standard errors and above 0.5 on both seeds). The last mark, not the best, so no
   mark is picked by the seeds that decide.
+- The second player of a pair may also be a partner net, by name.
 - `describe` pairs are description only: every mark on both tracking seeds (the first only when `deep`
   plays), `pairs` deals each, and at the last mark on both fresh seeds.
 - A grown arm's starting net also plays the incumbent once (first tracking seed, 200 deals): it should be
@@ -108,8 +109,8 @@ def load_plan(path: Path) -> dict:
                 raise ValueError(f"arm {arm}: {key} must be in (0, 1]")
     for kind in ("compare", "describe"):
         for pair in plan[kind]:
-            if len(pair) != 2 or pair[0] not in arms or (pair[1] not in arms and pair[1] not in RESERVED) or pair[0] == pair[1]:
-                raise ValueError(f"{kind} pair {pair} must be [arm, arm or {' or '.join(RESERVED)}]")
+            if len(pair) != 2 or pair[0] not in arms or pair[1] not in {*arms, *RESERVED, *nets} or pair[0] == pair[1]:
+                raise ValueError(f"{kind} pair {pair} must be [arm, arm, partner net or {' or '.join(RESERVED)}]")
     every = [tuple(p) for k in ("compare", "describe") for p in plan[k]]
     if len(set(every)) != len(every):
         raise ValueError("a pair is listed twice")
@@ -167,6 +168,7 @@ def key(a: str, b: str) -> str:
 
 
 def label(plan: dict, who: str) -> str:
+    """deep -> Deep vNN, incumbent -> its name; arms and partner nets by name."""
     return short(plan["deep"]) if who == "deep" else plan["incumbent"]["name"] if who == "incumbent" else who
 
 
@@ -340,7 +342,7 @@ def main() -> int:
         return out
 
     summary: dict = {"marks": {}, "failed": {}, "reports": {}, "start": {}}
-    nets: dict[str, Path] = {"incumbent": incumbent}
+    nets: dict[str, Path] = {"incumbent": incumbent, **{n: runs / p["path"] for n, p in partner_nets(plan).items()}}
 
     def save() -> None:
         write_json(root / "summary.json", summary)

@@ -84,10 +84,12 @@ class PlanTest(unittest.TestCase):
     def test_arms_plans_are_loadable_and_dispatch(self):
         import json, tempfile
         from pathlib import Path
+        pool = [{"name": "magiclp4", "path": "magiclp/magiclp-4.bin", "sha256": "4" * 64}]
+        exploiters = [{"name": "e25exploit", "path": "e25/nets/exploit-k08.bin", "sha256": "e" * 64}]
         for kind in ec.ARMS_KINDS:
             body = ec.make_arms_plan(kind, "E25", {"simulator": NEW}, {"engine": "sim-engine-v277", "deep": "deep-format-v26"},
                                      {"name": "magiclp5", "path": "magiclp/magiclp-5.bin", "sha256": "0" * 64},
-                                     8, [1_050_000_000, 1_060_000_000])
+                                     8, [1_050_000_000, 1_060_000_000], pool, exploiters)
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
                 (Path(tmp) / "e25.json").write_text(json.dumps(body))
                 plan = ec.load_plan(Path(tmp) / "e25.json")
@@ -99,6 +101,13 @@ class PlanTest(unittest.TestCase):
                 self.assertEqual(ec.running(plan), "[t]rain_arms\\.py --plan plans/e25\\.json")
                 self.assertRegex("train_arms.py --plan plans/e25.json", ec.running(plan))
                 self.assertRegex("train_arms.py", ec.BUSY)
+        league = ec.make_arms_plan("league", "E26", {"simulator": NEW}, {"engine": "e", "deep": "deep-format-v26"},
+                                   {"name": "magiclp5", "path": "p", "sha256": "0" * 64}, 8, [1, 2], pool, exploiters)
+        self.assertIn(["league", "e25exploit"], league["describe"])
+        self.assertEqual(league["arms"]["league"]["partners"][:2], ["deep", "incumbent"])
+        with self.assertRaises(ValueError):
+            ec.make_arms_plan("league", "E26", {"simulator": NEW}, {"engine": "e", "deep": "deep-format-v26"},
+                              {"name": "magiclp5", "path": "p", "sha256": "0" * 64}, 8, [1, 2])
         self.assertEqual(ec.running({"name": "E24"}), "[r]etrain\\.py --plan plans/e24\\.json")
 
 

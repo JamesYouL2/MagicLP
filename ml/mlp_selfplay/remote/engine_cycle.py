@@ -2,7 +2,7 @@
 
     python engine_cycle.py bump [--rev REV] [--build box]   pin DeckLogic main (or REV), port the actor, check, commit, kit
     python engine_cycle.py kit [--build box]    build and check HEAD's kit on the current pin (after an actor change)
-    python engine_cycle.py plan --kit KIT [--kind retrain|exploit|grow]   write and commit plans/eNN.json for
+    python engine_cycle.py plan --kit KIT [--kind retrain|exploit|grow|league]   write and commit plans/eNN.json for
                                                 the kit (next E, fresh seeds)
     python engine_cycle.py ship PLAN            upload the kit and the committed ml/ to the box; write the run script
     python engine_cycle.py launch PLAN          start the run script (it waits while another driver runs)
@@ -26,7 +26,9 @@ README's Results table is updated by hand.
 plan --kind exploit or grow writes a plan for train_arms.py instead, on the same kit and incumbent: exploit
 trains one arm against the frozen incumbent only (does it have a hole a best response finds?), grow trains
 the incumbent as is beside it grown deeper and wider (does size help now?). ship, launch, status, stop and
-fetch run whichever driver the plan names; promote takes only retrain plans.
+fetch run whichever driver the plan names; promote takes only retrain plans. league trains the incumbent
+against an opponent pool (Deep, itself frozen, every past magiclp-N.bin, every finished exploit plan's nets)
+beside a control arm on the plain recipe.
 
 The box drops large TCP segments, so every ssh and scp here goes through mss_proxy.py.
 Run with the project venv's python (bump runs check_actor.py, which needs torch).
@@ -323,15 +325,18 @@ def make_plan(name: str, kit_manifest: dict, info: dict, incumbent: dict, old_de
 
 TRACK = [770_000_000, 780_000_000]
 GROW = {"control": {}, "depth3": {"sizes": {"depth": 3}}, "wide": {"sizes": {"obj": 256, "trunk": 1024, "head": 512}}}
-KIND_MARKS = {"retrain": 16, "exploit": 8, "grow": 8}
-ARMS_KINDS = ("exploit", "grow")  # the kinds train_arms.py runs
+KIND_MARKS = {"retrain": 16, "exploit": 8, "grow": 8, "league": 8}
+ARMS_KINDS = ("exploit", "grow", "league")  # the kinds train_arms.py runs
+LEAGUE_FRAC = 0.5  # the league's share of games for its partners while all are hard (E21's one Deep: 0.3)
 
 
 def make_arms_plan(kind: str, name: str, kit_manifest: dict, info: dict, incumbent: dict, marks: int,
-                   fresh: list[int]) -> dict:
+                   fresh: list[int], pool: list[dict] = (), exploiters: list[dict] = ()) -> dict:
     """A train_arms plan. exploit: a best response to the frozen incumbent, trained against nothing else and
     judged against it. grow: E17's question again on the current incumbent: the same recipe at its own size,
-    one more trunk layer, and wider layers, each grown from it so all start level."""
+    one more trunk layer, and wider layers, each grown from it so all start level. league: the recipe with an
+    opponent pool (Deep, the incumbent, the past MagicLPs in `pool`, the `exploiters`) beside a control arm with
+    Deep alone, so a win over the incumbent is not just more of the recipe."""
     inc = incumbent["name"]
     if kind == "exploit":
         arms = {"exploit": {"partners": ["incumbent"], "gauntlet_frac": 1, "gauntlet_floor": 1}}
@@ -340,6 +345,20 @@ def make_arms_plan(kind: str, name: str, kit_manifest: dict, info: dict, incumbe
         notes = [f"Every training game is against {inc}, frozen and playing its top move, as in the reports. "
                  "E12's reading: above 0.55 is a large hole, above 0.60 an exploitable one; either way the exploiter "
                  "joins the opponent pool of the next league run. Its score against Deep says what it gave up."]
+    elif kind == "league":
+        if not pool and not exploiters:
+            raise ValueError("a league needs past nets or exploiters beside Deep and the incumbent")
+        arms = {"league": {"partners": ["deep", "incumbent", *pool, *exploiters], "gauntlet_frac": LEAGUE_FRAC},
+                "control": {}}
+        compare = [["league", "incumbent"], ["league", "control"]]
+        describe = ([["control", "incumbent"], ["league", "deep"], ["control", "deep"]]
+                    + [[a, x["name"]] for x in exploiters for a in ("league", "control")])
+        title = f"{inc} trained against an opponent league"
+        notes = [f"The league arm seats a partner in {LEAGUE_FRAC:.0%} of games while all are hard, each weighted by "
+                 "how hard it still is (a beaten one at the floor 0.2), and plays itself or its own snapshots otherwise. "
+                 "Partners: " + ", ".join(["Deep", inc, *[x["name"] for x in [*pool, *exploiters]]]) + ". "
+                 "The control arm is the retrain recipe from the same start. Against an exploiter, higher than the "
+                 "incumbent scored means the league closed the hole."]
     elif kind == "grow":
         arms = GROW
         compare = [["depth3", "control"], ["wide", "control"]]
@@ -356,6 +375,30 @@ def make_arms_plan(kind: str, name: str, kit_manifest: dict, info: dict, incumbe
     if max(plan["pairs"], plan["track_pairs"], plan["verdict_pairs"]) > seeds.MAX_PAIRS:
         raise ValueError("more deals per seed than the seed spacing allows")
     return plan
+
+
+def league_partners(incumbent_path: str, plans: Path = seeds.PLANS) -> tuple[list[dict], list[dict]]:
+    """Every magiclp-N.bin on the box but the incumbent, and the final net of every arm of every finished
+    exploit plan, as partner nets with their sha256."""
+    names = remote(f"ls {RUNS}/magiclp").split()
+    pool = [{"name": f"magiclp{n}", "path": f"magiclp/magiclp-{n}.bin"}
+            for n in sorted(int(m.group(1)) for x in names for m in [re.fullmatch(r"magiclp-(\d+)\.bin", x)] if m)
+            if f"magiclp/magiclp-{n}.bin" != incumbent_path]
+    exploiters = []
+    for path in sorted(plans.glob("*.json")) if plans.exists() else []:
+        body = json.loads(path.read_text())
+        if body.get("kind") != "exploit":
+            continue
+        summary = json.loads(remote(f"cat {RUNS}/{tag(body)}/summary.json"))
+        if "nets" not in summary:
+            raise RuntimeError(f"{body['name']} has not finished; plan the league after it")
+        for arm, net in summary["nets"].items():
+            exploiters.append({"name": f"{tag(body)}{arm}", "path": str(Path(net["path"]).relative_to(RUNS)),
+                               "sha256": net["sha256"]})
+    shas = remote("cd " + RUNS + " && sha256sum " + " ".join(shlex.quote(x["path"]) for x in pool)).splitlines() if pool else []
+    for x, line in zip(pool, shas):
+        x["sha256"] = line.split()[0]
+    return pool, exploiters
 
 
 def plan(kit: Path, name: str | None, marks: int | None, incumbent: str | None, trailers: list[str],
@@ -375,7 +418,8 @@ def plan(kit: Path, name: str | None, marks: int | None, incumbent: str | None, 
         body = make_plan(name, manifest, info, inc, previous_deep(), marks, seeds.allocate(2))
         title = f"{label} on {info['engine']} against {info['deep']}"
     else:
-        body = make_arms_plan(kind, name, manifest, info, inc, marks, seeds.allocate(2))
+        pool, exploiters = league_partners(path) if kind == "league" else ([], [])
+        body = make_arms_plan(kind, name, manifest, info, inc, marks, seeds.allocate(2), pool, exploiters)
         title = body["title"]
     out = seeds.PLANS / f"{name.lower()}.json"
     if dry_run:
@@ -604,8 +648,8 @@ def main() -> int:
     p.add_argument("--kit", type=Path, required=True)
     p.add_argument("--name")
     p.add_argument("--kind", choices=("retrain", *ARMS_KINDS), default="retrain",
-                   help="retrain (retrain.py), or a train_arms.py plan: exploit or grow")
-    p.add_argument("--marks", type=int, help="default: 16 for retrain, 8 for exploit and grow")
+                   help="retrain (retrain.py), or a train_arms.py plan: exploit, grow or league")
+    p.add_argument("--marks", type=int, help="default: 16 for retrain, 8 for the others")
     p.add_argument("--incumbent", help="path under the box's runs folder (default: the highest magiclp/magiclp-N.bin)")
     p.add_argument("--dry-run", action="store_true", help="print the plan; write and commit nothing")
     for name in ("ship", "launch", "status", "stop", "fetch", "promote"):
