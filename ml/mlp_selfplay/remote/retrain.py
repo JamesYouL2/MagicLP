@@ -56,6 +56,8 @@ def load_plan(path: Path) -> dict:
     missing = [k for k in REQUIRED if k not in plan]
     if missing:
         raise ValueError(f"plan lacks {missing}")
+    if plan.get("driver", "retrain") != "retrain":
+        raise ValueError(f"plan is for {plan['driver']}, not retrain")
     if set(plan["incumbent"]) < {"name", "path", "sha256"}:
         raise ValueError("plan's incumbent needs name, path and sha256")
     if len(plan["track"]) != 2 or len(plan["fresh"]) != 2 or set(plan["track"]) & set(plan["fresh"]):
@@ -294,8 +296,9 @@ def main() -> int:
             run = root / f"seed-{seed}"
             print(json.dumps({"state": "training", "mark": mark, "seed": seed}), flush=True)
             rows = train(run, seed, iters)
-            if len(rows) < iters or unhealthy(rows[-1]):
-                summary["failed"] = {"seed": seed, "mark": mark, "updates": len(rows), "alarms": rows[-1].get("alarms") if rows else None}
+            if len(rows) < iters or unhealthy(rows[iters - 1]):
+                last = rows[min(len(rows), iters) - 1] if rows else {}
+                summary["failed"] = {"seed": seed, "mark": mark, "updates": min(len(rows), iters), "alarms": last.get("alarms")}
                 break
             snaps = [run / "train/pool" / f"snap-{iters - k * every:06d}.bin" for k in range(LATE)]
             swas.append(averaged(snaps, root / "nets" / f"s{seed}-k{mark:02d}.bin"))

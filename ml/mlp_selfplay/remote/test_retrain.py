@@ -40,6 +40,8 @@ class PlanTest(unittest.TestCase):
                 load(**change)
         with self.assertRaises(ValueError):
             retrain.load_plan(self._without("fresh"))
+        with self.assertRaises(ValueError):
+            load(driver="train_arms")
 
     def _without(self, key: str) -> Path:
         tmp = Path(tempfile.mkdtemp())
@@ -48,6 +50,8 @@ class PlanTest(unittest.TestCase):
 
     def test_committed_plans_load(self):
         for path in sorted(seeds.PLANS.glob("*.json")):
+            if json.loads(path.read_text()).get("driver", "retrain") != "retrain":
+                continue  # test_train_arms loads those
             with self.subTest(plan=path.name):
                 plan = retrain.load_plan(path)
                 self.assertEqual(path.stem, plan["name"].lower())

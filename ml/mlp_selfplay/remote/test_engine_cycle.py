@@ -81,6 +81,26 @@ class PlanTest(unittest.TestCase):
         self.assertIn("retrain.py --plan plans/e24.json --kit /home/james/work/runs/kits/92df2ee48-abcdef012", script)
         self.assertIn("cd /home/james/work/MagicLP-e24/ml/mlp_selfplay/remote", script)
 
+    def test_arms_plans_are_loadable_and_dispatch(self):
+        import json, tempfile
+        from pathlib import Path
+        for kind in ec.ARMS_KINDS:
+            body = ec.make_arms_plan(kind, "E25", {"simulator": NEW}, {"engine": "sim-engine-v277", "deep": "deep-format-v26"},
+                                     {"name": "magiclp5", "path": "magiclp/magiclp-5.bin", "sha256": "0" * 64},
+                                     8, [1_050_000_000, 1_060_000_000])
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "e25.json").write_text(json.dumps(body))
+                plan = ec.load_plan(Path(tmp) / "e25.json")
+                self.assertEqual(plan["kind"], kind)
+                with self.assertRaises(ValueError):
+                    retrain.load_plan(Path(tmp) / "e25.json")
+                script = ec.run_script(plan, "f1a18443d-abcdef012")
+                self.assertIn("exec /home/james/work/venv/bin/python -u train_arms.py --plan plans/e25.json", script)
+                self.assertEqual(ec.running(plan), "[t]rain_arms\\.py --plan plans/e25\\.json")
+                self.assertRegex("train_arms.py --plan plans/e25.json", ec.running(plan))
+                self.assertRegex("train_arms.py", ec.BUSY)
+        self.assertEqual(ec.running({"name": "E24"}), "[r]etrain\\.py --plan plans/e24\\.json")
+
 
 if __name__ == "__main__":
     unittest.main()

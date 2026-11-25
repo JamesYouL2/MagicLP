@@ -1,13 +1,15 @@
 """Engine cycle: move MagicLP to a newer DeckLogic, then baseline and retrain it on the box. Run locally.
 
     python engine_cycle.py bump [--rev REV] [--build box]   pin DeckLogic main (or REV), port the actor, check, commit, kit
-    python engine_cycle.py plan --kit KIT       write and commit plans/eNN.json for the kit (next E, fresh seeds)
+    python engine_cycle.py kit [--build box]    build and check HEAD's kit on the current pin (after an actor change)
+    python engine_cycle.py plan --kit KIT [--kind retrain|exploit|grow]   write and commit plans/eNN.json for
+                                                the kit (next E, fresh seeds)
     python engine_cycle.py ship PLAN            upload the kit and the committed ml/ to the box; write the run script
     python engine_cycle.py launch PLAN          start the run script (it waits while another driver runs)
     python engine_cycle.py status PLAN          running or not, the log's tail, RESULT.md
     python engine_cycle.py stop PLAN            stop the run (launch resumes it)
     python engine_cycle.py fetch PLAN           copy RESULT.md, summary.json, manifest.json into docs/research/
-    python engine_cycle.py promote PLAN         after a verdict win: the best soup becomes the next magiclp-N.bin
+    python engine_cycle.py promote PLAN         after a retrain verdict win: the best soup becomes the next magiclp-N.bin
     python engine_cycle.py cycle [--rev REV] [--launch]    bump, plan, ship (and launch)
 
 bump ports the actor by a three-way merge per file: DeckLogic keeps its own copy of the actor and updates it
@@ -20,6 +22,11 @@ plan reads the engine and the seated Deep from the kit's actor, the incumbent (t
 the box) and its sha256, and the Deep it was last measured against (the previous plan's, else E21-E23's
 deep-format-v21). retrain.py runs the plan on the box. Promotion stays a separate, explicit step; the
 README's Results table is updated by hand.
+
+plan --kind exploit or grow writes a plan for train_arms.py instead, on the same kit and incumbent: exploit
+trains one arm against the frozen incumbent only (does it have a hole a best response finds?), grow trains
+the incumbent as is beside it grown deeper and wider (does size help now?). ship, launch, status, stop and
+fetch run whichever driver the plan names; promote takes only retrain plans.
 
 The box drops large TCP segments, so every ssh and scp here goes through mss_proxy.py.
 Run with the project venv's python (bump runs check_actor.py, which needs torch).
@@ -46,6 +53,7 @@ sys.path.insert(0, str(HERE.parent))
 import kit as kits  # noqa: E402
 import retrain  # noqa: E402
 import seeds  # noqa: E402
+import train_arms  # noqa: E402
 
 BOX = "boxadmin"
 WORK = "/home/james/work"
@@ -58,6 +66,8 @@ LEGACY_DEEP = "deep-format-v21"  # what E21-E23 measured against (train_long.DEE
 # Any MagicLP driver, train.py run or game batch. Bracketed so pgrep never matches its own command line.
 BUSY = "[t]rain[a-z0-9_]*\\.py|[m]lp_actor"
 SSH = ["-o", f"ProxyCommand=python3 {HERE / 'mss_proxy.py'} %h %p", "-o", "ConnectTimeout=20"]
+DRIVERS = {"retrain": retrain, "train_arms": train_arms}
+TESTS = "test_retrain test_seeds test_train_arms"
 
 
 # ---------- local helpers ----------
@@ -219,7 +229,7 @@ def push(repo: Path, rev: str, url: str, ref: str) -> None:
     raise RuntimeError(f"git push of {rev[:9]} to {url} failed")
 
 
-def box_kit(source: Path, before: dict, jobs: int | None) -> Path:
+def box_kit(source: Path, before: dict, jobs: int | None, undo: str = "Drop the bump with `git reset --hard HEAD~1`") -> Path:
     """Build HEAD's kit on the box, check it there, copy it to kits/. The box fetches DeckLogic from its own
     bare repo (a git insteadOf), so the pinned commit is pushed there first, and MagicLP's HEAD beside it."""
     head, rev = run("git", "rev-parse", "HEAD"), pinned((ROOT / "Cargo.toml").read_text())
@@ -241,7 +251,7 @@ rm -rf {there} && mkdir -p {RUNS}/kits && cp -r kits/{name} {there}
     try:
         same_encoding(before, after)
     except RuntimeError as e:
-        raise RuntimeError(f"{e}. Drop the bump with `git reset --hard HEAD~1`") from None
+        raise RuntimeError(f"{e}. {undo}") from None
     print(remote(f"w=$(mktemp -d); cd {build} && nice {PY} ml/mlp_selfplay/check_actor.py --actor {there}/{kits.ACTOR} "
                  f"--pack {there}/{kits.DATA[0]} --decks {there}/{kits.DATA[1]} --work $w > $w.log 2>&1; s=$?; "
                  "tail -5 $w.log; rm -rf $w $w.log; exit $s"))  # a failed check raises here
@@ -253,6 +263,31 @@ rm -rf {there} && mkdir -p {RUNS}/kits && cp -r kits/{name} {there}
     if any(kits.digest((kit / f).read_bytes()) != sha for f, sha in manifest["files"].items()):
         raise RuntimeError("downloaded kit differs from its manifest")
     os.chmod(kit / kits.ACTOR, 0o755)
+    return kit
+
+
+def rebuild(jobs: int | None, where: str) -> Path:
+    """HEAD's kit on the current pin, checked: for a change to the actor or the Python side between bumps. The
+    encoding must match the newest kit already built for this pin."""
+    if run("git", "status", "--porcelain", "--untracked-files=no"):
+        raise RuntimeError("uncommitted changes; the kit is built from HEAD")
+    rev = pinned((ROOT / "Cargo.toml").read_text())
+    found = [p.parent for p in (ROOT / "kits").glob("*/manifest.json")
+             if json.loads(p.read_text())["simulator"] == rev and json.loads(p.read_text())["platform"] == sys.platform]
+    if not found:
+        raise RuntimeError(f"no kit for the pin {rev[:9]} under kits/ to compare the encoding with; use bump")
+    previous = max(found, key=lambda p: p.stat().st_mtime)
+    before = actor_info(previous / kits.ACTOR, previous)
+    if where == "box":
+        _, source, _ = checkout_root()
+        kit = box_kit(source, before, jobs, undo="Fix the actor change")
+    else:
+        kit = kits.build(None, jobs)
+        same_encoding(before, actor_info(kit / kits.ACTOR, kit))
+        with tempfile.TemporaryDirectory() as work:
+            run(sys.executable, str(HERE.parent / "check_actor.py"), "--actor", str(kit / kits.ACTOR), "--pack",
+                str(kit / kits.DATA[0]), "--decks", str(kit / kits.DATA[1]), "--work", work, capture=False)
+    print(json.dumps({"pin": rev, "kit": str(kit), "replaces": previous.name}, indent=2))
     return kit
 
 
@@ -286,8 +321,45 @@ def make_plan(name: str, kit_manifest: dict, info: dict, incumbent: dict, old_de
     return plan
 
 
-def plan(kit: Path, name: str | None, marks: int, incumbent: str | None, trailers: list[str],
-         dry_run: bool = False) -> Path | None:
+TRACK = [770_000_000, 780_000_000]
+GROW = {"control": {}, "depth3": {"sizes": {"depth": 3}}, "wide": {"sizes": {"obj": 256, "trunk": 1024, "head": 512}}}
+KIND_MARKS = {"retrain": 16, "exploit": 8, "grow": 8}
+ARMS_KINDS = ("exploit", "grow")  # the kinds train_arms.py runs
+
+
+def make_arms_plan(kind: str, name: str, kit_manifest: dict, info: dict, incumbent: dict, marks: int,
+                   fresh: list[int]) -> dict:
+    """A train_arms plan. exploit: a best response to the frozen incumbent, trained against nothing else and
+    judged against it. grow: E17's question again on the current incumbent: the same recipe at its own size,
+    one more trunk layer, and wider layers, each grown from it so all start level."""
+    inc = incumbent["name"]
+    if kind == "exploit":
+        arms = {"exploit": {"partners": ["incumbent"], "gauntlet_frac": 1, "gauntlet_floor": 1}}
+        compare, describe = [["exploit", "incumbent"]], [["exploit", "deep"]]
+        title = f"an exploiter of {inc}"
+        notes = [f"Every training game is against {inc}, frozen and playing its top move, as in the reports. "
+                 "E12's reading: above 0.55 is a large hole, above 0.60 an exploitable one; either way the exploiter "
+                 "joins the opponent pool of the next league run. Its score against Deep says what it gave up."]
+    elif kind == "grow":
+        arms = GROW
+        compare = [["depth3", "control"], ["wide", "control"]]
+        describe = [[a, "incumbent"] for a in arms] + [[a, "deep"] for a in arms]
+        title = f"{inc} grown deeper and wider against itself retrained"
+        notes = ["E17 grew MagicLP-1 the same way. The question is whether size pays at the same number of updates; "
+                 "the wide arm is the slowest, so it also costs the most per mark."]
+    else:
+        raise ValueError(f"unknown kind {kind}")
+    plan = {"name": name, "driver": train_arms.DRIVER, "kind": kind, "title": title,
+            "simulator": kit_manifest["simulator"], "engine": info["engine"], "deep": info["deep"],
+            "incumbent": incumbent, "marks": marks, "track": TRACK, "fresh": fresh, **retrain.DEFAULTS,
+            "arms": arms, "compare": compare, "describe": describe, "notes": notes}
+    if max(plan["pairs"], plan["track_pairs"], plan["verdict_pairs"]) > seeds.MAX_PAIRS:
+        raise ValueError("more deals per seed than the seed spacing allows")
+    return plan
+
+
+def plan(kit: Path, name: str | None, marks: int | None, incumbent: str | None, trailers: list[str],
+         dry_run: bool = False, kind: str = "retrain") -> Path | None:
     manifest = json.loads((kit / "manifest.json").read_text())
     info = actor_info(kit / kits.ACTOR, kit)
     listing = remote(f"ls {RUNS}; echo ==; ls {RUNS}/magiclp").split("==")
@@ -297,8 +369,14 @@ def plan(kit: Path, name: str | None, marks: int, incumbent: str | None, trailer
     docs = [p.name for p in (ROOT / "docs/research").iterdir()]
     plans = [p.name for p in seeds.PLANS.glob("*.json")] if seeds.PLANS.exists() else []
     name = name or next_name(listing[0].split(), docs, plans)
-    body = make_plan(name, manifest, info, {"name": label, "path": path, "sha256": sha}, previous_deep(), marks,
-                     seeds.allocate(2))
+    marks = marks or KIND_MARKS[kind]
+    inc = {"name": label, "path": path, "sha256": sha}
+    if kind == "retrain":
+        body = make_plan(name, manifest, info, inc, previous_deep(), marks, seeds.allocate(2))
+        title = f"{label} on {info['engine']} against {info['deep']}"
+    else:
+        body = make_arms_plan(kind, name, manifest, info, inc, marks, seeds.allocate(2))
+        title = body["title"]
     out = seeds.PLANS / f"{name.lower()}.json"
     if dry_run:
         print(json.dumps(body, indent=2))
@@ -307,8 +385,8 @@ def plan(kit: Path, name: str | None, marks: int, incumbent: str | None, trailer
         raise RuntimeError(f"{out} exists")
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(body, indent=2) + "\n")
-    retrain.load_plan(out)
-    commit([str(out)], f"research(mlp): {name} plan: {label} on {info['engine']} against {info['deep']}", trailers)
+    load_plan(out)
+    commit([str(out)], f"research(mlp): {name} plan: {title}", trailers)
     print(out.read_text(), end="")
     return out
 
@@ -338,16 +416,34 @@ def tag(plan_body: dict) -> str:
     return plan_body["name"].lower()
 
 
+def driver(plan_body: dict) -> str:
+    return plan_body.get("driver", "retrain")
+
+
+def load_plan(path: Path) -> dict:
+    """The plan, loaded and checked by the driver it names."""
+    name = json.loads(Path(path).read_text()).get("driver", "retrain")
+    if name not in DRIVERS:
+        raise ValueError(f"no driver {name}")
+    return DRIVERS[name].load_plan(path)
+
+
+def running(plan_body: dict) -> str:
+    """pgrep's pattern for the plan's driver process, bracketed so it never matches itself."""
+    d, e = driver(plan_body), tag(plan_body)
+    return f"[{d[0]}]{d[1:]}\\.py --plan plans/{e}\\.json"
+
+
 def run_script(plan_body: dict, kit_name: str) -> str:
     e = tag(plan_body)
     deploy = f"{WORK}/MagicLP-{e}/ml/mlp_selfplay/remote"
     return "\n".join([
         "#!/bin/sh",
-        f"# {plan_body['name']} (engine cycle): start or resume. Waits while another MagicLP driver or game batch",
-        "# runs, then hands over to retrain.py. Launched by engine_cycle.py launch; rerun it the same way to resume.",
+        f"# {plan_body['name']} ({plan_body.get('kind', 'engine cycle')}): start or resume. Waits while another MagicLP driver or game batch",
+        f"# runs, then hands over to {driver(plan_body)}.py. Launched by engine_cycle.py launch; rerun it the same way to resume.",
         f"while pgrep -f '{BUSY}' >/dev/null; do sleep 300; done",
         f"cd {deploy}",
-        f"exec {PY} -u retrain.py --plan plans/{e}.json --kit {RUNS}/kits/{kit_name} --runs {RUNS} --root {RUNS}/{e}",
+        f"exec {PY} -u {driver(plan_body)}.py --plan plans/{e}.json --kit {RUNS}/kits/{kit_name} --runs {RUNS} --root {RUNS}/{e}",
         ""])
 
 
@@ -360,7 +456,7 @@ def find_kit(plan_body: dict) -> Path:
 
 
 def ship(plan_path: Path) -> None:
-    body = retrain.load_plan(plan_path)
+    body = load_plan(plan_path)
     e, kit = tag(body), find_kit(body)
     rel = plan_path.resolve().relative_to(ROOT)
     if run("git", "status", "--porcelain", "--untracked-files=no") or not run("git", "ls-files", str(rel)):
@@ -380,9 +476,11 @@ def ship(plan_path: Path) -> None:
     print(f"kit {kit.name} on the box")
 
     # the incumbent must already be there
-    sha = remote(f"sha256sum {shlex.quote(RUNS + '/' + body['incumbent']['path'])}").split()[0]
-    if sha != body["incumbent"]["sha256"]:
-        raise RuntimeError("the box's incumbent is not the plan's")
+    nets = {"incumbent": body["incumbent"], **(train_arms.partner_nets(body) if driver(body) == train_arms.DRIVER else {})}
+    for who, net in nets.items():
+        sha = remote(f"sha256sum {shlex.quote(RUNS + '/' + net['path'])}").split()[0]
+        if sha != net["sha256"]:
+            raise RuntimeError(f"the box's {who} ({net['path']}) is not the plan's")
 
     deploy = f"{WORK}/MagicLP-{e}"
     files = run("git", "ls-files", "ml").split()
@@ -400,7 +498,7 @@ def ship(plan_path: Path) -> None:
         got = dict(reversed(line.split(None, 1)) for line in remote(f"cd {deploy} && sha256sum {' '.join(files)}").splitlines())
         if got != local:
             raise RuntimeError("deployed code does not match HEAD")
-        out = remote(f"cd {deploy}/ml/mlp_selfplay/remote && {PY} -m unittest -q test_retrain test_seeds 2>&1 | tail -1")
+        out = remote(f"cd {deploy}/ml/mlp_selfplay/remote && {PY} -m unittest -q {TESTS} 2>&1 | tail -1")
         if out != "OK":
             raise RuntimeError(f"tests on the box: {out}")
     print(f"code at {deploy}")
@@ -411,12 +509,12 @@ def ship(plan_path: Path) -> None:
 
 def state(body: dict) -> str:
     e = tag(body)
-    return remote(f"if pgrep -f '[r]etrain\\.py --plan plans/{e}\\.json' >/dev/null; then echo running; "
+    return remote(f"if pgrep -f '{running(body)}' >/dev/null; then echo running; "
                   f"elif pgrep -f '[{e[0]}]{e[1:]}-run\\.sh' >/dev/null; then echo waiting; else echo stopped; fi")
 
 
 def launch(plan_path: Path) -> None:
-    body = retrain.load_plan(plan_path)
+    body = load_plan(plan_path)
     e = tag(body)
     now = state(body)
     if now != "stopped":
@@ -427,7 +525,7 @@ def launch(plan_path: Path) -> None:
 
 
 def status(plan_path: Path) -> None:
-    body = retrain.load_plan(plan_path)
+    body = load_plan(plan_path)
     e = tag(body)
     print(state(body))
     print(remote(f"tail -3 {RUNS}/{e}-driver.log 2>/dev/null || echo 'no log yet'; echo; "
@@ -437,15 +535,15 @@ def status(plan_path: Path) -> None:
 def stop(plan_path: Path) -> None:
     """Stop the run: its process group (launch starts it in its own session), so train.py and the game batches
     go too. launch resumes it: finished reports and snapshots are kept."""
-    body = retrain.load_plan(plan_path)
+    body = load_plan(plan_path)
     e = tag(body)
-    remote(f"for p in $(pgrep -f '[r]etrain\\.py --plan plans/{e}\\.json|[{e[0]}]{e[1:]}-run\\.sh'); do "
+    remote(f"for p in $(pgrep -f '{running(body)}|[{e[0]}]{e[1:]}-run\\.sh'); do "
            "kill -- -$(ps -o pgid= $p | tr -d ' ') 2>/dev/null; done; true")
     print(f"{body['name']}: {state(body)}")
 
 
 def fetch(plan_path: Path) -> Path:
-    body = retrain.load_plan(plan_path)
+    body = load_plan(plan_path)
     e = tag(body)
     started = remote(f"stat -c %Y {RUNS}/{e}/manifest.json")
     date = datetime.datetime.fromtimestamp(int(started), datetime.timezone.utc).date().isoformat()
@@ -459,6 +557,8 @@ def fetch(plan_path: Path) -> Path:
 
 
 def promote(plan_path: Path) -> None:
+    if driver(json.loads(Path(plan_path).read_text())) != "retrain":
+        raise RuntimeError("promote takes a retrain plan; an arms run's nets are promoted by hand, if at all")
     body = retrain.load_plan(plan_path)
     e = tag(body)
     summary = json.loads(remote(f"cat {RUNS}/{e}/summary.json"))
@@ -497,10 +597,15 @@ def main() -> int:
                        help="where to build and check the kit (box: DeckLogic's lib needs over 3 GB to compile)")
         if name == "cycle":
             p.add_argument("--launch", action="store_true")
+    p = sub.add_parser("kit")
+    p.add_argument("--jobs", type=int, help="cargo build jobs (fewer uses less memory)")
+    p.add_argument("--build", choices=("local", "box"), default="local", help="where to build and check the kit")
     p = sub.add_parser("plan")
     p.add_argument("--kit", type=Path, required=True)
     p.add_argument("--name")
-    p.add_argument("--marks", type=int, default=16)
+    p.add_argument("--kind", choices=("retrain", *ARMS_KINDS), default="retrain",
+                   help="retrain (retrain.py), or a train_arms.py plan: exploit or grow")
+    p.add_argument("--marks", type=int, help="default: 16 for retrain, 8 for exploit and grow")
     p.add_argument("--incumbent", help="path under the box's runs folder (default: the highest magiclp/magiclp-N.bin)")
     p.add_argument("--dry-run", action="store_true", help="print the plan; write and commit nothing")
     for name in ("ship", "launch", "status", "stop", "fetch", "promote"):
@@ -508,8 +613,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.command == "bump":
         bump(args.rev, args.trailer, args.jobs, args.build)
+    elif args.command == "kit":
+        rebuild(args.jobs, args.build)
     elif args.command == "plan":
-        plan(args.kit.resolve(), args.name, args.marks, args.incumbent, args.trailer, args.dry_run)
+        plan(args.kit.resolve(), args.name, args.marks, args.incumbent, args.trailer, args.dry_run, args.kind)
     elif args.command == "cycle":
         out = plan(bump(args.rev, args.trailer, args.jobs, args.build), None, args.marks, None, args.trailer)
         ship(out)
