@@ -1,0 +1,27 @@
+{
+  "name": "E24",
+  "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+  "engine": "sim-engine-v277",
+  "deep": "deep-format-v26",
+  "old_deep": "deep-format-v21",
+  "incumbent": {
+    "name": "magiclp5",
+    "path": "magiclp/magiclp-5.bin",
+    "sha256": "3a168212734201f66e07103d92e321f223b6299574c9908ab9173d8e803d410b"
+  },
+  "marks": 16,
+  "track": [
+    770000000,
+    780000000
+  ],
+  "fresh": [
+    1030000000,
+    1040000000
+  ],
+  "pairs": 1000,
+  "track_pairs": 4000,
+  "verdict_pairs": 4000,
+  "mark_updates": 250,
+  "snapshot_every": 25,
+  "games": 100
+}
