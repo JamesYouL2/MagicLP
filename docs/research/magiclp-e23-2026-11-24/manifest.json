@@ -1,0 +1,94 @@
+{
+  "stage": "E23",
+  "kit": {
+    "magiclp": "30f1131b379f61b8aafcbffe99c6b42ebeb20683",
+    "simulator": "b0be6af0bcf20b3bc2e73d4dab1c29d3f0d85dd5",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "92b86246d9badb3f7fa7f01f6c61aca2acfdbff20c41b55644f792a7c60b8ae0",
+      "etl/sim/sim_FRA.json.gz": "072150cb40d16ffc0b2df34f908add74fa3a9698fb2d9f113c72689e82d51570",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "abf956d8bf6c52de667d71ecdfac7c29a752f56e8bbffadcb9c4eaea12377d3c"
+  },
+  "recipe": [
+    "--lam",
+    "0.9",
+    "--lr-max",
+    "0.0001"
+  ],
+  "seeds": [
+    31,
+    47
+  ],
+  "mark_updates": 250,
+  "snapshot_every": 25,
+  "late": 4,
+  "marks": [
+    29,
+    44
+  ],
+  "lookback": 4,
+  "pairs": 1000,
+  "track_pairs": 4000,
+  "verdict_pairs": 4000,
+  "track": [
+    770000000,
+    780000000
+  ],
+  "fresh": [
+    1010000000,
+    1020000000
+  ],
+  "gauntlet": "deep-format-v21",
+  "workers": 12,
+  "source": "/home/james/work/runs/e22",
+  "input_sha256": {
+    "pool-all.json": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+    "heldout-64.json": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+    "cardfeat.npz": "add61d89d960a00b811309b133fbd5bb9bd204af0bf3463167b873e019b1c85d",
+    "fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347",
+    "magiclp3.pt": "5d718a7d22b22bdc0dfe49e70b0717436bcc04f0d7ba874aa6e8e5fe8efda7e8",
+    "magiclp-3.bin": "8f3a5a94fde8303d59b74b1e404bdc095b6642f22fb6ba085fafefb66ccc7e06",
+    "L26.bin": "28f90eb465a85b74a485b45399a91fee7e3144c161a9a8cef35e54127eb9ecf5",
+    "L25.bin": "deeb675c42d60660e64bc190d0b1ce2cbfc33efa016e699b19d4db10b40cd94a",
+    "L27.bin": "7b31f921113f60d7abe4ec10a42d7b216ee2539357f3b575a22cd3a7604fedc2",
+    "L28.bin": "79e17e8304953c7772eb0113fc1633b5fe76e2c65b294393a70539fee28a4c12"
+  },
+  "source_sha256": {
+    "train_more.py": "77d62531c619c2b9a78a7929e762998e7e4e15ff56219b8162b53a9b7a6d71ff",
+    "train_long.py": "eabbd4ec52cdac2d43131457661f123c6c635dcf31823a6593ab2d635c492945",
+    "train_v21.py": "d7df5c01ee81618ec16804755b98383a49d156d840c51fcf718f55993e7e320e",
+    "attention_fixture.py": "7f8d8180c5c936fdd12178b80f9ef4f601d526b12250014588c492cc1f3b746d",
+    "aux_heads.py": "2031acd7b87610f0fe6652f7f155828b41975b11787e286acc96ef0e1b1aea87",
+    "average.py": "45ec87f2e79f7da231205bf00c61d6ab707e7f1d140c1ad784ef5f96c3723f41",
+    "bc.py": "38ff8e615841d73d0d8647473851dec37808516c56978bbffda3165f3fa74490",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0",
+    "check_actor.py": "eb563ac079a472fc893ecb0e52cd8c21ed84a5053aa5b0e61788531972ef1275",
+    "compatibility.py": "d616b8748c87191942e33eb26eaa1bc06ad68f34f8334ac168790ffbd01acfff",
+    "diagnose.py": "71206f3fa031ebcbd1b8633e97f6eb45d79b7db1b443c02502441d99b0e147e7",
+    "grow.py": "2adff162276c921ddaf03084c3d9a24265b3a7a36c66c5fc402ebcef85825975",
+    "health.py": "472a937ffd148b14256b70205ecbf67e21c4968aee7e4341556b5e92e315515c",
+    "learn.py": "26451254e9701e277476ff3e88931ba2347ac14f583393047e0edf0afdb0f0a7",
+    "net.py": "128c87faa67f956e68610fa650ac7cd5c190d66f6476b60d7f188982757d904d",
+    "shard.py": "7f2ee9b8cc8588cab4a04430f2da6a0c442e6637b9aa763de3277c0858848689",
+    "test_attention.py": "c9b8fca45033cb516f37b0f60083da43bd17194fea23d315530984e8b19b65aa",
+    "test_average_health.py": "d98fffdced364ebdf9eec5f04bca1f25f109de502a8048d8f3a015075d17cdd8",
+    "test_grow.py": "38160986ec983738ae4b94845984125091abcae3da34d75562bb22d9069b7c29",
+    "test_ref_aux.py": "77968be62d2bfb8837c3993ad56fc5e735059d8da4c829060beb2b8d3ed614da",
+    "test_training_compatibility.py": "ad3b1fe73cdf5f7dd7e604c46f3faebae01807e25c1281dacd16728782b3949e",
+    "test_widen.py": "ca536582d34c2b6b0b0be238c9ed97313373ade001c9745005fecce031ff253d",
+    "train.py": "deba95a3d63b1f2015fb9281e2a5d41167b3046b9169ed406c39ac14cf02fa84",
+    "widen.py": "d61d127d464af712dbf73f7b7861e399d3f59a334ba057a71b0538f999c7a9ca"
+  }
+}
