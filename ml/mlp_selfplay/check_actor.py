@@ -12,6 +12,10 @@
    records only the learner's decisions (parity against the learner, not the
    partner) and is deterministic across worker counts; with the learner's own
    weights as the partner the games differ, so the partner plays its own net.
+5. Eval's per-game record: `pair_games` has one entry per pair, on the deck pair
+   the actor's strided schedule names, and each pair's mean is its pair score.
+   With sides A and B swapped, each pair's first game is the original second
+   game, so side A holds the pair's first deck in the first game.
 
     python check_actor.py --actor BIN --pack sim_HOB.json.gz --decks pod.json --work DIR
 
@@ -168,7 +172,33 @@ def main() -> int:
     if gtotals["invalid"] or gtotals["errors"] or gtotals["internal"]:
         failures.append(f"partner: invalid {gtotals['invalid']}, errors {gtotals['errors']}, internal {gtotals['internal']}")
 
+    # 5. Eval's per-game record.
+    pairs = args.games
+    deck_count = len(json.load(open(args.decks)))
+    deck_pairs = [(i, j) for i in range(deck_count) for j in range(i + 1, deck_count)]
+    reports = {}
+    for name, a_side, b_side in (("ev", weights, partner), ("ev-swap", partner, weights)):
+        out = os.path.join(args.work, name)
+        run(args.actor, "eval", *common, "--a", f"mlp:{a_side}", "--b", f"mlp:{b_side}", "--pairs", "1",
+            "--limit", str(pairs), "--seed", "11", "--out", out)
+        reports[name] = json.load(open(out + ".json"))
+    ev, swap = reports["ev"], reports["ev-swap"]
+    games_ok = len(ev["pair_games"]) == ev["pairs"] == pairs
+    for k, (g, h, score) in enumerate(zip(ev["pair_games"], swap["pair_games"], ev["pair_scores"])):
+        expected = list(deck_pairs[k * len(deck_pairs) // pairs])
+        valid = (all(s in (0.0, 0.5, 1.0) for s in g["a_score"]) and all(t > 0 for t in g["turns"])
+                 and all(s == 0.5 for s, c in zip(g["a_score"], g["capped"]) if c))
+        swapped = (h["decks"] == g["decks"] and h["a_score"] == [1 - g["a_score"][1], 1 - g["a_score"][0]]
+                   and h["turns"] == g["turns"][::-1])
+        if g["decks"] != expected or abs(sum(g["a_score"]) / 2 - score) > 1e-12 or not valid or not swapped:
+            games_ok = False
+            failures.append(f"eval: pair {k} {g} (swapped {h}, pair score {score}, decks expected {expected})")
+            break
+    if not games_ok and not any(f.startswith("eval:") for f in failures):
+        failures.append(f"eval: {len(ev['pair_games'])} pair_games for {ev['pairs']} pairs")
+
     print(json.dumps({
+        "eval_pairs": ev["pairs"], "eval_games_ok": games_ok,
         "partner_games": len(games), "partner_recorded": int(len(gbatch.dec)), "partner_err": gerr,
         "games": totals["games"], "decisions": totals["decisions"], "forced": totals["forced"],
         "recorded": int(len(batch.dec)), "objects": int(len(batch.obj)), "actions": int(len(batch.act)),
