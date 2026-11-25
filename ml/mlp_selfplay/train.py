@@ -12,7 +12,8 @@ pool, a greedy match against random-v1 on the held-out pod reports the
 tier 2 probes (and the tier 1 sanity score), and a greedy match against
 `--rate-vs` (default quick-blind-v10) tracks the tier 3 rating.
 
-`--gauntlet` adds fixed bots (`SPEC[@KNOWLEDGE]`, comma-separated) that
+`--gauntlet` adds fixed partners (comma-separated bots `SPEC[@KNOWLEDGE]`,
+or frozen nets `mlp:WEIGHTS` that play their top move, as in eval) that
 stay for the whole run, weighted by how hard they still are (prioritized
 fictitious self-play): partner k seats in a game, instead of a pool snapshot
 or the learner itself, with probability `--gauntlet-frac` * w_k / K, where
@@ -22,8 +23,8 @@ partner whose lower bound (score - 2 SE, at least `--gauntlet-min` games)
 reaches `--gauntlet-beaten` is beaten and seats at the floor weight
 `--gauntlet-floor`; if the bound falls back below, its weight returns. A
 partner is never removed: a removed one is forgotten (the drop-out version
-of this rule cost 0.03 against quick-blind-v10). Training games are sampled,
-not greedy, so the bound is a conservative read.
+of this rule cost 0.03 against quick-blind-v10). The learner's training moves
+are sampled, not greedy, so the bound is a conservative read.
 
 `--init` starts a fresh run from a checkpoint's net (the behaviour-cloning
 warm start, `bc.py`), with that checkpoint's layer sizes; a resume ignores it.
@@ -170,7 +171,7 @@ def main() -> int:
     parser.add_argument("--rate-vs", default="quick-blind-v10", help="tier 3 tracker opponent; '' turns it off")
     parser.add_argument("--rate-pairs", type=int, default=200)
     parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--gauntlet", default="", help="fixed bots SPEC[@KNOWLEDGE],..., weighted by how hard they are")
+    parser.add_argument("--gauntlet", default="", help="fixed partners SPEC[@KNOWLEDGE] or mlp:WEIGHTS,..., weighted by how hard they are")
     parser.add_argument("--gauntlet-frac", type=float, default=0.3, help="gauntlet share of games while every partner is hard")
     parser.add_argument("--gauntlet-beaten", type=float, default=0.55, help="score - 2 SE at which a partner is beaten")
     parser.add_argument("--gauntlet-floor", type=float, default=0.2, help="a beaten partner's weight (1 = hard)")
