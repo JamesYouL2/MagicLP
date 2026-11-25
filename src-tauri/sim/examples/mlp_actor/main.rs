@@ -277,6 +277,8 @@ struct GameResult {
     capped: bool,
     draw: bool,
     winner: Option<Seat>,
+    /// The engine's turn number when the game ended.
+    turns: u32,
     invalid: u64,
     internal: bool,
     forced: u64,
@@ -452,6 +454,7 @@ fn play(
         probes.close();
     }
     result.internal = game.internal_error().is_some();
+    result.turns = game.turn();
     result.time.total_ns = ns(started);
     match outcome {
         Outcome::Win { seat } => {
@@ -626,7 +629,10 @@ fn selfplay(
                     Some(_) => (entry, "format-pool-v1"),
                     None => entry.split_once('@').unwrap_or((entry, "format-pool-v1")),
                 };
-                Ok((Side::parse(spec, shared.vocab.size)?, knowledge_named(known, decks)?))
+                Ok((
+                    Side::parse(spec, shared.vocab.size)?,
+                    knowledge_named(known, decks)?,
+                ))
             })
             .collect::<Result<_, String>>()?,
         _ => Vec::new(),
@@ -884,7 +890,7 @@ fn eval(
     let total = deck_pairs.len() as u64 * per;
     // A limited run strides evenly over every pair instead of taking a prefix.
     let tasks = number(args, "--limit", total)?.min(total);
-    let scores = Mutex::new(Vec::<(u64, f64)>::new());
+    let scores = Mutex::new(Vec::<(u64, f64, serde_json::Value)>::new());
     let totals = Mutex::new(Totals::default());
     let mlp = [matches!(a, Side::Mlp(_)), matches!(b, Side::Mlp(_))];
     let errors = run_workers(number(args, "--workers", 3)? as usize, tasks, |task| {
@@ -897,6 +903,7 @@ fn eval(
         let mut score = 0.0;
         // A pair counts only when both games finish, so a failure cannot half-count it.
         let mut played = Vec::with_capacity(2);
+        let mut a_scores = Vec::with_capacity(2);
         for a_seat in [Seat::FIRST, Seat::SECOND] {
             let a_basis = knowledge.basis_for_seat(seated, a_seat);
             let b_basis = knowledge.basis_for_seat(seated, a_seat.other());
@@ -909,11 +916,13 @@ fn eval(
             };
             let mut rng = Rng(seed);
             let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
-            score += match result.winner {
+            let a_score = match result.winner {
                 Some(w) if w == a_seat => 1.0,
                 Some(_) => 0.0,
                 None => 0.5,
             };
+            score += a_score;
+            a_scores.push(a_score);
             let seat_is_mlp = if a_seat == Seat::FIRST {
                 mlp
             } else {
@@ -926,6 +935,14 @@ fn eval(
             ];
             played.push((result, only_a));
         }
+        // Deck i sits in the first seat, so side A plays deck i in the first game
+        // and deck j in the second.
+        let games = serde_json::json!({
+            "decks": [i, j],
+            "a_score": a_scores,
+            "turns": played.iter().map(|(r, _)| r.turns).collect::<Vec<_>>(),
+            "capped": played.iter().map(|(r, _)| r.capped).collect::<Vec<_>>(),
+        });
         let mut totals = totals.lock().map_err(|_| "totals lock")?;
         for (result, only_a) in &played {
             totals.add(result, *only_a);
@@ -934,7 +951,7 @@ fn eval(
         scores
             .lock()
             .map_err(|_| "scores lock")?
-            .push((t, score / 2.0));
+            .push((t, score / 2.0, games));
         Ok(())
     });
     let mut scores = scores.into_inner().map_err(|_| "scores lock")?;
@@ -949,6 +966,7 @@ fn eval(
         "a": required("--a")?, "b": required("--b")?,
         "pairs": scores.len(), "score": mean, "paired_se": (var / n).sqrt(),
         "pair_scores": scores.iter().map(|s| s.1).collect::<Vec<_>>(),
+        "pair_games": scores.iter().map(|s| s.2.clone()).collect::<Vec<_>>(),
         "totals": totals,
     }))
 }
@@ -978,7 +996,8 @@ fn main() -> Result<(), String> {
         "encoder" => serde_json::json!({ "mode": "encoder" }),
         _ => {
             return Err(
-                "usage: mlp_actor selfplay|eval|imitate|noise|encoder --pack P --decks D ...".into(),
+                "usage: mlp_actor selfplay|eval|imitate|noise|encoder --pack P --decks D ..."
+                    .into(),
             )
         }
     };
