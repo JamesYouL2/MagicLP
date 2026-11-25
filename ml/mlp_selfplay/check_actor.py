@@ -7,6 +7,11 @@
    no invalid action.
 3. Determinism: the same seeds give byte-identical game blocks with 3 workers
    and with 1.
+4. Frozen-net partner: `selfplay --gauntlet mlp:<weights> --gauntlet-frac 1` seats
+   that net against the learner in every game (opponent -2, one learner seat),
+   records only the learner's decisions (parity against the learner, not the
+   partner) and is deterministic across worker counts; with the learner's own
+   weights as the partner the games differ, so the partner plays its own net.
 
     python check_actor.py --actor BIN --pack sim_HOB.json.gz --decks pod.json --work DIR
 
@@ -122,7 +127,49 @@ def main() -> int:
     if totals["invalid"] or totals["errors"] or totals["internal"]:
         failures.append(f"actor: invalid {totals['invalid']}, errors {totals['errors']}, internal {totals['internal']}")
 
+    # 4. A frozen net as the gauntlet partner, in every game.
+    torch.manual_seed(1)
+    other = MlpNet(enc, **{key: getattr(args, key) for key in sizes()}).eval()
+    with torch.no_grad():
+        other.a_out.weight.mul_(100)
+        other.a_kind.weight.mul_(10)
+    partner = os.path.join(args.work, "partner.bin")
+    save_weights(other, partner)
+    gouts = {}
+    for workers in (3, 1):
+        out = os.path.join(args.work, f"gp-w{workers}")
+        run(args.actor, "selfplay", *common, "--net", weights, "--gauntlet", f"mlp:{partner}", "--gauntlet-frac", "1",
+            "--games", str(args.games), "--seed", "9", "--workers", str(workers), "--out", out)
+        gouts[workers] = out
+    # The same games with the learner itself as the partner: they must differ, or the partner was not its own net.
+    same = os.path.join(args.work, "gp-self")
+    run(args.actor, "selfplay", *common, "--net", weights, "--gauntlet", f"mlp:{weights}", "--gauntlet-frac", "1",
+        "--games", str(args.games), "--seed", "9", "--workers", "1", "--out", same)
+    gtotals = json.load(open(gouts[3] + ".json"))["totals"]
+    if raw_blocks(gouts[3] + ".bin", enc) != raw_blocks(gouts[1] + ".bin", enc):
+        failures.append("partner: games differ between 3 and 1 workers")
+    if raw_blocks(same + ".bin", enc) == raw_blocks(gouts[1] + ".bin", enc):
+        failures.append("partner: the same games with the learner as partner; the partner net is not its own")
+    gbatch = read([gouts[3] + ".bin"], enc)
+    games = gbatch.games
+    if len(games) != args.games or (games["opponent"] != -2).any() or not np.isin(games["mask"], [1, 2]).all():
+        failures.append(f"partner: opponents {sorted(set(games['opponent'].tolist()))}, masks {sorted(set(games['mask'].tolist()))}")
+    with torch.no_grad():
+        gvalues, glogits = [], []
+        for start in range(0, len(gbatch.dec), 64):
+            part = subset(gbatch, np.arange(start, min(start + 64, len(gbatch.dec))))
+            value, logits = net(tensors(part))
+            gvalues.append(value.numpy())
+            glogits.append(logits.numpy())
+    gerr = max(float(np.abs(np.concatenate(gvalues) - gbatch.dec["value"]).max()),
+               float(np.abs(np.concatenate(glogits) - gbatch.act["logit"]).max()))
+    if not np.isfinite(gerr) or gerr > args.tol:
+        failures.append(f"partner: a recorded decision is not the learner's (parity error {gerr:.2e})")
+    if gtotals["invalid"] or gtotals["errors"] or gtotals["internal"]:
+        failures.append(f"partner: invalid {gtotals['invalid']}, errors {gtotals['errors']}, internal {gtotals['internal']}")
+
     print(json.dumps({
+        "partner_games": len(games), "partner_recorded": int(len(gbatch.dec)), "partner_err": gerr,
         "games": totals["games"], "decisions": totals["decisions"], "forced": totals["forced"],
         "recorded": int(len(batch.dec)), "objects": int(len(batch.obj)), "actions": int(len(batch.act)),
         "value_err": value_err, "logit_err": logit_err, "logp_err": logp_err,

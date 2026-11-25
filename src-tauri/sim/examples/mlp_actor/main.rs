@@ -4,7 +4,8 @@
 //! `selfplay` plays random deck pairs from a pod with the learner net in one
 //! or both seats (the other seat, with probability `--gauntlet-p` per
 //! partner, default `--gauntlet-frac` split evenly, one of the `--gauntlet`
-//! fixed bots, `SPEC[@KNOWLEDGE]`, block opponent `-2 - k`; else with probability `--pool-frac` a uniform pick from
+//! fixed partners, `SPEC[@KNOWLEDGE]` or `mlp:<weights>` (a frozen net that plays
+//! its top move, as in `eval`), block opponent `-2 - k`; else with probability `--pool-frac` a uniform pick from
 //! `--pool` snapshots, opponent `k`) and streams every learner decision with more
 //! than one offered action to `<out>.bin` (`mlp-enc-v3`, game blocks in
 //! completion order; readers sort by game id). A decision with one offered
@@ -615,13 +616,17 @@ fn selfplay(
         _ => Vec::new(),
     };
     let pool_frac = real(args, "--pool-frac", 0.4)?;
-    // `SPEC[@KNOWLEDGE]`, knowledge as `--knowledge` (default format-pool-v1).
-    let gauntlet: Vec<(PlayerSpec, MatchKnowledge)> = match flag(args, "--gauntlet") {
+    // `SPEC[@KNOWLEDGE]`, knowledge as `--knowledge` (default format-pool-v1), or
+    // `mlp:<weights>`: a frozen net seated greedy, as `eval` seats it (knowledge unused).
+    let gauntlet: Vec<(Side, MatchKnowledge)> = match flag(args, "--gauntlet") {
         Some(list) if !list.is_empty() => list
             .split(',')
             .map(|entry| {
-                let (spec, known) = entry.split_once('@').unwrap_or((entry, "format-pool-v1"));
-                Ok((PlayerSpec::parse(spec)?, knowledge_named(known, decks)?))
+                let (spec, known) = match entry.strip_prefix("mlp:") {
+                    Some(_) => (entry, "format-pool-v1"),
+                    None => entry.split_once('@').unwrap_or((entry, "format-pool-v1")),
+                };
+                Ok((Side::parse(spec, shared.vocab.size)?, knowledge_named(known, decks)?))
             })
             .collect::<Result<_, String>>()?,
         _ => Vec::new(),
@@ -686,9 +691,9 @@ fn selfplay(
         if let Some(k) = partner {
             let s = rng.below(2) as usize;
             let seat = if s == 0 { Seat::FIRST } else { Seat::SECOND };
-            let (spec, known) = &gauntlet[k];
+            let (side, known) = &gauntlet[k];
             let basis = known.basis_for_seat(seated, seat);
-            seats[s] = Seated::Other(spec.build(rng.next(), basis.as_ref())?, false);
+            seats[s] = side.seat(rng.next(), basis.as_ref())?;
             opponent = -2 - k as i16;
             mask = if s == 0 { 2 } else { 1 };
         } else if !pool.is_empty() && rng.unit() < pool_frac {
