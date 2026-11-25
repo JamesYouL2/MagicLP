@@ -507,7 +507,7 @@ python engine_cycle.py launch plans/eNN.json # starts once no other driver or ga
 python engine_cycle.py status plans/eNN.json # also: stop (launch resumes), fetch, promote
 python engine_cycle.py cycle --build box [--launch]   # bump, plan, ship (and launch)
 python engine_cycle.py kit --build box      # HEAD's kit on the current pin, after an actor change
-python engine_cycle.py plan --kit kits/<kit> --kind exploit   # or grow: a train_arms.py plan
+python engine_cycle.py plan --kit kits/<kit> --kind exploit   # or grow, league: a train_arms.py plan
 ```
 
 - **bump.** DeckLogic keeps its own copy of the actor and updates it when the engine's questions and
@@ -550,7 +550,7 @@ python engine_cycle.py plan --kit kits/<kit> --kind exploit   # or grow: a train
   verdict win. Updating the README's Results table and writing the research note stay manual.
 - **kit** rebuilds HEAD's kit on the current pin, for an actor change between bumps. It compares the
   encoding with the newest kit already built for that pin and runs `check_actor.py`.
-- **Arms plans** (`plan --kind exploit|grow`) run `train_arms.py` on the same kit and incumbent; ship,
+- **Arms plans** (`plan --kind exploit|grow|league`) run `train_arms.py` on the same kit and incumbent; ship,
   launch, status, stop and fetch follow the plan's `driver`, and promote refuses them. Each arm trains
   seeds 31 and 47 on E21's recipe, its gauntlet built from `partners`: `deep`, `incumbent`, or a frozen
   net `{name, path, sha256}` under the runs folder, seated through `mlp:` and playing its top move.
@@ -560,6 +560,10 @@ python engine_cycle.py plan --kit kits/<kit> --kind exploit   # or grow: a train
     above 0.55 is a large hole, above 0.60 an exploitable one.
   - **grow**: `control` (the incumbent's sizes), `depth3` and `wide` (obj 256, trunk 1024, head 512),
     all against Deep; depth3 and wide are each compared with control.
+  - **league**: a `league` arm whose partners are Deep, the frozen incumbent, every other
+    `magiclp-N.bin` on the box and the nets of every finished exploit plan (half the games while all
+    are hard, PFSP-weighted, beaten ones at the floor 0.2), beside a `control` arm on the plain recipe.
+    It is compared with the incumbent and with control, and described against each exploiter.
 
 Every ssh and scp goes through `mss_proxy.py`. Plain uploads to the box stall after the first window,
 but with the segment size clamped to 1,000 bytes a 13 MB copy takes about 5 s.
