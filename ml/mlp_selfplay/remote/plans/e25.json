@@ -1,0 +1,53 @@
+{
+  "name": "E25",
+  "driver": "train_arms",
+  "kind": "exploit",
+  "title": "an exploiter of magiclp5",
+  "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+  "engine": "sim-engine-v277",
+  "deep": "deep-format-v26",
+  "incumbent": {
+    "name": "magiclp5",
+    "path": "magiclp/magiclp-5.bin",
+    "sha256": "3a168212734201f66e07103d92e321f223b6299574c9908ab9173d8e803d410b"
+  },
+  "marks": 8,
+  "track": [
+    770000000,
+    780000000
+  ],
+  "fresh": [
+    1050000000,
+    1060000000
+  ],
+  "pairs": 1000,
+  "track_pairs": 4000,
+  "verdict_pairs": 4000,
+  "mark_updates": 250,
+  "snapshot_every": 25,
+  "games": 100,
+  "arms": {
+    "exploit": {
+      "partners": [
+        "incumbent"
+      ],
+      "gauntlet_frac": 1,
+      "gauntlet_floor": 1
+    }
+  },
+  "compare": [
+    [
+      "exploit",
+      "incumbent"
+    ]
+  ],
+  "describe": [
+    [
+      "exploit",
+      "deep"
+    ]
+  ],
+  "notes": [
+    "Every training game is against magiclp5, frozen and playing its top move, as in the reports. E12's reading: above 0.55 is a large hole, above 0.60 an exploitable one; either way the exploiter joins the opponent pool of the next league run. Its score against Deep says what it gave up."
+  ]
+}
