@@ -1,0 +1,97 @@
+{
+  "plan": {
+    "pairs": 1000,
+    "track_pairs": 4000,
+    "verdict_pairs": 4000,
+    "mark_updates": 250,
+    "snapshot_every": 25,
+    "games": 100,
+    "name": "E24",
+    "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+    "engine": "sim-engine-v277",
+    "deep": "deep-format-v26",
+    "old_deep": "deep-format-v21",
+    "incumbent": {
+      "name": "magiclp5",
+      "path": "magiclp/magiclp-5.bin",
+      "sha256": "3a168212734201f66e07103d92e321f223b6299574c9908ab9173d8e803d410b"
+    },
+    "marks": 16,
+    "track": [
+      770000000,
+      780000000
+    ],
+    "fresh": [
+      1030000000,
+      1040000000
+    ]
+  },
+  "plan_sha256": "1438f978fab8340d14a8eba569e2cd729008fd11ebc286577f6c0ecda9b8aafc",
+  "kit": {
+    "magiclp": "3d063fae3717f785a06a1359d37d6332ed8a253e",
+    "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "63040ba10be028bc378ccf32a36be5a0411aacef00756e6cbcf36661325299b7",
+      "etl/sim/sim_FRA.json.gz": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "27df0020d2856bb4a2db1e290e58916623f77b8ca346620bbbcc82f63c985abf"
+  },
+  "recipe": [
+    "--lam",
+    "0.9",
+    "--lr-max",
+    "0.0001"
+  ],
+  "seeds": [
+    31,
+    47
+  ],
+  "late": 4,
+  "lookback": 4,
+  "workers": 12,
+  "input_sha256": {
+    "pool-all.json": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+    "heldout-64.json": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+    "fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347",
+    "sim_FRA.json.gz": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+    "magiclp-5.bin": "3a168212734201f66e07103d92e321f223b6299574c9908ab9173d8e803d410b"
+  },
+  "source_sha256": {
+    "retrain.py": "f70050f8c060a995de80f89af8145d710db511959cc37ecdc6249d67790af2a8",
+    "train_long.py": "eabbd4ec52cdac2d43131457661f123c6c635dcf31823a6593ab2d635c492945",
+    "train_v21.py": "d7df5c01ee81618ec16804755b98383a49d156d840c51fcf718f55993e7e320e",
+    "attention_fixture.py": "7f8d8180c5c936fdd12178b80f9ef4f601d526b12250014588c492cc1f3b746d",
+    "aux_heads.py": "2031acd7b87610f0fe6652f7f155828b41975b11787e286acc96ef0e1b1aea87",
+    "average.py": "45ec87f2e79f7da231205bf00c61d6ab707e7f1d140c1ad784ef5f96c3723f41",
+    "bc.py": "38ff8e615841d73d0d8647473851dec37808516c56978bbffda3165f3fa74490",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0",
+    "check_actor.py": "eb563ac079a472fc893ecb0e52cd8c21ed84a5053aa5b0e61788531972ef1275",
+    "compatibility.py": "d616b8748c87191942e33eb26eaa1bc06ad68f34f8334ac168790ffbd01acfff",
+    "diagnose.py": "71206f3fa031ebcbd1b8633e97f6eb45d79b7db1b443c02502441d99b0e147e7",
+    "grow.py": "2adff162276c921ddaf03084c3d9a24265b3a7a36c66c5fc402ebcef85825975",
+    "health.py": "472a937ffd148b14256b70205ecbf67e21c4968aee7e4341556b5e92e315515c",
+    "learn.py": "26451254e9701e277476ff3e88931ba2347ac14f583393047e0edf0afdb0f0a7",
+    "net.py": "128c87faa67f956e68610fa650ac7cd5c190d66f6476b60d7f188982757d904d",
+    "shard.py": "7f2ee9b8cc8588cab4a04430f2da6a0c442e6637b9aa763de3277c0858848689",
+    "test_attention.py": "c9b8fca45033cb516f37b0f60083da43bd17194fea23d315530984e8b19b65aa",
+    "test_average_health.py": "d98fffdced364ebdf9eec5f04bca1f25f109de502a8048d8f3a015075d17cdd8",
+    "test_grow.py": "38160986ec983738ae4b94845984125091abcae3da34d75562bb22d9069b7c29",
+    "test_ref_aux.py": "77968be62d2bfb8837c3993ad56fc5e735059d8da4c829060beb2b8d3ed614da",
+    "test_training_compatibility.py": "ad3b1fe73cdf5f7dd7e604c46f3faebae01807e25c1281dacd16728782b3949e",
+    "test_widen.py": "ca536582d34c2b6b0b0be238c9ed97313373ade001c9745005fecce031ff253d",
+    "train.py": "deba95a3d63b1f2015fb9281e2a5d41167b3046b9169ed406c39ac14cf02fa84",
+    "widen.py": "d61d127d464af712dbf73f7b7861e399d3f59a334ba057a71b0538f999c7a9ca"
+  }
+}
