@@ -1,0 +1,83 @@
+{
+  "name": "E27",
+  "driver": "train_arms",
+  "kind": "grow",
+  "title": "magiclp5 grown deeper and wider against itself retrained",
+  "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+  "engine": "sim-engine-v277",
+  "deep": "deep-format-v26",
+  "incumbent": {
+    "name": "magiclp5",
+    "path": "magiclp/magiclp-5.bin",
+    "sha256": "3a168212734201f66e07103d92e321f223b6299574c9908ab9173d8e803d410b"
+  },
+  "marks": 8,
+  "track": [
+    770000000,
+    780000000
+  ],
+  "fresh": [
+    1090000000,
+    1100000000
+  ],
+  "pairs": 1000,
+  "track_pairs": 4000,
+  "verdict_pairs": 4000,
+  "mark_updates": 250,
+  "snapshot_every": 25,
+  "games": 100,
+  "arms": {
+    "control": {},
+    "depth3": {
+      "sizes": {
+        "depth": 3
+      }
+    },
+    "wide": {
+      "sizes": {
+        "obj": 256,
+        "trunk": 1024,
+        "head": 512
+      }
+    }
+  },
+  "compare": [
+    [
+      "depth3",
+      "control"
+    ],
+    [
+      "wide",
+      "control"
+    ]
+  ],
+  "describe": [
+    [
+      "control",
+      "incumbent"
+    ],
+    [
+      "depth3",
+      "incumbent"
+    ],
+    [
+      "wide",
+      "incumbent"
+    ],
+    [
+      "control",
+      "deep"
+    ],
+    [
+      "depth3",
+      "deep"
+    ],
+    [
+      "wide",
+      "deep"
+    ]
+  ],
+  "notes": [
+    "E17 grew MagicLP-1 the same way. The question is whether size pays at the same number of updates; the wide arm is the slowest, so it also costs the most per mark."
+  ]
+}
