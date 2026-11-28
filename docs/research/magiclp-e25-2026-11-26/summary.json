@@ -1,0 +1,571 @@
+{
+  "marks": {
+    "1": {
+      "decisions": {
+        "exploit": 1771605
+      },
+      "speed": {
+        "exploit": {
+          "update_s": 3.5809144163131714,
+          "act_s": 0.526371621208,
+          "learn_s": 2.933125666618347,
+          "decisions_per_s": 1978.9414591192653
+        }
+      },
+      "track": {
+        "exploit|incumbent": {
+          "score": 0.50534375,
+          "se": 0.0024829345235797638,
+          "seeds": [
+            0.5053125,
+            0.505375
+          ],
+          "wins": true
+        },
+        "exploit|deep": {
+          "score": 0.707,
+          "se": 0.009082041812471658,
+          "seeds": [
+            0.707
+          ],
+          "wins": true
+        }
+      }
+    },
+    "2": {
+      "decisions": {
+        "exploit": 3541952
+      },
+      "speed": {
+        "exploit": {
+          "update_s": 3.421496043205261,
+          "act_s": 0.5225093314839999,
+          "learn_s": 2.7970529918670652,
+          "decisions_per_s": 2069.6759284766404
+        }
+      },
+      "track": {
+        "exploit|incumbent": {
+          "score": 0.505,
+          "se": 0.002530156849908739,
+          "seeds": [
+            0.5020625,
+            0.5079375
+          ],
+          "wins": false
+        },
+        "exploit|deep": {
+          "score": 0.71,
+          "se": 0.009061297208849723,
+          "seeds": [
+            0.71
+          ],
+          "wins": true
+        }
+      }
+    },
+    "3": {
+      "decisions": {
+        "exploit": 5325326
+      },
+      "speed": {
+        "exploit": {
+          "update_s": 3.578785982131958,
+          "act_s": 0.550069004292,
+          "learn_s": 2.9053005485534666,
+          "decisions_per_s": 1993.2725889773455
+        }
+      },
+      "track": {
+        "exploit|incumbent": {
+          "score": 0.5080312499999999,
+          "se": 0.0025971437717933117,
+          "seeds": [
+            0.5046875,
+            0.511375
+          ],
+          "wins": true
+        },
+        "exploit|deep": {
+          "score": 0.72125,
+          "se": 0.008905911113005371,
+          "seeds": [
+            0.72125
+          ],
+          "wins": true
+        }
+      }
+    },
+    "4": {
+      "decisions": {
+        "exploit": 7108198
+      },
+      "speed": {
+        "exploit": {
+          "update_s": 3.4163580989837645,
+          "act_s": 0.5311534087600001,
+          "learn_s": 2.773515242576599,
+          "decisions_per_s": 2087.453303598749
+        }
+      },
+      "track": {
+        "exploit|incumbent": {
+          "score": 0.5041875,
+          "se": 0.002596266962914799,
+          "seeds": [
+            0.50125,
+            0.507125
+          ],
+          "wins": false
+        },
+        "exploit|deep": {
+          "score": 0.7165,
+          "se": 0.009080760442287375,
+          "seeds": [
+            0.7165
+          ],
+          "wins": true
+        }
+      }
+    },
+    "5": {
+      "decisions": {
+        "exploit": 8872797
+      },
+      "speed": {
+        "exploit": {
+          "update_s": 3.3521266841888426,
+          "act_s": 0.52175835882,
+          "learn_s": 2.719499044418335,
+          "decisions_per_s": 2105.647150297964
+        }
+      },
+      "track": {
+        "exploit|incumbent": {
+          "score": 0.49915624999999997,
+          "se": 0.002638485620273314,
+          "seeds": [
+            0.499375,
+            0.4989375
+          ],
+          "wins": false
+        },
+        "exploit|deep": {
+          "score": 0.71175,
+          "se": 0.009086087964272354,
+          "seeds": [
+            0.71175
+          ],
+          "wins": true
+        }
+      }
+    },
+    "6": {
+      "decisions": {
+        "exploit": 10628017
+      },
+      "speed": {
+        "exploit": {
+          "update_s": 3.3078601036071777,
+          "act_s": 0.54237271658,
+          "learn_s": 2.6637130317687987,
+          "decisions_per_s": 2122.4839564236177
+        }
+      },
+      "track": {
+        "exploit|incumbent": {
+          "score": 0.49821875,
+          "se": 0.002633110177332823,
+          "seeds": [
+            0.493625,
+            0.5028125
+          ],
+          "wins": false
+        },
+        "exploit|deep": {
+          "score": 0.723,
+          "se": 0.008709009521572853,
+          "seeds": [
+            0.723
+          ],
+          "wins": true
+        }
+      }
+    },
+    "7": {
+      "decisions": {
+        "exploit": 12361467
+      },
+      "speed": {
+        "exploit": {
+          "update_s": 4.766524806976318,
+          "act_s": 0.633157119044,
+          "learn_s": 3.992954469680786,
+          "decisions_per_s": 1454.686649244255
+        }
+      },
+      "track": {
+        "exploit|incumbent": {
+          "score": 0.50128125,
+          "se": 0.0027272958208834023,
+          "seeds": [
+            0.50075,
+            0.5018125
+          ],
+          "wins": false
+        },
+        "exploit|deep": {
+          "score": 0.7075,
+          "se": 0.009248204111030424,
+          "seeds": [
+            0.7075
+          ],
+          "wins": true
+        }
+      }
+    },
+    "8": {
+      "decisions": {
+        "exploit": 14111657
+      },
+      "speed": {
+        "exploit": {
+          "update_s": 3.2321632261276245,
+          "act_s": 0.539478525108,
+          "learn_s": 2.565986650466919,
+          "decisions_per_s": 2165.9673445352073
+        }
+      },
+      "track": {
+        "exploit|incumbent": {
+          "score": 0.5040625,
+          "se": 0.002647996375967907,
+          "seeds": [
+            0.500625,
+            0.5075
+          ],
+          "wins": false
+        },
+        "exploit|deep": {
+          "score": 0.71125,
+          "se": 0.009097730827311102,
+          "seeds": [
+            0.71125
+          ],
+          "wins": true
+        }
+      }
+    }
+  },
+  "failed": {},
+  "reports": {
+    "m01-770000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.5053125,
+      "paired_se": 0.0035750938323232456
+    },
+    "m01-780000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.505375,
+      "paired_se": 0.0034465286134923293
+    },
+    "m01-770000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.707,
+      "paired_se": 0.009082041812471658
+    },
+    "m02-770000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 2,
+      "score": 0.5020625,
+      "paired_se": 0.0035363779868325088
+    },
+    "m02-780000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 2,
+      "score": 0.5079375,
+      "paired_se": 0.003619503484568968
+    },
+    "m02-770000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.71,
+      "paired_se": 0.009061297208849723
+    },
+    "m03-770000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 3,
+      "score": 0.5046875,
+      "paired_se": 0.0036956836451918604
+    },
+    "m03-780000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 3,
+      "score": 0.511375,
+      "paired_se": 0.0036500062301481843
+    },
+    "m03-770000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.72125,
+      "paired_se": 0.008905911113005371
+    },
+    "m04-770000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 4,
+      "score": 0.50125,
+      "paired_se": 0.0036393829356138477
+    },
+    "m04-780000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 4,
+      "score": 0.507125,
+      "paired_se": 0.0037036874083613033
+    },
+    "m04-770000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.7165,
+      "paired_se": 0.009080760442287375
+    },
+    "m05-770000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 5,
+      "score": 0.499375,
+      "paired_se": 0.0037368878664580246
+    },
+    "m05-780000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 5,
+      "score": 0.4989375,
+      "paired_se": 0.003725868294381192
+    },
+    "m05-770000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.71175,
+      "paired_se": 0.009086087964272354
+    },
+    "m06-770000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 6,
+      "score": 0.493625,
+      "paired_se": 0.003699807358143416
+    },
+    "m06-780000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 6,
+      "score": 0.5028125,
+      "paired_se": 0.0037475995432439957
+    },
+    "m06-770000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.723,
+      "paired_se": 0.008709009521572853
+    },
+    "m07-770000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 7,
+      "score": 0.50075,
+      "paired_se": 0.0038593014817426947
+    },
+    "m07-780000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 7,
+      "score": 0.5018125,
+      "paired_se": 0.0038546545956091747
+    },
+    "m07-770000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.7075,
+      "paired_se": 0.009248204111030424
+    },
+    "m08-770000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.500625,
+      "paired_se": 0.0037274657401457746
+    },
+    "m08-780000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.5075,
+      "paired_se": 0.0037621188690146654
+    },
+    "m08-770000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.71125,
+      "paired_se": 0.009097730827311102
+    },
+    "m08-1050000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 1050000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.4975625,
+      "paired_se": 0.003727803646712628
+    },
+    "m08-1060000000-exploit-vs-incumbent-4000": {
+      "a": "exploit",
+      "b": "incumbent",
+      "seed": 1060000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.502625,
+      "paired_se": 0.0037834317666284793
+    },
+    "m08-1050000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 1050000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.72025,
+      "paired_se": 0.008682039813045949
+    },
+    "m08-1060000000-exploit-vs-deep-1000": {
+      "a": "exploit",
+      "b": "deep",
+      "seed": 1060000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.725,
+      "paired_se": 0.008899674387538227
+    }
+  },
+  "start": {},
+  "verdict_mark": 8,
+  "verdict": {
+    "exploit|incumbent": {
+      "score": 0.50009375,
+      "se": 0.0026556955756062038,
+      "seeds": [
+        0.4975625,
+        0.502625
+      ],
+      "wins": false
+    },
+    "exploit|deep": {
+      "score": 0.722625,
+      "se": 0.00621655088291568,
+      "seeds": [
+        0.72025,
+        0.725
+      ],
+      "wins": true
+    }
+  },
+  "nets": {
+    "exploit": {
+      "path": "/home/james/work/runs/e25/nets/exploit-k08.bin",
+      "sha256": "9971c53efd0f87f321c482992bf0b51cf6de3a3043bbff9f4fe8b52cd326f8a1"
+    }
+  }
+}
