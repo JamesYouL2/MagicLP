@@ -1,0 +1,99 @@
+{
+  "name": "E26",
+  "driver": "train_arms",
+  "kind": "league",
+  "title": "magiclp5 trained against an opponent league",
+  "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+  "engine": "sim-engine-v277",
+  "deep": "deep-format-v26",
+  "incumbent": {
+    "name": "magiclp5",
+    "path": "magiclp/magiclp-5.bin",
+    "sha256": "3a168212734201f66e07103d92e321f223b6299574c9908ab9173d8e803d410b"
+  },
+  "marks": 8,
+  "track": [
+    770000000,
+    780000000
+  ],
+  "fresh": [
+    1070000000,
+    1080000000
+  ],
+  "pairs": 1000,
+  "track_pairs": 4000,
+  "verdict_pairs": 4000,
+  "mark_updates": 250,
+  "snapshot_every": 25,
+  "games": 100,
+  "arms": {
+    "league": {
+      "partners": [
+        "deep",
+        "incumbent",
+        {
+          "name": "magiclp1",
+          "path": "magiclp/magiclp-1.bin",
+          "sha256": "86438315853f13600626bd114a97e69c24a35e43adf50571374e5eeb5970b7b3"
+        },
+        {
+          "name": "magiclp2",
+          "path": "magiclp/magiclp-2.bin",
+          "sha256": "94c7d2d1a0cb074685ce660ebcad95cec4532e54e623e733916dea083252a2ac"
+        },
+        {
+          "name": "magiclp3",
+          "path": "magiclp/magiclp-3.bin",
+          "sha256": "8f3a5a94fde8303d59b74b1e404bdc095b6642f22fb6ba085fafefb66ccc7e06"
+        },
+        {
+          "name": "magiclp4",
+          "path": "magiclp/magiclp-4.bin",
+          "sha256": "28f90eb465a85b74a485b45399a91fee7e3144c161a9a8cef35e54127eb9ecf5"
+        },
+        {
+          "name": "e25exploit",
+          "path": "e25/nets/exploit-k08.bin",
+          "sha256": "9971c53efd0f87f321c482992bf0b51cf6de3a3043bbff9f4fe8b52cd326f8a1"
+        }
+      ],
+      "gauntlet_frac": 0.5
+    },
+    "control": {}
+  },
+  "compare": [
+    [
+      "league",
+      "incumbent"
+    ],
+    [
+      "league",
+      "control"
+    ]
+  ],
+  "describe": [
+    [
+      "control",
+      "incumbent"
+    ],
+    [
+      "league",
+      "deep"
+    ],
+    [
+      "control",
+      "deep"
+    ],
+    [
+      "league",
+      "e25exploit"
+    ],
+    [
+      "control",
+      "e25exploit"
+    ]
+  ],
+  "notes": [
+    "The league arm seats a partner in 50% of games while all are hard, each weighted by how hard it still is (a beaten one at the floor 0.2), and plays itself or its own snapshots otherwise. Partners: Deep, magiclp5, magiclp1, magiclp2, magiclp3, magiclp4, e25exploit. The control arm is the retrain recipe from the same start. Against an exploiter, higher than the incumbent scored means the league closed the hole."
+  ]
+}
