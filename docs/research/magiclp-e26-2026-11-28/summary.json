@@ -1,0 +1,1848 @@
+{
+  "marks": {
+    "1": {
+      "decisions": {
+        "league": 2506007,
+        "control": 2878537
+      },
+      "speed": {
+        "league": {
+          "update_s": 4.654768980026245,
+          "act_s": 0.9962264421,
+          "learn_s": 3.557375603675842,
+          "decisions_per_s": 2153.4963481567847
+        },
+        "control": {
+          "update_s": 5.60056350517273,
+          "act_s": 1.483865200676,
+          "learn_s": 4.011731467247009,
+          "decisions_per_s": 2043.6193589143145
+        }
+      },
+      "track": {
+        "league|incumbent": {
+          "score": 0.49946875,
+          "se": 0.0025246005240926444,
+          "seeds": [
+            0.4990625,
+            0.499875
+          ],
+          "wins": false
+        },
+        "league|control": {
+          "score": 0.49809375,
+          "se": 0.0026257894667014274,
+          "seeds": [
+            0.4974375,
+            0.49875
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.5015000000000001,
+          "se": 0.004961261343057228,
+          "seeds": [
+            0.499,
+            0.504
+          ],
+          "wins": false
+        },
+        "league|deep": {
+          "score": 0.717,
+          "se": 0.009020386209435136,
+          "seeds": [
+            0.717
+          ],
+          "wins": true
+        },
+        "control|deep": {
+          "score": 0.72725,
+          "se": 0.008895170687601333,
+          "seeds": [
+            0.72725
+          ],
+          "wins": true
+        },
+        "league|e25exploit": {
+          "score": 0.50475,
+          "se": 0.005244730183211984,
+          "seeds": [
+            0.5005,
+            0.509
+          ],
+          "wins": false
+        },
+        "control|e25exploit": {
+          "score": 0.49724999999999997,
+          "se": 0.005275795818786161,
+          "seeds": [
+            0.495,
+            0.4995
+          ],
+          "wins": false
+        }
+      }
+    },
+    "2": {
+      "decisions": {
+        "league": 4918595,
+        "control": 5658686
+      },
+      "speed": {
+        "league": {
+          "update_s": 4.350004878044128,
+          "act_s": 0.960399630012,
+          "learn_s": 3.2822573947906495,
+          "decisions_per_s": 2218.4692363699237
+        },
+        "control": {
+          "update_s": 6.296428435325622,
+          "act_s": 1.60815055722,
+          "learn_s": 4.570059980392456,
+          "decisions_per_s": 1755.365301698758
+        }
+      },
+      "track": {
+        "league|incumbent": {
+          "score": 0.4960625,
+          "se": 0.0026186013738267603,
+          "seeds": [
+            0.4970625,
+            0.4950625
+          ],
+          "wins": false
+        },
+        "league|control": {
+          "score": 0.49584375,
+          "se": 0.0025889127676501,
+          "seeds": [
+            0.498875,
+            0.4928125
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.50625,
+          "se": 0.004884806043240606,
+          "seeds": [
+            0.51225,
+            0.50025
+          ],
+          "wins": false
+        },
+        "league|deep": {
+          "score": 0.71725,
+          "se": 0.009107572968984986,
+          "seeds": [
+            0.71725
+          ],
+          "wins": true
+        },
+        "control|deep": {
+          "score": 0.72225,
+          "se": 0.009117322143209703,
+          "seeds": [
+            0.72225
+          ],
+          "wins": true
+        },
+        "league|e25exploit": {
+          "score": 0.49212500000000003,
+          "se": 0.00514068074027884,
+          "seeds": [
+            0.4855,
+            0.49875
+          ],
+          "wins": false
+        },
+        "control|e25exploit": {
+          "score": 0.497125,
+          "se": 0.005186419364149077,
+          "seeds": [
+            0.49175,
+            0.5025
+          ],
+          "wins": false
+        }
+      }
+    },
+    "3": {
+      "decisions": {
+        "league": 7387858,
+        "control": 8504630
+      },
+      "speed": {
+        "league": {
+          "update_s": 4.497402769088745,
+          "act_s": 0.938279283652,
+          "learn_s": 3.445395137786865,
+          "decisions_per_s": 2196.1679900867025
+        },
+        "control": {
+          "update_s": 7.326690537452698,
+          "act_s": 1.9425411070079999,
+          "learn_s": 5.261367789268494,
+          "decisions_per_s": 1526.9475273742894
+        }
+      },
+      "track": {
+        "league|incumbent": {
+          "score": 0.49884375000000003,
+          "se": 0.0026085329269398302,
+          "seeds": [
+            0.4963125,
+            0.501375
+          ],
+          "wins": false
+        },
+        "league|control": {
+          "score": 0.49793750000000003,
+          "se": 0.0026383079574145334,
+          "seeds": [
+            0.501375,
+            0.4945
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.50275,
+          "se": 0.00525466033204861,
+          "seeds": [
+            0.50625,
+            0.49925
+          ],
+          "wins": false
+        },
+        "league|deep": {
+          "score": 0.728,
+          "se": 0.009088377115778075,
+          "seeds": [
+            0.728
+          ],
+          "wins": true
+        },
+        "control|deep": {
+          "score": 0.7255,
+          "se": 0.008908092057455635,
+          "seeds": [
+            0.7255
+          ],
+          "wins": true
+        },
+        "league|e25exploit": {
+          "score": 0.501,
+          "se": 0.005396514835740932,
+          "seeds": [
+            0.501,
+            0.501
+          ],
+          "wins": false
+        },
+        "control|e25exploit": {
+          "score": 0.49949999999999994,
+          "se": 0.005347005280104516,
+          "seeds": [
+            0.5005,
+            0.4985
+          ],
+          "wins": false
+        }
+      }
+    },
+    "4": {
+      "decisions": {
+        "league": 9864434,
+        "control": 11363862
+      },
+      "speed": {
+        "league": {
+          "update_s": 4.777025275230407,
+          "act_s": 0.9893978185800001,
+          "learn_s": 3.6581590604782104,
+          "decisions_per_s": 2073.7390801270553
+        },
+        "control": {
+          "update_s": 6.303105804443359,
+          "act_s": 1.6533318475680001,
+          "learn_s": 4.530395520210266,
+          "decisions_per_s": 1785.6003610261366
+        }
+      },
+      "track": {
+        "league|incumbent": {
+          "score": 0.50421875,
+          "se": 0.002640672314011917,
+          "seeds": [
+            0.504125,
+            0.5043125
+          ],
+          "wins": false
+        },
+        "league|control": {
+          "score": 0.50165625,
+          "se": 0.00267373160151998,
+          "seeds": [
+            0.5009375,
+            0.502375
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.5045,
+          "se": 0.0052200693600874815,
+          "seeds": [
+            0.5105,
+            0.4985
+          ],
+          "wins": false
+        },
+        "league|deep": {
+          "score": 0.72975,
+          "se": 0.0089712273642139,
+          "seeds": [
+            0.72975
+          ],
+          "wins": true
+        },
+        "control|deep": {
+          "score": 0.72425,
+          "se": 0.008936122861274468,
+          "seeds": [
+            0.72425
+          ],
+          "wins": true
+        },
+        "league|e25exploit": {
+          "score": 0.5,
+          "se": 0.005338234422236099,
+          "seeds": [
+            0.501,
+            0.499
+          ],
+          "wins": false
+        },
+        "control|e25exploit": {
+          "score": 0.510375,
+          "se": 0.005267558167124868,
+          "seeds": [
+            0.51725,
+            0.5035
+          ],
+          "wins": false
+        }
+      }
+    },
+    "5": {
+      "decisions": {
+        "league": 12352882,
+        "control": 14199792
+      },
+      "speed": {
+        "league": {
+          "update_s": 4.875326991081238,
+          "act_s": 1.093740546684,
+          "learn_s": 3.6446881418228148,
+          "decisions_per_s": 2041.6665422050949
+        },
+        "control": {
+          "update_s": 6.366439312934875,
+          "act_s": 1.642904890192,
+          "learn_s": 4.6023142652511595,
+          "decisions_per_s": 1756.376437498036
+        }
+      },
+      "track": {
+        "league|incumbent": {
+          "score": 0.50359375,
+          "se": 0.002687717114914932,
+          "seeds": [
+            0.5035,
+            0.5036875
+          ],
+          "wins": false
+        },
+        "league|control": {
+          "score": 0.5005,
+          "se": 0.002717770367076821,
+          "seeds": [
+            0.4989375,
+            0.5020625
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.50875,
+          "se": 0.005265923347210723,
+          "seeds": [
+            0.52075,
+            0.49675
+          ],
+          "wins": false
+        },
+        "league|deep": {
+          "score": 0.71975,
+          "se": 0.009019633656157591,
+          "seeds": [
+            0.71975
+          ],
+          "wins": true
+        },
+        "control|deep": {
+          "score": 0.72375,
+          "se": 0.008913635082859908,
+          "seeds": [
+            0.72375
+          ],
+          "wins": true
+        },
+        "league|e25exploit": {
+          "score": 0.5033749999999999,
+          "se": 0.005295052828769426,
+          "seeds": [
+            0.5025,
+            0.50425
+          ],
+          "wins": false
+        },
+        "control|e25exploit": {
+          "score": 0.499375,
+          "se": 0.005391438999885768,
+          "seeds": [
+            0.50825,
+            0.4905
+          ],
+          "wins": false
+        }
+      }
+    },
+    "6": {
+      "decisions": {
+        "league": 14788928,
+        "control": 17002713
+      },
+      "speed": {
+        "league": {
+          "update_s": 4.795369881629944,
+          "act_s": 1.014409801056,
+          "learn_s": 3.6648519668579103,
+          "decisions_per_s": 2031.9984152479926
+        },
+        "control": {
+          "update_s": 6.430231172561646,
+          "act_s": 1.7066620264799999,
+          "learn_s": 4.6098519773483275,
+          "decisions_per_s": 1707.0863714573188
+        }
+      },
+      "track": {
+        "league|incumbent": {
+          "score": 0.5022500000000001,
+          "se": 0.0026650900313943465,
+          "seeds": [
+            0.5023125,
+            0.5021875
+          ],
+          "wins": false
+        },
+        "league|control": {
+          "score": 0.50084375,
+          "se": 0.0026860417089906905,
+          "seeds": [
+            0.5033125,
+            0.498375
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.5102500000000001,
+          "se": 0.005071199149196421,
+          "seeds": [
+            0.51375,
+            0.50675
+          ],
+          "wins": true
+        },
+        "league|deep": {
+          "score": 0.72375,
+          "se": 0.00900441652840525,
+          "seeds": [
+            0.72375
+          ],
+          "wins": true
+        },
+        "control|deep": {
+          "score": 0.72175,
+          "se": 0.0091841595307512,
+          "seeds": [
+            0.72175
+          ],
+          "wins": true
+        },
+        "league|e25exploit": {
+          "score": 0.503625,
+          "se": 0.005379665433386647,
+          "seeds": [
+            0.501,
+            0.50625
+          ],
+          "wins": false
+        },
+        "control|e25exploit": {
+          "score": 0.507,
+          "se": 0.005240917593057309,
+          "seeds": [
+            0.51,
+            0.504
+          ],
+          "wins": false
+        }
+      }
+    },
+    "7": {
+      "decisions": {
+        "league": 17256210,
+        "control": 19746665
+      },
+      "speed": {
+        "league": {
+          "update_s": 6.077821269035339,
+          "act_s": 1.1720170047040002,
+          "learn_s": 4.784062201499939,
+          "decisions_per_s": 1623.7937186932793
+        },
+        "control": {
+          "update_s": 7.1867731685638425,
+          "act_s": 1.751866410276,
+          "learn_s": 5.291702415466308,
+          "decisions_per_s": 1552.9239254159238
+        }
+      },
+      "track": {
+        "league|incumbent": {
+          "score": 0.50671875,
+          "se": 0.0026484863485289624,
+          "seeds": [
+            0.5079375,
+            0.5055
+          ],
+          "wins": true
+        },
+        "league|control": {
+          "score": 0.49978124999999995,
+          "se": 0.002652954669357573,
+          "seeds": [
+            0.5034375,
+            0.496125
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.516875,
+          "se": 0.00536513224618172,
+          "seeds": [
+            0.52375,
+            0.51
+          ],
+          "wins": true
+        },
+        "league|deep": {
+          "score": 0.7265,
+          "se": 0.008987687607417659,
+          "seeds": [
+            0.7265
+          ],
+          "wins": true
+        },
+        "control|deep": {
+          "score": 0.7165,
+          "se": 0.009128860064985504,
+          "seeds": [
+            0.7165
+          ],
+          "wins": true
+        },
+        "league|e25exploit": {
+          "score": 0.505,
+          "se": 0.005386651651630759,
+          "seeds": [
+            0.504,
+            0.506
+          ],
+          "wins": false
+        },
+        "control|e25exploit": {
+          "score": 0.509,
+          "se": 0.0052218787823941765,
+          "seeds": [
+            0.509,
+            0.509
+          ],
+          "wins": false
+        }
+      }
+    },
+    "8": {
+      "decisions": {
+        "league": 19682930,
+        "control": 22523961
+      },
+      "speed": {
+        "league": {
+          "update_s": 4.67965794467926,
+          "act_s": 1.067732237428,
+          "learn_s": 3.4926721954345705,
+          "decisions_per_s": 2074.271264000536
+        },
+        "control": {
+          "update_s": 7.612518190383911,
+          "act_s": 1.81659225182,
+          "learn_s": 5.660924312591553,
+          "decisions_per_s": 1446.2147379702724
+        }
+      },
+      "track": {
+        "league|incumbent": {
+          "score": 0.50328125,
+          "se": 0.002664557471582088,
+          "seeds": [
+            0.5063125,
+            0.50025
+          ],
+          "wins": false
+        },
+        "league|control": {
+          "score": 0.49875,
+          "se": 0.002718782380387904,
+          "seeds": [
+            0.50075,
+            0.49675
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.511875,
+          "se": 0.005315501051305165,
+          "seeds": [
+            0.51225,
+            0.5115
+          ],
+          "wins": true
+        },
+        "league|deep": {
+          "score": 0.73125,
+          "se": 0.008819791733721735,
+          "seeds": [
+            0.73125
+          ],
+          "wins": true
+        },
+        "control|deep": {
+          "score": 0.71375,
+          "se": 0.008934666516762996,
+          "seeds": [
+            0.71375
+          ],
+          "wins": true
+        },
+        "league|e25exploit": {
+          "score": 0.50375,
+          "se": 0.005246641401505938,
+          "seeds": [
+            0.51075,
+            0.49675
+          ],
+          "wins": false
+        },
+        "control|e25exploit": {
+          "score": 0.508,
+          "se": 0.0052405594609224206,
+          "seeds": [
+            0.516,
+            0.5
+          ],
+          "wins": false
+        }
+      }
+    }
+  },
+  "failed": {},
+  "reports": {
+    "m01-770000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.4990625,
+      "paired_se": 0.0036097619892235472
+    },
+    "m01-780000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.499875,
+      "paired_se": 0.0035304460916649443
+    },
+    "m01-770000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.4974375,
+      "paired_se": 0.0037225383102536262
+    },
+    "m01-780000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.49875,
+      "paired_se": 0.003704293430933184
+    },
+    "m01-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.499,
+      "paired_se": 0.007109820641165911
+    },
+    "m01-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.504,
+      "paired_se": 0.006921481554328321
+    },
+    "m01-770000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.717,
+      "paired_se": 0.009020386209435136
+    },
+    "m01-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.72725,
+      "paired_se": 0.008895170687601333
+    },
+    "m01-770000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.5005,
+      "paired_se": 0.007162475204218901
+    },
+    "m01-780000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.509,
+      "paired_se": 0.007663401837808628
+    },
+    "m01-770000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.495,
+      "paired_se": 0.007518745342910084
+    },
+    "m01-780000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.4995,
+      "paired_se": 0.007403009830775186
+    },
+    "m02-770000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 2,
+      "score": 0.4970625,
+      "paired_se": 0.003702472295468427
+    },
+    "m02-780000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 2,
+      "score": 0.4950625,
+      "paired_se": 0.003704050690975805
+    },
+    "m02-770000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 2,
+      "score": 0.498875,
+      "paired_se": 0.0036937405869431777
+    },
+    "m02-780000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 2,
+      "score": 0.4928125,
+      "paired_se": 0.0036285200496036212
+    },
+    "m02-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.51225,
+      "paired_se": 0.007050684339101364
+    },
+    "m02-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.50025,
+      "paired_se": 0.006762630454983515
+    },
+    "m02-770000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.71725,
+      "paired_se": 0.009107572968984986
+    },
+    "m02-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.72225,
+      "paired_se": 0.009117322143209703
+    },
+    "m02-770000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.4855,
+      "paired_se": 0.007252057800537912
+    },
+    "m02-780000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.49875,
+      "paired_se": 0.00728793877248927
+    },
+    "m02-770000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.49175,
+      "paired_se": 0.007240294148676476
+    },
+    "m02-780000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 2,
+      "score": 0.5025,
+      "paired_se": 0.0074279151801783004
+    },
+    "m03-770000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 3,
+      "score": 0.4963125,
+      "paired_se": 0.0037159987214155014
+    },
+    "m03-780000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 3,
+      "score": 0.501375,
+      "paired_se": 0.0036618478431190275
+    },
+    "m03-770000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 3,
+      "score": 0.501375,
+      "paired_se": 0.0037969980434923163
+    },
+    "m03-780000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 3,
+      "score": 0.4945,
+      "paired_se": 0.0036640798804533333
+    },
+    "m03-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.50625,
+      "paired_se": 0.007328174372900812
+    },
+    "m03-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.49925,
+      "paired_se": 0.007532840180249455
+    },
+    "m03-770000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.728,
+      "paired_se": 0.009088377115778075
+    },
+    "m03-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.7255,
+      "paired_se": 0.008908092057455635
+    },
+    "m03-770000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.501,
+      "paired_se": 0.007249244895266727
+    },
+    "m03-780000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.501,
+      "paired_se": 0.007996120180308524
+    },
+    "m03-770000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.5005,
+      "paired_se": 0.007487042527313794
+    },
+    "m03-780000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 3,
+      "score": 0.4985,
+      "paired_se": 0.007635840232486336
+    },
+    "m04-770000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 4,
+      "score": 0.504125,
+      "paired_se": 0.003791350640427411
+    },
+    "m04-780000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 4,
+      "score": 0.5043125,
+      "paired_se": 0.0036767188363113746
+    },
+    "m04-770000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 4,
+      "score": 0.5009375,
+      "paired_se": 0.0038506760380387804
+    },
+    "m04-780000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 4,
+      "score": 0.502375,
+      "paired_se": 0.003710479316468474
+    },
+    "m04-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.5105,
+      "paired_se": 0.0073275810089989835
+    },
+    "m04-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.4985,
+      "paired_se": 0.007436602251906037
+    },
+    "m04-770000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.72975,
+      "paired_se": 0.0089712273642139
+    },
+    "m04-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.72425,
+      "paired_se": 0.008936122861274468
+    },
+    "m04-770000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.501,
+      "paired_se": 0.007402959124823204
+    },
+    "m04-780000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.499,
+      "paired_se": 0.007693060716202778
+    },
+    "m04-770000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.51725,
+      "paired_se": 0.007241711115467118
+    },
+    "m04-780000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 4,
+      "score": 0.5035,
+      "paired_se": 0.007651555155410931
+    },
+    "m05-770000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 5,
+      "score": 0.5035,
+      "paired_se": 0.003784287278676314
+    },
+    "m05-780000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 5,
+      "score": 0.5036875,
+      "paired_se": 0.0038176514968859053
+    },
+    "m05-770000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 5,
+      "score": 0.4989375,
+      "paired_se": 0.0038759521120148134
+    },
+    "m05-780000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 5,
+      "score": 0.5020625,
+      "paired_se": 0.003810787096914682
+    },
+    "m05-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.52075,
+      "paired_se": 0.007428803714234527
+    },
+    "m05-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.49675,
+      "paired_se": 0.007465431680095348
+    },
+    "m05-770000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.71975,
+      "paired_se": 0.009019633656157591
+    },
+    "m05-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.72375,
+      "paired_se": 0.008913635082859908
+    },
+    "m05-770000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.5025,
+      "paired_se": 0.007360225738584536
+    },
+    "m05-780000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.50425,
+      "paired_se": 0.007614290178008329
+    },
+    "m05-770000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.50825,
+      "paired_se": 0.007469955671738433
+    },
+    "m05-780000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 5,
+      "score": 0.4905,
+      "paired_se": 0.007776260040676355
+    },
+    "m06-770000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 6,
+      "score": 0.5023125,
+      "paired_se": 0.003841387561876213
+    },
+    "m06-780000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 6,
+      "score": 0.5021875,
+      "paired_se": 0.003695207856293445
+    },
+    "m06-770000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 6,
+      "score": 0.5033125,
+      "paired_se": 0.003879665067527889
+    },
+    "m06-780000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 6,
+      "score": 0.498375,
+      "paired_se": 0.003715841656146604
+    },
+    "m06-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.51375,
+      "paired_se": 0.006994452077172245
+    },
+    "m06-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.50675,
+      "paired_se": 0.00734478613598673
+    },
+    "m06-770000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.72375,
+      "paired_se": 0.00900441652840525
+    },
+    "m06-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.72175,
+      "paired_se": 0.0091841595307512
+    },
+    "m06-770000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.501,
+      "paired_se": 0.00732650514759097
+    },
+    "m06-780000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.50625,
+      "paired_se": 0.007879436719907306
+    },
+    "m06-770000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.51,
+      "paired_se": 0.007311186870368898
+    },
+    "m06-780000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 6,
+      "score": 0.504,
+      "paired_se": 0.007511019598923698
+    },
+    "m07-770000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 7,
+      "score": 0.5079375,
+      "paired_se": 0.003815009023174148
+    },
+    "m07-780000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 7,
+      "score": 0.5055,
+      "paired_se": 0.003674728004421135
+    },
+    "m07-770000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 7,
+      "score": 0.5034375,
+      "paired_se": 0.0037879135709177215
+    },
+    "m07-780000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 7,
+      "score": 0.496125,
+      "paired_se": 0.0037154252367558086
+    },
+    "m07-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.52375,
+      "paired_se": 0.007814057652525715
+    },
+    "m07-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.51,
+      "paired_se": 0.0073538479097055
+    },
+    "m07-770000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.7265,
+      "paired_se": 0.008987687607417659
+    },
+    "m07-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.7165,
+      "paired_se": 0.009128860064985504
+    },
+    "m07-770000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.504,
+      "paired_se": 0.007494342210305423
+    },
+    "m07-780000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.506,
+      "paired_se": 0.007739437892954498
+    },
+    "m07-770000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.509,
+      "paired_se": 0.007380614708374523
+    },
+    "m07-780000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 7,
+      "score": 0.509,
+      "paired_se": 0.007389086452234781
+    },
+    "m08-770000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.5063125,
+      "paired_se": 0.003749661228133574
+    },
+    "m08-780000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.50025,
+      "paired_se": 0.0037867541181977387
+    },
+    "m08-770000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.50075,
+      "paired_se": 0.0038461175268063768
+    },
+    "m08-780000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.49675,
+      "paired_se": 0.0038437599427674544
+    },
+    "m08-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.51225,
+      "paired_se": 0.0074224342388484335
+    },
+    "m08-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.5115,
+      "paired_se": 0.007610891910655133
+    },
+    "m08-770000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.73125,
+      "paired_se": 0.008819791733721735
+    },
+    "m08-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.71375,
+      "paired_se": 0.008934666516762996
+    },
+    "m08-770000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.51075,
+      "paired_se": 0.007673383759354023
+    },
+    "m08-780000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.49675,
+      "paired_se": 0.0071573853931213354
+    },
+    "m08-770000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.516,
+      "paired_se": 0.0074447581844157
+    },
+    "m08-780000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.5,
+      "paired_se": 0.0073776303397113515
+    },
+    "m08-1070000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 1070000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.4973125,
+      "paired_se": 0.003719366075951561
+    },
+    "m08-1080000000-league-vs-incumbent-4000": {
+      "a": "league",
+      "b": "incumbent",
+      "seed": 1080000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.5041875,
+      "paired_se": 0.003659712534461643
+    },
+    "m08-1070000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 1070000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.49325,
+      "paired_se": 0.0038436379594324987
+    },
+    "m08-1080000000-league-vs-control-4000": {
+      "a": "league",
+      "b": "control",
+      "seed": 1080000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 8,
+      "score": 0.49975,
+      "paired_se": 0.00379499965488729
+    },
+    "m08-1070000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 1070000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.50325,
+      "paired_se": 0.00754047719287695
+    },
+    "m08-1080000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 1080000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.49925,
+      "paired_se": 0.007615440396486062
+    },
+    "m08-1070000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 1070000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.742,
+      "paired_se": 0.00880417591336709
+    },
+    "m08-1080000000-league-vs-deep-1000": {
+      "a": "league",
+      "b": "deep",
+      "seed": 1080000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.727,
+      "paired_se": 0.008662912099637507
+    },
+    "m08-1070000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 1070000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.71625,
+      "paired_se": 0.009138213416442274
+    },
+    "m08-1080000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 1080000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.737,
+      "paired_se": 0.008516368271072374
+    },
+    "m08-1070000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 1070000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.50375,
+      "paired_se": 0.00737243448870794
+    },
+    "m08-1080000000-league-vs-e25exploit-1000": {
+      "a": "league",
+      "b": "e25exploit",
+      "seed": 1080000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.5015,
+      "paired_se": 0.00727500348286354
+    },
+    "m08-1070000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 1070000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.50225,
+      "paired_se": 0.007639751521044639
+    },
+    "m08-1080000000-control-vs-e25exploit-1000": {
+      "a": "control",
+      "b": "e25exploit",
+      "seed": 1080000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 8,
+      "score": 0.5035,
+      "paired_se": 0.007700457586861079
+    }
+  },
+  "start": {},
+  "verdict_mark": 8,
+  "verdict": {
+    "league|incumbent": {
+      "score": 0.50075,
+      "se": 0.002608983510959535,
+      "seeds": [
+        0.4973125,
+        0.5041875
+      ],
+      "wins": false
+    },
+    "league|control": {
+      "score": 0.49650000000000005,
+      "se": 0.0027007209752112986,
+      "seeds": [
+        0.49325,
+        0.49975
+      ],
+      "wins": false
+    },
+    "control|incumbent": {
+      "score": 0.50125,
+      "se": 0.005358491595792822,
+      "seeds": [
+        0.50325,
+        0.49925
+      ],
+      "wins": false
+    },
+    "league|deep": {
+      "score": 0.7344999999999999,
+      "se": 0.006175750147948813,
+      "seeds": [
+        0.742,
+        0.727
+      ],
+      "wins": true
+    },
+    "control|deep": {
+      "score": 0.7266250000000001,
+      "se": 0.00624570798574857,
+      "seeds": [
+        0.71625,
+        0.737
+      ],
+      "wins": true
+    },
+    "league|e25exploit": {
+      "score": 0.502625,
+      "se": 0.005178765923604941,
+      "seeds": [
+        0.50375,
+        0.5015
+      ],
+      "wins": false
+    },
+    "control|e25exploit": {
+      "score": 0.502875,
+      "se": 0.005423625409962192,
+      "seeds": [
+        0.50225,
+        0.5035
+      ],
+      "wins": false
+    }
+  },
+  "nets": {
+    "control": {
+      "path": "/home/james/work/runs/e26/nets/control-k08.bin",
+      "sha256": "958654c166c2242921992fce14b8dce2805a5b11a100b7e7fcb95a10b9f1f6a0"
+    },
+    "league": {
+      "path": "/home/james/work/runs/e26/nets/league-k08.bin",
+      "sha256": "dfd88b1e09e3b07aca68118b32011fa8a5617b081ef783b16eb8d9fbacb0ace8"
+    }
+  }
+}
