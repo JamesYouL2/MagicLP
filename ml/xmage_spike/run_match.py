@@ -2,6 +2,7 @@
 
     python3 ml/xmage_spike/run_match.py --out runs/xmage/m1 --pairs 50 --parallel 2
     python3 ml/xmage_spike/run_match.py --out runs/xmage/j1 --player java --pairs 50 --parallel 2
+    python3 ml/xmage_spike/run_match.py --out runs/xmage/h1 --player headless --pairs 50 --parallel 4
     python3 ml/xmage_spike/run_match.py --out runs/xmage/m1 --summary
 
 Each pair draws two held-out decks A and B and plays two games: MagicLP on A against
@@ -15,6 +16,12 @@ mage-bench's sleepwalker client) or inside the XMage server (`--player java`, th
 type COMPUTER_MAGICLP from MagicLPPlayer.java, which asks decide_server.py; the mad AI
 covers the prompts the network doesn't answer). The java mode starts the decision server
 itself.
+
+`--player headless` plays the same player type without mage-bench: HeadlessMatch.java
+(in Mage.Server, mage.server.headless) loads the card database and plays games in its own
+JVM, `--parallel` games at a time over `--jvms` JVMs, at XMage AI skill `--skill`. No server, clients
+or observer, so it needs no display. Its turn is XMage's turn counter, which counts both
+players' turns, unlike mage-bench's.
 
 Needs ~/xmage-up built (mage-bench merged with XMage), its venv, and the pilot config in
 runs/xmage/pilot.json.
@@ -142,6 +149,56 @@ def run_batch(out: Path, batch: list[dict], deck_dir: Path, timeout: int, player
                                 "t": round(time.time())}) + "\n")
 
 
+HEADLESS_MAIN = "mage.server.headless.HeadlessMatch"
+
+
+def headless_classpath() -> str:
+    """Mage.Server's classes and runtime jars, with HeadlessMatch compiled into the classes."""
+    server = XMAGE / "Mage.Server"
+    env = {**os.environ, "JAVA_HOME": str(JDK), "PATH": f"{JDK / 'bin'}:{MVN}:{os.environ.get('PATH', '')}"}
+    cp_file = server / "target" / "headless.cp"
+    if not cp_file.exists():
+        subprocess.run(["mvn", "-q", "dependency:build-classpath", f"-Dmdep.outputFile={cp_file}",
+                        "-Dmdep.includeScope=runtime"], cwd=server, env=env, check=True)
+    classes = server / "target" / "classes"
+    cp = f"{classes}:{cp_file.read_text().strip()}"
+    src = server / "src" / "main" / "java" / "mage" / "server" / "headless" / "HeadlessMatch.java"
+    cls = classes / "mage" / "server" / "headless" / "HeadlessMatch.class"
+    if not cls.exists() or cls.stat().st_mtime < src.stat().st_mtime:
+        subprocess.run([str(JDK / "bin" / "javac"), "-d", str(classes), "-cp", cp, str(src)], env=env, check=True)
+    return cp
+
+
+def run_headless(out: Path, todo: list[dict], deck_dir: Path, parallel: int, jvms: int, skill: int,
+                 timeout: int) -> None:
+    """Plays `todo` in `jvms` JVMs, `parallel` games at a time in all.
+
+    One game per JVM is the default: XMage's AI keeps its search node count in a static
+    field, so games sharing a JVM reset each other's search budget.
+    """
+    jvms = max(1, min(jvms, parallel, len(todo)))
+    env = {**os.environ, "MAGICLP_DECIDE": f"127.0.0.1:{DECIDE_PORT}"}
+    cp = headless_classpath()
+    procs = []
+    for j in range(jvms):
+        shard = todo[j::jvms]
+        sched = out / f"schedule-todo-{j}.jsonl"
+        sched.write_text("".join(json.dumps(g) + "\n" for g in shard))
+        threads = parallel // jvms + (1 if j < parallel % jvms else 0)
+        cmd = [str(JDK / "bin" / "java"), "-Xmx2g", "-cp", cp, HEADLESS_MAIN,
+               "--schedule", str(sched), "--decks", str(deck_dir), "--results", str(out / "results.jsonl"),
+               "--threads", str(threads), "--skill", str(skill), "--timeout", str(timeout)]
+        log = open(out / f"headless-{j}.log", "a")
+        log.write(f"\n=== {len(shard)} games at {time.strftime('%F %T')}, skill {skill}\n")
+        log.flush()
+        # The card database and log4j.properties are found relative to Mage.Server.
+        procs.append(subprocess.Popen(cmd, cwd=XMAGE / "Mage.Server", env=env, stdout=log,
+                                      stderr=subprocess.STDOUT))
+        time.sleep(2)  # let the first JVM open the card database before the others join it
+    for proc in procs:
+        proc.wait()
+
+
 def summary(out: Path) -> None:
     rows = [json.loads(line) for line in open(out / "results.jsonl")]
     done = {}
@@ -180,10 +237,15 @@ def main() -> int:
     p.add_argument("--pairs", type=int, default=50)
     p.add_argument("--parallel", type=int, default=2)
     p.add_argument("--seed", type=int, default=1)
-    p.add_argument("--timeout", type=int, default=2400, help="seconds per batch")
+    p.add_argument("--timeout", type=int, default=None,
+                   help="seconds per batch (default 2400), or per game when headless (default 900)")
     p.add_argument("--decks", type=Path, default=ROOT / "runs" / "xmage")
-    p.add_argument("--player", choices=("pilot", "java"), default="pilot",
-                   help="MagicLP through the bridge, or as the server-side player type")
+    p.add_argument("--player", choices=("pilot", "java", "headless"), default="pilot",
+                   help="MagicLP through the bridge, as the server-side player type, or that player "
+                        "in a headless in-process match")
+    p.add_argument("--skill", type=int, default=1, help="XMage AI skill, headless only (mage-bench seats skill 1)")
+    p.add_argument("--jvms", type=int, default=None,
+                   help="headless only: JVMs to spread the --parallel games over (default one per game)")
     p.add_argument("--summary", action="store_true")
     args = p.parse_args()
     args.out, args.decks = args.out.resolve(), args.decks.resolve()
@@ -204,7 +266,7 @@ def main() -> int:
             and len(seen.get(g["game"], [])) < 2]
     print(f"{len(games) - len(todo)} games done, {len(todo)} to play", flush=True)
     server = None
-    if args.player == "java" and todo:
+    if args.player in ("java", "headless") and todo:
         server = subprocess.Popen([str(XMAGE / ".venv" / "bin" / "python"), str(HERE / "decide_server.py"),
                                    "--port", str(DECIDE_PORT)],
                                   stdout=open(args.out / "decide_server.log", "a"), stderr=subprocess.STDOUT)
@@ -213,8 +275,14 @@ def main() -> int:
             print("decision server failed to start; see decide_server.log")
             return 1
     try:
+        if args.player == "headless":
+            if todo:
+                run_headless(args.out, todo, args.decks / "decks", args.parallel, args.jvms or args.parallel,
+                             args.skill, args.timeout or 900)
+            summary(args.out)
+            return 0
         for i in range(0, len(todo), args.parallel):
-            run_batch(args.out, todo[i:i + args.parallel], args.decks / "decks", args.timeout, args.player)
+            run_batch(args.out, todo[i:i + args.parallel], args.decks / "decks", args.timeout or 2400, args.player)
             summary(args.out)
             sys.stdout.flush()
     finally:
