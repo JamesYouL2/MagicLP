@@ -170,14 +170,16 @@ def headless_classpath() -> str:
 
 
 def run_headless(out: Path, todo: list[dict], deck_dir: Path, parallel: int, jvms: int, skill: int,
-                 timeout: int) -> None:
+                 timeout: int, net: bool = True, max_nodes: int | None = None, heap: str = "2g") -> None:
     """Plays `todo` in `jvms` JVMs, `parallel` games at a time in all.
 
     One game per JVM is the default: XMage's AI keeps its search node count in a static
     field, so games sharing a JVM reset each other's search budget.
     """
     jvms = max(1, min(jvms, parallel, len(todo)))
-    env = {**os.environ, "MAGICLP_DECIDE": f"127.0.0.1:{DECIDE_PORT}"}
+    # Without the net, MagicLPPlayer's calls fail at once (nothing listens on port 1) and every
+    # decision falls back to the mad AI: the AI against itself, through the same seat.
+    env = {**os.environ, "MAGICLP_DECIDE": f"127.0.0.1:{DECIDE_PORT if net else 1}"}
     cp = headless_classpath()
     procs = []
     for j in range(jvms):
@@ -185,11 +187,13 @@ def run_headless(out: Path, todo: list[dict], deck_dir: Path, parallel: int, jvm
         sched = out / f"schedule-todo-{j}.jsonl"
         sched.write_text("".join(json.dumps(g) + "\n" for g in shard))
         threads = parallel // jvms + (1 if j < parallel % jvms else 0)
-        cmd = [str(JDK / "bin" / "java"), "-Xmx2g", "-cp", cp, HEADLESS_MAIN,
+        nodes = ["-Dxmage.ai.logNodes=true"] + ([f"-Dxmage.ai.maxNodes={max_nodes}"] if max_nodes else [])
+        cmd = [str(JDK / "bin" / "java"), f"-Xmx{heap}", *nodes, "-cp", cp, HEADLESS_MAIN,
                "--schedule", str(sched), "--decks", str(deck_dir), "--results", str(out / "results.jsonl"),
                "--threads", str(threads), "--skill", str(skill), "--timeout", str(timeout)]
         log = open(out / f"headless-{j}.log", "a")
-        log.write(f"\n=== {len(shard)} games at {time.strftime('%F %T')}, skill {skill}\n")
+        log.write(f"\n=== {len(shard)} games at {time.strftime('%F %T')}, skill {skill}, "
+                  f"max nodes {max_nodes or 5000}\n")
         log.flush()
         # The card database and log4j.properties are found relative to Mage.Server.
         procs.append(subprocess.Popen(cmd, cwd=XMAGE / "Mage.Server", env=env, stdout=log,
@@ -244,6 +248,12 @@ def main() -> int:
                    help="MagicLP through the bridge, as the server-side player type, or that player "
                         "in a headless in-process match")
     p.add_argument("--skill", type=int, default=1, help="XMage AI skill, headless only (mage-bench seats skill 1)")
+    p.add_argument("--no-net", action="store_true",
+                   help="headless only: MagicLP's seat without the decision server, so the mad AI makes every "
+                        "choice (the baseline: should score about 0.5)")
+    p.add_argument("--max-nodes", type=int, default=None,
+                   help="headless only: XMage AI search nodes per decision (XMage's default 5000, at every skill)")
+    p.add_argument("--heap", default="2g", help="headless only: -Xmx per JVM")
     p.add_argument("--jvms", type=int, default=None,
                    help="headless only: JVMs to spread the --parallel games over (default one per game)")
     p.add_argument("--summary", action="store_true")
@@ -266,7 +276,7 @@ def main() -> int:
             and len(seen.get(g["game"], [])) < 2]
     print(f"{len(games) - len(todo)} games done, {len(todo)} to play", flush=True)
     server = None
-    if args.player in ("java", "headless") and todo:
+    if args.player in ("java", "headless") and todo and not args.no_net:
         server = subprocess.Popen([str(XMAGE / ".venv" / "bin" / "python"), str(HERE / "decide_server.py"),
                                    "--port", str(DECIDE_PORT)],
                                   stdout=open(args.out / "decide_server.log", "a"), stderr=subprocess.STDOUT)
@@ -278,7 +288,8 @@ def main() -> int:
         if args.player == "headless":
             if todo:
                 run_headless(args.out, todo, args.decks / "decks", args.parallel, args.jvms or args.parallel,
-                             args.skill, args.timeout or 900)
+                             args.skill, args.timeout or 900, net=not args.no_net, max_nodes=args.max_nodes,
+                             heap=args.heap)
             summary(args.out)
             return 0
         for i in range(0, len(todo), args.parallel):
