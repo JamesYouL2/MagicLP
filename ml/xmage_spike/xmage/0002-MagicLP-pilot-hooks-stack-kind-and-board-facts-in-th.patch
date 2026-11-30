@@ -1,0 +1,74 @@
+From 47817f02b9739b7516826182598c6a37fb3c89c0 Mon Sep 17 00:00:00 2001
+From: JamesYouL2 <james.jy.you@gmail.com>
+Date: Mon, 30 Nov 2026 09:21:23 -0800
+Subject: [PATCH 2/3] MagicLP pilot hooks: stack kind and board facts in the
+ bridge, MAGICLP_PILOT client switch
+
+The bridge state gains mv, is_land, is_creature, damage and attached on
+permanents and spell/activated/triggered on stack items. MAGICLP_PILOT names
+a script that replaces the sleepwalker client with the same arguments.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/mage/client/bridge/BridgeCardFormatter.java   |  4 ++++
+ .../mage/client/bridge/BridgeGameStateBuilder.java     | 10 ++++++++++
+ src/magebench/orchestration/game_processes.py          |  5 +++--
+ 3 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/Mage.Client.Bridge/src/main/java/mage/client/bridge/BridgeCardFormatter.java b/Mage.Client.Bridge/src/main/java/mage/client/bridge/BridgeCardFormatter.java
+index d23469e8b..05dc031fc 100644
+--- a/Mage.Client.Bridge/src/main/java/mage/client/bridge/BridgeCardFormatter.java
++++ b/Mage.Client.Bridge/src/main/java/mage/client/bridge/BridgeCardFormatter.java
+@@ -190,6 +190,10 @@ public final class BridgeCardFormatter {
+             item.put("id", viewLocator.getStableShortId(card.getId(), card, gameView));
+         }
+         item.put("name", safeDisplayName(card));
++        // MagicLP pilot: spell, activated or triggered.
++        item.put("kind", card instanceof StackAbilityView sav
++            ? (sav.getAbilityType() == mage.constants.AbilityType.TRIGGERED_NONMANA ? "triggered" : "activated")
++            : "spell");
+         addStackAbilityContext(item, card);
+         if (includeRules) {
+             item.put("rules", BridgePromptFormatting.stripHtmlList(card.getRules()));
+diff --git a/Mage.Client.Bridge/src/main/java/mage/client/bridge/BridgeGameStateBuilder.java b/Mage.Client.Bridge/src/main/java/mage/client/bridge/BridgeGameStateBuilder.java
+index 7dedc42ed..12bd70578 100644
+--- a/Mage.Client.Bridge/src/main/java/mage/client/bridge/BridgeGameStateBuilder.java
++++ b/Mage.Client.Bridge/src/main/java/mage/client/bridge/BridgeGameStateBuilder.java
+@@ -75,6 +75,16 @@ public final class BridgeGameStateBuilder {
+                     permInfo.put("id", viewLocator.getStableShortId(perm.getId(), perm, gameView));
+                     permInfo.put("name", cardFormatter.safeDisplayName(perm));
+                     permInfo.put("tapped", perm.isTapped());
++                    // MagicLP pilot: facts the encoder needs that the default board omits.
++                    permInfo.put("mv", perm.getManaValue());
++                    permInfo.put("is_land", perm.isLand());
++                    permInfo.put("is_creature", perm.isCreature());
++                    if (perm.getDamage() > 0) {
++                        permInfo.put("damage", perm.getDamage());
++                    }
++                    if (perm.isAttachedTo()) {
++                        permInfo.put("attached", true);
++                    }
+ 
+                     if (perm.isCreature()) {
+                         permInfo.put("power", perm.getPower());
+diff --git a/src/magebench/orchestration/game_processes.py b/src/magebench/orchestration/game_processes.py
+index 63b8f6721..1507a16bf 100644
+--- a/src/magebench/orchestration/game_processes.py
++++ b/src/magebench/orchestration/game_processes.py
+@@ -187,10 +187,11 @@ def start_sleepwalker_client(
+ ) -> subprocess.Popen:
+     """Start a sleepwalker client."""
+     env = {"PYTHONUNBUFFERED": "1"}
++    # MagicLP spike: MAGICLP_PILOT names a pilot script that takes sleepwalker's arguments.
++    pilot = os.environ.get("MAGICLP_PILOT")
+     args = [
+         sys.executable,
+-        "-m",
+-        "magebench.pilot.sleepwalker",
++        *([pilot] if pilot else ["-m", "magebench.pilot.sleepwalker"]),
+         "--server",
+         config.server,
+         "--port",
+-- 
+2.53.0
+
