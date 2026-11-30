@@ -81,10 +81,10 @@ against the 28–30 estimated). No run stopped on a skipped, invalid or KL-spike
 - **Taken with E24–E26:** plain self-play, a best response, a seven-net league and now a larger net each leave
   MagicLP-5 within about 0.01 after 2,000 updates per seed.
 
-## Decision (pending)
+## Decision
 
-Not yet made: arms-run nets are promoted by hand, if at all (`engine_cycle.py promote` takes only retrain plans).
-The candidate is `control-k08.bin` (sha256 `2f12027a…`), the incumbent's size, so it costs nothing extra to run.
-It clears the rule by a hair, on one seed at 0.502, so a confirmation match against MagicLP-5 on fresh seeds
-should come before it becomes MagicLP-6. `wide-k08.bin` scores about the same and costs twice as much per
-decision.
+`control-k08.bin` (sha256 `2f12027a…`) became MagicLP-6 on 2026-11-30. It cleared the rule here by a hair,
+so [E28](../magiclp-e28-2026-11-30/RESULT.md) replayed it against MagicLP-5 on two fresh seeds at 4,000
+deals each: 0.511 ± 0.003, above 0.5 on both seeds. It was promoted by hand, because
+`engine_cycle.py promote` takes only retrain plans. `wide-k08.bin` scored the same in E28 (0.511) and
+costs about twice as much per decision, so it was not promoted.

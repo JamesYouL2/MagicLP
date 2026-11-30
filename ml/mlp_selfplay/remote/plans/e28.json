@@ -1,0 +1,55 @@
+{
+  "name": "E28",
+  "driver": "confirm",
+  "kind": "confirm",
+  "title": "E27's control-k08 against magiclp5 on fresh seeds",
+  "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+  "engine": "sim-engine-v277",
+  "deep": "deep-format-v26",
+  "kit": "f1a18443d-18e7a74f6",
+  "incumbent": {
+    "name": "magiclp5",
+    "path": "magiclp/magiclp-5.bin",
+    "sha256": "3a168212734201f66e07103d92e321f223b6299574c9908ab9173d8e803d410b"
+  },
+  "nets": {
+    "control": {
+      "name": "e27control-k08",
+      "path": "e27/nets/control-k08.bin",
+      "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+    },
+    "wide": {
+      "name": "e27wide-k08",
+      "path": "e27/nets/wide-k08.bin",
+      "sha256": "e8488f14ab8c507f4a318f45c53012d0aadb482d30a199aa1e31eabe2f0e2b7a"
+    }
+  },
+  "fresh": [
+    1110000000,
+    1120000000
+  ],
+  "pairs": 4000,
+  "verdict": [
+    [
+      "control",
+      "incumbent"
+    ]
+  ],
+  "describe": [
+    [
+      "wide",
+      "incumbent"
+    ],
+    [
+      "control",
+      "deep"
+    ],
+    [
+      "incumbent",
+      "deep"
+    ]
+  ],
+  "notes": [
+    "E27's control arm cleared the rule against magiclp5 by 0.001 (0.5115 ± 0.0053; 0.522 / 0.502 at 1,000 deals per seed). This match replays it on two unused seeds at 4,000 deals each, four times the deals. Rule fixed before launch: control-k08 becomes MagicLP-6 if it is above 0.5 by more than 2 pooled standard errors and above 0.5 on both seeds."
+  ]
+}

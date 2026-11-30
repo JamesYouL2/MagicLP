@@ -40,6 +40,7 @@ and a compatible current checkpoint for new work; do not mutate ongoing runs.
 | `engine_cycle.py` | Engine cycle, run locally: bump DeckLogic and port the actor, write a plan, ship it to the Linux box, launch, stop, status, fetch, promote (see below). |
 | `retrain.py` | Engine cycle, on the box: from `plans/eNN.json`, baseline the incumbent on the new engine, fine-tune it mark by mark against the seated Deep, then a verdict on fresh seeds. |
 | `train_arms.py` | On the box: from a `"driver": "train_arms"` plan, several training arms from the incumbent, each with its own sizes and fixed opponents (Deep, the frozen incumbent, other frozen nets); compares and descriptions mark by mark, a verdict on fresh seeds at the last mark. Exploiters, size tests, and later an opponent league. |
+| `confirm.py` | On the box: from a `"driver": "confirm"` plan, replays a verdict on fresh seeds with no training: the candidate against the incumbent under the fixed rule, plus describe pairs. E28 confirmed E27's control arm this way. |
 | `seeds.py` | The seed ledger: every evaluation seed used so far, and the next unused verdict seeds. |
 | `mss_proxy.py` | ssh `ProxyCommand` that clamps the TCP segment size; without it, uploads to the Linux box stall. |
 
@@ -564,6 +565,11 @@ python engine_cycle.py plan --kit kits/<kit> --kind exploit   # or grow, league:
     `magiclp-N.bin` on the box and the nets of every finished exploit plan (half the games while all
     are hard, PFSP-weighted, beaten ones at the floor 0.2), beside a `control` arm on the plain recipe.
     It is compared with the incumbent and with control, and described against each exploiter.
+
+A verdict won by a narrow margin can be replayed with `confirm.py` before any promotion. It
+checks the nets' sha256s, plays the plan's `verdict` pairs and `describe` pairs on its `fresh` seeds
+(`pairs` deals each), and writes `summary.json` and `RESULT.md` under `runs/eNN`. E28 replayed E27's
+control arm against magiclp5 at 4,000 deals per seed, which made it MagicLP-6 (promoted by hand).
 
 Every ssh and scp goes through `mss_proxy.py`. Plain uploads to the box stall after the first window,
 but with the segment size clamped to 1,000 bytes a 13 MB copy takes about 5 s.
