@@ -15,13 +15,18 @@ Win rates over mirrored deals on 64 held-out decks, ± one standard error.
 
 | Opponent | MagicLP's win rate |
 |---|---|
-| Deep v21, a newer Deep that chooses its land drops | 0.742 ± 0.006 |
-| The previous MagicLP (2026-11-24) | 0.505 ± 0.003 |
+| Deep v26, the Deep of simulator v277 | 0.729 ± 0.003 |
+| The previous MagicLP (2026-11-25) | 0.511 ± 0.003 |
 
-MagicLP changed on 2026-11-25. The current one is the previous MagicLP trained about 21M
+MagicLP changed on 2026-11-30. The current one is the previous MagicLP retrained about 22M
+more decisions per seed on simulator v277, with Deep v26 as partners
+([E27](docs/research/magiclp-e27-2026-11-28/RESULT.md), confirmed on fresh seeds in
+[E28](docs/research/magiclp-e28-2026-11-30/RESULT.md)). Against Deep v26 it is level with the
+previous MagicLP, which scored 0.727 ± 0.003 on the same deals; the gain shows only head to head.
+The previous MagicLP (2026-11-25) was the MagicLP of 2026-11-24 trained about 21M
 more decisions per seed with the same recipe
-([E23](docs/research/magiclp-e23-2026-11-24/RESULT.md)); that recipe has now stopped
-improving. The previous MagicLP (2026-11-24) was the MagicLP of 2026-11-21 trained about 70M
+([E23](docs/research/magiclp-e23-2026-11-24/RESULT.md)); it scored 0.742 ± 0.006 against
+Deep v21 and 0.505 ± 0.003 against the MagicLP of 2026-11-24. The MagicLP of 2026-11-24 was the MagicLP of 2026-11-21 trained about 70M
 more decisions per seed ([E21](docs/research/magiclp-e21-2026-11-21/RESULT.md),
 [E22](docs/research/magiclp-e22-2026-11-23/RESULT.md)); it scored 0.739 ± 0.006 against
 Deep v21 and 0.529 ± 0.005 against the MagicLP of 2026-11-21. The MagicLP of 2026-11-21
