@@ -50,6 +50,26 @@ No match had an error, a refused search or a fallback world. hon-h16 reproduces 
 - **Search gains more in Magic than in Twilight Struggle on mature nets.** DeepStruggle's rollout root `4:32:4:z2` is the same design as msearch, and scores 55.9% ± 1.1 (+41 Elo) against its net (`E7_rollout_root_tuning_R39.md`). Gumbel MCTS at 256 evaluations scores 58.8% (+61 Elo, `E7_gumbel_headroom.md`). msearch scores 0.613 (about +80 Elo) at z=2 and 0.637 at z=1. The nets and games differ, so this compares rough sizes only.
 - **For the Gin Rummy paper's claim:** in a game where it can be tested cleanly, a search with perfect information about the opponent's hand gains, but honest search already gains twice as much. The agents aren't "information-bound".
 
+## Cheap tuning of honest search (2026-12-01)
+
+Six more honest settings on the same 200 pairs against raw magiclp-6, each paired with E29's runs. `K:W:H:Z:G` as above. The search time is per game and per search side. The tuning runs shared the 16-core box four or two at a time, so their times compare with each other but not with the table above.
+
+| run | `K:W:H:Z:G` | score | vs s2-h16 (z2) | vs s3-h16z1 (z1) | switched / searched | search s/game |
+|---|---|---|---|---|---|---|
+| s2-h16 (E29) | 4:16:16:2:0.9 | 0.613 ± 0.018 | | | 11.4% | |
+| s3-h16z1 (E29) | 4:16:16:1:0.9 | 0.637 | +0.024 | | | |
+| t3-k6z1 | 6:16:16:1:0.9 | 0.634 ± 0.018 | +0.021 ± 0.019 | −0.004 ± 0.014 | 26.8% | 21.9 |
+| t1-z1h32 | 4:16:32:1:0.9 | 0.651 ± 0.019 | +0.039 ± 0.019 | +0.014 ± 0.020 | 23.0% | 24.9 |
+| t2-w32 | 4:32:16:2:0.9 | 0.655 ± 0.019 | +0.043 ± 0.017 | +0.018 ± 0.016 | 14.0% | 28.0 |
+| t4-g95z1 | 4:16:16:1:0.95 | 0.659 ± 0.020 | +0.046 ± 0.019 | +0.021 ± 0.015 | 25.6% | 16.0 |
+| t6-h32g95z1 | 4:16:32:1:0.95 | 0.669 ± 0.018 | +0.056 ± 0.020 | +0.031 ± 0.019 | 22.1% | 26.8 |
+| **t5-w32g95z1** | **4:32:16:1:0.95** | **0.674 ± 0.020** | **+0.061 ± 0.020** | **+0.036 ± 0.018** | 26.7% | 28.6 |
+
+- **The switch threshold matters most.** Going from z=2 to z=1 is worth +0.024 on its own (E29).
+- **Each of these helps a little on top of z=1:** a wider gate (search when the net's top move is below 0.95 rather than 0.9), more worlds, and a longer horizon. Each gains about +0.015–0.02, about one standard error apiece. More candidates (K=6) add nothing: the net's top four already hold the move worth switching to.
+- **Combined, more worlds plus the wider gate (t5) score 0.674**, +0.061 over E29's setting. Paired with t4, the extra worlds add +0.015 ± 0.017. That is a little above the hand oracle at E29's setting (0.666), at about 2.3 times the search cost: twice the rollouts per searched decision, on 14% more decisions.
+- **Caveat: this is the best of six settings on one set of pairs**, so its score is biased upward. Re-score 4:32:16:1:0.95 on fresh seeds, and against Deep, before calling it the setting. Not done.
+
 ## Reproducing
 
 On the box in `~/work/runs/e30` (binary `mlp_actor` built from this branch, `ev.sh NAME A B SEED PAIRS WORKERS`, `cmp.py` for the table):
@@ -60,4 +80,5 @@ N=$HOME/work/runs/magiclp/magiclp-6.bin
 ./ev.sh of-h16 msearch-full:4:2:16:2:0.9:$N mlp:$N 1130000000 200 5
 ./ev.sh oh-d16 msearch-hand:4:16:16:2:0.9:$N deep-format-v26 1130000000 400 15
 python3 cmp.py s2-h16 hon-h16 oh-h16 of-h16
+# tuning: tune.sh and tune2.sh in the same folder (t1-t6 above)
 ```
