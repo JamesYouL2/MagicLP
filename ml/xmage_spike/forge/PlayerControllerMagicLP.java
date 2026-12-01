@@ -129,6 +129,11 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
         }
     }
 
+    /** Equip (or any attach ability) onto the permanent its host is already attached to does nothing. */
+    private static boolean noopAttach(final SpellAbility sa, final Card host, final GameEntity t) {
+        return (sa.isEquip() || sa.getApi() == forge.game.ability.ApiType.Attach) && host.isAttachedToEntity(t);
+    }
+
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
         if (!real()) {
@@ -201,6 +206,10 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
                 targets = targets.subList(0, OPTIONS_CAP);
             }
             for (GameEntity t : targets) {
+                if (noopAttach(sa, host, t)) {
+                    count("noop_attach");
+                    continue;
+                }
                 rows.add(row(kind, src, k, Collections.singletonList(targetRow(t))));
                 back.add(new Option(sa, targeting, t, key));
             }
@@ -552,6 +561,7 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
                 count("search_rollouts");
                 if (r == null) {
                     count("search_failed");
+                    count("search_failed_" + failWhy);
                     v[c][w] = Double.NaN;
                 } else {
                     v[c][w] = r;
@@ -585,8 +595,10 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
         stats.merge("search_ms", (int) ((System.nanoTime() - t0) / 1_000_000), Integer::sum);
         for (int c : cands) {
             final Option o = back.get(c);
-            if (o != null && o.targeting != null) {
-                o.targeting.resetTargets();
+            if (o != null && !o.sa.isLandAbility()) {
+                for (SpellAbility a = o.sa; a != null; a = a.getSubAbility()) {
+                    a.resetTargets();
+                }
             }
         }
         if (best == 0) {
@@ -595,6 +607,10 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
         count("search_switched");
         return cands.get(best);
     }
+
+    /** Why the last rollout returned null: apply, value, or the exception's class and top frame. */
+    private String failWhy = "";
+    private static final java.util.concurrent.atomic.AtomicInteger TRACES = new java.util.concurrent.atomic.AtomicInteger();
 
     /** One rollout of option o (null: pass) in the world of this seed; the net's value for this seat, or null. */
     private Double rollout(final Option o, final long seed) {
@@ -615,8 +631,16 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
                 if (o.targeting != null) {
                     o.targeting.resetTargets();
                     o.targeting.getTargets().add(o.target);
+                } else if (!o.sa.isLandAbility() && needsAiSetup(o.sa)) {
+                    // as the real play does after the pick: modes, X, several targets the AI's way
+                    aiSetup(o.sa);
+                    if (!targetsValid(o.sa)) {
+                        failWhy = "setup";
+                        return null;
+                    }
                 }
-                if (!sim.applySpellAbility(o.sa, true)) {
+                if (!sim.applySpellAbility(simAbility(sim, o.sa, me), true)) {
+                    failWhy = "apply";
                     return null;
                 }
                 playOut(g, me);
@@ -637,12 +661,64 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
             if (g.isGameOver() || !me.isInGame()) {
                 return me.hasWon() ? 1.0 : 0.0;
             }
-            return value(g, me);
+            final Double val = value(g, me);
+            if (val == null) {
+                failWhy = "value";
+            }
+            return val;
         } catch (RuntimeException | StackOverflowError e) {
+            final StackTraceElement[] st = e.getStackTrace();
+            failWhy = e.getClass().getSimpleName() + (st.length > 0 ? "@" + st[0].getClassName().replaceAll(".*\\.", "") + "." + st[0].getMethodName() : "");
+            if (TRACES.incrementAndGet() <= 8) {
+                System.err.println("MagicLP: rollout failed (" + (o == null ? "pass" : o.sa) + ")");
+                e.printStackTrace();
+            }
             return null;
         } finally {
             MyRandom.setRandom(saved);
         }
+    }
+
+    /**
+     * The ability to hand GameSimulator.applySpellAbility for sa. Usually sa itself: the simulator finds its twin in
+     * the copy by description (equal, or the copy's a prefix of sa's). A Prepare copy's twin carries a longer
+     * description (" by Heartwood Crafter (14)"), which that misses; then the twin, with sa's targets moved over, is
+     * passed instead (the simulator takes an ability of the copy as it is).
+     */
+    private SpellAbility simAbility(final GameSimulator sim, final SpellAbility sa, final Player simMe) {
+        if (sa.isLandAbility()) {
+            return sa;
+        }
+        final Card host = sim.getGameCopier().find(sa.getHostCard());
+        if (host == null) {
+            return sa;
+        }
+        final String desc = sa.getDescription();
+        final List<SpellAbility> cands = host.getAllPossibleAbilities(simMe, true);
+        for (SpellAbility c : cands) {
+            if (desc.startsWith(c.getDescription())) {
+                return sa;
+            }
+        }
+        for (SpellAbility c : cands) {
+            if (!desc.isEmpty() && c.getDescription().startsWith(desc)) {
+                for (SpellAbility a = sa, b = c; a != null && b != null; a = a.getSubAbility(), b = b.getSubAbility()) {
+                    if (!a.usesTargeting()) {
+                        continue;
+                    }
+                    b.resetTargets();
+                    for (GameObject t : a.getTargets()) {
+                        final GameObject m = sim.getGameCopier().find(t);
+                        if (m != null) {
+                            b.getTargets().add(m);
+                        }
+                    }
+                }
+                count("search_remap");
+                return c;
+            }
+        }
+        return sa;
     }
 
     /** Forge's heuristics play on for p in the copy, as FlatMonteCarloPicker's playOut does. */

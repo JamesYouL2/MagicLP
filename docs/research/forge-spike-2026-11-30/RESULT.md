@@ -78,6 +78,11 @@ Against Forge's default AI (mc off), on the same 150 seeded pairs as f1:
 
 - **Search adds +0.050 ± 0.022 (paired).** Over 300 games it searched 2,801 times (about 9 a game) and switched in 22% of searches.
 - **Failed rollouts.** 10% of rollouts failed (8,056 of 78,568), mostly plays Forge could not replay in its copy; those worlds are left out of the comparison.
+  - Fixed 2026-12-01, after fs1. Every failure was GameSimulator refusing to replay the play in its copy, for one of two reasons:
+    - A Prepare copy's twin in the copy has a longer description (" by Heartwood Crafter (14)"), which the simulator's text match misses. `simAbility` now hands over the twin itself, with the targets moved across.
+    - A spell with several targets (Awaken the Inferno) went into the copy with no targets set. The rollout now sets it up the way the real play does, with the AI's `canPlayAndPayFor`.
+  - On 5 pairs, failures fell from 240 of 1,848 rollouts to 12 of 2,072. All 12 are plays where the AI declines to target, which the real play also hands back to the AI. `search_failed_<why>` and `search_remap` count them.
+  - fs1 itself was not rerun, so its +0.05 may understate search.
 - **Cost.** A search costs about 6 s, mostly Forge copying the game and its AI playing a turn cycle in the copy, so games are about 10× slower.
 - **Not run.** A match against Monte Carlo max with search (fm1 was 0.560 without search) would take about 3 hours.
 
