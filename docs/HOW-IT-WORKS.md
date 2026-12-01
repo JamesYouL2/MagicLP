@@ -404,7 +404,7 @@ mode `searchplay`). It didn't work, the same failure DeepStruggle saw.
 
 ## 9. Playing inside XMage and Forge
 
-Code: `ml/xmage_spike/` (on branch research/xmage-spike, PR #21). The net doesn't run inside
+Code: `ml/xmage_spike/`. The net doesn't run inside
 the other engine. The engine asks a small Python server for each decision over a local TCP
 socket.
 
