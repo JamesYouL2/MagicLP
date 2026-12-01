@@ -33,6 +33,21 @@ use decklogic_sim::run::game::Game;
 /// A rollout longer than this many decisions is scored as a draw.
 const ROLLOUT_CAP: u32 = 4000;
 
+/// Where the search's worlds come from. Only `Honest` is fair play; the oracle
+/// modes read the true hidden state and exist to measure what that information is
+/// worth to the search (E30).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum WorldMode {
+    /// Sampled from the seat's masked position (the default).
+    Honest,
+    /// The true hands and other hidden cards, with both libraries reshuffled
+    /// (pinned cards keep their places) and a fresh game RNG in each world.
+    OracleHand,
+    /// The true hidden state, library order and game RNG included: every world is
+    /// the real future, so rollouts are exact replays of the actual game.
+    OracleFull,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(super) struct SearchSpec {
     pub k: usize,
@@ -43,6 +58,7 @@ pub(super) struct SearchSpec {
     pub z: f64,
     /// Search only when the net's top probability is below this.
     pub gate: f64,
+    pub mode: WorldMode,
 }
 
 impl SearchSpec {
@@ -59,6 +75,7 @@ impl SearchSpec {
             horizon: parts[2].parse().map_err(|_| bad("H"))?,
             z: parts[3].parse().map_err(|_| bad("Z"))?,
             gate: parts[4].parse().map_err(|_| bad("G"))?,
+            mode: WorldMode::Honest,
         };
         if spec.k < 2 || spec.worlds < 2 {
             return Err(format!("search spec {text}: K and W must be at least 2"));
@@ -67,8 +84,13 @@ impl SearchSpec {
     }
 
     pub fn label(&self) -> String {
+        let mode = match self.mode {
+            WorldMode::Honest => "",
+            WorldMode::OracleHand => "oracle-hand:",
+            WorldMode::OracleFull => "oracle-full:",
+        };
         format!(
-            "{}:{}:{}:{}:{}",
+            "{mode}{}:{}:{}:{}:{}",
             self.k, self.worlds, self.horizon, self.z, self.gate
         )
     }
@@ -316,21 +338,33 @@ fn search(
     order.sort_by(|a, b| probs[*b].total_cmp(&probs[*a]).then(a.cmp(b)));
     let cand: Vec<usize> = order.into_iter().take(s.spec.k).collect();
     debug_assert_eq!(cand[0], top);
-    let masked = SeatGame::mask_knowing(game, seat, s.basis.as_ref()).map_err(|e| e.to_string())?;
-    let position = Position::capture(masked.state(), seat).map_err(|e| format!("{e:?}"))?;
+    // Honest: the seat's masked game. Oracle modes: the real game and its truth.
+    let (masked, truth) = match s.spec.mode {
+        WorldMode::Honest => (
+            Some(SeatGame::mask_knowing(game, seat, s.basis.as_ref()).map_err(|e| e.to_string())?),
+            None,
+        ),
+        WorldMode::OracleHand | WorldMode::OracleFull => {
+            (None, Some(HiddenWorld::true_of(game.state(), seat)))
+        }
+    };
+    let position = match &masked {
+        Some(m) => Position::capture(m.state(), seat),
+        None => Position::capture(game.state(), seat),
+    }
+    .map_err(|e| format!("{e:?}"))?;
     let decision_seed = mix(s.seed, ordinal);
     // values[w][c]: the acting seat's result for candidate c in world w.
     let mut values = Vec::with_capacity(s.spec.worlds);
     let fallback_before = stats.fallback_worlds;
     for w in 0..s.spec.worlds {
-        let world = world_for(
-            &position,
-            &masked,
-            seat,
-            s.basis.as_ref(),
-            mix(decision_seed, w as u64),
-            stats,
-        );
+        let world_seed = mix(decision_seed, w as u64);
+        let world = match (&masked, &truth, s.spec.mode) {
+            (Some(m), _, _) => world_for(&position, m, seat, s.basis.as_ref(), world_seed, stats),
+            (None, Some(t), WorldMode::OracleFull) => t.clone(),
+            (None, Some(t), _) => noise::reshuffled(t, &position, &mut Rng(world_seed)),
+            (None, None, _) => return Err("no world source".into()),
+        };
         let mut row = Vec::with_capacity(cand.len());
         for &c in &cand {
             let mut g = Game::at_position(shared.engine, &position, &world)

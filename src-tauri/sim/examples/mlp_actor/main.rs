@@ -802,7 +802,8 @@ fn pair_bot_seeds(seed: u64) -> (u64, u64) {
 
 enum Side {
     Mlp(Box<Net>),
-    /// `msearch:K:W:H:Z:G:<weights>`: the net with decision-time search.
+    /// `msearch:K:W:H:Z:G:<weights>`: the net with decision-time search
+    /// (`msearch-hand:` / `msearch-full:` search oracle worlds instead).
     Search(Box<Net>, search::SearchSpec),
     Spec(PlayerSpec),
 }
@@ -812,13 +813,21 @@ impl Side {
         if let Some(path) = text.strip_prefix("mlp:") {
             return Ok(Side::Mlp(Box::new(Net::load(path, vocab)?)));
         }
-        if let Some(rest) = text.strip_prefix("msearch:") {
-            let parts: Vec<&str> = rest.splitn(6, ':').collect();
-            if parts.len() != 6 {
-                return Err(format!("{text}: want msearch:K:W:H:Z:G:<weights>"));
+        // msearch-hand / msearch-full: oracle worlds (E30, research only).
+        for (prefix, mode) in [
+            ("msearch:", search::WorldMode::Honest),
+            ("msearch-hand:", search::WorldMode::OracleHand),
+            ("msearch-full:", search::WorldMode::OracleFull),
+        ] {
+            if let Some(rest) = text.strip_prefix(prefix) {
+                let parts: Vec<&str> = rest.splitn(6, ':').collect();
+                if parts.len() != 6 {
+                    return Err(format!("{text}: want {prefix}K:W:H:Z:G:<weights>"));
+                }
+                let mut spec = search::SearchSpec::parse(&parts[..5].join(":"))?;
+                spec.mode = mode;
+                return Ok(Side::Search(Box::new(Net::load(parts[5], vocab)?), spec));
             }
-            let spec = search::SearchSpec::parse(&parts[..5].join(":"))?;
-            return Ok(Side::Search(Box::new(Net::load(parts[5], vocab)?), spec));
         }
         Ok(Side::Spec(PlayerSpec::parse(text)?))
     }
