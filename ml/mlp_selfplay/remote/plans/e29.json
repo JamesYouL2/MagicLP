@@ -1,0 +1,21 @@
+{
+ "name": "E29",
+ "driver": "manual",
+ "kind": "search",
+ "title": "decision-time rollout search around magiclp-6, and expert iteration from it",
+ "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+ "engine": "sim-engine-v277",
+ "deep": "deep-format-v26",
+ "kit": "f1a18443d-625bc7e",
+ "incumbent": {
+  "name": "magiclp6",
+  "path": "magiclp/magiclp-6.bin",
+  "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+ },
+ "fresh": [
+  1130000000
+ ],
+ "notes": [
+  "Run by hand (ev.sh, sp.sh, distill.py in runs/e29), not by a driver. Every eval is on seed 1,130,000,000 with heldout-64 and format-pool-v1. searchplay's training games use seed 29001 on fra-pod-96 (training deals, not a verdict seed). The rule for a distilled student was fixed before launch: it plays games only if its held-out realised gain is above 0 with depart >= 0.05; none passed, so no student games were played."
+ ]
+}
