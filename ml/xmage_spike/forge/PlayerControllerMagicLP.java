@@ -6,6 +6,8 @@ import forge.LobbyPlayer;
 import forge.ai.AiController;
 import forge.ai.AiPlayDecision;
 import forge.ai.PlayerControllerAi;
+import forge.ai.simulation.GameSimulator;
+import forge.ai.simulation.HiddenInfoShuffler;
 import forge.ai.simulation.SpellAbilityPicker;
 import forge.game.Game;
 import forge.game.GameEntity;
@@ -24,6 +26,7 @@ import forge.game.spellability.SpellAbility;
 import forge.game.spellability.SpellAbilityStackInstance;
 import forge.game.spellability.TargetRestrictions;
 import forge.game.zone.ZoneType;
+import forge.util.MyRandom;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -53,6 +56,28 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
     private static final int CAST_CAP = 2, ACT_CAP = 3, STEP_ACT_CAP = 20, OPTIONS_CAP = 32;
 
     private static final ThreadLocal<Conn> CONN = new ThreadLocal<>();
+
+    /**
+     * Search at the net's own main-phase plays, as msearch does in MagicLP's simulator: -Dmagiclp.search=K:W:Z:G[:oracle].
+     * When the net's top play has probability below G, its top K plays are each tried in the same W worlds (copies of
+     * the game with the hidden cards re-dealt by Forge's HiddenInfoShuffler, or left as they are with "oracle"): the
+     * play is made, Forge's heuristics play on for both players through the opponent's next turn to its second main
+     * phase, and the net's value head scores the result. The best play replaces the net's only if its paired lead is
+     * positive and at least Z standard errors.
+     */
+    private static final int[] SEARCH = parseSearch(System.getProperty("magiclp.search"));
+    private static final boolean SEARCH_ORACLE = String.valueOf(System.getProperty("magiclp.search")).endsWith(":oracle");
+    private static final double SEARCH_GATE = SEARCH == null ? 0 : SEARCH[3] / 100.0;
+    private static final int PLAYOUT_PLAYS = 6;
+
+    private static int[] parseSearch(String spec) {
+        if (spec == null || spec.isEmpty() || spec.equals("off")) {
+            return null;
+        }
+        String[] f = spec.split(":");
+        return new int[]{Integer.parseInt(f[0]), Integer.parseInt(f[1]), (int) Math.round(Double.parseDouble(f[2]) * 100),
+                (int) Math.round(Double.parseDouble(f[3]) * 100)};
+    }
     private static final Method CAN_PLAY_AND_PAY_FOR;
 
     static {
@@ -183,10 +208,14 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
         if (rows.size() == 1) {
             return null;
         }
-        final int pick = ask(Q_PRIORITY, rows, null, null);
+        int pick = ask(Q_PRIORITY, rows, null, null);
         if (pick < 0) {
             count("fallback_priority");
             return super.chooseSpellAbilityToPlay();
+        }
+        if (SEARCH != null && lastReply != null && lastReply.has("logits") && ph.isPlayerTurn(player)
+                && ph.getPhase().isMain() && game.getStack().isEmpty()) {
+            pick = search(pick, back, lastReply.getAsJsonArray("logits"), Objects.hash(turn, ph.getPhase(), stepActs, player.getId(), rows.size()));
         }
         final Option o = back.get(pick);
         if (o == null) {
@@ -480,7 +509,186 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
 
     // --- the decision server ----------------------------------------------------------
 
+    private JsonObject lastReply;
+
+    private int search(final int pick, final List<Option> back, final com.google.gson.JsonArray logitsJson, final int salt) {
+        final int n = logitsJson.size();
+        if (n != back.size() || n < 2) {
+            return pick;
+        }
+        final double[] lg = new double[n];
+        double mx = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < n; i++) {
+            lg[i] = logitsJson.get(i).getAsDouble();
+            mx = Math.max(mx, lg[i]);
+        }
+        double z = 0;
+        for (double v : lg) {
+            z += Math.exp(v - mx);
+        }
+        if (Math.exp(lg[pick] - mx) / z >= SEARCH_GATE) {
+            return pick;
+        }
+        final Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            order[i] = i;
+        }
+        Arrays.sort(order, (a, b) -> Double.compare(lg[b], lg[a]));
+        final int k = Math.min(SEARCH[0], n), worlds = SEARCH[1];
+        final List<Integer> cands = new ArrayList<>();
+        cands.add(pick);
+        for (int i = 0; i < n && cands.size() < k; i++) {
+            if (order[i] != pick) {
+                cands.add(order[i]);
+            }
+        }
+        final long t0 = System.nanoTime();
+        count("search");
+        final double[][] v = new double[cands.size()][worlds];
+        for (int w = 0; w < worlds; w++) {
+            final long seed = (salt * 0x9E3779B97F4A7C15L) ^ (w * 0xBF58476D1CE4E5B9L) ^ 0x4D41474943L;
+            for (int c = 0; c < cands.size(); c++) {
+                final Double r = rollout(back.get(cands.get(c)), seed);
+                count("search_rollouts");
+                if (r == null) {
+                    count("search_failed");
+                    v[c][w] = Double.NaN;
+                } else {
+                    v[c][w] = r;
+                }
+            }
+        }
+        int best = 0;
+        double bestLead = 0;
+        for (int c = 1; c < cands.size(); c++) {
+            int m = 0;
+            double sum = 0, sq = 0;
+            for (int w = 0; w < worlds; w++) {
+                if (Double.isNaN(v[0][w]) || Double.isNaN(v[c][w])) {
+                    continue;
+                }
+                final double d = v[c][w] - v[0][w];
+                m++;
+                sum += d;
+                sq += d * d;
+            }
+            if (m < Math.max(2, worlds / 2)) {
+                continue;
+            }
+            final double mean = sum / m;
+            final double se = m > 1 ? Math.sqrt(Math.max(0, (sq - m * mean * mean) / (m - 1)) / m) : 0;
+            if (mean > 0 && mean >= SEARCH[2] / 100.0 * se && mean > bestLead) {
+                best = c;
+                bestLead = mean;
+            }
+        }
+        stats.merge("search_ms", (int) ((System.nanoTime() - t0) / 1_000_000), Integer::sum);
+        for (int c : cands) {
+            final Option o = back.get(c);
+            if (o != null && o.targeting != null) {
+                o.targeting.resetTargets();
+            }
+        }
+        if (best == 0) {
+            return pick;
+        }
+        count("search_switched");
+        return cands.get(best);
+    }
+
+    /** One rollout of option o (null: pass) in the world of this seed; the net's value for this seat, or null. */
+    private Double rollout(final Option o, final long seed) {
+        final Random saved = MyRandom.getRandom();
+        try {
+            MyRandom.setRandom(new Random(seed));
+            final Game game = getGame();
+            final GameSimulator sim = GameSimulator.forRollout(game, player, false);
+            final Game g = sim.getSimulatedGameState();
+            final Player me = sim.getSimulatedAiPlayer();
+            g.AI_TIMEOUT = Math.min(g.AI_TIMEOUT, 2);
+            if (!SEARCH_ORACLE) {
+                HiddenInfoShuffler.shuffle(g, sim.getGameCopier(), player, new Random(seed ^ 0x5DEECE66DL));
+            }
+            final Player opp = me.getWeakestOpponent();
+            final PhaseHandler ph = g.getPhaseHandler();
+            if (o != null) {
+                if (o.targeting != null) {
+                    o.targeting.resetTargets();
+                    o.targeting.getTargets().add(o.target);
+                }
+                if (!sim.applySpellAbility(o.sa, true)) {
+                    return null;
+                }
+                playOut(g, me);
+            }
+            if (!g.isGameOver() && ph.getPhase().isBefore(PhaseType.MAIN2)) {
+                ph.devAdvanceToPhase(PhaseType.MAIN2, () -> GameSimulator.resolveStack(g, opp));
+                playOut(g, me);
+            }
+            if (!g.isGameOver() && opp != null
+                    && ph.devAdvanceThroughTurnEnd(PhaseType.MAIN1, () -> GameSimulator.resolveStack(g, opp))
+                    && !g.isGameOver() && ph.isPlayerTurn(opp)) {
+                playOut(g, opp);
+                if (!g.isGameOver() && ph.getPhase().isBefore(PhaseType.MAIN2)) {
+                    ph.devAdvanceToPhase(PhaseType.MAIN2, () -> GameSimulator.resolveStack(g, me));
+                    playOut(g, opp);
+                }
+            }
+            if (g.isGameOver() || !me.isInGame()) {
+                return me.hasWon() ? 1.0 : 0.0;
+            }
+            return value(g, me);
+        } catch (RuntimeException | StackOverflowError e) {
+            return null;
+        } finally {
+            MyRandom.setRandom(saved);
+        }
+    }
+
+    /** Forge's heuristics play on for p in the copy, as FlatMonteCarloPicker's playOut does. */
+    private static void playOut(final Game g, final Player p) {
+        if (!(p.getController() instanceof PlayerControllerAi pc)) {
+            return;
+        }
+        for (int i = 0; i < PLAYOUT_PLAYS && !g.isGameOver(); i++) {
+            final List<SpellAbility> next = pc.chooseSpellAbilityToPlay();
+            if (next == null || next.isEmpty()) {
+                return;
+            }
+            pc.playChosenSpellAbility(next.get(0));
+            GameSimulator.resolveStack(g, p.getWeakestOpponent());
+        }
+    }
+
+    /** The net's value for seat me in game g (a copy), from the decision server; null if it can't be had. */
+    private Double value(final Game g, final Player me) {
+        Map<String, Object> req = new LinkedHashMap<>();
+        req.put("value_only", true);
+        req.put("game", gameKey);
+        req.put("me", me.getName());
+        req.put("question", Q_PRIORITY);
+        req.put("land_drops", me.getLandsPlayedThisTurn());
+        req.put("state", buildState(g, me));
+        try {
+            Conn c = CONN.get();
+            if (c == null) {
+                c = new Conn();
+                CONN.set(c);
+            }
+            JsonObject obj = GSON.fromJson(c.call(GSON.toJson(req)), JsonObject.class);
+            return obj.has("value") ? obj.get("value").getAsDouble() : null;
+        } catch (Exception e) {
+            Conn c = CONN.get();
+            if (c != null) {
+                c.close();
+            }
+            CONN.remove();
+            return null;
+        }
+    }
+
     private int ask(int question, List<Object> rows, List<String> pendingAttacks, List<String[]> pendingBlocks) {
+        lastReply = null;
         Map<String, Object> req = new LinkedHashMap<>();
         req.put("game", gameKey);
         req.put("me", player.getName());
@@ -499,7 +707,7 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
         }
         final String line;
         try {
-            req.put("state", buildState());
+            req.put("state", buildState(getGame(), player));
             line = GSON.toJson(req);
             String dump = System.getProperty("magiclp.dump");
             if (dump != null) {
@@ -527,6 +735,7 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
                     return -1;
                 }
                 count("net_" + question);
+                lastReply = obj;
                 return pick;
             } catch (Exception e) {
                 Conn c = CONN.get();
@@ -594,8 +803,7 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
         }
     }
 
-    private Map<String, Object> buildState() {
-        final Game game = getGame();
+    private Map<String, Object> buildState(final Game game, final Player player) {
         final PhaseHandler ph = game.getPhaseHandler();
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("turn", ph.getTurn());
