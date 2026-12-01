@@ -104,5 +104,5 @@ Both played the same 50 deck-swapped pairs: same decks, same order, seed 1. A he
 
 ## Next
 
-- **A stronger opponent still.** XMage's AI has no search budget left to raise: its cap and think time rarely bind. Forge's AI, through a runner like the headless one, is the next opponent.
+- **A stronger opponent still.** XMage's AI has no search budget left to raise: its cap and think time rarely bind. Forge's AI is the next opponent: see the [Forge spike](../forge-spike-2026-11-30/RESULT.md).
 - **More decisions for the net.** Hand it triggers and targets of triggered abilities, which the mad AI makes in j1.
