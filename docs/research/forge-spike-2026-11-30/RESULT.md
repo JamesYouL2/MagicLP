@@ -55,6 +55,36 @@ On each engine, MagicLP's seat keeps that engine's AI for every decision the net
 - **Monte Carlo max is Forge's strongest search.** It raises every search setting to the desktop maximum: 8 candidates, 8 rollouts each, 1.5 s a decision and 6 s a turn, with a look at the opponent's next turn. Forge's Hardest profile, which wasn't tried, differs from Default under max only in a few weights (risk, holding mana, when it counts itself in danger). Forge drops to its phone settings on a heap under 768 MB; these runs had 2 GB.
 - **Forge's rollouts fail on Prepare copies.** Forge's game copier can't clone a prepared copy on the stack. When that happens it logs `Flat Monte Carlo rollout failed` and uses its heuristic choice for that decision. fm1 logged 16 of these in 300 games, fbm1 18. It's a Forge bug, and it can hit either seat.
 
+## Search in Forge (2026-12-01)
+
+E29 found that rollout search around MagicLP-6 (`msearch`) wins big in DeckLogic. This section asks whether a Forge version of it adds to the net against Forge's AI.
+
+**The search** (`-Dmagiclp.search=K:W:Z:G[:oracle]`, `run_forge.py --search`):
+- **When.** It runs at the net's own main-phase plays with an empty stack, and only when the net's top play has probability below G (0.9).
+- **Candidates.** The net's top K (4) plays.
+- **Worlds.** Each candidate is tried in the same W (8) copies of the game. Each copy is made by `GameSimulator.forRollout`, with the hidden cards re-dealt by Forge's `HiddenInfoShuffler`; `:oracle` skips the re-deal.
+- **Rollouts.** In each copy the play is made, then Forge's heuristics play on for both players through the opponent's next turn, to its second main phase.
+- **Scoring.** The net's value head scores the result, through a new `value_only` request to `decide_server.py` that leaves the seat's memory unchanged.
+- **Switch.** The best play replaces the net's only if its paired lead is positive and at least Z (2) standard errors.
+
+Unlike msearch, the rollouts use Forge's heuristics, not the net, and the search doesn't cover attacks, blocks or responses.
+
+Against Forge's default AI (mc off), on the same 150 seeded pairs as f1:
+
+| run | MagicLP | score | game |
+|---|---|---|---|
+| f1 | net | 0.690 ± 0.027 | 6.4 s |
+| **fs1** | net + search 4:8:2:0.9 | **0.740 ± 0.025** | 61 s |
+
+- **Search adds +0.050 ± 0.022 (paired).** Over 300 games it searched 2,801 times (about 9 a game) and switched in 22% of searches.
+- **Failed rollouts.** 10% of rollouts failed (8,056 of 78,568), mostly plays Forge could not replay in its copy; those worlds are left out of the comparison.
+- **Cost.** A search costs about 6 s, mostly Forge copying the game and its AI playing a turn cycle in the copy, so games are about 10× slower.
+- **Not run.** A match against Monte Carlo max with search (fm1 was 0.560 without search) would take about 3 hours.
+
+```
+python3 ml/xmage_spike/run_forge.py --out runs/forge/fs1 --pairs 150 --jvms 3 --search 4:8:2:0.9
+```
+
 ## Setup
 
 - **The Forge tree, `~/forge-up`**, is upstream Forge at c526d43f, built with Maven and JDK 21 (`forge-gui-desktop` jar-with-dependencies). The spike adds three files, kept in `ml/xmage_spike/forge/`. They go in `forge-gui-desktop/src/main/java/forge/magiclp/` and compile with `javac` against the jar:
@@ -78,4 +108,4 @@ On each engine, MagicLP's seat keeps that engine's AI for every decision the net
 ## Next
 
 - **Hand the net more of Forge's decisions:** triggers and targets during resolution, as on XMage.
-- **Train against Forge's Monte Carlo AI, or with rollouts of its own.** Monte Carlo max matches the net. Search at decision time (rollouts in Forge, or search in DeckLogic as the net's partner) could add to the net rather than replace it.
+- **Train against Forge's Monte Carlo AI, or with rollouts of its own.** Monte Carlo max matches the net. Search at decision time does add to the net (fs1, +0.05). Next steps would be search against Monte Carlo max, search at attacks and blocks, and net rollouts in place of Forge's heuristics.

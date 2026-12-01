@@ -6,12 +6,14 @@ MagicLPPlayer, inside the XMage server, sends one JSON line per decision:
     {"game", "me", "question", "rows", "state", "land_drops", "pending_attacks"?, "pending_blocks"?}
 where state has the shape of the mage-bench bridge's get_game_state and rows are
 encode.py's tuples as lists. The reply is {"pick": k, "value": v}: the argmax row, as in
-the pilot. The server keeps a Memory per (game, player) and logs every decision to
+the pilot, with the logits. A request with "value_only": true gets {"value": v} for its state, without
+touching the seat's memory (search rollouts, PlayerControllerMagicLP). The server keeps a Memory per (game, player) and logs every decision to
 <log_dir>/decide-<port>.jsonl.
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import socketserver
 import sys
@@ -46,7 +48,21 @@ class Brain:
         self.mems.move_to_end(key)
         return mem
 
+    def value_only(self, req: dict) -> dict:
+        """The value head on a hypothetical state (a search rollout's end): the seat's memory is copied, not changed."""
+        state = req["state"]
+        me = req["me"]
+        with self.lock:
+            mem = copy.deepcopy(self.memory((req["game"], me)))
+        mem.observe(state)
+        mem.my_land_drops = int(req.get("land_drops") or 0)
+        enc, _ = self.enc.encode(state, me, mem, int(req.get("question") or 4), [("pass",)])
+        value, _ = self.net.forward(enc)
+        return {"value": float(value)}
+
     def decide(self, req: dict) -> dict:
+        if req.get("value_only"):
+            return self.value_only(req)
         q = int(req["question"])
         rows = [tuple(r) for r in req["rows"]]
         state = req["state"]
@@ -74,7 +90,7 @@ class Brain:
                                        "q": LABELS.get(q, q), "rows": rows, "value": value,
                                        "logits": [round(float(x), 2) for x in logits], "pick": pick}) + "\n")
             self.log.flush()
-        return {"pick": pick, "value": value}
+        return {"pick": pick, "value": value, "logits": [float(x) for x in logits]}
 
 
 class Handler(socketserver.StreamRequestHandler):

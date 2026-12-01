@@ -68,7 +68,7 @@ def compile_runner() -> None:
 
 
 def run(out: Path, todo: list[dict], jvms: int, mc: str, timeout: int, seed: int, net: bool,
-        heap: str, dump: bool, profile: str = "Default") -> None:
+        heap: str, dump: bool, profile: str = "Default", search: str | None = None) -> None:
     compile_runner()
     env = {**os.environ, "MAGICLP_DECIDE": f"127.0.0.1:{DECIDE_PORT if net else 1}"}
     procs = []
@@ -80,6 +80,8 @@ def run(out: Path, todo: list[dict], jvms: int, mc: str, timeout: int, seed: int
         props = [f"-Xmx{heap}", "-Djava.awt.headless=true", "-Dfile.encoding=UTF-8"]
         if not net:
             props.append("-Dmagiclp.net=off")
+        if search:
+            props.append(f"-Dmagiclp.search={search}")
         if dump:
             props.append(f"-Dmagiclp.dump={out / f'dump-{j}.jsonl'}")
         cmd = [str(JDK / "bin" / "java"), *props, "-cp", f"{CLASSES}:{JAR}", "forge.magiclp.MagicLPMatch",
@@ -87,7 +89,7 @@ def run(out: Path, todo: list[dict], jvms: int, mc: str, timeout: int, seed: int
                "--decks", str(ROOT / "runs" / "forge" / "decks"), "--mc", mc,
                "--timeout", str(timeout), "--seed", str(seed), "--profile", profile]
         log = open(out / f"forge-{j}.log", "a")
-        log.write(f"\n=== {len(shard)} games at {time.strftime('%F %T')}, mc {mc}, profile {profile}, net {net}\n")
+        log.write(f"\n=== {len(shard)} games at {time.strftime('%F %T')}, mc {mc}, profile {profile}, net {net}, search {search}\n")
         log.flush()
         # Forge finds its res folder from forge-gui.
         procs.append(subprocess.Popen(cmd, cwd=FORGE / "forge-gui", env=env, stdout=log, stderr=subprocess.STDOUT))
@@ -147,6 +149,7 @@ def main() -> int:
     p.add_argument("--timeout", type=int, default=1800, help="seconds per game")
     p.add_argument("--heap", default="2g")
     p.add_argument("--no-net", action="store_true", help="every decision falls back to Forge's AI (baseline)")
+    p.add_argument("--search", help="search at MagicLP's main-phase plays: K:W:Z:G[:oracle] (PlayerControllerMagicLP)")
     p.add_argument("--dump", action="store_true", help="write every request to <out>/dump-<j>.jsonl")
     p.add_argument("--summary", action="store_true")
     args = p.parse_args()
@@ -177,7 +180,7 @@ def main() -> int:
             return 1
     try:
         if todo:
-            run(args.out, todo, args.jvms, args.mc, args.timeout, args.seed, not args.no_net, args.heap, args.dump, args.profile)
+            run(args.out, todo, args.jvms, args.mc, args.timeout, args.seed, not args.no_net, args.heap, args.dump, args.profile, args.search)
         summary(args.out)
     finally:
         if server:
