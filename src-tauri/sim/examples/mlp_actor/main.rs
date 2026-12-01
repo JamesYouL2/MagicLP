@@ -33,6 +33,7 @@
 mod encode;
 mod net;
 mod noise;
+mod search;
 
 use decklogic_sim::action::{Action, ActionSet, Decision, Outcome, Question, Window};
 use decklogic_sim::cards::pack::SimPack;
@@ -242,6 +243,8 @@ enum Seated<'a> {
     /// probability `beta`) and the teacher labels every decision the net
     /// reaches with more than one offered action (DAgger).
     Dagger(MlpSeat<'a>, Box<dyn Bot>, f64),
+    /// E29: the net with decision-time rollout search (`search.rs`).
+    Search(search::SearchSeat<'a>),
 }
 
 /// Softmax sample (or argmax, lowest index on ties) and the chosen action's
@@ -286,6 +289,11 @@ struct GameResult {
     probes: [Probes; 2],
     decisions: u64,
     time: Timing,
+    /// Search seats' counters, by seat.
+    search: [search::SearchStats; 2],
+    /// One line per searched decision (search seats with `record`), with `row`, the
+    /// index of its recorded row in this game.
+    search_log: Vec<serde_json::Value>,
 }
 
 /// Wall-clock nanoseconds by stage, for the cost split; play never reads them.
@@ -376,7 +384,9 @@ fn play(
                         }
                         action
                     }
-                    Seated::Mlp(_) | Seated::Dagger(..) if actions.actions.len() == 1 => {
+                    Seated::Mlp(_) | Seated::Dagger(..) | Seated::Search(_)
+                        if actions.actions.len() == 1 =>
+                    {
                         result.forced += 1;
                         actions.actions[0].clone()
                     }
@@ -409,6 +419,42 @@ fn play(
                         } else {
                             actions.actions[index].clone()
                         };
+                        result.probes[seat.index()].observe(&view.base, &actions, &action);
+                        action
+                    }
+                    Seated::Search(s) => {
+                        let view = game.policy_value_view(seat);
+                        let enc = encode::encode(shared.vocab, &view, &actions);
+                        let out = s.net.forward(&enc);
+                        result.time.net_calls += 1;
+                        let pick = search::decide(
+                            shared,
+                            s,
+                            &game,
+                            &actions,
+                            &out,
+                            result.decisions,
+                            rng,
+                            &mut result.search[seat.index()],
+                        );
+                        if s.record {
+                            let probs = search::softmax(&out.logits);
+                            let logp = probs[pick.index].max(1e-30).ln() as f32;
+                            // The spare byte after the seat: bit 0 searched, bit 1 switched.
+                            let at = result.rows.dec.len() + 1;
+                            result
+                                .rows
+                                .push(seat, &enc, pick.index, logp, out.value, &out.logits);
+                            result.rows.dec[at] =
+                                u8::from(pick.searched) | (u8::from(pick.switched) << 1);
+                            if let Some(mut detail) = pick.detail {
+                                detail["row"] = (result.rows.n_dec - 1).into();
+                                detail["decision"] = result.decisions.into();
+                                result.search_log.push(detail);
+                            }
+                        }
+                        result.chosen[seat.index()] += 1;
+                        let action = actions.actions[pick.index].clone();
                         result.probes[seat.index()].observe(&view.base, &actions, &action);
                         action
                     }
@@ -518,6 +564,7 @@ struct Totals {
     errors: u64,
     probes: Probes,
     time: Timing,
+    search: search::SearchStats,
 }
 
 impl Totals {
@@ -541,6 +588,7 @@ impl Totals {
         self.time.add(&r.time);
         for seat in Seat::both() {
             if mlp[seat.index()] {
+                self.search.add(&r.search[seat.index()]);
                 self.probes.add(&r.probes[seat.index()]);
             }
         }
@@ -754,15 +802,30 @@ fn pair_bot_seeds(seed: u64) -> (u64, u64) {
 
 enum Side {
     Mlp(Box<Net>),
+    /// `msearch:K:W:H:Z:G:<weights>`: the net with decision-time search.
+    Search(Box<Net>, search::SearchSpec),
     Spec(PlayerSpec),
 }
 
 impl Side {
     fn parse(text: &str, vocab: usize) -> Result<Side, String> {
-        match text.strip_prefix("mlp:") {
-            Some(path) => Ok(Side::Mlp(Box::new(Net::load(path, vocab)?))),
-            None => Ok(Side::Spec(PlayerSpec::parse(text)?)),
+        if let Some(path) = text.strip_prefix("mlp:") {
+            return Ok(Side::Mlp(Box::new(Net::load(path, vocab)?)));
         }
+        if let Some(rest) = text.strip_prefix("msearch:") {
+            let parts: Vec<&str> = rest.splitn(6, ':').collect();
+            if parts.len() != 6 {
+                return Err(format!("{text}: want msearch:K:W:H:Z:G:<weights>"));
+            }
+            let spec = search::SearchSpec::parse(&parts[..5].join(":"))?;
+            return Ok(Side::Search(Box::new(Net::load(parts[5], vocab)?), spec));
+        }
+        Ok(Side::Spec(PlayerSpec::parse(text)?))
+    }
+
+    /// Whether the side is the net (its probes and search counters are reported).
+    fn is_net(&self) -> bool {
+        matches!(self, Side::Mlp(_) | Side::Search(..))
     }
 
     fn seat(
@@ -776,6 +839,15 @@ impl Side {
                 greedy: true,
                 temperature: 1.0,
                 record: false,
+            }),
+            Side::Search(net, spec) => Seated::Search(search::SearchSeat {
+                net,
+                spec: *spec,
+                basis: basis.cloned(),
+                seed,
+                record: false,
+                greedy: true,
+                temperature: 1.0,
             }),
             Side::Spec(spec) => Seated::Other(spec.build(seed, basis)?, false),
         })
@@ -870,6 +942,92 @@ fn imitate(
     )
 }
 
+/// `searchplay` (E29): games with the searching net in both seats, for expert
+/// iteration. Deals as `imitate`. Every decision with more than one action is
+/// recorded with the net's logits and value; `chosen` is the action played (the
+/// search's pick where it ran) and the row's spare byte has bit 0 set when the
+/// search ran and bit 1 when it overrode the net. `<out>.search.jsonl` has one line
+/// per searched decision (`game`, `row`, candidates, per-world values, pick).
+fn searchplay(
+    args: &[String],
+    shared: &Shared<'_>,
+    decks: &[Vec<GrpId>],
+) -> Result<serde_json::Value, String> {
+    let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
+    let net = Net::load(required("--net")?, shared.vocab.size)?;
+    let spec = search::SearchSpec::parse(required("--spec")?)?;
+    let temperature = real(args, "--temp", 0.0)? as f32;
+    let knowledge = knowledge(args, decks)?;
+    let games = number(args, "--games", 100)?;
+    let base = number(args, "--seed", 1)?;
+    let first_id = number(args, "--first-id", 0)?;
+    let out = required("--out")?;
+    let file = std::fs::File::create(format!("{out}.bin")).map_err(|e| e.to_string())?;
+    let shard = Mutex::new(std::io::BufWriter::with_capacity(1 << 20, file));
+    let log_file =
+        std::fs::File::create(format!("{out}.search.jsonl")).map_err(|e| e.to_string())?;
+    let log = Mutex::new(std::io::BufWriter::new(log_file));
+    let totals = Mutex::new(Totals::default());
+    let n = decks.len() as u64;
+    let errors = run_workers(number(args, "--workers", 3)? as usize, games, |t| {
+        let id = first_id + t;
+        let mut rng =
+            Rng(base.wrapping_mul(0x2545_F491_4F6C_DD1D) ^ id.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let i = rng.below(n);
+        let j = (i + 1 + rng.below(n - 1)) % n;
+        let on_play = if id.is_multiple_of(2) {
+            Seat::FIRST
+        } else {
+            Seat::SECOND
+        };
+        let seed = rng.next();
+        let seated = [decks[i as usize].as_slice(), decks[j as usize].as_slice()];
+        let mut seat_for = |seat: Seat| -> Seated<'_> {
+            Seated::Search(search::SearchSeat {
+                net: &net,
+                spec,
+                basis: knowledge.basis_for_seat(seated, seat),
+                seed: rng.next(),
+                record: true,
+                greedy: temperature <= 0.0,
+                temperature: temperature.max(1e-3),
+            })
+        };
+        let mut seats = [seat_for(Seat::FIRST), seat_for(Seat::SECOND)];
+        let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
+        write_block(&shard, id as u32, &result, -1, 3)?;
+        {
+            let mut log = log.lock().map_err(|_| "log lock")?;
+            for line in &result.search_log {
+                let mut line = line.clone();
+                line["game"] = id.into();
+                line["decks"] = serde_json::json!([i, j]);
+                writeln!(log, "{line}").map_err(|e| e.to_string())?;
+            }
+        }
+        totals
+            .lock()
+            .map_err(|_| "totals lock")?
+            .add(&result, [true, true]);
+        Ok(())
+    });
+    shard
+        .into_inner()
+        .map_err(|_| "shard lock poisoned")?
+        .flush()
+        .map_err(|e| e.to_string())?;
+    log.into_inner()
+        .map_err(|_| "log lock poisoned")?
+        .flush()
+        .map_err(|e| e.to_string())?;
+    let mut totals = totals.into_inner().map_err(|_| "totals lock")?;
+    totals.errors = errors;
+    Ok(serde_json::json!({
+        "mode": "searchplay", "net": required("--net")?, "spec": spec.label(),
+        "temp": temperature, "games": games, "totals": totals,
+    }))
+}
+
 fn eval(
     args: &[String],
     shared: &Shared<'_>,
@@ -892,7 +1050,7 @@ fn eval(
     let tasks = number(args, "--limit", total)?.min(total);
     let scores = Mutex::new(Vec::<(u64, f64, serde_json::Value)>::new());
     let totals = Mutex::new(Totals::default());
-    let mlp = [matches!(a, Side::Mlp(_)), matches!(b, Side::Mlp(_))];
+    let mlp = [a.is_net(), b.is_net()];
     let errors = run_workers(number(args, "--workers", 3)? as usize, tasks, |task| {
         let t = task * total / tasks;
         let (i, j) = deck_pairs[(t / per) as usize];
@@ -992,11 +1150,12 @@ fn main() -> Result<(), String> {
         "selfplay" => selfplay(&args, &shared, &decks)?,
         "eval" => eval(&args, &shared, &decks)?,
         "imitate" => imitate(&args, &shared, &decks)?,
+        "searchplay" => searchplay(&args, &shared, &decks)?,
         "noise" => noise::noise(&args, &shared, &decks)?,
         "encoder" => serde_json::json!({ "mode": "encoder" }),
         _ => {
             return Err(
-                "usage: mlp_actor selfplay|eval|imitate|noise|encoder --pack P --decks D ..."
+                "usage: mlp_actor selfplay|eval|imitate|searchplay|noise|encoder --pack P --decks D ..."
                     .into(),
             )
         }

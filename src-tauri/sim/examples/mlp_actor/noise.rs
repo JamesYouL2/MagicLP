@@ -101,7 +101,7 @@ fn finish(
 
 /// The true world with both libraries reshuffled (pinned cards keep their slots)
 /// and a fresh game RNG.
-fn reshuffled(truth: &HiddenWorld, position: &Position, rng: &mut Rng) -> HiddenWorld {
+pub(super) fn reshuffled(truth: &HiddenWorld, position: &Position, rng: &mut Rng) -> HiddenWorld {
     let mut world = truth.clone();
     for library in &mut world.libraries {
         let free: Vec<usize> = (0..library.len())
