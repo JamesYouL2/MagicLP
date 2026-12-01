@@ -1,0 +1,64 @@
+From 2419d5302aa46aaeef6f2c89aaa207fed3dce67a Mon Sep 17 00:00:00 2001
+From: JamesYouL2 <james.jy.you@gmail.com>
+Date: Tue, 1 Dec 2026 13:25:37 -0800
+Subject: [PATCH] MagicLP player: drop no-op attach plays (equip onto its
+ current host)
+
+An Equip (or any AttachEffect activation) targeting the permanent its source
+is already attached to does nothing; the net could spend its per-turn
+activation cap on it. Such options are no longer offered.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../src/mage/player/ai/MagicLPPlayer.java     | 21 +++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/Mage.Server.Plugins/Mage.Player.AI.MAD/src/mage/player/ai/MagicLPPlayer.java b/Mage.Server.Plugins/Mage.Player.AI.MAD/src/mage/player/ai/MagicLPPlayer.java
+index ad3e73176..8bf82d1f2 100644
+--- a/Mage.Server.Plugins/Mage.Player.AI.MAD/src/mage/player/ai/MagicLPPlayer.java
++++ b/Mage.Server.Plugins/Mage.Player.AI.MAD/src/mage/player/ai/MagicLPPlayer.java
+@@ -7,6 +7,7 @@ import mage.abilities.Ability;
+ import mage.abilities.ActivatedAbility;
+ import mage.abilities.PlayLandAbility;
+ import mage.abilities.SpellAbility;
++import mage.abilities.effects.common.AttachEffect;
+ import mage.cards.Card;
+ import mage.constants.AbilityType;
+ import mage.constants.PhaseStep;
+@@ -147,6 +148,9 @@ public class MagicLPPlayer extends ComputerPlayer7 {
+             }
+             String src = ability.getSourceId().toString();
+             for (Ability option : options) {
++                if (noopAttach(option, game)) {
++                    continue;
++                }
+                 List<Object> row = new ArrayList<>();
+                 row.add(kind);
+                 row.add(src);
+@@ -189,6 +193,23 @@ public class MagicLPPlayer extends ComputerPlayer7 {
+         return true;
+     }
+ 
++    /** Equip (or any attach ability) onto the permanent its source is already attached to does nothing. */
++    private static boolean noopAttach(Ability ability, Game game) {
++        if (ability.getEffects().stream().noneMatch(e -> e instanceof AttachEffect)) {
++            return false;
++        }
++        Permanent source = game.getPermanent(ability.getSourceId());
++        if (source == null || source.getAttachedTo() == null) {
++            return false;
++        }
++        for (Target target : ability.getTargets()) {
++            if (target.getTargets().contains(source.getAttachedTo())) {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     private List<Object> targetsOf(Ability ability, Game game) {
+         List<Object> out = new ArrayList<>();
+         for (Target target : ability.getTargets()) {
+-- 
+2.53.0
+
