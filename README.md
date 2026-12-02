@@ -12,7 +12,8 @@ each release is an average of two training runs.
 
 **Start with [How MagicLP works](docs/HOW-IT-WORKS.md)**, which covers the whole system in box
 diagrams: one decision, the network, training, the machines, measurement, search, and play in
-other engines.
+other engines. For a one-page summary aimed at outside readers, see the
+[gist](https://gist.github.com/JamesYouL2/09fadef7cc8c245f84a11e19fcaef06c).
 
 This repository holds the training code, the Rust actor that plays the games, and the research
 notes. It does not hold the simulator, the card data or the trained weights (see
@@ -46,7 +47,7 @@ only head to head.
 Other findings:
 
 - **Search helps.** Decision-time search around the net (`msearch`, [E29](docs/research/magiclp-e29-2026-11-30/RESULT.md)) raises
-  the score against Deep v26 from 0.721 to 0.788, and scores 0.61–0.66 against the raw net,
+  the score against Deep v26 from 0.721 to 0.788, and scores 0.61–0.67 against the raw net,
   depending on settings. Training the net to imitate its search did not work.
 - **Hidden information is worth less than search.** Letting the search see the opponent's hand
   adds +0.05 against the raw net and +0.03 against Deep ([E30](docs/research/magiclp-e30-2026-12-01/RESULT.md)).
@@ -54,9 +55,12 @@ Other findings:
   ([E25](docs/research/magiclp-e25-2026-11-26/RESULT.md)). A league of opponents and a bigger net did not beat the plain
   recipe ([E26](docs/research/magiclp-e26-2026-11-28/RESULT.md), [E27](docs/research/magiclp-e27-2026-11-28/RESULT.md)).
 - **It wins in other engines too.** In XMage and Forge, with the engine's own AI handling the
-  prompts the net doesn't answer, it beats their AIs (0.63–0.69 against XMage's, 0.66 against
-  Forge's, 0.74 with search). See `docs/research/xmage-spike-2026-11-29` and
-  `forge-spike-2026-11-30` on branch research/xmage-spike.
+  prompts the net doesn't answer, it beats their AIs: 0.63–0.69 against XMage's, 0.66 against
+  Forge's default, 0.74 with search. Forge's strongest Monte Carlo setting does as well as the net
+  on the decisions the net makes (0.56). See the [XMage](docs/research/xmage-spike-2026-11-29/RESULT.md)
+  and [Forge](docs/research/forge-spike-2026-11-30/RESULT.md) write-ups. MagicLP-5 also played inside
+  the Rust engine phase ([spike](docs/research/phase-spike-2026-11-29/RESULT.md)), scoring 0.675
+  against its Medium and Hard AIs.
 - **It grades cards less well than Deep.** Used to grade cards, the first MagicLP agreed with
   human results less than Deep does: a rank correlation of 0.101 against 0.25–0.35
   ([trials](docs/research/rsch50-magiclp-trk-trials-2026-11-09/RESULT.md)). Winning simulated games and valuing cards as people do are different
@@ -67,6 +71,7 @@ Other findings:
 | Note | What it covers |
 |---|---|
 | [How MagicLP works](docs/HOW-IT-WORKS.md) | The whole system in diagrams; start here |
+| [Gist](https://gist.github.com/JamesYouL2/09fadef7cc8c245f84a11e19fcaef06c) | One-page summary for outside readers |
 | [Write-up](docs/research/magiclp-e11-2026-11-09/GIST.md) | Architecture and training recipe, in enough detail to rebuild it for another game |
 | [Design](docs/research/mlp-selfplay-2026-11-02/DESIGN.md) | The original plan, its gates, and the results of each stage |
 | [Robustness checks](docs/research/magiclp-e12-2026-11-09/RESULT.md) | Fresh-seed scores, the exploiter, and training with MagicLP as teacher |
@@ -78,8 +83,10 @@ Other findings:
 | Path | What |
 |---|---|
 | `ml/mlp_selfplay/` | The Python learner: shard reader, network, PPO update, cloning, weight averaging, tests. Its [README](ml/mlp_selfplay/README.md) describes each file. |
-| `ml/mlp_selfplay/remote/` | Drivers for the long runs on a Windows GPU machine |
-| `src-tauri/sim/examples/mlp_actor/` | The Rust actor: plays games with the current network and writes training shards |
+| `ml/mlp_selfplay/remote/` | Drivers for the long runs: `engine_cycle.py`, `retrain.py` and the experiment plans for the Linux box, plus the older Windows GPU scripts |
+| `src-tauri/sim/examples/mlp_actor/` | The Rust actor: plays games with the current network and writes training shards; `search.rs` is msearch |
+| `ml/xmage_spike/` | Bridges to XMage and Forge: the decision server, the Java players, the match drivers and XMage patches |
+| `ml/phase_spike/` | The adapter that seats MagicLP in the phase engine |
 | `docs/research/` | The notes listed above, with their evidence files |
 | `Cargo.toml`, `Cargo.lock` | The actor's build, pinned to one simulator commit |
 
