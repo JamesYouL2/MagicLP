@@ -1,0 +1,79 @@
+{
+  "name": "E31",
+  "driver": "train_arms",
+  "kind": "partner",
+  "title": "magiclp6 retrained with its own search as a partner, against magiclp6 retrained",
+  "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+  "engine": "sim-engine-v277",
+  "deep": "deep-format-v26",
+  "incumbent": {
+    "name": "magiclp6",
+    "path": "magiclp/magiclp-6.bin",
+    "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+  },
+  "marks": 6,
+  "track": [
+    770000000,
+    780000000
+  ],
+  "fresh": [
+    1140000000,
+    1150000000
+  ],
+  "pairs": 1000,
+  "track_pairs": 4000,
+  "verdict_pairs": 4000,
+  "mark_updates": 250,
+  "snapshot_every": 25,
+  "games": 100,
+  "arms": {
+    "control": {},
+    "search": {
+      "partners": [
+        "deep",
+        {
+          "name": "search6",
+          "path": "magiclp/magiclp-6.bin",
+          "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292",
+          "search": "4:8:8:1:0.9"
+        }
+      ]
+    }
+  },
+  "compare": [
+    [
+      "search",
+      "control"
+    ]
+  ],
+  "describe": [
+    [
+      "control",
+      "incumbent"
+    ],
+    [
+      "search",
+      "incumbent"
+    ],
+    [
+      "control",
+      "search6"
+    ],
+    [
+      "search",
+      "search6"
+    ],
+    [
+      "control",
+      "deep"
+    ],
+    [
+      "search",
+      "deep"
+    ]
+  ],
+  "notes": [
+    "The question: does a stronger fixed partner make PPO self-play learn more? search6 is magiclp-6 frozen, playing with decision-time search (msearch 4:8:8:1:0.9: top 4 moves, 8 worlds, 8-choice horizon, switch at 1 standard error, search when the top move is below 0.9). Before launch it scored 0.613 ± 0.015 against raw magiclp-6 (300 deals, seed 1,202,000,000, ad hoc). It sits in the gauntlet beside Deep, each weighted by how hard it still is, so while it beats the learner it takes about half the gauntlet's 30% of games. Every training game against it costs several plain games of search.",
+    "Rule fixed before launch: the search arm wins if, at mark 6 on fresh seeds 1,140,000,000 / 1,150,000,000 (4,000 deals each), it scores above control by more than 2 pooled standard errors and above 0.5 on both seeds. Against search6, the description shows whether training against it closes the gap to it."
+  ]
+}

@@ -59,7 +59,7 @@ On each engine, MagicLP's seat keeps that engine's AI for every decision the net
 
 E29 found that rollout search around MagicLP-6 (`msearch`) wins big in DeckLogic. This section asks whether a Forge version of it adds to the net against Forge's AI.
 
-**The search** (`-Dmagiclp.search=K:W:Z:G[:oracle]`, `run_forge.py --search`):
+**The search** (`-Dmagiclp.search=K:W:Z:G[:oracle][:combat or :combat-only]`, `run_forge.py --search`):
 - **When.** It runs at the net's own main-phase plays with an empty stack, and only when the net's top play has probability below G (0.9).
 - **Candidates.** The net's top K (4) plays.
 - **Worlds.** Each candidate is tried in the same W (8) copies of the game. Each copy is made by `GameSimulator.forRollout`, with the hidden cards re-dealt by Forge's `HiddenInfoShuffler`; `:oracle` skips the re-deal.
@@ -67,7 +67,7 @@ E29 found that rollout search around MagicLP-6 (`msearch`) wins big in DeckLogic
 - **Scoring.** The net's value head scores the result, through a new `value_only` request to `decide_server.py` that leaves the seat's memory unchanged.
 - **Switch.** The best play replaces the net's only if its paired lead is positive and at least Z (2) standard errors.
 
-Unlike msearch, the rollouts use Forge's heuristics, not the net, and the search doesn't cover attacks, blocks or responses.
+Unlike msearch, the rollouts use Forge's heuristics, not the net, and the search doesn't cover responses. Attacks and blocks were added later (`:combat`, below).
 
 Against Forge's default AI (mc off), on the same 150 seeded pairs as f1:
 
@@ -76,6 +76,7 @@ Against Forge's default AI (mc off), on the same 150 seeded pairs as f1:
 | f1 | net | 0.690 ± 0.027 | 6.4 s |
 | **fs1** | net + search 4:8:2:0.9 | **0.740 ± 0.025** | 61 s |
 | fs2 | fs1 rerun after the rollout fix below | 0.727 ± 0.025 | 69 s |
+| **fc1** | fs2 + search at attacks and blocks (`:combat`) | **0.770 ± 0.025** | 85 s |
 
 - **Search adds about +0.04 (paired): +0.050 ± 0.022 in fs1, +0.037 ± 0.022 in fs2.** Over 300 games it searched 2,801 times (about 9 a game) and switched in 22% of searches.
 - **Failed rollouts.** 10% of rollouts failed (8,056 of 78,568), mostly plays Forge could not replay in its copy; those worlds are left out of the comparison.
@@ -91,7 +92,24 @@ Against Forge's default AI (mc off), on the same 150 seeded pairs as f1:
 ```
 python3 ml/xmage_spike/run_forge.py --out runs/forge/fs1 --pairs 150 --jvms 3 --search 4:8:2:0.9
 # fs2: the same with --out runs/forge/fs2, after the fix
+python3 ml/xmage_spike/run_forge.py --out runs/forge/fc1 --pairs 150 --jvms 3 --search 4:8:2:0.9:combat
 ```
+
+### Search at attacks and blocks (2026-12-02)
+
+`:combat` adds search at the net's attack and block declarations; `:combat-only` searches only there.
+- **Candidates.** A declaration is a series of the net's choices (one attacker or block at a time, then done), so a candidate is a whole declaration:
+  - the net's own, greedy;
+  - plus, at the one step where the net was least sure (its pick below G), each other choice there, with the rest completed greedily by the net.
+  - Duplicates are dropped, and at most K candidates are kept.
+- **Applying a declaration in a copy.** Attacks go in through the AI's attack override, as Forge's own Monte Carlo picker does. Blocks go in through a stand-in controller and Forge's turn-based blocker step, called by reflection.
+- **Rollouts.** These play to the second main phase of this turn, then through the next turn to its second main phase. The value head scores the result and the switch rule is the same as before.
+
+**fc1 against fs2, on the same 150 pairs: +0.043 ± 0.016 (0.770 against 0.727). Against the raw net (f1): +0.080 ± 0.021.**
+- **How often.** Over 300 games it searched 720 attack declarations and switched 89 (12%), and 160 block declarations and switched 50 (31%). Main-phase search ran 2,808 times as before.
+- **Cost.** About 6.5 s a search, as at main-phase plays; mean game 85 s against fs2's 69 s.
+- **Failures.** 398 of 95,112 rollouts failed (0.4%), about as in fs2. 16 were a Forge exception copying a keyword (`KeywordInstance.createTraits`).
+- **Not separated.** fc1 doesn't split the gain between attacks and blocks; `:combat-only` would.
 
 ## Setup
 
@@ -116,4 +134,4 @@ python3 ml/xmage_spike/run_forge.py --out runs/forge/fs1 --pairs 150 --jvms 3 --
 ## Next
 
 - **Hand the net more of Forge's decisions:** triggers and targets during resolution, as on XMage.
-- **Train against Forge's Monte Carlo AI, or with rollouts of its own.** Monte Carlo max matches the net. Search at decision time does add to the net (fs1, +0.05). Next steps would be search against Monte Carlo max, search at attacks and blocks, and net rollouts in place of Forge's heuristics.
+- **Train against Forge's Monte Carlo AI, or with rollouts of its own.** Monte Carlo max matches the net. Search at decision time does add to the net: +0.04 at main-phase plays (fs1, fs2) and +0.08 with attacks and blocks searched too (fc1). Next steps would be search against Monte Carlo max and net rollouts in place of Forge's heuristics.

@@ -587,8 +587,9 @@ impl Totals {
         self.internal += u64::from(r.internal);
         self.time.add(&r.time);
         for seat in Seat::both() {
+            // Only a search seat fills its stats: a selfplay gauntlet partner's count too.
+            self.search.add(&r.search[seat.index()]);
             if mlp[seat.index()] {
-                self.search.add(&r.search[seat.index()]);
                 self.probes.add(&r.probes[seat.index()]);
             }
         }

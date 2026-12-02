@@ -149,7 +149,7 @@ def main() -> int:
     p.add_argument("--timeout", type=int, default=1800, help="seconds per game")
     p.add_argument("--heap", default="2g")
     p.add_argument("--no-net", action="store_true", help="every decision falls back to Forge's AI (baseline)")
-    p.add_argument("--search", help="search at MagicLP's main-phase plays: K:W:Z:G[:oracle] (PlayerControllerMagicLP)")
+    p.add_argument("--search", help="search at MagicLP's main-phase plays: K:W:Z:G[:oracle][:combat or :combat-only] (PlayerControllerMagicLP)")
     p.add_argument("--dump", action="store_true", help="write every request to <out>/dump-<j>.jsonl")
     p.add_argument("--summary", action="store_true")
     args = p.parse_args()

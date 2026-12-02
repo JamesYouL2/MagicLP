@@ -118,3 +118,60 @@ fn counter_replacement_weights_require_current_encoder_identity() {
         .contains("identity mismatch"));
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn matvec_dispatch_is_bit_identical() {
+    // Odd widths exercise the 8-lane tail; values span signs and magnitudes.
+    let mut state = 0x2545_F491_4F6C_DD1Du64;
+    let mut next = || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        (state >> 40) as f32 / (1u64 << 24) as f32 * 4.0 - 2.0
+    };
+    for (n_out, n_in) in [(5, 3), (17, 31), (128, 140), (512, 2114), (3, 8)] {
+        let w: Vec<f32> = (0..n_out * n_in).map(|_| next()).collect();
+        let x: Vec<f32> = (0..n_in).map(|_| next()).collect();
+        let mut fast = vec![0.25f32; n_out];
+        let mut plain = fast.clone();
+        matvec_add(&w, n_in, &x, &mut fast);
+        matvec_add_plain(&w, n_in, &x, &mut plain);
+        let bits = |v: &[f32]| v.iter().map(|f| f.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&fast), bits(&plain), "{n_out}x{n_in}");
+        // Against the one-row-at-a-time definition.
+        let reference: Vec<f32> = w.chunks_exact(n_in).map(|row| 0.25 + dot(row, &x)).collect();
+        assert_eq!(bits(&fast), bits(&reference), "{n_out}x{n_in} vs dot");
+        // A batch of 7 inputs (one block of four and three left over) matches each alone.
+        let xs: Vec<f32> = (0..7 * n_in).map(|_| next()).collect();
+        let mut batch = vec![0.0f32; 7 * n_out];
+        matmat_add(&w, n_in, &xs, &mut batch);
+        for (b, x) in xs.chunks_exact(n_in).enumerate() {
+            let alone: Vec<f32> = w.chunks_exact(n_in).map(|row| dot(row, x)).collect();
+            assert_eq!(bits(&batch[b * n_out..(b + 1) * n_out]), bits(&alone), "{n_out}x{n_in} item {b}");
+        }
+    }
+}
+
+/// `cargo test --release bench_matmul -- --ignored --nocapture`: per-position cost of
+/// the first trunk layer of MagicLP-6 (512 x 2114), alone and batched.
+#[test]
+#[ignore]
+fn bench_matmul() {
+    let (n_out, n_in) = (512, 2114);
+    let w: Vec<f32> = (0..n_out * n_in).map(|i| ((i * 7919) % 1000) as f32 / 1000.0 - 0.5).collect();
+    for n in [1usize, 4, 32, 128] {
+        let xs: Vec<f32> = (0..n * n_in).map(|i| ((i * 104729) % 997) as f32 / 997.0).collect();
+        let mut out = vec![0.0f32; n * n_out];
+        let reps = 2000 / n;
+        let t = std::time::Instant::now();
+        for _ in 0..reps {
+            if n == 1 {
+                matvec_add(&w, n_in, &xs, &mut out);
+            } else {
+                matmat_add(&w, n_in, &xs, &mut out);
+            }
+        }
+        let us = t.elapsed().as_secs_f64() * 1e6 / (reps * n) as f64;
+        eprintln!("batch {n:4}: {us:7.1} us/position  ({:.1} GMAC/s)", (n_out * n_in) as f64 / us / 1e3);
+    }
+}

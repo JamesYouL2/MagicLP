@@ -64,9 +64,18 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
      * play is made, Forge's heuristics play on for both players through the opponent's next turn to its second main
      * phase, and the net's value head scores the result. The best play replaces the net's only if its paired lead is
      * positive and at least Z standard errors.
+     * <p>
+     * Flags after the numbers: "oracle"; "combat" searches the net's attack and block declarations too, and
+     * "combat-only" only those. There a candidate is a whole declaration: the net's, and, at the step of it where the
+     * net was least sure (if below G), each other choice there with the rest declared by the net. Attacks are played on
+     * like a main-phase play; a block plays on through the next turn (the net's own) to its second main phase.
      */
     private static final int[] SEARCH = parseSearch(System.getProperty("magiclp.search"));
-    private static final boolean SEARCH_ORACLE = String.valueOf(System.getProperty("magiclp.search")).endsWith(":oracle");
+    private static final List<String> SEARCH_FLAGS = SEARCH == null ? List.of()
+            : Arrays.asList(System.getProperty("magiclp.search").split(":")).subList(4, System.getProperty("magiclp.search").split(":").length);
+    private static final boolean SEARCH_ORACLE = SEARCH_FLAGS.contains("oracle");
+    private static final boolean SEARCH_MAIN = SEARCH != null && !SEARCH_FLAGS.contains("combat-only");
+    private static final boolean SEARCH_COMBAT = SEARCH_FLAGS.contains("combat") || SEARCH_FLAGS.contains("combat-only");
     private static final double SEARCH_GATE = SEARCH == null ? 0 : SEARCH[3] / 100.0;
     private static final int PLAYOUT_PLAYS = 6;
 
@@ -89,7 +98,18 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
             System.err.println("MagicLP: no AiController.canPlayAndPayFor: " + e);
         }
         CAN_PLAY_AND_PAY_FOR = m;
+        Method b = null;
+        try {
+            b = PhaseHandler.class.getDeclaredMethod("declareBlockersTurnBasedAction");
+            b.setAccessible(true);
+        } catch (ReflectiveOperationException e) {
+            System.err.println("MagicLP: no PhaseHandler.declareBlockersTurnBasedAction: " + e);
+        }
+        DECLARE_BLOCKERS = b;
     }
+
+    /** The declare blockers step's turn-based action, run again in a rollout's copy (Forge has no block override). */
+    private static final Method DECLARE_BLOCKERS;
 
     /** Counts per game, read by the runner. */
     public final Map<String, Integer> stats = new TreeMap<>();
@@ -222,7 +242,7 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
             count("fallback_priority");
             return super.chooseSpellAbilityToPlay();
         }
-        if (SEARCH != null && lastReply != null && lastReply.has("logits") && ph.isPlayerTurn(player)
+        if (SEARCH_MAIN && lastReply != null && lastReply.has("logits") && ph.isPlayerTurn(player)
                 && ph.getPhase().isMain() && game.getStack().isEmpty()) {
             pick = search(pick, back, lastReply.getAsJsonArray("logits"), Objects.hash(turn, ph.getPhase(), stepActs, player.getId(), rows.size()));
         }
@@ -378,32 +398,15 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
         if (cands.isEmpty()) {
             return;
         }
-        final List<String> chosen = new ArrayList<>();
-        while (true) {
-            List<Object> rows = new ArrayList<>();
-            for (String id : cands.keySet()) {
-                if (!chosen.contains(id)) {
-                    rows.add(Arrays.asList("attack", id));
-                }
-            }
-            if (rows.isEmpty()) {
-                break;
-            }
-            rows.add(Collections.singletonList("done_attack"));
-            int pick = ask(Q_ATTACK, rows, chosen, null);
-            if (pick < 0) {
-                if (chosen.isEmpty()) {
-                    count("fallback_attack");
-                    super.declareAttackers(attacker, combat);
-                    return;
-                }
-                break;
-            }
-            List<?> r = (List<?>) rows.get(pick);
-            if (!"attack".equals(r.get(0))) {
-                break;
-            }
-            chosen.add((String) r.get(1));
+        final List<Step> steps = new ArrayList<>();
+        List<String> chosen = netAttack(cands, Collections.emptyList(), steps);
+        if (chosen == null) {
+            count("fallback_attack");
+            super.declareAttackers(attacker, combat);
+            return;
+        }
+        if (SEARCH_COMBAT && attacker == player) {
+            chosen = searchAttack(cands, defender, chosen, steps);
         }
         for (String id : chosen) {
             combat.addAttacker(cands.get(id), defender);
@@ -442,14 +445,145 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
         if (attackers.isEmpty() || blockers.isEmpty()) {
             return;
         }
-        final List<Card[]> pairs = new ArrayList<>();
+        final List<Step> steps = new ArrayList<>();
+        List<Card[]> pairs = netBlocks(combat, attackers, blockers, Collections.emptyList(), steps);
+        if (pairs == null) {
+            count("fallback_block");
+            super.declareBlockers(defender, combat);
+            return;
+        }
+        if (SEARCH_COMBAT && defender == player) {
+            pairs = searchBlocks(combat, attackers, blockers, pairs, steps);
+        }
+        final String blockError = pairs.isEmpty() ? null : CombatUtil.validateBlocks(combat, defender);
+        if (blockError != null) {
+            count("illegal_block");
+            System.err.println("MagicLP: illegal block (" + blockError + "), the AI blocks instead");
+            for (Card[] p : pairs) {
+                combat.undoBlockingAssignment(p[0]);
+            }
+            super.declareBlockers(defender, combat);
+            return;
+        }
+        count("block_decl");
+        stats.merge("blocks", pairs.size(), Integer::sum);
+    }
+
+    /** One step of a declaration the net makes a choice at a time: each row's meaning (null: done), the net's probabilities (null if not sent), its pick. */
+    private static final class Step {
+        final List<Object> back;
+        final double[] p;
+        final int pick;
+
+        Step(List<Object> back, double[] p, int pick) {
+            this.back = back;
+            this.p = p;
+            this.pick = pick;
+        }
+    }
+
+    /** The softmax of the last reply's logits over n rows, or null. */
+    private double[] lastProbs(final int n) {
+        if (lastReply == null || !lastReply.has("logits") || lastReply.getAsJsonArray("logits").size() != n) {
+            return null;
+        }
+        final com.google.gson.JsonArray lg = lastReply.getAsJsonArray("logits");
+        final double[] p = new double[n];
+        double mx = Double.NEGATIVE_INFINITY, z = 0;
+        for (int i = 0; i < n; i++) {
+            p[i] = lg.get(i).getAsDouble();
+            mx = Math.max(mx, p[i]);
+        }
+        for (int i = 0; i < n; i++) {
+            p[i] = Math.exp(p[i] - mx);
+            z += p[i];
+        }
+        for (int i = 0; i < n; i++) {
+            p[i] /= z;
+        }
+        return p;
+    }
+
+    /** The step of a declaration where the net was least sure, if below the gate; else -1. */
+    private static int leastSure(final List<Step> steps) {
+        int at = -1;
+        double low = SEARCH_GATE;
+        for (int i = 0; i < steps.size(); i++) {
+            final Step s = steps.get(i);
+            if (s.p != null && s.p[s.pick] < low) {
+                low = s.p[s.pick];
+                at = i;
+            }
+        }
+        return at;
+    }
+
+    /** The other choices at a step, most likely first. */
+    private static List<Object> alternatives(final Step s) {
+        final Integer[] order = new Integer[s.p.length];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = i;
+        }
+        Arrays.sort(order, (a, b) -> Double.compare(s.p[b], s.p[a]));
+        final List<Object> out = new ArrayList<>();
+        for (int i : order) {
+            if (i != s.pick) {
+                out.add(s.back.get(i));
+            }
+        }
+        return out;
+    }
+
+    /** The net's attack, a creature at a time, after the ones in start; null if the server fails before any is chosen. */
+    private List<String> netAttack(final Map<String, Card> cands, final List<String> start, final List<Step> steps) {
+        final List<String> chosen = new ArrayList<>(start);
         while (true) {
-            Set<Card> used = new HashSet<>();
+            final List<Object> rows = new ArrayList<>();
+            final List<Object> back = new ArrayList<>();
+            for (String id : cands.keySet()) {
+                if (!chosen.contains(id)) {
+                    rows.add(Arrays.asList("attack", id));
+                    back.add(id);
+                }
+            }
+            if (rows.isEmpty()) {
+                break;
+            }
+            rows.add(Collections.singletonList("done_attack"));
+            back.add(null);
+            final int pick = ask(Q_ATTACK, rows, chosen, null);
+            if (pick < 0) {
+                return chosen.isEmpty() ? null : chosen;
+            }
+            if (steps != null) {
+                steps.add(new Step(back, lastProbs(rows.size()), pick));
+            }
+            if (back.get(pick) == null) {
+                break;
+            }
+            chosen.add((String) back.get(pick));
+        }
+        return chosen;
+    }
+
+    /**
+     * The net's blocks, a pair {blocker, attacker} at a time, after the ones in start; null if the server fails before
+     * any is chosen (combat then holds none of them). The blocks returned are left assigned in combat.
+     */
+    private List<Card[]> netBlocks(final Combat combat, final List<Card> attackers, final List<Card> blockers,
+                                   final List<Card[]> start, final List<Step> steps) {
+        final List<Card[]> pairs = new ArrayList<>();
+        for (Card[] p : start) {
+            combat.addBlocker(p[1], p[0]);
+            pairs.add(p);
+        }
+        while (true) {
+            final Set<Card> used = new HashSet<>();
             for (Card[] p : pairs) {
                 used.add(p[0]);
             }
-            List<Object> rows = new ArrayList<>();
-            List<Card[]> back = new ArrayList<>();
+            final List<Object> rows = new ArrayList<>();
+            final List<Object> back = new ArrayList<>();
             for (Card b : blockers) {
                 if (used.contains(b)) {
                     continue;
@@ -465,38 +599,241 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
                 break;
             }
             rows.add(Collections.singletonList("done_block"));
-            List<String[]> pending = new ArrayList<>();
+            back.add(null);
+            final List<String[]> pending = new ArrayList<>();
             for (Card[] p : pairs) {
                 pending.add(new String[]{String.valueOf(p[0].getId()), String.valueOf(p[1].getId())});
             }
-            int pick = ask(Q_BLOCK, rows, null, pending);
+            final int pick = ask(Q_BLOCK, rows, null, pending);
             if (pick < 0) {
                 if (pairs.isEmpty()) {
-                    count("fallback_block");
-                    super.declareBlockers(defender, combat);
-                    return;
+                    return null;
                 }
                 break;
             }
-            if (pick >= back.size()) {
+            if (steps != null) {
+                steps.add(new Step(back, lastProbs(rows.size()), pick));
+            }
+            final Card[] p = (Card[]) back.get(pick);
+            if (p == null) {
                 break;
             }
-            Card[] p = back.get(pick);
             combat.addBlocker(p[1], p[0]);
             pairs.add(p);
         }
-        final String blockError = pairs.isEmpty() ? null : CombatUtil.validateBlocks(combat, defender);
-        if (blockError != null) {
-            count("illegal_block");
-            System.err.println("MagicLP: illegal block (" + blockError + "), the AI blocks instead");
-            for (Card[] p : pairs) {
-                combat.undoBlockingAssignment(p[0]);
-            }
-            super.declareBlockers(defender, combat);
-            return;
+        return pairs;
+    }
+
+    private static void undoBlocks(final Combat combat, final List<Card[]> pairs) {
+        for (Card[] p : pairs) {
+            combat.undoBlockingAssignment(p[0]);
         }
-        count("block_decl");
-        stats.merge("blocks", pairs.size(), Integer::sum);
+    }
+
+    private static String blockKey(final List<Card[]> pairs) {
+        final List<String> ids = new ArrayList<>();
+        for (Card[] p : pairs) {
+            ids.add(p[0].getId() + ">" + p[1].getId());
+        }
+        Collections.sort(ids);
+        return String.join(",", ids);
+    }
+
+    /** The attack to declare: the net's, or another declaration the rollouts clearly prefer (see SEARCH). */
+    private List<String> searchAttack(final Map<String, Card> cands, final GameEntity defender, final List<String> chosen,
+                                      final List<Step> steps) {
+        final int at = leastSure(steps);
+        if (at < 0) {
+            return chosen;
+        }
+        final List<String> prefix = chosen.subList(0, at); // the steps before it each added an attacker
+        final List<List<String>> decl = new ArrayList<>();
+        final Set<Set<String>> seen = new HashSet<>();
+        decl.add(chosen);
+        seen.add(new HashSet<>(chosen));
+        for (Object alt : alternatives(steps.get(at))) {
+            if (decl.size() >= SEARCH[0]) {
+                break;
+            }
+            final List<String> start = new ArrayList<>(prefix);
+            List<String> d = start;
+            if (alt != null) {
+                start.add((String) alt);
+                d = netAttack(cands, start, null);
+            }
+            if (d != null && seen.add(new HashSet<>(d))) {
+                decl.add(d);
+            }
+        }
+        if (decl.size() < 2) {
+            return chosen;
+        }
+        count("search_attack");
+        final PhaseHandler ph = getGame().getPhaseHandler();
+        final int best = combatSearch(decl.size(), Objects.hash(ph.getTurn(), player.getId(), "attack", chosen.size(), at), c -> (sim, me) -> {
+            final Game g = sim.getSimulatedGameState();
+            final PhaseHandler sph = g.getPhaseHandler();
+            final Combat sc = sph.getCombat();
+            if (sc == null || !sph.is(PhaseType.COMBAT_DECLARE_ATTACKERS) || !(me.getController() instanceof PlayerControllerAi pc)) {
+                return false;
+            }
+            final Map<Card, GameEntity> mapped = new LinkedHashMap<>();
+            final GameEntity d = sim.getGameCopier().find(defender);
+            for (String id : decl.get(c)) {
+                final Card m = sim.getGameCopier().find(cands.get(id));
+                if (m == null || d == null) {
+                    return false;
+                }
+                mapped.put(m, d);
+            }
+            sc.clearAttackers();
+            pc.getAi().setAttackOverride(mapped);
+            sph.devDeclareAttackers();
+            return true;
+        });
+        if (best == 0) {
+            return chosen;
+        }
+        count("search_attack_switched");
+        return decl.get(best);
+    }
+
+    /** The blocks to declare (left assigned in combat): the net's, or others the rollouts clearly prefer. */
+    private List<Card[]> searchBlocks(final Combat combat, final List<Card> attackers, final List<Card> blockers,
+                                      final List<Card[]> pairs, final List<Step> steps) {
+        final int at = leastSure(steps);
+        if (at < 0 || DECLARE_BLOCKERS == null) {
+            return pairs;
+        }
+        undoBlocks(combat, pairs);
+        final List<Card[]> prefix = pairs.subList(0, at);
+        final List<List<Card[]>> decl = new ArrayList<>();
+        final Set<String> seen = new HashSet<>();
+        decl.add(pairs);
+        seen.add(blockKey(pairs));
+        for (Object alt : alternatives(steps.get(at))) {
+            if (decl.size() >= SEARCH[0]) {
+                break;
+            }
+            final List<Card[]> start = new ArrayList<>(prefix);
+            List<Card[]> d = start;
+            if (alt != null) {
+                start.add((Card[]) alt);
+                d = netBlocks(combat, attackers, blockers, start, null);
+                if (d != null) {
+                    undoBlocks(combat, d);
+                }
+            }
+            if (d != null && seen.add(blockKey(d))) {
+                decl.add(d);
+            }
+        }
+        int best = 0;
+        if (decl.size() >= 2) {
+            count("search_block");
+            final PhaseHandler ph = getGame().getPhaseHandler();
+            best = combatSearch(decl.size(), Objects.hash(ph.getTurn(), player.getId(), "block", pairs.size(), at), c -> (sim, me) -> {
+                final Game g = sim.getSimulatedGameState();
+                final PhaseHandler sph = g.getPhaseHandler();
+                if (sph.getCombat() == null || !sph.is(PhaseType.COMBAT_DECLARE_BLOCKERS)) {
+                    return false;
+                }
+                final List<Card[]> mapped = new ArrayList<>();
+                for (Card[] p : decl.get(c)) {
+                    final Card b = sim.getGameCopier().find(p[0]), a = sim.getGameCopier().find(p[1]);
+                    if (a == null || b == null) {
+                        return false;
+                    }
+                    mapped.add(new Card[]{b, a});
+                }
+                final RuntimeException[] thrown = new RuntimeException[1];
+                me.runWithController(() -> {
+                    try {
+                        DECLARE_BLOCKERS.invoke(sph);
+                    } catch (ReflectiveOperationException e) {
+                        thrown[0] = new IllegalStateException(e.getCause() != null ? e.getCause() : e);
+                    }
+                }, new PlayerControllerAi(g, me, me.getLobbyPlayer()) {
+                    @Override
+                    public void declareBlockers(Player def, Combat sc) {
+                        for (Card[] p : mapped) {
+                            if (CombatUtil.canBlock(p[1], p[0], sc)) {
+                                sc.addBlocker(p[1], p[0]);
+                            }
+                        }
+                    }
+                });
+                if (thrown[0] != null) {
+                    throw thrown[0];
+                }
+                return true;
+            });
+            if (best != 0) {
+                count("search_block_switched");
+            }
+        }
+        final List<Card[]> out = decl.get(best);
+        for (Card[] p : out) {
+            combat.addBlocker(p[1], p[0]);
+        }
+        return out;
+    }
+
+    /** How a rollout declares candidate c in the copy: false if it cannot. */
+    private interface Declare {
+        boolean apply(GameSimulator sim, Player simMe);
+    }
+
+    /** n whole declarations, each declared in the same W worlds and played on: the index the rollouts pick (0 = the net's). */
+    private int combatSearch(final int n, final int salt, final java.util.function.IntFunction<Declare> declare) {
+        final long t0 = System.nanoTime();
+        final int worlds = SEARCH[1];
+        final double[][] v = new double[n][worlds];
+        for (int w = 0; w < worlds; w++) {
+            final long seed = (salt * 0x9E3779B97F4A7C15L) ^ (w * 0xBF58476D1CE4E5B9L) ^ 0x4D41474943L;
+            for (int c = 0; c < n; c++) {
+                final Double r = rolloutWith(seed, declare.apply(c));
+                count("search_rollouts");
+                if (r == null) {
+                    count("search_failed");
+                    count("search_failed_" + failWhy);
+                    v[c][w] = Double.NaN;
+                } else {
+                    v[c][w] = r;
+                }
+            }
+        }
+        stats.merge("search_ms", (int) ((System.nanoTime() - t0) / 1_000_000), Integer::sum);
+        return bestLead(v, worlds);
+    }
+
+    /** The candidate whose paired lead over candidate 0 is positive, at least Z standard errors and the largest; else 0. */
+    private static int bestLead(final double[][] v, final int worlds) {
+        int best = 0;
+        double bestLead = 0;
+        for (int c = 1; c < v.length; c++) {
+            int m = 0;
+            double sum = 0, sq = 0;
+            for (int w = 0; w < worlds; w++) {
+                if (Double.isNaN(v[0][w]) || Double.isNaN(v[c][w])) {
+                    continue;
+                }
+                final double d = v[c][w] - v[0][w];
+                m++;
+                sum += d;
+                sq += d * d;
+            }
+            if (m < Math.max(2, worlds / 2)) {
+                continue;
+            }
+            final double mean = sum / m;
+            final double se = m > 1 ? Math.sqrt(Math.max(0, (sq - m * mean * mean) / (m - 1)) / m) : 0;
+            if (mean > 0 && mean >= SEARCH[2] / 100.0 * se && mean > bestLead) {
+                best = c;
+                bestLead = mean;
+            }
+        }
+        return best;
     }
 
     // --- mulligan ---------------------------------------------------------------------
@@ -568,30 +905,7 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
                 }
             }
         }
-        int best = 0;
-        double bestLead = 0;
-        for (int c = 1; c < cands.size(); c++) {
-            int m = 0;
-            double sum = 0, sq = 0;
-            for (int w = 0; w < worlds; w++) {
-                if (Double.isNaN(v[0][w]) || Double.isNaN(v[c][w])) {
-                    continue;
-                }
-                final double d = v[c][w] - v[0][w];
-                m++;
-                sum += d;
-                sq += d * d;
-            }
-            if (m < Math.max(2, worlds / 2)) {
-                continue;
-            }
-            final double mean = sum / m;
-            final double se = m > 1 ? Math.sqrt(Math.max(0, (sq - m * mean * mean) / (m - 1)) / m) : 0;
-            if (mean > 0 && mean >= SEARCH[2] / 100.0 * se && mean > bestLead) {
-                best = c;
-                bestLead = mean;
-            }
-        }
+        final int best = bestLead(v, worlds);
         stats.merge("search_ms", (int) ((System.nanoTime() - t0) / 1_000_000), Integer::sum);
         for (int c : cands) {
             final Option o = back.get(c);
@@ -614,6 +928,36 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
 
     /** One rollout of option o (null: pass) in the world of this seed; the net's value for this seat, or null. */
     private Double rollout(final Option o, final long seed) {
+        return rolloutWith(seed, (sim, me) -> {
+            if (o == null) {
+                return true;
+            }
+            if (o.targeting != null) {
+                o.targeting.resetTargets();
+                o.targeting.getTargets().add(o.target);
+            } else if (!o.sa.isLandAbility() && needsAiSetup(o.sa)) {
+                // as the real play does after the pick: modes, X, several targets the AI's way
+                aiSetup(o.sa);
+                if (!targetsValid(o.sa)) {
+                    failWhy = "setup";
+                    return false;
+                }
+            }
+            if (!sim.applySpellAbility(simAbility(sim, o.sa, me), true)) {
+                failWhy = "apply";
+                return false;
+            }
+            playOut(sim.getSimulatedGameState(), me);
+            return true;
+        });
+    }
+
+    /**
+     * One rollout in the world of this seed: a copy of the game (hidden cards re-dealt unless oracle), the decision made
+     * in it by declare, then Forge's heuristics play on for both players: the turn player to its second main phase, and
+     * the next turn to its second main phase too. The net's value for this seat at the end, or null.
+     */
+    private Double rolloutWith(final long seed, final Declare declare) {
         final Random saved = MyRandom.getRandom();
         try {
             MyRandom.setRandom(new Random(seed));
@@ -627,35 +971,22 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
             }
             final Player opp = me.getWeakestOpponent();
             final PhaseHandler ph = g.getPhaseHandler();
-            if (o != null) {
-                if (o.targeting != null) {
-                    o.targeting.resetTargets();
-                    o.targeting.getTargets().add(o.target);
-                } else if (!o.sa.isLandAbility() && needsAiSetup(o.sa)) {
-                    // as the real play does after the pick: modes, X, several targets the AI's way
-                    aiSetup(o.sa);
-                    if (!targetsValid(o.sa)) {
-                        failWhy = "setup";
-                        return null;
-                    }
-                }
-                if (!sim.applySpellAbility(simAbility(sim, o.sa, me), true)) {
-                    failWhy = "apply";
-                    return null;
-                }
-                playOut(g, me);
+            failWhy = "declare";
+            if (!declare.apply(sim, me)) {
+                return null;
             }
+            final Player turn = ph.isPlayerTurn(me) || opp == null ? me : opp, other = turn == me ? opp : me;
             if (!g.isGameOver() && ph.getPhase().isBefore(PhaseType.MAIN2)) {
-                ph.devAdvanceToPhase(PhaseType.MAIN2, () -> GameSimulator.resolveStack(g, opp));
-                playOut(g, me);
+                ph.devAdvanceToPhase(PhaseType.MAIN2, () -> GameSimulator.resolveStack(g, other));
+                playOut(g, turn);
             }
-            if (!g.isGameOver() && opp != null
-                    && ph.devAdvanceThroughTurnEnd(PhaseType.MAIN1, () -> GameSimulator.resolveStack(g, opp))
-                    && !g.isGameOver() && ph.isPlayerTurn(opp)) {
-                playOut(g, opp);
+            if (!g.isGameOver() && other != null
+                    && ph.devAdvanceThroughTurnEnd(PhaseType.MAIN1, () -> GameSimulator.resolveStack(g, other))
+                    && !g.isGameOver() && ph.isPlayerTurn(other)) {
+                playOut(g, other);
                 if (!g.isGameOver() && ph.getPhase().isBefore(PhaseType.MAIN2)) {
-                    ph.devAdvanceToPhase(PhaseType.MAIN2, () -> GameSimulator.resolveStack(g, me));
-                    playOut(g, opp);
+                    ph.devAdvanceToPhase(PhaseType.MAIN2, () -> GameSimulator.resolveStack(g, turn));
+                    playOut(g, other);
                 }
             }
             if (g.isGameOver() || !me.isInGame()) {
@@ -670,7 +1001,7 @@ public class PlayerControllerMagicLP extends PlayerControllerAi {
             final StackTraceElement[] st = e.getStackTrace();
             failWhy = e.getClass().getSimpleName() + (st.length > 0 ? "@" + st[0].getClassName().replaceAll(".*\\.", "") + "." + st[0].getMethodName() : "");
             if (TRACES.incrementAndGet() <= 8) {
-                System.err.println("MagicLP: rollout failed (" + (o == null ? "pass" : o.sa) + ")");
+                System.err.println("MagicLP: rollout failed (" + failWhy + ")");
                 e.printStackTrace();
             }
             return null;
