@@ -1,0 +1,22 @@
+{
+ "name": "E32",
+ "driver": "manual",
+ "kind": "search",
+ "title": "cheaper msearch: fewer worlds, more candidates, a wider gate",
+ "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+ "engine": "sim-engine-v277",
+ "deep": "deep-format-v26",
+ "kit": "f1a18443d-10e4a94b0",
+ "incumbent": {
+  "name": "magiclp6",
+  "path": "magiclp/magiclp-6.bin",
+  "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+ },
+ "fresh": [
+  1160000000,
+  1201000000
+ ],
+ "notes": [
+  "Run by hand in runs/e32s (sp.sh, ev.sh, m.sh, tm.sh), not by a driver. 1,160,000,000: a wide searchplay log (6:48:16:1:0.99, 320 games on heldout-64) that search_rules.py replays offline to pick cheaper rules. 1,201,000,000: E30's confirmation pairs, reused on purpose so the new specs pair game by game with E30's t5 and s2; E30 had no plan file, so it is recorded here."
+ ]
+}
