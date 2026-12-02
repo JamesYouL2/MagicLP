@@ -130,6 +130,18 @@ pub(super) struct SearchStats {
     pub refused: u64,
     /// Wall-clock nanoseconds inside the search.
     pub ns: u64,
+    /// Of `ns`: net forward passes in rollouts.
+    pub forward_ns: u64,
+    /// Of `ns`: views and encoding in rollouts.
+    pub encode_ns: u64,
+    /// Of `ns`: the engine in rollouts (next decision and apply).
+    pub engine_ns: u64,
+    /// Of `ns`: drawing worlds and setting up each rollout's game.
+    pub setup_ns: u64,
+    /// Net forward passes in rollouts.
+    pub forwards: u64,
+    /// Batched forward calls in rollouts (each scores several positions).
+    pub batches: u64,
 }
 
 impl SearchStats {
@@ -144,6 +156,12 @@ impl SearchStats {
         self.fallback_worlds += o.fallback_worlds;
         self.refused += o.refused;
         self.ns += o.ns;
+        self.forward_ns += o.forward_ns;
+        self.encode_ns += o.encode_ns;
+        self.engine_ns += o.engine_ns;
+        self.setup_ns += o.setup_ns;
+        self.forwards += o.forwards;
+        self.batches += o.batches;
     }
 }
 
@@ -177,55 +195,113 @@ fn mix(a: u64, b: u64) -> u64 {
     rng.next()
 }
 
-/// The acting seat's result from `game` (already past the candidate), the net
-/// greedy in both seats.
-fn rollout(
-    shared: &Shared<'_>,
-    net: &Net,
-    mut game: Game<'_>,
-    acting: Seat,
-    horizon: u32,
-    stats: &mut SearchStats,
-) -> f64 {
-    stats.rollouts += 1;
-    let mut choices = 0u32;
-    let mut steps = 0u32;
-    let outcome = loop {
-        if steps >= ROLLOUT_CAP {
-            stats.capped += 1;
-            return 0.5;
-        }
-        steps += 1;
-        stats.rollout_decisions += 1;
-        match game.next_decision() {
-            Decision::Over(outcome) => break outcome,
-            Decision::Choose(actions) => {
-                let index = if actions.actions.len() == 1 {
-                    0
-                } else {
-                    let seat = actions.seat();
-                    let view = game.policy_value_view(seat);
-                    let enc = super::encode::encode(shared.vocab, &view, &actions);
-                    let out = net.forward(&enc);
-                    if horizon > 0 && choices >= horizon {
-                        let v = f64::from(out.value);
-                        return if seat == acting { v } else { 1.0 - v };
-                    }
-                    choices += 1;
-                    let probs = softmax(&out.logits);
-                    argmax(&probs)
-                };
-                if game.apply(actions.actions[index].clone()).is_err() {
-                    break Outcome::Draw;
-                }
-            }
-        }
-    };
-    stats.terminal += 1;
+/// One rollout in progress.
+struct Roll<'g> {
+    game: Game<'g>,
+    choices: u32,
+    steps: u32,
+    result: Option<f64>,
+}
+
+fn score(outcome: Outcome, acting: Seat) -> f64 {
     match outcome {
         Outcome::Win { seat } => f64::from(u8::from(seat == acting)),
         Outcome::Draw | Outcome::Capped { .. } => 0.5,
     }
+}
+
+/// The acting seat's result from each of `games` (already past the candidate), the
+/// net greedy in both seats. The rollouts run in lockstep: each is played on alone
+/// through forced decisions to its next choice, then every rollout waiting on the
+/// net is scored in one batched forward pass. Each rollout's moves and result are
+/// what it would get alone.
+fn rollouts<'g>(
+    shared: &Shared<'_>,
+    net: &Net,
+    games: Vec<Game<'g>>,
+    acting: Seat,
+    horizon: u32,
+    stats: &mut SearchStats,
+) -> Vec<f64> {
+    stats.rollouts += games.len() as u64;
+    let mut rolls: Vec<Roll<'g>> = games
+        .into_iter()
+        .map(|game| Roll {
+            game,
+            choices: 0,
+            steps: 0,
+            result: None,
+        })
+        .collect();
+    loop {
+        let mut waiting = Vec::new();
+        let mut encs = Vec::new();
+        let mut offers = Vec::new();
+        for (i, r) in rolls.iter_mut().enumerate() {
+            while r.result.is_none() {
+                if r.steps >= ROLLOUT_CAP {
+                    stats.capped += 1;
+                    r.result = Some(0.5);
+                    break;
+                }
+                r.steps += 1;
+                stats.rollout_decisions += 1;
+                let t0 = std::time::Instant::now();
+                let decision = r.game.next_decision();
+                stats.engine_ns += t0.elapsed().as_nanos() as u64;
+                match decision {
+                    Decision::Over(outcome) => {
+                        stats.terminal += 1;
+                        r.result = Some(score(outcome, acting));
+                    }
+                    Decision::Choose(actions) if actions.actions.len() == 1 => {
+                        let t3 = std::time::Instant::now();
+                        let applied = r.game.apply(actions.actions[0].clone());
+                        stats.engine_ns += t3.elapsed().as_nanos() as u64;
+                        if applied.is_err() {
+                            stats.terminal += 1;
+                            r.result = Some(0.5);
+                        }
+                    }
+                    Decision::Choose(actions) => {
+                        let t1 = std::time::Instant::now();
+                        let view = r.game.policy_value_view(actions.seat());
+                        encs.push(super::encode::encode(shared.vocab, &view, &actions));
+                        stats.encode_ns += t1.elapsed().as_nanos() as u64;
+                        waiting.push(i);
+                        offers.push(actions);
+                        break;
+                    }
+                }
+            }
+        }
+        if waiting.is_empty() {
+            break;
+        }
+        let t2 = std::time::Instant::now();
+        let outs = net.forward_batch(&encs);
+        stats.forward_ns += t2.elapsed().as_nanos() as u64;
+        stats.forwards += outs.len() as u64;
+        stats.batches += 1;
+        for ((i, out), actions) in waiting.into_iter().zip(outs).zip(offers) {
+            let r = &mut rolls[i];
+            if horizon > 0 && r.choices >= horizon {
+                let v = f64::from(out.value);
+                r.result = Some(if actions.seat() == acting { v } else { 1.0 - v });
+                continue;
+            }
+            r.choices += 1;
+            let index = argmax(&softmax(&out.logits));
+            let t3 = std::time::Instant::now();
+            let applied = r.game.apply(actions.actions[index].clone());
+            stats.engine_ns += t3.elapsed().as_nanos() as u64;
+            if applied.is_err() {
+                stats.terminal += 1;
+                r.result = Some(0.5);
+            }
+        }
+    }
+    rolls.into_iter().map(|r| r.result.unwrap_or(0.5)).collect()
 }
 
 fn mean_se(xs: &[f64]) -> (f64, f64) {
@@ -354,9 +430,11 @@ fn search(
     }
     .map_err(|e| format!("{e:?}"))?;
     let decision_seed = mix(s.seed, ordinal);
-    // values[w][c]: the acting seat's result for candidate c in world w.
-    let mut values = Vec::with_capacity(s.spec.worlds);
+    // Every candidate in every world, rolled out together; values[w][c] is the
+    // acting seat's result for candidate c in world w.
+    let mut games = Vec::with_capacity(s.spec.worlds * cand.len());
     let fallback_before = stats.fallback_worlds;
+    let ts = std::time::Instant::now();
     for w in 0..s.spec.worlds {
         let world_seed = mix(decision_seed, w as u64);
         let world = match (&masked, &truth, s.spec.mode) {
@@ -365,7 +443,6 @@ fn search(
             (None, Some(t), _) => noise::reshuffled(t, &position, &mut Rng(world_seed)),
             (None, None, _) => return Err("no world source".into()),
         };
-        let mut row = Vec::with_capacity(cand.len());
         for &c in &cand {
             let mut g = Game::at_position(shared.engine, &position, &world)
                 .map_err(|e| format!("at_position: {e:?}"))?;
@@ -375,10 +452,12 @@ fn search(
             }
             g.apply(actions.actions[c].clone())
                 .map_err(|e| format!("apply: {e:?}"))?;
-            row.push(rollout(shared, s.net, g, seat, s.spec.horizon, stats));
+            games.push(g);
         }
-        values.push(row);
     }
+    stats.setup_ns += ts.elapsed().as_nanos() as u64;
+    let results = rollouts(shared, s.net, games, seat, s.spec.horizon, stats);
+    let values: Vec<&[f64]> = results.chunks_exact(cand.len()).collect();
     let mut leads = Vec::with_capacity(cand.len());
     let mut ses = Vec::with_capacity(cand.len());
     let mut means = Vec::with_capacity(cand.len());

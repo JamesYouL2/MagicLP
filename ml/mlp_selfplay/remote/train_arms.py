@@ -8,7 +8,8 @@ asks the others, on the same kit and incumbent, with the plan saying what differ
 - `partners`: the fixed opponents train.py seats through `--gauntlet`, each weighted by how hard it still is
   (prioritized fictitious self-play): `deep` (the plan's Deep), `incumbent` (the incumbent net, frozen,
   playing its top move as in every report), or a frozen net `{"name", "path", "sha256"}` with a path under
-  the runs folder. Default `["deep"]`, the retrain recipe's.
+  the runs folder. A partner net with `"search": "K:W:H:Z:G"` plays with decision-time search (the actor's
+  `msearch:` seat, in training games and in reports alike). Default `["deep"]`, the retrain recipe's.
 - `gauntlet_frac`, `gauntlet_floor`: train.py's share of games for the partners while all are hard, and a
   beaten partner's weight. An exploiter is `partners ["incumbent"]` with both at 1: every training game is
   against the frozen incumbent.
@@ -62,6 +63,7 @@ ARM_KEYS = {"sizes", "partners", "gauntlet_frac", "gauntlet_floor"}
 GROW_SEED = 17  # E17's
 START_PAIRS = 200
 NAME = re.compile(r"[a-z][a-z0-9_]*")
+SEARCH = re.compile(r"\d+:\d+:\d+:\d+:(0|1)(\.\d+)?")
 
 
 def load_plan(path: Path) -> dict:
@@ -95,8 +97,10 @@ def load_plan(path: Path) -> dict:
             raise ValueError(f"arm {arm} has no partners")
         for p in partners:
             if isinstance(p, dict):
-                if set(p) != {"name", "path", "sha256"} or not NAME.fullmatch(p["name"]) or p["name"] in RESERVED or p["name"] in arms:
+                if set(p) - {"search"} != {"name", "path", "sha256"} or not NAME.fullmatch(p["name"]) or p["name"] in RESERVED or p["name"] in arms:
                     raise ValueError(f"arm {arm}: a partner net needs a free name, a path and a sha256: {p}")
+                if "search" in p and not (isinstance(p["search"], str) and SEARCH.fullmatch(p["search"])):
+                    raise ValueError(f"arm {arm}: partner {p['name']}'s search is K:W:H:Z:G: {p['search']!r}")
                 if nets.setdefault(p["name"], p) != p:
                     raise ValueError(f"partner name {p['name']} means two nets")
             elif p not in RESERVED:
@@ -123,6 +127,11 @@ def partner_nets(plan: dict) -> dict[str, dict]:
     return {p["name"]: p for spec in plan["arms"].values() for p in spec.get("partners", []) if isinstance(p, dict)}
 
 
+def seat(p: dict, path: Path) -> str:
+    """The actor's player spec for a partner net at path: plain, or with its search."""
+    return f"msearch:{p['search']}:{path}" if "search" in p else f"mlp:{path}"
+
+
 def gauntlet(plan: dict, arm: str, runs: Path) -> list[str]:
     """train.py's gauntlet flags for an arm."""
     spec = plan["arms"][arm]
@@ -133,7 +142,7 @@ def gauntlet(plan: dict, arm: str, runs: Path) -> list[str]:
         elif p == "incumbent":
             out.append(f"mlp:{runs / plan['incumbent']['path']}")
         else:
-            out.append(f"mlp:{runs / p['path']}")
+            out.append(seat(p, runs / p["path"]))
     flags = ["--gauntlet", ",".join(out)]
     for key in ("gauntlet_frac", "gauntlet_floor"):
         if key in spec:
@@ -179,7 +188,8 @@ def write_result(plan: dict, root: Path, summary: dict) -> None:
              f"{inc['name']} (`{inc['path']}`, sha256 {inc['sha256'][:12]}…). An arm's net at mark k is the soup of "
              f"both seeds' SWAs ({plan['mark_updates']} updates per mark). Tracking seeds {first:,} / {second:,}.", ""]
     for arm, spec in plan["arms"].items():
-        partners = ", ".join(label(plan, p) if isinstance(p, str) else p["name"] for p in spec.get("partners", ["deep"]))
+        partners = ", ".join(label(plan, p) if isinstance(p, str) else p["name"] + (f" (search {p['search']})" if "search" in p else "")
+                             for p in spec.get("partners", ["deep"]))
         size = ", ".join(f"{k} {v}" for k, v in spec.get("sizes", {}).items()) or "the incumbent's sizes"
         frac = f"; gauntlet share {spec['gauntlet_frac']}" if "gauntlet_frac" in spec else ""
         lines.append(f"- `{arm}`: {size}; partners {partners}{frac}.")
@@ -350,7 +360,7 @@ def main() -> int:
 
     def evaluate(task: dict) -> dict:
         def side(who: str) -> str:
-            return f"mlp:{nets[who]}" if who in nets else plan["deep"]
+            return seat(partner_nets(plan).get(who, {}), nets[who]) if who in nets else plan["deep"]
         got = play(side(task["a"]), side(task["b"]), task["seed"], task["pairs"], root / "evals" / name(task))
         row = {**task, "score": got["score"], "paired_se": got["paired_se"]}
         summary["reports"][name(task)] = row

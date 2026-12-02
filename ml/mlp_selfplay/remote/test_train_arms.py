@@ -14,6 +14,7 @@ import seeds  # noqa: E402
 import train_arms  # noqa: E402
 
 NET = {"name": "exploit5", "path": "e25/nets/exploit-k08.bin", "sha256": "1" * 64}
+SEARCH = {"name": "search5", "path": "magiclp/magiclp-5.bin", "sha256": "0" * 64, "search": "4:16:16:1:0.95"}
 PLAN = {"name": "E99", "driver": "train_arms", "title": "test", "simulator": "0" * 40, "engine": "sim-engine-v277",
         "deep": "deep-format-v26", "incumbent": {"name": "magiclp5", "path": "magiclp/magiclp-5.bin", "sha256": "0" * 64},
         "marks": 4, "track": [770_000_000, 780_000_000], "fresh": [1_050_000_000, 1_060_000_000],
@@ -52,6 +53,9 @@ class PlanTest(unittest.TestCase):
                        {"arms": arms(x={"partners": [{**NET, "name": "control"}]})},
                        {"arms": arms(x={"partners": [{"name": "y", "path": "p"}]})},
                        {"arms": arms(x={"partners": [NET]}, y={"partners": [{**NET, "sha256": "2" * 64}]})},
+                       {"arms": arms(x={"partners": [{**SEARCH, "search": "4:16:16"}]})},
+                       {"arms": arms(x={"partners": [{**SEARCH, "search": 4}]})},
+                       {"arms": arms(x={"partners": [{**SEARCH, "depth": 2}]})},
                        {"arms": arms(x={"gauntlet_frac": 0})}, {"arms": arms(x={"gauntlet_floor": 1.5})},
                        {"compare": [["control", "control"]]}, {"compare": [["deep", "control"]]},
                        {"compare": [["control", "nobody"]]}, {"describe": [["wide", "control"]]}):
@@ -87,6 +91,14 @@ class GauntletTest(unittest.TestCase):
                          ["--gauntlet", "deep-format-v26@format-pool-v1,mlp:/runs/magiclp/magiclp-5.bin,"
                           "mlp:/runs/e25/nets/exploit-k08.bin", "--gauntlet-frac", "0.5"])
         self.assertEqual(train_arms.partner_nets(plan), {"exploit5": NET})
+
+    def test_a_search_partner_seats_msearch(self):
+        plan = load(arms=arms(x={"partners": ["deep", SEARCH], "gauntlet_frac": 0.4}), describe=[["x", "search5"]])
+        self.assertEqual(train_arms.gauntlet(plan, "x", Path("/runs")),
+                         ["--gauntlet", "deep-format-v26@format-pool-v1,msearch:4:16:16:1:0.95:/runs/magiclp/magiclp-5.bin",
+                          "--gauntlet-frac", "0.4"])
+        self.assertEqual(train_arms.seat(SEARCH, Path("/n.bin")), "msearch:4:16:16:1:0.95:/n.bin")
+        self.assertEqual(train_arms.seat(NET, Path("/n.bin")), "mlp:/n.bin")
 
 
 class ScheduleTest(unittest.TestCase):

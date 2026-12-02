@@ -37,9 +37,7 @@ impl Linear {
     /// `out += W x (+ b)`.
     fn add(&self, x: &[f32], out: &mut [f32]) {
         debug_assert_eq!(x.len(), self.n_in);
-        for (o, row) in out.iter_mut().zip(self.w.chunks_exact(self.n_in)) {
-            *o += dot(row, x);
-        }
+        matvec_add(&self.w, self.n_in, x, out);
         if let Some(b) = &self.b {
             for (o, b) in out.iter_mut().zip(b) {
                 *o += b;
@@ -52,10 +50,188 @@ impl Linear {
         self.add(x, &mut out);
         out
     }
+
+    /// [`Linear::apply`] on `n` inputs laid end to end, outputs likewise.
+    fn apply_batch(&self, xs: &[f32], n: usize) -> Vec<f32> {
+        debug_assert_eq!(xs.len(), n * self.n_in);
+        let mut out = vec![0.0; n * self.n_out];
+        matmat_add(&self.w, self.n_in, xs, &mut out);
+        if let Some(b) = &self.b {
+            for item in out.chunks_exact_mut(self.n_out) {
+                for (o, b) in item.iter_mut().zip(b) {
+                    *o += b;
+                }
+            }
+        }
+        out
+    }
+}
+
+/// `out[i] += dot(row i of w, x)`, each output exactly [`dot`] (see [`avx2`]).
+fn matvec_add(w: &[f32], n_in: usize, x: &[f32], out: &mut [f32]) {
+    #[cfg(target_arch = "x86_64")]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        // SAFETY: AVX2 was detected at run time.
+        unsafe { avx2::matvec_add(w, n_in, x, out) };
+        return;
+    }
+    matvec_add_plain(w, n_in, x, out);
+}
+
+/// [`matvec_add`] for inputs laid end to end: `outs[b][i] += dot(row i, xs[b])`.
+/// Rows are the outer loop, so each row of `w` is read from memory once per batch.
+fn matmat_add(w: &[f32], n_in: usize, xs: &[f32], outs: &mut [f32]) {
+    #[cfg(target_arch = "x86_64")]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        // SAFETY: AVX2 was detected at run time.
+        unsafe { avx2::matmat_add(w, n_in, xs, outs) };
+        return;
+    }
+    matmat_add_plain(w, n_in, xs, outs);
+}
+
+fn matvec_add_plain(w: &[f32], n_in: usize, x: &[f32], out: &mut [f32]) {
+    for (o, row) in out.iter_mut().zip(w.chunks_exact(n_in)) {
+        *o += dot(row, x);
+    }
+}
+
+fn matmat_add_plain(w: &[f32], n_in: usize, xs: &[f32], outs: &mut [f32]) {
+    let n_out = w.len() / n_in;
+    for (i, row) in w.chunks_exact(n_in).enumerate() {
+        for (x, out) in xs.chunks_exact(n_in).zip(outs.chunks_exact_mut(n_out)) {
+            out[i] += dot(row, x);
+        }
+    }
+}
+
+/// AVX2 kernels that compute exactly what [`dot`] computes: lane `i` of one 256-bit
+/// accumulator is `dot`'s `acc[i]`, each step a separate multiply then add (never
+/// fused), and the lanes, then the tail, are summed in `dot`'s order. They are
+/// faster because four dot products run side by side (one row against four inputs,
+/// or four rows against one input), so the adds of one don't wait on another's.
+#[cfg(target_arch = "x86_64")]
+mod avx2 {
+    use std::arch::x86_64::{
+        __m256, _mm256_add_ps, _mm256_loadu_ps, _mm256_mul_ps, _mm256_setzero_ps,
+        _mm256_storeu_ps,
+    };
+
+    #[target_feature(enable = "avx2")]
+    #[inline]
+    unsafe fn finish(acc: __m256, a: &[f32], b: &[f32], from: usize) -> f32 {
+        let mut l = [0.0f32; 8];
+        _mm256_storeu_ps(l.as_mut_ptr(), acc);
+        let mut tail = 0.0f32;
+        for (x, y) in a[from..].iter().zip(&b[from..]) {
+            tail += x * y;
+        }
+        ((l[0] + l[4]) + (l[1] + l[5])) + ((l[2] + l[6]) + (l[3] + l[7])) + tail
+    }
+
+    /// `dot(a, b[k])` for k in 0..4. Callers pass slices of one length.
+    #[target_feature(enable = "avx2")]
+    #[inline]
+    unsafe fn dot4(a: &[f32], b: [&[f32]; 4]) -> [f32; 4] {
+        let n = a.len();
+        debug_assert!(b.iter().all(|v| v.len() == n));
+        let end = n - n % 8;
+        let pa = a.as_ptr();
+        let [p0, p1, p2, p3] = b.map(<[f32]>::as_ptr);
+        let (mut a0, mut a1, mut a2, mut a3) = (
+            _mm256_setzero_ps(),
+            _mm256_setzero_ps(),
+            _mm256_setzero_ps(),
+            _mm256_setzero_ps(),
+        );
+        let mut i = 0;
+        while i < end {
+            let x = _mm256_loadu_ps(pa.add(i));
+            a0 = _mm256_add_ps(a0, _mm256_mul_ps(x, _mm256_loadu_ps(p0.add(i))));
+            a1 = _mm256_add_ps(a1, _mm256_mul_ps(x, _mm256_loadu_ps(p1.add(i))));
+            a2 = _mm256_add_ps(a2, _mm256_mul_ps(x, _mm256_loadu_ps(p2.add(i))));
+            a3 = _mm256_add_ps(a3, _mm256_mul_ps(x, _mm256_loadu_ps(p3.add(i))));
+            i += 8;
+        }
+        [
+            finish(a0, a, b[0], end),
+            finish(a1, a, b[1], end),
+            finish(a2, a, b[2], end),
+            finish(a3, a, b[3], end),
+        ]
+    }
+
+    #[target_feature(enable = "avx2")]
+    #[inline]
+    unsafe fn dot1(a: &[f32], b: &[f32]) -> f32 {
+        let n = a.len();
+        debug_assert_eq!(b.len(), n);
+        let end = n - n % 8;
+        let mut acc = _mm256_setzero_ps();
+        let mut i = 0;
+        while i < end {
+            let p = _mm256_mul_ps(_mm256_loadu_ps(a.as_ptr().add(i)), _mm256_loadu_ps(b.as_ptr().add(i)));
+            acc = _mm256_add_ps(acc, p);
+            i += 8;
+        }
+        finish(acc, a, b, end)
+    }
+
+    #[target_feature(enable = "avx2")]
+    pub(super) unsafe fn matvec_add(w: &[f32], n_in: usize, x: &[f32], out: &mut [f32]) {
+        let n_out = out.len();
+        let mut i = 0;
+        while i + 4 <= n_out {
+            let r = |k: usize| &w[(i + k) * n_in..(i + k + 1) * n_in];
+            // Multiplication commutes exactly, so dot(x, row) == dot(row, x).
+            let d = dot4(x, [r(0), r(1), r(2), r(3)]);
+            for k in 0..4 {
+                out[i + k] += d[k];
+            }
+            i += 4;
+        }
+        for i in i..n_out {
+            out[i] += dot1(&w[i * n_in..(i + 1) * n_in], x);
+        }
+    }
+
+    /// Rows of `w` per tile: a tile (16 rows of 2114 floats is 135 KB) stays in
+    /// cache while every group of four inputs passes over it.
+    const TILE: usize = 16;
+
+    #[target_feature(enable = "avx2")]
+    pub(super) unsafe fn matmat_add(w: &[f32], n_in: usize, xs: &[f32], outs: &mut [f32]) {
+        let n_out = w.len() / n_in;
+        let n = xs.len() / n_in;
+        let x = |b: usize| &xs[b * n_in..(b + 1) * n_in];
+        let row = |i: usize| &w[i * n_in..(i + 1) * n_in];
+        let mut r0 = 0;
+        while r0 < n_out {
+            let r1 = (r0 + TILE).min(n_out);
+            let mut b = 0;
+            while b + 4 <= n {
+                let group = [x(b), x(b + 1), x(b + 2), x(b + 3)];
+                for i in r0..r1 {
+                    let d = dot4(row(i), group);
+                    for k in 0..4 {
+                        outs[(b + k) * n_out + i] += d[k];
+                    }
+                }
+                b += 4;
+            }
+            for b in b..n {
+                for i in r0..r1 {
+                    outs[b * n_out + i] += dot1(row(i), x(b));
+                }
+            }
+            r0 = r1;
+        }
+    }
 }
 
 /// Eight independent accumulators, so the sum vectorizes instead of waiting
 /// on one add chain (fixed order, so still deterministic).
+#[inline(always)]
 fn dot(a: &[f32], b: &[f32]) -> f32 {
     let (a8, a_tail) = a.as_chunks::<8>();
     let (b8, b_tail) = b.as_chunks::<8>();
@@ -232,6 +408,9 @@ pub struct Net {
     a_args: Linear,
     a_card: Linear,
     a_out: Linear,
+    /// `a_card` applied to every card's embedding, row per vocabulary entry: what
+    /// `a_card.add(emb(card), z)` adds, computed once at load.
+    card_table: Vec<f32>,
 }
 
 pub struct Forward {
@@ -374,7 +553,16 @@ impl Net {
             a_out: linear("a_out", 1, head, true)?,
             emb: take("emb.weight", &[vocab, emb])?,
             a_kind: take("a_kind.weight", &[N_KINDS, head])?,
+            card_table: Vec::new(),
         };
+        net.card_table = (0..vocab)
+            .flat_map(|v| {
+                // -0.0 is the exact additive identity (0.0 + -0.0 would be +0.0).
+                let mut row = vec![-0.0f32; head];
+                net.a_card.add(net.embedding(v as i32), &mut row);
+                row
+            })
+            .collect();
         net.attention = (0..blocks)
             .map(|i| AttentionBlock::load(&mut tensors, i, obj, heads))
             .collect::<Result<_, _>>()?;
@@ -390,25 +578,67 @@ impl Net {
     }
 
     pub fn forward(&self, enc: &Encoded) -> Forward {
-        let (emb, obj, head) = (self.emb_width, self.obj_width, self.head_width);
+        self.forward_batch(std::slice::from_ref(enc))
+            .pop()
+            .expect("one position in, one out")
+    }
+
+    /// [`Net::forward`] for several positions at once, bit-identical to calling it on
+    /// each. The trunk and value layers run as one matrix product per layer, so their
+    /// weights are read once per batch rather than once per position.
+    pub fn forward_batch(&self, encs: &[Encoded]) -> Vec<Forward> {
+        let n = encs.len();
+        let objects: Vec<Vec<f32>> = encs.iter().map(|e| self.objects(e)).collect();
+        let mut x = Vec::with_capacity(n * self.tr1.n_in);
+        for (enc, objs) in encs.iter().zip(&objects) {
+            self.trunk_input(enc, objs, &mut x);
+        }
+        let mut h = self.tr1.apply_batch(&x, n);
+        relu(&mut h);
+        for layer in &self.trunk {
+            h = layer.apply_batch(&h, n);
+            relu(&mut h);
+        }
+        let mut v = self.v1.apply_batch(&h, n);
+        relu(&mut v);
+        let v = self.v2.apply_batch(&v, n);
+        let base = self.a_h.apply_batch(&h, n);
+        let head = self.head_width;
+        encs.iter()
+            .zip(&objects)
+            .enumerate()
+            .map(|(i, (enc, objs))| Forward {
+                value: 1.0 / (1.0 + (-v[i]).exp()),
+                logits: self.action_logits(enc, objs, &base[i * head..(i + 1) * head]),
+            })
+            .collect()
+    }
+
+    /// Each object's row after the object MLP (and any attention blocks).
+    fn objects(&self, enc: &Encoded) -> Vec<f32> {
+        let (emb, obj) = (self.emb_width, self.obj_width);
         let n_obj = enc.n_obj();
-        let mut objects = vec![0.0f32; n_obj * obj];
-        let mut pool = vec![0.0f32; N_GROUPS * 2 * obj];
-        let mut x = vec![0.0f32; emb + F_OBJ];
-        for o in 0..n_obj {
+        let mut x = vec![0.0f32; n_obj * (emb + F_OBJ)];
+        for (o, x) in x.chunks_exact_mut(emb + F_OBJ).enumerate() {
             x[..emb].copy_from_slice(self.embedding(enc.obj_vocab[o]));
             for (c, scale) in OBJ_SCALE.iter().enumerate() {
                 x[emb + c] = f32::from(enc.obj_feat[o * F_OBJ + c]) * scale;
             }
-            let mut h1 = self.obj1.apply(&x);
-            relu(&mut h1);
-            let row = &mut objects[o * obj..(o + 1) * obj];
-            self.obj2.add(&h1, row);
-            relu(row);
         }
+        let mut h1 = self.obj1.apply_batch(&x, n_obj);
+        relu(&mut h1);
+        let mut objects = self.obj2.apply_batch(&h1, n_obj);
+        relu(&mut objects);
         for block in &self.attention {
             block.apply(&mut objects, obj);
         }
+        objects
+    }
+
+    /// Appends the trunk's input (group pools, then scaled globals) to `out`.
+    fn trunk_input(&self, enc: &Encoded, objects: &[f32], out: &mut Vec<f32>) {
+        let obj = self.obj_width;
+        let mut pool = vec![0.0f32; N_GROUPS * 2 * obj];
         for (o, row) in objects.chunks_exact(obj).enumerate() {
             let g = usize::from(enc.obj_group[o]) * 2 * obj;
             for (k, v) in row.iter().enumerate() {
@@ -416,28 +646,21 @@ impl Net {
                 pool[g + obj + k] = pool[g + obj + k].max(*v);
             }
         }
-        let mut trunk_in = pool;
-        trunk_in.extend(
+        out.extend_from_slice(&pool);
+        out.extend(
             enc.global
                 .iter()
                 .zip(GLOBAL_SCALE)
                 .map(|(v, s)| f32::from(*v) * s),
         );
-        let mut h = self.tr1.apply(&trunk_in);
-        relu(&mut h);
-        for layer in &self.trunk {
-            h = layer.apply(&h);
-            relu(&mut h);
-        }
-        let mut v = self.v1.apply(&h);
-        relu(&mut v);
-        let value = 1.0 / (1.0 + (-self.v2.apply(&v)[0]).exp());
+    }
 
-        let base = self.a_h.apply(&h);
+    fn action_logits(&self, enc: &Encoded, objects: &[f32], base: &[f32]) -> Vec<f32> {
+        let (obj, head) = (self.obj_width, self.head_width);
         let mut logits = Vec::with_capacity(enc.n_act());
         let mut args = [0.0f32; F_ARG];
         for a in 0..enc.n_act() {
-            let mut z = base.clone();
+            let mut z = base.to_vec();
             let kind = usize::from(enc.act_kind[a]).min(N_KINDS - 1);
             for (z, k) in z
                 .iter_mut()
@@ -462,11 +685,14 @@ impl Net {
             }
             self.a_args.add(&args, &mut z);
             if enc.act_card[a] != 0 {
-                self.a_card.add(self.embedding(enc.act_card[a]), &mut z);
+                let card = usize::try_from(enc.act_card[a]).unwrap_or(0).min(self.vocab - 1);
+                for (z, c) in z.iter_mut().zip(&self.card_table[card * head..(card + 1) * head]) {
+                    *z += c;
+                }
             }
             relu(&mut z);
             logits.push(self.a_out.apply(&z)[0]);
         }
-        Forward { value, logits }
+        logits
     }
 }
