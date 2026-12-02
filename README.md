@@ -46,9 +46,9 @@ only head to head.
 
 Other findings:
 
-- **Search helps.** Decision-time search around the net (`msearch`, [E29](docs/research/magiclp-e29-2026-11-30/RESULT.md)) raises
-  the score against Deep v26 from 0.721 to 0.788, and scores 0.61–0.67 against the raw net,
-  depending on settings. Training the net to imitate its search did not work.
+- **Search helps.** Decision-time search around the net (`msearch`, [E29](docs/research/magiclp-e29-2026-11-30/RESULT.md), [E30](docs/research/magiclp-e30-2026-12-01/RESULT.md)) raises
+  the score against Deep v26 from 0.741 to 0.818, and scores 0.66 against the raw net at the
+  best setting found, confirmed on fresh seeds. Training the net to imitate its search did not work.
 - **Hidden information is worth less than search.** Letting the search see the opponent's hand
   adds +0.05 against the raw net and +0.03 against Deep ([E30](docs/research/magiclp-e30-2026-12-01/RESULT.md)).
 - **No hole was found.** An exploiter trained only against MagicLP-5 found no weakness
@@ -56,7 +56,7 @@ Other findings:
   recipe ([E26](docs/research/magiclp-e26-2026-11-28/RESULT.md), [E27](docs/research/magiclp-e27-2026-11-28/RESULT.md)).
 - **It wins in other engines too.** In XMage and Forge, with the engine's own AI handling the
   prompts the net doesn't answer, it beats their AIs: 0.63–0.69 against XMage's, 0.66 against
-  Forge's default, 0.74 with search. Forge's strongest Monte Carlo setting does as well as the net
+  Forge's default, 0.73–0.74 with search. Forge's strongest Monte Carlo setting does as well as the net
   on the decisions the net makes (0.56). See the [XMage](docs/research/xmage-spike-2026-11-29/RESULT.md)
   and [Forge](docs/research/forge-spike-2026-11-30/RESULT.md) write-ups. MagicLP-5 also played inside
   the Rust engine phase ([spike](docs/research/phase-spike-2026-11-29/RESULT.md)), scoring 0.675

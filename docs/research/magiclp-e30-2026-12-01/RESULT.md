@@ -68,7 +68,22 @@ Six more honest settings on the same 200 pairs against raw magiclp-6, each paire
 - **The switch threshold matters most.** Going from z=2 to z=1 is worth +0.024 on its own (E29).
 - **Each of these helps a little on top of z=1:** a wider gate (search when the net's top move is below 0.95 rather than 0.9), more worlds, and a longer horizon. Each gains about +0.015–0.02, about one standard error apiece. More candidates (K=6) add nothing: the net's top four already hold the move worth switching to.
 - **Combined, more worlds plus the wider gate (t5) score 0.674**, +0.061 over E29's setting. Paired with t4, the extra worlds add +0.015 ± 0.017. That is a little above the hand oracle at E29's setting (0.666), at about 2.3 times the search cost: twice the rollouts per searched decision, on 14% more decisions.
-- **Caveat: this is the best of six settings on one set of pairs**, so its score is biased upward. Re-score 4:32:16:1:0.95 on fresh seeds, and against Deep, before calling it the setting. Not done.
+- **Caveat: this is the best of six settings on one set of pairs**, so its score is biased upward. The next section re-scores it on fresh seeds.
+
+## Fresh-seed confirmation (2026-12-01)
+
+t5 (4:32:16:1:0.95) and E29's s2 (4:16:16:2:0.9) were re-scored on 400 new pairs (seed 1201000000), against the raw net and against Deep v26. The raw net also played Deep on the same pairs. Every row shares the same deals, so the differences are paired.
+
+| search side | vs raw magiclp-6 | vs Deep v26 |
+|---|---|---|
+| none (raw net) | | 0.741 ± 0.014 |
+| s2, 4:16:16:2:0.9 | 0.616 ± 0.012 | 0.799 ± 0.013 |
+| **t5, 4:32:16:1:0.95** | **0.659 ± 0.014** | **0.818 ± 0.013** |
+
+- **Against the raw net, t5 beats s2 by +0.043 ± 0.014** (paired, about 3 standard errors). On the tuning pairs the gap was +0.061, so about a third of it was selection bias, but most of it holds.
+- **Against Deep v26, t5 − s2 is +0.018 ± 0.012**, not significant on its own, but in the same direction. Search as a whole is worth +0.076 ± 0.015 over the raw net here (t5 − raw).
+- **The raw net scores 0.741 against Deep on these seeds**, against 0.721 on E29's. That spread is just the deals; compare only within one set of pairs.
+- **t5 costs about twice s2's search time.** It is now the recommended honest setting (pass it as `msearch:4:32:16:1:0.95:NET`; nothing in the code defaults to it).
 
 ## Reproducing
 
@@ -81,4 +96,5 @@ N=$HOME/work/runs/magiclp/magiclp-6.bin
 ./ev.sh oh-d16 msearch-hand:4:16:16:2:0.9:$N deep-format-v26 1130000000 400 15
 python3 cmp.py s2-h16 hon-h16 oh-h16 of-h16
 # tuning: tune.sh and tune2.sh in the same folder (t1-t6 above)
+# fresh-seed confirmation: confirm.sh, then pair.py c-t5-raw c-s2-raw (same folder)
 ```
