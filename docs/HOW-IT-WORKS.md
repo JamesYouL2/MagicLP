@@ -391,11 +391,12 @@ is about 10 s of search per game on one core, against well under a second withou
 | 4:16:16:1:0.9 | 0.637 | switch at 1 SE instead of 2 |
 | 4:16:16:1:0.95 | 0.659 | also search when the net is below 95% sure |
 | 4:32:16:2:0.9 | 0.655 | twice the worlds |
-| 4:32:16:1:0.95 | 0.674 | z=1, the wider gate and twice the worlds (best of six settings tried; not yet re-scored on fresh seeds) |
+| 4:32:16:1:0.95 | 0.674 | z=1, the wider gate and twice the worlds (best of six settings tried; 0.659 on 400 fresh pairs, where 4:16:16:2:0.9 scored 0.616) |
 | 4:16:16:2:0.9, true hands | 0.666 | cheating: the worlds use the opponent's real hand (E30) |
 
-The net with search scores 0.788 against Deep v26; the raw net scores 0.721 on the same
-deals.
+Against Deep v26, E29's setting scores 0.788 where the raw net scores 0.721 on the same
+deals. On 400 fresh pairs, 4:32:16:1:0.95 scores 0.818, E29's setting 0.799 and the raw net
+0.741. 4:32:16:1:0.95 is the recommended setting; it costs about twice the search time.
 
 **Expert iteration:** E29 trained the net to imitate its own search's choices (`distill.py`,
 mode `searchplay`). It didn't work, the same failure DeepStruggle saw.

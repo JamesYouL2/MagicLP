@@ -75,19 +75,22 @@ Against Forge's default AI (mc off), on the same 150 seeded pairs as f1:
 |---|---|---|---|
 | f1 | net | 0.690 ± 0.027 | 6.4 s |
 | **fs1** | net + search 4:8:2:0.9 | **0.740 ± 0.025** | 61 s |
+| fs2 | fs1 rerun after the rollout fix below | 0.727 ± 0.025 | 69 s |
 
-- **Search adds +0.050 ± 0.022 (paired).** Over 300 games it searched 2,801 times (about 9 a game) and switched in 22% of searches.
+- **Search adds about +0.04 (paired): +0.050 ± 0.022 in fs1, +0.037 ± 0.022 in fs2.** Over 300 games it searched 2,801 times (about 9 a game) and switched in 22% of searches.
 - **Failed rollouts.** 10% of rollouts failed (8,056 of 78,568), mostly plays Forge could not replay in its copy; those worlds are left out of the comparison.
   - Fixed 2026-12-01, after fs1. Every failure was GameSimulator refusing to replay the play in its copy, for one of two reasons:
     - A Prepare copy's twin in the copy has a longer description (" by Heartwood Crafter (14)"), which the simulator's text match misses. `simAbility` now hands over the twin itself, with the targets moved across.
     - A spell with several targets (Awaken the Inferno) went into the copy with no targets set. The rollout now sets it up the way the real play does, with the AI's `canPlayAndPayFor`.
   - On 5 pairs, failures fell from 240 of 1,848 rollouts to 12 of 2,072. All 12 are plays where the AI declines to target, which the real play also hands back to the AI. `search_failed_<why>` and `search_remap` count them.
-  - fs1 itself was not rerun, so its +0.05 may understate search.
+  - **fs2 reran fs1 with the fix**, on the same pairs. Failures fell from 10.3% to 0.5% of rollouts (425 of 78,040: 129 where the AI declines to target, 296 where the simulator still can't replay the play, not traced). The score didn't move: fs2 − fs1 is −0.013 ± 0.020. The failed worlds were being dropped from both sides of each comparison, so they cost nothing.
+  - The no-op re-equip filter (an Equip or Attach onto the creature it is already on) fired 130 times in fs2.
 - **Cost.** A search costs about 6 s, mostly Forge copying the game and its AI playing a turn cycle in the copy, so games are about 10× slower.
 - **Not run.** A match against Monte Carlo max with search (fm1 was 0.560 without search) would take about 3 hours.
 
 ```
 python3 ml/xmage_spike/run_forge.py --out runs/forge/fs1 --pairs 150 --jvms 3 --search 4:8:2:0.9
+# fs2: the same with --out runs/forge/fs2, after the fix
 ```
 
 ## Setup
