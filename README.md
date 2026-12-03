@@ -25,6 +25,8 @@ Win rates over mirrored deals on 64 held-out decks, ± one standard error. 0.5 i
 
 | Opponent | MagicLP-6's win rate |
 |---|---|
+| Deep v67, the Deep of simulator v431 | 0.680 ± 0.006 ([E35](docs/research/magiclp-e35-2026-12-03/RESULT.md)) |
+| Deep v67, with search (`msearch:6:8:16:1:0.99`) | 0.760 ± 0.008 |
 | Deep v26, the Deep of simulator v277 | 0.729 ± 0.003 |
 | MagicLP-5 | 0.511 ± 0.003 |
 
@@ -42,7 +44,9 @@ previous one on fresh seeds:
 
 Scores against different Deep versions or simulator versions don't compare. MagicLP-5 scored
 0.727 ± 0.003 against Deep v26 on the same deals as MagicLP-6's 0.729, so the last step shows
-only head to head.
+only head to head. On simulator v431, MagicLP-6 still scores 0.726 ± 0.006 against Deep v26, so
+the engine change cost it nothing. Deep v67 is the stronger opponent
+([E35](docs/research/magiclp-e35-2026-12-03/RESULT.md)).
 
 Other findings:
 
