@@ -1,4 +1,4 @@
-"""E33 probe: can search's corrections be predicted from what the net already computes?
+"""E32 probe: can search's corrections be predicted from what the net already computes?
 
 E29's students fitted search's switches on training games but copied few on held-out
 ones. That could mean the net's representation doesn't carry what makes a move better
@@ -22,6 +22,9 @@ Feature sets (frozen magiclp-6):
   entropy, and the action kinds of c and of the argmax (one-hot).
 * F1: F0 plus the net's action-head hidden layer for c and for the argmax, and the
   trunk output: everything the policy head reads.
+* F2 (logs with `v1`): F0 plus c's afterstate lead on half A, the net's value right
+  after c minus right after the argmax: one step of lookahead, no rollout. F1+F2 both.
+  "1ply(A)" plays the afterstate lead alone, as a search without rollouts.
 
 Scores on test games, per searched decision (rollout-value units, as `search_rules.py`):
 
@@ -73,9 +76,10 @@ def net_features(net, batch, rows: np.ndarray, size: int = 2048):
 
 
 def build(batch, search, rows, feats, n_kinds: int):
-    """Challenger rows: F0, F1 matrices, A/B leads, decision index."""
+    """Challenger rows: F0, F1 matrices, A/B leads, A-half afterstate leads (NaN when the
+    log has no `v1`), decision index."""
     value, trunk, logits, hidden = feats
-    f0, f1, lead_a, lead_b, dec_of = [], [], [], [], []
+    f0, f1, lead_a, lead_b, dec_of, after_a = [], [], [], [], [], []
     act_off = offsets_of(batch.dec["nact"])
     for j, k in enumerate(rows):
         d = search[k]
@@ -83,6 +87,11 @@ def build(batch, search, rows, feats, n_kinds: int):
         half = len(v) // 2
         a = (v[:half] - v[:half, :1]).mean(0)
         b = (v[half:] - v[half:, :1]).mean(0)
+        if "v1" in d:
+            v1 = np.asarray(d["v1"], dtype=np.float64)
+            a1 = (v1[:half] - v1[:half, :1]).mean(0)
+        else:
+            a1 = np.full(len(d["cand"]), np.nan)
         lg = logits[j]
         lp = lg - lg.max()
         lp = lp - np.log(np.exp(lp).sum())
@@ -104,8 +113,10 @@ def build(batch, search, rows, feats, n_kinds: int):
             f1.append(x1)
             lead_a.append(a[r])
             lead_b.append(b[r])
+            after_a.append(a1[r])
             dec_of.append(j)
-    return (np.stack(f0), np.stack(f1), np.asarray(lead_a), np.asarray(lead_b), np.asarray(dec_of))
+    return (np.stack(f0), np.stack(f1), np.asarray(lead_a), np.asarray(lead_b), np.asarray(dec_of),
+            np.asarray(after_a, dtype=np.float32))
 
 
 def fit_mlp(x, y, xv, yv, seed: int, hidden: int = 128, wd: float = 1e-3, epochs: int = 60):
@@ -179,7 +190,8 @@ def main() -> int:
     net.eval()
     rows = np.asarray([k for k, s in enumerate(search) if s is not None and len(s["cand"]) > 1])
     feats = net_features(net, batch, rows)
-    f0, f1, la, lb, dec_of = build(batch, search, rows, feats, enc["n_kinds"])
+    f0, f1, la, lb, dec_of, aa = build(batch, search, rows, feats, enc["n_kinds"])
+    has_v1 = not np.isnan(aa).any()
     games = game_id[rows][dec_of]
     ids = np.unique(games)
     cut = ids[int(len(ids) * (1 - args.test))]
@@ -198,13 +210,21 @@ def main() -> int:
     out["search(A)"] = {"corr": corr(la[test], lb[test])}
     g, se, n = decision_gain(la[test], lb[test], dec_of[test], 0.0)
     out["search(A)"].update(gain=g, se=se, switches=n)
+    if has_v1:
+        # One-ply search: the afterstate lead on half A, no rollouts, scored on B.
+        out["1ply(A)"] = {"corr": corr(aa[test], lb[test])}
+        g, se, n = decision_gain(aa[test], lb[test], dec_of[test], 0.0)
+        out["1ply(A)"].update(gain=g, se=se, switches=n)
     # Probability rank alone: never switch.
     fit_games = np.unique(games[fit])
     runs = []
     for frac in [float(f) for f in args.fracs.split(",")]:
         keep = set(rng.permutation(fit_games)[: max(1, int(len(fit_games) * frac))].tolist())
         sub = fit & np.array([g in keep for g in games])
-        for name, x in [("F0", f0), ("F1", f1)]:
+        sets = [("F0", f0), ("F1", f1)]
+        if has_v1:
+            sets += [("F2", np.concatenate([f0, aa[:, None]], 1)), ("F1+F2", np.concatenate([f1, aa[:, None]], 1))]
+        for name, x in sets:
             runs.append((f"{name}@{frac:g}" if frac < 1 else name, x, sub))
     for name, x, sub in runs:
         preds = []
@@ -221,7 +241,7 @@ def main() -> int:
                      "switches": n, "thr": float(best_thr)}
     n_test_dec = len(np.unique(dec_of[test]))
     print(f"test: {n_test_dec} searched decisions")
-    for k in ["search(A)"] + [r[0] for r in runs]:
+    for k in ["search(A)"] + (["1ply(A)"] if has_v1 else []) + [r[0] for r in runs]:
         r = out[k]
         print(f"{k:<10} corr {r['corr']:+.3f}  gain/decision {r['gain']:+.4f} ± {r['se']:.4f}  "
               f"switches {r['switches']} ({100 * r['switches'] / n_test_dec:.1f}%)")

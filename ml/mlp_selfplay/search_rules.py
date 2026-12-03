@@ -174,6 +174,15 @@ RULES = [
     Rule("g.99 W32 race pmin.02", gate=0.99, step=8, pmin=0.02),
     Rule("g.95 W8", worlds=8),
     Rule("g.95 W8 pmin.02", worlds=8, pmin=0.02),
+    Rule("g.99 K6 W4", gate=0.99, k=6, worlds=4),
+    Rule("g.99 K6 W6", gate=0.99, k=6, worlds=6),
+    Rule("g.99 K5 W8", gate=0.99, k=5, worlds=8),
+    Rule("g.99 K6 W8", gate=0.99, k=6, worlds=8),
+    Rule("g.99 K6 W8 z.5", gate=0.99, k=6, worlds=8, z=0.5),
+    Rule("g.99 K6 W12", gate=0.99, k=6, worlds=12),
+    Rule("g.99 K6 W16", gate=0.99, k=6, worlds=16),
+    Rule("g.99 K6 W16 race", gate=0.99, k=6, worlds=16, step=8),
+    Rule("g.99 K6 W32 race", gate=0.99, k=6, worlds=32, step=8),
 ]
 
 
