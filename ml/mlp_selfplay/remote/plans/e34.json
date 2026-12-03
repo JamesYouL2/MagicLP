@@ -1,0 +1,25 @@
+{
+ "name": "E34",
+ "driver": "manual",
+ "kind": "search",
+ "title": "msearch's honest worlds drawn through a learned belief over the opponent's hand",
+ "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+ "engine": "sim-engine-v277",
+ "deep": "deep-format-v26",
+ "incumbent": {
+  "name": "magiclp6",
+  "path": "magiclp/magiclp-6.bin",
+  "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+ },
+ "fresh": [
+  1241000000,
+  1251000000,
+  1261000000
+ ],
+ "notes": [
+  "1,241,000,000: belief training data, mlp_actor selfplay --hands 15 --hands-frac 0.5, magiclp-6 against itself at temperature 1, 3,000 games on pool-all (the training decks; disjoint from heldout-64).",
+  "1,251,000,000: belief transfer data, the same on heldout-64, scored only.",
+  "1,261,000,000: the matches, mirrored deals on heldout-64, format-pool-v1 knowledge. Arms: msearch 6:8:16:1:0.99 (honest), msearch-belief R=4 and R=8 (6:8:16:1:0.99), msearch-hand 6:8:16:1:0.99 (oracle hand: the ceiling). Each against raw magiclp-6 (2,000 pairs) and Deep v26 (1,000 pairs), paired deal by deal.",
+  "Rule fixed before the matches: adopt the belief if msearch-belief R=4 scores above honest msearch against raw magiclp-6 by at least 2 paired standard errors. R=8, Deep v26 and the oracle-hand ceiling are reported as description."
+ ]
+}

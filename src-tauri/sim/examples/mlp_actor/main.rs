@@ -30,6 +30,7 @@
 //! probes of the MLP seats. Research only: an example, outside the engine
 //! stamp; it ships nothing.
 
+mod belief;
 mod encode;
 mod net;
 mod noise;
@@ -294,6 +295,8 @@ struct GameResult {
     /// One line per searched decision (search seats with `record`), with `row`, the
     /// index of its recorded row in this game.
     search_log: Vec<serde_json::Value>,
+    /// E34 `--hands` lines, with `row` as in `search_log`.
+    hand_log: Vec<serde_json::Value>,
 }
 
 /// Wall-clock nanoseconds by stage, for the cost split; play never reads them.
@@ -332,6 +335,75 @@ struct Shared<'a> {
     engine: &'a Engine,
     vocab: &'a Vocab,
     config: GameConfig,
+    /// E34 `selfplay --hands`: log hand samples at recorded net decisions.
+    hands: Option<&'a HandLog>,
+}
+
+/// E34 `selfplay --hands N [--hands-frac F]`: at a share `frac` of recorded net
+/// decisions, the opponent's true hand and `n` hands drawn by msearch's honest world
+/// sampler under `knowledge`, as vocabulary ids, for training the belief.
+struct HandLog {
+    n: usize,
+    frac: f64,
+    knowledge: MatchKnowledge,
+}
+
+/// One `--hands` line for `seat`'s decision in `game`, or `None` when the
+/// opponent's hand is empty or the seat's game cannot be masked.
+fn hand_line(
+    shared: &Shared<'_>,
+    log: &HandLog,
+    game: &Game<'_>,
+    seat: Seat,
+    decks: [&[GrpId]; 2],
+    rng: &mut Rng,
+) -> Option<serde_json::Value> {
+    use decklogic_sim::hypothetical::{HiddenWorld, Position, SeatGame};
+    let truth = HiddenWorld::true_of(game.state(), seat);
+    if truth.opponent_hand.is_empty() {
+        return None;
+    }
+    let true_hand = belief::hand_of(&truth, &belief::identities(game.state()), shared.vocab);
+    let basis = log.knowledge.basis_for_seat(decks, seat);
+    let masked = SeatGame::mask_knowing(game, seat, basis.as_ref()).ok()?;
+    let position = Position::capture(masked.state(), seat).ok()?;
+    let known = belief::identities(masked.state());
+    let mut stats = search::SearchStats::default();
+    let mut samples = Vec::with_capacity(log.n);
+    let mut check = true;
+    for k in 0..log.n {
+        let world = search::world_for(
+            &position,
+            &masked,
+            seat,
+            basis.as_ref(),
+            rng.next(),
+            &mut stats,
+        );
+        let hand = belief::hand_of(&world, &known, shared.vocab);
+        if k == 0 {
+            // The hand as the sampled world plays it, read back from the game it builds.
+            check = Game::at_position(shared.engine, &position, &world).is_ok_and(|g| {
+                let ids = belief::identities(g.state());
+                let mut real: Vec<i32> = g
+                    .state()
+                    .zone(decklogic_sim::ids::ZoneKind::Hand, seat.other())
+                    .iter()
+                    .map(|id| shared.vocab.belief_id(ids.get(id).map_or(0, |g| g.0)))
+                    .collect();
+                real.sort_unstable();
+                real == hand
+            });
+        }
+        samples.push(hand);
+    }
+    Some(serde_json::json!({
+        "seat": seat.index(),
+        "true": true_hand,
+        "samples": samples,
+        "fallback": stats.fallback_worlds,
+        "check": check,
+    }))
 }
 
 fn play(
@@ -478,6 +550,21 @@ fn play(
                             result
                                 .rows
                                 .push(seat, &enc, index, logp, out.value, &out.logits);
+                            if let Some(log) = shared.hands {
+                                // Its own stream, so the game is the same with or without it.
+                                let mut hr = Rng(
+                                    seed ^ result.decisions.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+                                );
+                                if hr.unit() < log.frac {
+                                    if let Some(mut line) =
+                                        hand_line(shared, log, &game, seat, decks, &mut hr)
+                                    {
+                                        line["row"] = (result.rows.n_dec - 1).into();
+                                        line["decision"] = result.decisions.into();
+                                        result.hand_log.push(line);
+                                    }
+                                }
+                            }
                         }
                         result.chosen[seat.index()] += 1;
                         let action = actions.actions[index].clone();
@@ -681,7 +768,7 @@ fn selfplay(
                     None => entry.split_once('@').unwrap_or((entry, "format-pool-v1")),
                 };
                 Ok((
-                    Side::parse(spec, shared.vocab.size)?,
+                    Side::parse(spec, shared.vocab)?,
                     knowledge_named(known, decks)?,
                 ))
             })
@@ -719,6 +806,33 @@ fn selfplay(
     };
     let teach_frac = real(args, "--teach-frac", 1.0)?;
     let teach_knowledge = knowledge(args, decks)?;
+    let hands = match number(args, "--hands", 0)? {
+        0 => None,
+        n => Some(HandLog {
+            n: n as usize,
+            frac: real(args, "--hands-frac", 1.0)?,
+            knowledge: knowledge(args, decks)?,
+        }),
+    };
+    let with_hands;
+    let shared = match &hands {
+        Some(log) => {
+            with_hands = Shared {
+                hands: Some(log),
+                ..*shared
+            };
+            &with_hands
+        }
+        None => shared,
+    };
+    let hand_file = match hands {
+        Some(_) => {
+            let file =
+                std::fs::File::create(format!("{out}.hands.jsonl")).map_err(|e| e.to_string())?;
+            Some(Mutex::new(std::io::BufWriter::new(file)))
+        }
+        None => None,
+    };
     let log = match teach {
         Some(_) => {
             let file =
@@ -794,6 +908,7 @@ fn selfplay(
                         greedy: false,
                         temperature,
                         teach: true,
+                        belief: None,
                     });
                 }
             }
@@ -806,6 +921,14 @@ fn selfplay(
                 let mut line = line.clone();
                 line["game"] = id.into();
                 writeln!(log, "{line}").map_err(|e| e.to_string())?;
+            }
+        }
+        if let Some(file) = &hand_file {
+            let mut file = file.lock().map_err(|_| "hands lock")?;
+            for line in &result.hand_log {
+                let mut line = line.clone();
+                line["game"] = id.into();
+                writeln!(file, "{line}").map_err(|e| e.to_string())?;
             }
         }
         totals
@@ -825,10 +948,16 @@ fn selfplay(
             .flush()
             .map_err(|e| e.to_string())?;
     }
+    if let Some(file) = hand_file {
+        file.into_inner()
+            .map_err(|_| "hands lock poisoned")?
+            .flush()
+            .map_err(|e| e.to_string())?;
+    }
     let mut totals = totals.into_inner().map_err(|_| "totals lock")?;
     totals.errors = errors;
     Ok(
-        serde_json::json!({ "mode": "selfplay", "teach": teach.map(|t| t.label()), "teach_frac": teach_frac, "pool": pool.len(), "pool_frac": pool_frac, "gauntlet": flag(args, "--gauntlet").unwrap_or(""), "gauntlet_p": gauntlet_p, "temperature": temperature, "totals": totals }),
+        serde_json::json!({ "mode": "selfplay", "hands": hands.as_ref().map(|h| h.n), "belief_size": shared.vocab.belief_size(), "hands_frac": hands.as_ref().map(|h| h.frac), "teach": teach.map(|t| t.label()), "teach_frac": teach_frac, "pool": pool.len(), "pool_frac": pool_frac, "gauntlet": flag(args, "--gauntlet").unwrap_or(""), "gauntlet_p": gauntlet_p, "temperature": temperature, "totals": totals }),
     )
 }
 
@@ -854,14 +983,32 @@ enum Side {
     Mlp(Box<Net>),
     /// `msearch:K:W:H:Z:G:<weights>`: the net with decision-time search
     /// (`msearch-hand:` / `msearch-full:` search oracle worlds instead).
-    Search(Box<Net>, search::SearchSpec),
+    /// `msearch-belief:R:K:W:H:Z:G:<belief>:<weights>` (E34): honest worlds, `R`
+    /// draws per world, kept by the belief's score of the opponent's hand.
+    Search(Box<Net>, search::SearchSpec, Option<Box<belief::Belief>>),
     Spec(PlayerSpec),
 }
 
 impl Side {
-    fn parse(text: &str, vocab: usize) -> Result<Side, String> {
+    fn parse(text: &str, vocabulary: &Vocab) -> Result<Side, String> {
+        let (vocab, belief_size) = (vocabulary.size, vocabulary.belief_size());
         if let Some(path) = text.strip_prefix("mlp:") {
             return Ok(Side::Mlp(Box::new(Net::load(path, vocab)?)));
+        }
+        if let Some(rest) = text.strip_prefix("msearch-belief:") {
+            let parts: Vec<&str> = rest.splitn(8, ':').collect();
+            let want = || format!("{text}: want msearch-belief:R:K:W:H:Z:G:<belief>:<weights>");
+            if parts.len() != 8 {
+                return Err(want());
+            }
+            let mut spec = search::SearchSpec::parse(&parts[1..6].join(":"))?;
+            spec.proposals = parts[0].parse().map_err(|_| want())?;
+            if spec.proposals < 2 {
+                return Err(format!("{text}: R must be at least 2"));
+            }
+            let net = Net::load(parts[7], vocab)?;
+            let belief = belief::Belief::load(parts[6], belief_size, net.trunk_width())?;
+            return Ok(Side::Search(Box::new(net), spec, Some(Box::new(belief))));
         }
         // msearch-hand / msearch-full: oracle worlds (E30, research only).
         for (prefix, mode) in [
@@ -876,7 +1023,11 @@ impl Side {
                 }
                 let mut spec = search::SearchSpec::parse(&parts[..5].join(":"))?;
                 spec.mode = mode;
-                return Ok(Side::Search(Box::new(Net::load(parts[5], vocab)?), spec));
+                return Ok(Side::Search(
+                    Box::new(Net::load(parts[5], vocab)?),
+                    spec,
+                    None,
+                ));
             }
         }
         Ok(Side::Spec(PlayerSpec::parse(text)?))
@@ -899,8 +1050,9 @@ impl Side {
                 temperature: 1.0,
                 record: false,
             }),
-            Side::Search(net, spec) => Seated::Search(search::SearchSeat {
+            Side::Search(net, spec, belief) => Seated::Search(search::SearchSeat {
                 net,
+                belief: belief.as_deref(),
                 spec: *spec,
                 basis: basis.cloned(),
                 seed,
@@ -1052,6 +1204,7 @@ fn searchplay(
                 greedy: temperature <= 0.0,
                 temperature: temperature.max(1e-3),
                 teach: false,
+                belief: None,
             })
         };
         let mut seats = [seat_for(Seat::FIRST), seat_for(Seat::SECOND)];
@@ -1095,8 +1248,8 @@ fn eval(
     decks: &[Vec<GrpId>],
 ) -> Result<serde_json::Value, String> {
     let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
-    let a = Side::parse(required("--a")?, shared.vocab.size)?;
-    let b = Side::parse(required("--b")?, shared.vocab.size)?;
+    let a = Side::parse(required("--a")?, shared.vocab)?;
+    let b = Side::parse(required("--b")?, shared.vocab)?;
     let knowledge = knowledge(args, decks)?;
     let per = number(args, "--pairs", 1)?;
     let base = number(args, "--seed", 1)?;
@@ -1205,6 +1358,7 @@ fn main() -> Result<(), String> {
             deal_model: DealModel::parse("arena-like-bo1-three-candidate-land-distance-v1")?,
             ..GameConfig::default()
         },
+        hands: None,
     };
     let start = std::time::Instant::now();
     let mut report = match mode.as_str() {

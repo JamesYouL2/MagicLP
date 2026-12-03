@@ -22,6 +22,7 @@
 //! per-world values, the net's value right after each candidate in each world (`v1`)
 //! and the pick) for expert-iteration training (`searchplay`).
 
+use super::belief::{self, Belief};
 use super::net::Forward;
 use super::{noise, Net, Rng, Shared};
 use decklogic_sim::action::{ActionSet, Decision, Outcome};
@@ -60,6 +61,9 @@ pub(super) struct SearchSpec {
     /// Search only when the net's top probability is below this.
     pub gate: f64,
     pub mode: WorldMode,
+    /// E34: with a belief, draw this many honest worlds per world searched and keep
+    /// `worlds` of them by the belief's score (1: no belief, every draw is kept).
+    pub proposals: usize,
 }
 
 impl SearchSpec {
@@ -77,6 +81,7 @@ impl SearchSpec {
             z: parts[3].parse().map_err(|_| bad("Z"))?,
             gate: parts[4].parse().map_err(|_| bad("G"))?,
             mode: WorldMode::Honest,
+            proposals: 1,
         };
         if spec.k < 2 || spec.worlds < 2 {
             return Err(format!("search spec {text}: K and W must be at least 2"));
@@ -86,9 +91,10 @@ impl SearchSpec {
 
     pub fn label(&self) -> String {
         let mode = match self.mode {
-            WorldMode::Honest => "",
-            WorldMode::OracleHand => "oracle-hand:",
-            WorldMode::OracleFull => "oracle-full:",
+            WorldMode::Honest if self.proposals > 1 => format!("belief-{}:", self.proposals),
+            WorldMode::Honest => String::new(),
+            WorldMode::OracleHand => "oracle-hand:".into(),
+            WorldMode::OracleFull => "oracle-full:".into(),
         };
         format!(
             "{mode}{}:{}:{}:{}:{}",
@@ -99,6 +105,8 @@ impl SearchSpec {
 
 pub(super) struct SearchSeat<'a> {
     pub net: &'a Net,
+    /// E34: scores honest worlds' opponent hands (`spec.proposals` draws per world).
+    pub belief: Option<&'a Belief>,
     pub spec: SearchSpec,
     pub basis: Option<KnowledgeBasis>,
     pub seed: u64,
@@ -340,7 +348,7 @@ fn round3(x: f64) -> f64 {
 
 /// One world for `position`: sampled under the basis when it can fill the
 /// position, else the masked world reshuffled. `None` only when neither works.
-fn world_for(
+pub(super) fn world_for(
     position: &Position,
     masked: &Game<'_>,
     seat: Seat,
@@ -472,16 +480,58 @@ fn search(
     let mut games = Vec::with_capacity(s.spec.worlds * cand.len());
     let fallback_before = stats.fallback_worlds;
     let ts = std::time::Instant::now();
-    for w in 0..s.spec.worlds {
-        let world_seed = mix(decision_seed, w as u64);
-        let world = match (&masked, &truth, s.spec.mode) {
-            (Some(m), _, _) => world_for(&position, m, seat, s.basis.as_ref(), world_seed, stats),
-            (None, Some(t), WorldMode::OracleFull) => t.clone(),
-            (None, Some(t), _) => noise::reshuffled(t, &position, &mut Rng(world_seed)),
-            (None, None, _) => return Err("no world source".into()),
-        };
+    let mut worlds = Vec::with_capacity(s.spec.worlds);
+    let mut kept_scores = Vec::new();
+    match (&masked, s.belief) {
+        // E34: draw `proposals` honest worlds per world and keep `worlds` of them,
+        // in proportion to exp(the belief's score of the opponent's hand).
+        (Some(m), Some(b)) if s.spec.proposals > 1 => {
+            let drawn: Vec<HiddenWorld> = (0..s.spec.worlds * s.spec.proposals)
+                .map(|w| {
+                    world_for(
+                        &position,
+                        m,
+                        seat,
+                        s.basis.as_ref(),
+                        mix(decision_seed, w as u64),
+                        stats,
+                    )
+                })
+                .collect();
+            let view = game.policy_value_view(seat);
+            let enc = super::encode::encode(shared.vocab, &view, actions);
+            let query = b.query(&s.net.trunk(&enc));
+            let known = belief::identities(m.state());
+            let scores: Vec<f64> = drawn
+                .iter()
+                .map(|w| b.score(&query, &belief::hand_of(w, &known, shared.vocab)))
+                .collect();
+            let keep = belief::select(
+                &scores,
+                s.spec.worlds,
+                &mut Rng(mix(decision_seed, 0xBE11_EF00)),
+            );
+            kept_scores = keep.iter().map(|&i| round3(scores[i])).collect();
+            let mut drawn: Vec<Option<HiddenWorld>> = drawn.into_iter().map(Some).collect();
+            worlds.extend(keep.into_iter().filter_map(|i| drawn[i].take()));
+        }
+        _ => {
+            for w in 0..s.spec.worlds {
+                let world_seed = mix(decision_seed, w as u64);
+                worlds.push(match (&masked, &truth, s.spec.mode) {
+                    (Some(m), _, _) => {
+                        world_for(&position, m, seat, s.basis.as_ref(), world_seed, stats)
+                    }
+                    (None, Some(t), WorldMode::OracleFull) => t.clone(),
+                    (None, Some(t), _) => noise::reshuffled(t, &position, &mut Rng(world_seed)),
+                    (None, None, _) => return Err("no world source".into()),
+                });
+            }
+        }
+    }
+    for world in &worlds {
         for &c in &cand {
-            let mut g = Game::at_position(shared.engine, &position, &world)
+            let mut g = Game::at_position(shared.engine, &position, world)
                 .map_err(|e| format!("at_position: {e:?}"))?;
             match g.next_decision() {
                 Decision::Choose(offer) if offer == *actions => {}
@@ -534,5 +584,9 @@ fn search(
         "pick": pick,
         "top": top,
     });
+    let mut detail = detail;
+    if !kept_scores.is_empty() {
+        detail["belief"] = kept_scores.into();
+    }
     Ok((pick, detail))
 }
