@@ -57,6 +57,9 @@ Other findings:
   only when lines are played out ([E32](docs/research/magiclp-e32-2026-12-02/RESULT.md)).
 - **Hidden information is worth less than search.** Letting the search see the opponent's hand
   adds +0.05 against the raw net and +0.03 against Deep ([E30](docs/research/magiclp-e30-2026-12-01/RESULT.md)).
+  A learned belief over the opponent's hand, used to reweight search's sampled worlds, gained
+  nothing (−0.002 ± 0.007). It learns how many lands the opponent holds, but the sampled hands
+  almost never hold the opponent's actual cards ([E34](docs/research/magiclp-e34-2026-12-03/RESULT.md)).
 - **No hole was found.** An exploiter trained only against MagicLP-5 found no weakness
   ([E25](docs/research/magiclp-e25-2026-11-26/RESULT.md)). A league of opponents and a bigger net did not beat the plain
   recipe ([E26](docs/research/magiclp-e26-2026-11-28/RESULT.md), [E27](docs/research/magiclp-e27-2026-11-28/RESULT.md)).
