@@ -13,6 +13,9 @@ asks the others, on the same kit and incumbent, with the plan saying what differ
 - `gauntlet_frac`, `gauntlet_floor`: train.py's share of games for the partners while all are hard, and a
   beaten partner's weight. An exploiter is `partners ["incumbent"]` with both at 1: every training game is
   against the frozen incumbent.
+- `teach` (E33): search inside the loop, `{"spec": "K:W:H:Z:G", "frac": F, "coef": C, "tau": T}`. A recorded
+  learner seat teaches with chance F: it runs msearch where the gate lets it but plays its own sampled move,
+  and learn.py adds C x KL(search target || pi) on those decisions (train.py's `--teach`, `--search-coef`).
 
 Every arm otherwise trains as retrain.py does: seeds 31 and 47, E21's recipe (GAE lambda 0.9, lr cap 1e-4,
 reference refresh every 25 updates, adaptive KL target 0.01), pool-all decks, the card-feature table rebuilt
@@ -59,7 +62,8 @@ REQUIRED = ("name", "driver", "title", "simulator", "engine", "deep", "incumbent
             "arms", "compare")
 RESERVED = ("incumbent", "deep")
 GROWABLE = ("emb", "obj", "trunk", "head", "depth")
-ARM_KEYS = {"sizes", "partners", "gauntlet_frac", "gauntlet_floor"}
+ARM_KEYS = {"sizes", "partners", "gauntlet_frac", "gauntlet_floor", "teach"}
+TEACH_KEYS = {"spec", "frac", "coef", "tau"}
 GROW_SEED = 17  # E17's
 START_PAIRS = 200
 NAME = re.compile(r"[a-z][a-z0-9_]*")
@@ -111,6 +115,14 @@ def load_plan(path: Path) -> dict:
         for key in ("gauntlet_frac", "gauntlet_floor"):
             if key in spec and not 0 < spec[key] <= 1:
                 raise ValueError(f"arm {arm}: {key} must be in (0, 1]")
+        if "teach" in spec:
+            t = spec["teach"]
+            if not isinstance(t, dict) or set(t) != TEACH_KEYS:
+                raise ValueError(f"arm {arm}: teach needs exactly {sorted(TEACH_KEYS)}")
+            if not (isinstance(t["spec"], str) and SEARCH.fullmatch(t["spec"])):
+                raise ValueError(f"arm {arm}: teach spec is K:W:H:Z:G: {t['spec']!r}")
+            if not 0 < t["frac"] <= 1 or not t["coef"] > 0 or not t["tau"] > 0:
+                raise ValueError(f"arm {arm}: teach frac in (0, 1], coef and tau above 0")
     for kind in ("compare", "describe"):
         for pair in plan[kind]:
             if len(pair) != 2 or pair[0] not in arms or pair[1] not in {*arms, *RESERVED, *nets} or pair[0] == pair[1]:
@@ -148,6 +160,15 @@ def gauntlet(plan: dict, arm: str, runs: Path) -> list[str]:
         if key in spec:
             flags += [f"--{key.replace('_', '-')}", str(spec[key])]
     return flags
+
+
+def teach(plan: dict, arm: str) -> list[str]:
+    """train.py's search-in-the-loop flags for an arm (none without `teach`)."""
+    t = plan["arms"][arm].get("teach")
+    if not t:
+        return []
+    return ["--teach", t["spec"], "--teach-frac", str(t["frac"]), "--search-coef", str(t["coef"]),
+            "--search-tau", str(t["tau"])]
 
 
 def stage_tasks(plan: dict, mark: int, stage: str, alive: set[str]) -> list[dict]:
@@ -192,7 +213,10 @@ def write_result(plan: dict, root: Path, summary: dict) -> None:
                              for p in spec.get("partners", ["deep"]))
         size = ", ".join(f"{k} {v}" for k, v in spec.get("sizes", {}).items()) or "the incumbent's sizes"
         frac = f"; gauntlet share {spec['gauntlet_frac']}" if "gauntlet_frac" in spec else ""
-        lines.append(f"- `{arm}`: {size}; partners {partners}{frac}.")
+        t = spec.get("teach")
+        taught = (f"; search in the loop {t['spec']} on {t['frac']} of learner seats, coef {t['coef']}, tau {t['tau']}"
+                  if t else "")
+        lines.append(f"- `{arm}`: {size}; partners {partners}{frac}{taught}.")
     if summary.get("start"):
         lines += ["", "Grown starting nets against the incumbent (should be 0.500): "
                   + ", ".join(f"{arm} {cell(got)}" for arm, got in summary["start"].items()) + "."]
@@ -333,7 +357,8 @@ def main() -> int:
                                 "--games", str(plan["games"]), "--workers", str(args.workers), "--threads", str(args.workers),
                                 "--device", "cpu", "--seed", str(seed), "--snapshot-every", str(every),
                                 "--probe-pairs", "200", "--rate-pairs", "200", "--eta", "0.1", "--kl-target", "0.01",
-                                "--kl-stop", "0", "--ref-refresh", "25", *gauntlet(plan, arm, runs), *RECIPE],
+                                "--kl-stop", "0", "--ref-refresh", "25", *gauntlet(plan, arm, runs), *teach(plan, arm),
+                                *RECIPE],
                                check=True, stdout=log, stderr=subprocess.STDOUT)
         return metrics(work)
 

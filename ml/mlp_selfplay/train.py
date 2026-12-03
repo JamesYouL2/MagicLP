@@ -26,6 +26,11 @@ partner is never removed: a removed one is forgotten (the drop-out version
 of this rule cost 0.03 against quick-blind-v10). The learner's training moves
 are sampled, not greedy, so the bound is a conservative read.
 
+`--teach K:W:H:Z:G` (E33) puts search inside the loop: each recorded learner seat is,
+with probability `--teach-frac`, a teaching seat that runs msearch on the decisions
+its gate lets through but plays its own sampled move, so the shard stays on-policy.
+Its searches become targets for learn.py's `--search-coef` term (`--search-tau`).
+
 `--init` starts a fresh run from a checkpoint's net (the behaviour-cloning
 warm start, `bc.py`), with that checkpoint's layer sizes; a resume ignores it.
 Without `--init`, `--emb/--obj/--trunk/--head/--depth` set the sizes. With
@@ -71,7 +76,7 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import health  # noqa: E402
 from aux_heads import AuxHeads  # noqa: E402
-from learn import Config, adapt_lr, describe, update  # noqa: E402
+from learn import Config, adapt_lr, describe, search_rows, search_targets, update  # noqa: E402
 from net import CardEmbedding, MlpNet, plain, save_weights, sizes, split  # noqa: E402
 from shard import read  # noqa: E402
 
@@ -177,6 +182,9 @@ def main() -> int:
     parser.add_argument("--gauntlet-floor", type=float, default=0.2, help="a beaten partner's weight (1 = hard)")
     parser.add_argument("--gauntlet-min", type=int, default=300, help="training games against a partner before it can count as beaten")
     parser.add_argument("--gauntlet-window", type=int, default=1000, help="recent games a partner's score is kept over")
+    parser.add_argument("--teach", default="", help="E33: K:W:H:Z:G; recorded learner seats run this search on the "
+                        "decisions it gates, play on, and log targets for --search-coef")
+    parser.add_argument("--teach-frac", type=float, default=1.0, help="chance a recorded learner seat teaches, per game")
     parser.add_argument("--init", default="", help="a fresh run starts from this checkpoint's net (bc.py's bc.pt)")
     parser.add_argument("--card-features", default="", help="card_features.py table: embedding = W . features + delta")
     parser.add_argument("--delta-decay", type=float, default=0.1)
@@ -257,9 +265,11 @@ def main() -> int:
                        "--pool", args.opponents or ",".join(state["pool"]), "--pool-frac", str(args.pool_frac),
                        *(["--gauntlet", ",".join(partners),
                           "--gauntlet-p", ",".join(f"{standing[p]['p']:.6f}" for p in partners)] if partners else []),
+                       *(["--teach", args.teach, "--teach-frac", str(args.teach_frac)] if args.teach else []),
                        "--games", str(args.games), "--seed", str(args.seed),
                        "--first-id", str(it * args.games), "--out", shard, decks=args.decks)
         batch = read([shard + ".bin"], enc)
+        search = search_targets(batch, search_rows(batch, shard + ".search.jsonl"), cfg.search_tau) if args.teach else None
         totals = played["totals"]
         changes = record_gauntlet(gauntlet, partners, batch.games, args, it)
         row = {"iteration": it, "act_s": played["wall_s"], **describe(batch),
@@ -269,11 +279,16 @@ def main() -> int:
                "pool": len(state["pool"]), "gauntlet": standing, "gauntlet_changes": changes}
         learn_started = time.time()
         row["lr"] = opt.param_groups[0]["lr"]
-        row.update(update(net, opt, batch, cfg, ref, seed=args.seed * 100_003 + it, heads=heads))
+        row.update(update(net, opt, batch, cfg, ref, seed=args.seed * 100_003 + it, heads=heads, search=search))
+        if args.teach:
+            search_totals = totals.get("search", {})
+            row["teach"] = {k: search_totals.get(k, 0) for k in ("searched", "switched", "refused", "ns")}
         row["learn_s"] = time.time() - learn_started
         for group in opt.param_groups:
             group["lr"] = adapt_lr(group["lr"], row["kl"], cfg)
         os.remove(shard + ".bin")
+        if args.teach:
+            os.remove(shard + ".search.jsonl")
 
         alarms = []
         if row["invalid"]:

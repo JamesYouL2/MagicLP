@@ -1,0 +1,8 @@
+68536 searched decisions, 212429 challengers, 1200 games (146903 train rows / 65526 test rows); features F0 101, F1 1381; 64 s
+test: 20269 searched decisions
+search(A)  corr +0.951  gain/decision +0.0132 ± 0.0004  switches 8393 (41.4%)
+1ply(A)    corr +0.384  gain/decision -0.0076 ± 0.0005  switches 8254 (40.7%)
+F0         corr +0.384  gain/decision -0.0004 ± 0.0001  switches 1055 (5.2%)
+F1         corr +0.462  gain/decision +0.0004 ± 0.0002  switches 700 (3.5%)
+F2         corr +0.492  gain/decision -0.0005 ± 0.0002  switches 4056 (20.0%)
+F1+F2      corr +0.516  gain/decision +0.0005 ± 0.0002  switches 890 (4.4%)

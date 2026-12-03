@@ -380,7 +380,8 @@ each seed. E28 replayed E27's verdict on fresh seeds before MagicLP-6 was promot
 ```
 
 The cost is K × W rollouts per searched decision (64 at 4:16), each up to H net calls. That
-is about 10 s of search per game on one core, against well under a second without search.
+is about 10 s of search per game on one core at 4:16:16:2:0.9 (5 s at the recommended
+6:8:16:1:0.99), against well under a second without search.
 
 **What it bought** ([E29](research/magiclp-e29-2026-11-30/RESULT.md),
 [E30](research/magiclp-e30-2026-12-01/RESULT.md)), against the raw net on the same 200 pairs:
@@ -396,7 +397,14 @@ is about 10 s of search per game on one core, against well under a second withou
 
 Against Deep v26, E29's setting scores 0.788 where the raw net scores 0.721 on the same
 deals. On 400 fresh pairs, 4:32:16:1:0.95 scores 0.818, E29's setting 0.799 and the raw net
-0.741. 4:32:16:1:0.95 is the recommended setting; it costs about twice the search time.
+0.741.
+
+**The recommended setting is 6:8:16:1:0.99** ([E32](research/magiclp-e32-2026-12-02/RESULT.md)):
+six candidates, eight worlds, search whenever the net is below 99% sure. On the same 400
+pairs it scores 0.654 against the raw net and 0.825 against Deep v26, level with
+4:32:16:1:0.95 (0.659 and 0.818), for about a quarter of the search time (5.0 s a game
+against 19.3 s). Fewer worlds on more decisions and more candidates beat more worlds on
+fewer decisions.
 
 **Expert iteration:** E29 trained the net to imitate its own search's choices (`distill.py`,
 mode `searchplay`). It didn't work, the same failure DeepStruggle saw.

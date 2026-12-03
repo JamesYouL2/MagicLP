@@ -19,7 +19,8 @@
 //!   errors; otherwise it plays the argmax.
 //!
 //! Every searched decision can be logged (candidates, their probabilities, the
-//! per-world values and the pick) for expert-iteration training (`searchplay`).
+//! per-world values, the net's value right after each candidate in each world (`v1`)
+//! and the pick) for expert-iteration training (`searchplay`).
 
 use super::net::Forward;
 use super::{noise, Net, Rng, Shared};
@@ -106,6 +107,10 @@ pub(super) struct SearchSeat<'a> {
     /// Unsearched decisions: argmax, or a sample at `temperature`.
     pub greedy: bool,
     pub temperature: f32,
+    /// E33 teaching seat: the search runs (and is logged) where the gate lets it, but
+    /// the seat plays as if it had not: its unsearched choice. Self-play stays on the
+    /// net's own policy (PPO's), and the log carries the search's values as a target.
+    pub teach: bool,
 }
 
 #[derive(Default, Clone, Copy, Debug, serde::Serialize)]
@@ -169,7 +174,11 @@ impl SearchStats {
 pub(super) struct Pick {
     pub index: usize,
     pub searched: bool,
+    /// The search's pick differs from the net's argmax (in a teaching seat, the search
+    /// would have switched; the seat still plays `index`).
     pub switched: bool,
+    /// The log-probability of `index` at the seat's temperature, when it was sampled.
+    pub logp: Option<f32>,
     pub detail: Option<serde_json::Value>,
 }
 
@@ -201,6 +210,9 @@ struct Roll<'g> {
     choices: u32,
     steps: u32,
     result: Option<f64>,
+    /// The net's value (acting seat's side) at the rollout's first choice: the
+    /// candidate's afterstate value. The result itself if the game ends first.
+    first: Option<f64>,
 }
 
 fn score(outcome: Outcome, acting: Seat) -> f64 {
@@ -211,7 +223,7 @@ fn score(outcome: Outcome, acting: Seat) -> f64 {
 }
 
 /// The acting seat's result from each of `games` (already past the candidate), the
-/// net greedy in both seats. The rollouts run in lockstep: each is played on alone
+/// net greedy in both seats, and the net's value at each rollout's first choice. The rollouts run in lockstep: each is played on alone
 /// through forced decisions to its next choice, then every rollout waiting on the
 /// net is scored in one batched forward pass. Each rollout's moves and result are
 /// what it would get alone.
@@ -222,7 +234,7 @@ fn rollouts<'g>(
     acting: Seat,
     horizon: u32,
     stats: &mut SearchStats,
-) -> Vec<f64> {
+) -> Vec<(f64, f64)> {
     stats.rollouts += games.len() as u64;
     let mut rolls: Vec<Roll<'g>> = games
         .into_iter()
@@ -231,6 +243,7 @@ fn rollouts<'g>(
             choices: 0,
             steps: 0,
             result: None,
+            first: None,
         })
         .collect();
     loop {
@@ -285,9 +298,13 @@ fn rollouts<'g>(
         stats.batches += 1;
         for ((i, out), actions) in waiting.into_iter().zip(outs).zip(offers) {
             let r = &mut rolls[i];
+            let v = f64::from(out.value);
+            let v = if actions.seat() == acting { v } else { 1.0 - v };
+            if r.first.is_none() {
+                r.first = Some(v);
+            }
             if horizon > 0 && r.choices >= horizon {
-                let v = f64::from(out.value);
-                r.result = Some(if actions.seat() == acting { v } else { 1.0 - v });
+                r.result = Some(v);
                 continue;
             }
             r.choices += 1;
@@ -301,7 +318,13 @@ fn rollouts<'g>(
             }
         }
     }
-    rolls.into_iter().map(|r| r.result.unwrap_or(0.5)).collect()
+    rolls
+        .into_iter()
+        .map(|r| {
+            let result = r.result.unwrap_or(0.5);
+            (result, r.first.unwrap_or(result))
+        })
+        .collect()
 }
 
 fn mean_se(xs: &[f64]) -> (f64, f64) {
@@ -358,17 +381,19 @@ pub(super) fn decide(
     let top = argmax(&probs);
     let unsearched = |rng: &mut Rng| {
         if s.greedy {
-            top
+            (top, None)
         } else {
-            super::choose(&out.logits, false, s.temperature, rng).0
+            let (index, logp) = super::choose(&out.logits, false, s.temperature, rng);
+            (index, Some(logp))
         }
     };
     if probs[top] >= s.spec.gate {
-        let index = unsearched(rng);
+        let (index, logp) = unsearched(rng);
         return Pick {
             index,
             searched: false,
             switched: false,
+            logp,
             detail: None,
         };
     }
@@ -376,22 +401,34 @@ pub(super) fn decide(
     let result = search(shared, s, game, actions, &probs, top, ordinal, stats);
     stats.ns += started.elapsed().as_nanos() as u64;
     match result {
-        Ok((index, detail)) => {
+        Ok((pick, detail)) => {
             stats.searched += 1;
-            stats.switched += u64::from(index != top);
+            stats.switched += u64::from(pick != top);
+            let (index, logp) = if s.teach {
+                unsearched(rng)
+            } else {
+                (pick, None)
+            };
             Pick {
                 index,
                 searched: true,
-                switched: index != top,
+                switched: pick != top,
+                logp,
                 detail: Some(detail),
             }
         }
         Err(_) => {
             stats.refused += 1;
+            let (index, logp) = if s.teach {
+                unsearched(rng)
+            } else {
+                (top, None)
+            };
             Pick {
-                index: top,
+                index,
                 searched: false,
                 switched: false,
+                logp,
                 detail: None,
             }
         }
@@ -456,8 +493,11 @@ fn search(
         }
     }
     stats.setup_ns += ts.elapsed().as_nanos() as u64;
-    let results = rollouts(shared, s.net, games, seat, s.spec.horizon, stats);
+    let pairs = rollouts(shared, s.net, games, seat, s.spec.horizon, stats);
+    let results: Vec<f64> = pairs.iter().map(|p| p.0).collect();
+    let firsts: Vec<f64> = pairs.iter().map(|p| p.1).collect();
     let values: Vec<&[f64]> = results.chunks_exact(cand.len()).collect();
+    let after: Vec<&[f64]> = firsts.chunks_exact(cand.len()).collect();
     let mut leads = Vec::with_capacity(cand.len());
     let mut ses = Vec::with_capacity(cand.len());
     let mut means = Vec::with_capacity(cand.len());
@@ -489,6 +529,7 @@ fn search(
         "leads": leads.iter().map(|x| round3(*x)).collect::<Vec<_>>(),
         "se": ses.iter().map(|x| round3(*x)).collect::<Vec<_>>(),
         "v": values.iter().map(|row| row.iter().map(|x| round3(*x)).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        "v1": after.iter().map(|row| row.iter().map(|x| round3(*x)).collect::<Vec<_>>()).collect::<Vec<_>>(),
         "fallback": stats.fallback_worlds - fallback_before,
         "pick": pick,
         "top": top,

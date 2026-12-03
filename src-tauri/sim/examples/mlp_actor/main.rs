@@ -439,7 +439,9 @@ fn play(
                         );
                         if s.record {
                             let probs = search::softmax(&out.logits);
-                            let logp = probs[pick.index].max(1e-30).ln() as f32;
+                            let logp = pick
+                                .logp
+                                .unwrap_or_else(|| probs[pick.index].max(1e-30).ln() as f32);
                             // The spare byte after the seat: bit 0 searched, bit 1 switched.
                             let at = result.rows.dec.len() + 1;
                             result
@@ -708,6 +710,23 @@ fn selfplay(
     let file = std::fs::File::create(format!("{out}.bin")).map_err(|e| e.to_string())?;
     let shard = Mutex::new(std::io::BufWriter::with_capacity(1 << 20, file));
     let totals = Mutex::new(Totals::default());
+    // E33 `--teach K:W:H:Z:G`: each recorded learner seat is, with probability
+    // `--teach-frac`, a teaching search seat: it plays as the learner does, and its
+    // searches go to `<out>.search.jsonl` as targets. Without it nothing changes.
+    let teach = match flag(args, "--teach") {
+        Some(text) if !text.is_empty() => Some(search::SearchSpec::parse(text)?),
+        _ => None,
+    };
+    let teach_frac = real(args, "--teach-frac", 1.0)?;
+    let teach_knowledge = knowledge(args, decks)?;
+    let log = match teach {
+        Some(_) => {
+            let file =
+                std::fs::File::create(format!("{out}.search.jsonl")).map_err(|e| e.to_string())?;
+            Some(Mutex::new(std::io::BufWriter::new(file)))
+        }
+        None => None,
+    };
     let n = decks.len() as u64;
     let errors = run_workers(number(args, "--workers", 3)? as usize, games, |t| {
         let id = first_id + t;
@@ -763,8 +782,32 @@ fn selfplay(
             opponent = k as i16;
             mask = if s == 0 { 2 } else { 1 };
         }
+        if let Some(spec) = teach {
+            for (s, seat) in [Seat::FIRST, Seat::SECOND].into_iter().enumerate() {
+                if mask & (1 << s) != 0 && rng.unit() < teach_frac {
+                    seats[s] = Seated::Search(search::SearchSeat {
+                        net: &learner,
+                        spec,
+                        basis: teach_knowledge.basis_for_seat(seated, seat),
+                        seed: rng.next(),
+                        record: true,
+                        greedy: false,
+                        temperature,
+                        teach: true,
+                    });
+                }
+            }
+        }
         let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
         write_block(&shard, id as u32, &result, opponent, mask)?;
+        if let Some(log) = &log {
+            let mut log = log.lock().map_err(|_| "log lock")?;
+            for line in &result.search_log {
+                let mut line = line.clone();
+                line["game"] = id.into();
+                writeln!(log, "{line}").map_err(|e| e.to_string())?;
+            }
+        }
         totals
             .lock()
             .map_err(|_| "totals lock")?
@@ -776,10 +819,16 @@ fn selfplay(
         .map_err(|_| "shard lock poisoned")?
         .flush()
         .map_err(|e| e.to_string())?;
+    if let Some(log) = log {
+        log.into_inner()
+            .map_err(|_| "log lock poisoned")?
+            .flush()
+            .map_err(|e| e.to_string())?;
+    }
     let mut totals = totals.into_inner().map_err(|_| "totals lock")?;
     totals.errors = errors;
     Ok(
-        serde_json::json!({ "mode": "selfplay", "pool": pool.len(), "pool_frac": pool_frac, "gauntlet": flag(args, "--gauntlet").unwrap_or(""), "gauntlet_p": gauntlet_p, "temperature": temperature, "totals": totals }),
+        serde_json::json!({ "mode": "selfplay", "teach": teach.map(|t| t.label()), "teach_frac": teach_frac, "pool": pool.len(), "pool_frac": pool_frac, "gauntlet": flag(args, "--gauntlet").unwrap_or(""), "gauntlet_p": gauntlet_p, "temperature": temperature, "totals": totals }),
     )
 }
 
@@ -858,6 +907,7 @@ impl Side {
                 record: false,
                 greedy: true,
                 temperature: 1.0,
+                teach: false,
             }),
             Side::Spec(spec) => Seated::Other(spec.build(seed, basis)?, false),
         })
@@ -1001,6 +1051,7 @@ fn searchplay(
                 record: true,
                 greedy: temperature <= 0.0,
                 temperature: temperature.max(1e-3),
+                teach: false,
             })
         };
         let mut seats = [seat_for(Seat::FIRST), seat_for(Seat::SECOND)];
