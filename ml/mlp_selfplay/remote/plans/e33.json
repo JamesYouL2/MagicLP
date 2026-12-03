@@ -27,7 +27,6 @@
   "snapshot_every": 25,
   "games": 100,
   "arms": {
-    "control": {},
     "teach": {
       "teach": {
         "spec": "6:8:16:1:0.99",
@@ -35,7 +34,8 @@
         "coef": 1.0,
         "tau": 0.03
       }
-    }
+    },
+    "control": {}
   },
   "compare": [
     [
