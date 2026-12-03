@@ -614,6 +614,26 @@ impl Net {
             .collect()
     }
 
+    /// The trunk output's width.
+    pub fn trunk_width(&self) -> usize {
+        self.trunk.last().unwrap_or(&self.tr1).n_out
+    }
+
+    /// The trunk's output for one position: what the value and action heads read
+    /// (E34's belief reads it too).
+    pub fn trunk(&self, enc: &Encoded) -> Vec<f32> {
+        let objects = self.objects(enc);
+        let mut x = Vec::with_capacity(self.tr1.n_in);
+        self.trunk_input(enc, &objects, &mut x);
+        let mut h = self.tr1.apply_batch(&x, 1);
+        relu(&mut h);
+        for layer in &self.trunk {
+            h = layer.apply_batch(&h, 1);
+            relu(&mut h);
+        }
+        h
+    }
+
     /// Each object's row after the object MLP (and any attention blocks).
     fn objects(&self, enc: &Encoded) -> Vec<f32> {
         let (emb, obj) = (self.emb_width, self.obj_width);

@@ -1,0 +1,25 @@
+E34 matches, seed 1,261,000,000, heldout-64 mirrored deals, format-pool-v1; output of
+scripts/pair.py r-honest r-b4 r-b8 r-hand d-honest d-b4 d-hand r-b4:r-honest r-b8:r-honest r-hand:r-honest d-b4:d-honest d-hand:d-honest
+
+r-honest: 0.669 ± 0.006 over 2000 pairs (halves 0.684/0.654); errors 0
+r-b4: 0.667 ± 0.006 over 2000 pairs (halves 0.682/0.651); errors 0
+r-b8: 0.673 ± 0.006 over 2000 pairs (halves 0.687/0.658); errors 0
+r-hand: 0.717 ± 0.006 over 2000 pairs (halves 0.719/0.715); errors 0
+d-honest: 0.822 ± 0.008 over 1000 pairs (halves 0.821/0.824); errors 0
+d-b4: 0.817 ± 0.008 over 1000 pairs (halves 0.816/0.817); errors 0
+d-hand: 0.834 ± 0.008 over 1000 pairs (halves 0.833/0.836); errors 0
+r-b4 - r-honest: -0.002 ± 0.007
+r-b8 - r-honest: +0.004 ± 0.007
+r-hand - r-honest: +0.048 ± 0.007
+d-b4 - d-honest: -0.005 ± 0.008
+d-hand - d-honest: +0.012 ± 0.009
+
+Search totals (eval JSON totals.search): searched decisions, share where search changed the net's move,
+world setup per searched decision (CPU)
+r-honest 110,553  24.5%  3.6 ms
+r-b4     109,868  23.9%  5.2 ms
+r-b8     111,274  24.2%  7.1 ms
+r-hand   119,277  26.9%  2.1 ms
+d-honest  57,507  27.8%  2.5 ms
+d-b4      54,048  22.8%  4.9 ms
+d-hand    55,430  24.6%  1.7 ms

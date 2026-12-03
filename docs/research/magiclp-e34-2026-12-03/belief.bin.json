@@ -1,0 +1,31 @@
+{
+ "data": "/home/james/work/runs/e34/train",
+ "decisions": 185038,
+ "per": 16,
+ "vocabulary": 312,
+ "hidden": 256,
+ "width": 64,
+ "test": {
+  "n": 17808,
+  "loss": 2.100086212158203,
+  "chance_loss": 2.772588722239781,
+  "accuracy": 0.33479335130278526,
+  "chance": 0.0625,
+  "overlap_sampler": 0.06791517812575763,
+  "overlap_belief": 0.06289250656696117,
+  "basics_error_sampler": 1.0245619946091644,
+  "basics_error_belief": 0.6583926465633423
+ },
+ "transfer": {
+  "n": 35677,
+  "loss": 2.1423518657684326,
+  "chance_loss": 2.772588722239781,
+  "accuracy": 0.3311096785043586,
+  "chance": 0.0625,
+  "overlap_sampler": 0.07849316834923808,
+  "overlap_belief": 0.07345303566367732,
+  "basics_error_sampler": 0.9987816613878222,
+  "basics_error_belief": 0.646383699582364,
+  "data": "/home/james/work/runs/e34/heldout"
+ }
+}

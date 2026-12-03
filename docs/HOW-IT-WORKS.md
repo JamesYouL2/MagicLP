@@ -417,6 +417,16 @@ alternative the search will prefer, so it learned the average: less weight on it
 choice. Its entropy rose from 0.27 to 0.42
 ([E33](research/magiclp-e33-2026-12-03/RESULT.md)).
 
+**A belief over the opponent's hand:** E34 (`msearch-belief:R:K:W:H:Z:G:<belief>:<net>`) added a
+small head on the frozen trunk (`belief.py`, `belief.rs`). It scores a sampled opponent hand
+against the seat's own observation. Search draws R·W honest worlds and keeps the W that the
+belief favours. The head picks the true hand out of 16 a third of the time, also on unseen
+decks, but what it learns is the land count. At R=4 it scored −0.002 ± 0.007 against honest
+worlds on the same deals, where the true hand is worth +0.048. Format-pool draws almost never
+hold the opponent's real spells: even the best of 15 holds 16% of them. So any gain would have
+to come from drawing better worlds, not from reweighting these
+([E34](research/magiclp-e34-2026-12-03/RESULT.md)).
+
 ---
 
 ## 9. Playing inside XMage and Forge

@@ -114,6 +114,10 @@ pub struct Vocab {
     cards: HashMap<u32, i32>,
     n_cards: i32,
     pub size: usize,
+    /// Each basic land printing's basic, 0..`n_basics` (the pack's order). The net
+    /// sees every basic as id 0; E34's belief tells them apart.
+    basics: HashMap<u32, i32>,
+    pub n_basics: usize,
 }
 
 impl Vocab {
@@ -127,11 +131,32 @@ impl Vocab {
             .map(|(i, id)| (*id, i as i32 + 1))
             .collect();
         let n_cards = ids.len() as i32;
+        let basics: HashMap<u32, i32> = pack
+            .basic_lands
+            .iter()
+            .enumerate()
+            .flat_map(|(k, land)| land.grp_ids.iter().map(move |g| (g.0, k as i32)))
+            .collect();
         Vocab {
             cards,
             n_cards,
             size: 1 + ids.len() + pack.tokens.len(),
+            basics,
+            n_basics: pack.basic_lands.len(),
         }
+    }
+
+    /// E34's belief ids: the net's id for a card it knows, `size + k` for basic
+    /// land `k`, and 0 otherwise. `size + n_basics` ids in all.
+    pub fn belief_id(&self, grp: u32) -> i32 {
+        match (self.card(grp), self.basics.get(&grp)) {
+            (0, Some(k)) => self.size as i32 + k,
+            (id, _) => id,
+        }
+    }
+
+    pub fn belief_size(&self) -> usize {
+        self.size + self.n_basics
     }
 
     pub fn card(&self, grp: u32) -> i32 {
@@ -842,6 +867,8 @@ mod counter_replacement_tests {
             cards: HashMap::new(),
             n_cards: 0,
             size: 1,
+            basics: HashMap::new(),
+            n_basics: 0,
         };
         let rows = Rows {
             by_object: HashMap::from([(InstanceId(70), 0)]),
