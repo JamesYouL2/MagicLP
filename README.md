@@ -49,7 +49,9 @@ Other findings:
 - **Search helps.** Decision-time search around the net (`msearch`, [E29](docs/research/magiclp-e29-2026-11-30/RESULT.md), [E30](docs/research/magiclp-e30-2026-12-01/RESULT.md)) raises
   the score against Deep v26 from 0.741 to 0.825, and scores 0.65–0.66 against the raw net,
   confirmed on fresh seeds. The recommended setting, `6:8:16:1:0.99`, costs about 5 s of search a game
-  ([E32](docs/research/magiclp-e32-2026-12-02/RESULT.md)). Training the net to imitate its search did not work.
+  ([E32](docs/research/magiclp-e32-2026-12-02/RESULT.md)). Training the net to imitate its search did not work,
+  after training or inside the training loop, where it made the net less sure and weaker
+  ([E33](docs/research/magiclp-e33-2026-12-03/RESULT.md)).
 - **What search finds is not in the net.** A probe on every feature the net computes, plus its value
   one move ahead, recovers about 3% of search's gain on held-out games; search's corrections appear
   only when lines are played out ([E32](docs/research/magiclp-e32-2026-12-02/RESULT.md)).

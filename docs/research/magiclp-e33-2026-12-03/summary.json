@@ -1,0 +1,311 @@
+{
+  "marks": {
+    "1": {
+      "decisions": {
+        "teach": 2617312,
+        "control": 2839597
+      },
+      "speed": {
+        "teach": {
+          "update_s": 50.847523410797116,
+          "act_s": 44.963630256664004,
+          "learn_s": 5.579599111557007,
+          "decisions_per_s": 205.17545988846913
+        },
+        "control": {
+          "update_s": 15.298848927497863,
+          "act_s": 2.043717457792,
+          "learn_s": 13.032364049911498,
+          "decisions_per_s": 742.4341565713906
+        }
+      },
+      "track": {
+        "teach|control": {
+          "score": 0.47415625,
+          "se": 0.002831026570262448,
+          "seeds": [
+            0.476125,
+            0.4721875
+          ],
+          "wins": false
+        },
+        "control|incumbent": {
+          "score": 0.49724999999999997,
+          "se": 0.004672153306187226,
+          "seeds": [
+            0.499,
+            0.4955
+          ],
+          "wins": false
+        },
+        "teach|incumbent": {
+          "score": 0.48025,
+          "se": 0.005583347339859634,
+          "seeds": [
+            0.47675,
+            0.48375
+          ],
+          "wins": false
+        },
+        "control|deep": {
+          "score": 0.724,
+          "se": 0.008868633076898152,
+          "seeds": [
+            0.724
+          ],
+          "wins": true
+        },
+        "teach|deep": {
+          "score": 0.723,
+          "se": 0.008907881361488271,
+          "seeds": [
+            0.723
+          ],
+          "wins": true
+        }
+      }
+    }
+  },
+  "failed": {},
+  "reports": {
+    "m01-770000000-teach-vs-control-4000": {
+      "a": "teach",
+      "b": "control",
+      "seed": 770000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.476125,
+      "paired_se": 0.00399342214758987
+    },
+    "m01-780000000-teach-vs-control-4000": {
+      "a": "teach",
+      "b": "control",
+      "seed": 780000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.4721875,
+      "paired_se": 0.0040139039995080285
+    },
+    "m01-770000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.499,
+      "paired_se": 0.006522387717817851
+    },
+    "m01-780000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.4955,
+      "paired_se": 0.006691376878081502
+    },
+    "m01-770000000-teach-vs-incumbent-1000": {
+      "a": "teach",
+      "b": "incumbent",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.47675,
+      "paired_se": 0.007997555776510595
+    },
+    "m01-780000000-teach-vs-incumbent-1000": {
+      "a": "teach",
+      "b": "incumbent",
+      "seed": 780000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.48375,
+      "paired_se": 0.007793213180176235
+    },
+    "m01-770000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.724,
+      "paired_se": 0.008868633076898152
+    },
+    "m01-770000000-teach-vs-deep-1000": {
+      "a": "teach",
+      "b": "deep",
+      "seed": 770000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.723,
+      "paired_se": 0.008907881361488271
+    },
+    "m01-1221000000-teach-vs-control-4000": {
+      "a": "teach",
+      "b": "control",
+      "seed": 1221000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.4759375,
+      "paired_se": 0.004042252184626516
+    },
+    "m01-1231000000-teach-vs-control-4000": {
+      "a": "teach",
+      "b": "control",
+      "seed": 1231000000,
+      "pairs": 4000,
+      "kind": "compare",
+      "mark": 1,
+      "score": 0.4711875,
+      "paired_se": 0.0038683549156426035
+    },
+    "m01-1221000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 1221000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.49825,
+      "paired_se": 0.007210161157971682
+    },
+    "m01-1231000000-control-vs-incumbent-1000": {
+      "a": "control",
+      "b": "incumbent",
+      "seed": 1231000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.50675,
+      "paired_se": 0.006869434229005043
+    },
+    "m01-1221000000-teach-vs-incumbent-1000": {
+      "a": "teach",
+      "b": "incumbent",
+      "seed": 1221000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.48625,
+      "paired_se": 0.008035110484647967
+    },
+    "m01-1231000000-teach-vs-incumbent-1000": {
+      "a": "teach",
+      "b": "incumbent",
+      "seed": 1231000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.474,
+      "paired_se": 0.008132658860430556
+    },
+    "m01-1221000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 1221000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.7285,
+      "paired_se": 0.008666767728678427
+    },
+    "m01-1231000000-control-vs-deep-1000": {
+      "a": "control",
+      "b": "deep",
+      "seed": 1231000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.73525,
+      "paired_se": 0.008756232586512853
+    },
+    "m01-1221000000-teach-vs-deep-1000": {
+      "a": "teach",
+      "b": "deep",
+      "seed": 1221000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.71475,
+      "paired_se": 0.008552372804115879
+    },
+    "m01-1231000000-teach-vs-deep-1000": {
+      "a": "teach",
+      "b": "deep",
+      "seed": 1231000000,
+      "pairs": 1000,
+      "kind": "describe",
+      "mark": 1,
+      "score": 0.711,
+      "paired_se": 0.00894057794182987
+    }
+  },
+  "start": {},
+  "verdict_mark": 1,
+  "verdict": {
+    "teach|control": {
+      "score": 0.4735625,
+      "se": 0.0027974976531488878,
+      "seeds": [
+        0.4759375,
+        0.4711875
+      ],
+      "wins": false
+    },
+    "control|incumbent": {
+      "score": 0.5025000000000001,
+      "se": 0.0049793461054276405,
+      "seeds": [
+        0.49825,
+        0.50675
+      ],
+      "wins": false
+    },
+    "teach|incumbent": {
+      "score": 0.480125,
+      "se": 0.005716273712844743,
+      "seeds": [
+        0.48625,
+        0.474
+      ],
+      "wins": false
+    },
+    "control|deep": {
+      "score": 0.731875,
+      "se": 0.006160042044742296,
+      "seeds": [
+        0.7285,
+        0.73525
+      ],
+      "wins": true
+    },
+    "teach|deep": {
+      "score": 0.7128749999999999,
+      "se": 0.006186214806214616,
+      "seeds": [
+        0.71475,
+        0.711
+      ],
+      "wins": true
+    }
+  },
+  "nets": {
+    "control": {
+      "path": "/home/james/work/runs/e33/nets/control-k01.bin",
+      "sha256": "7e63677dde67180dffc0a168e40faf033f95546044f090462d3e07eabe22842d"
+    },
+    "teach": {
+      "path": "/home/james/work/runs/e33/nets/teach-k01.bin",
+      "sha256": "5ee4cdf3320c227eee7143337f69d3a144bff7ae1ff35f3e0444d3cd5ff5d235"
+    }
+  }
+}

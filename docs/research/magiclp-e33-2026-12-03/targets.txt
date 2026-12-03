@@ -1,0 +1,4 @@
+tau 0.03: 485 searched; max |p[cand] - logged| 5.0e-04; argmax == search top 1.00
+  entropy pi_old 0.600, target 0.540; argmax mass moved off +0.0446 (loses on 0.34, gains on 0.39)
+tau 0.1: 485 searched; max |p[cand] - logged| 5.0e-04; argmax == search top 1.00
+  entropy pi_old 0.600, target 0.586; argmax mass moved off +0.0097 (loses on 0.31, gains on 0.40)

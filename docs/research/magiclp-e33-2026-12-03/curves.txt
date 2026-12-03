@@ -1,0 +1,24 @@
+teach 31 250 updates; alarms {'kl_spike': 1, 'entropy_inflation': 107, 'invalid_action': 1}
+    0- 49 entropy 0.273 kl 0.0022 search_kl 0.162->0.145 switched 0.297 entropy_inflation 0
+   50- 99 entropy 0.316 kl 0.0038 search_kl 0.175->0.152 switched 0.309 entropy_inflation 0
+  100-149 entropy 0.347 kl 0.0014 search_kl 0.169->0.158 switched 0.291 entropy_inflation 7
+  150-199 entropy 0.384 kl 0.0013 search_kl 0.173->0.163 switched 0.283 entropy_inflation 50
+  200-249 entropy 0.411 kl 0.0012 search_kl 0.178->0.170 switched 0.283 entropy_inflation 50
+teach 47 250 updates; alarms {'invalid_action': 2, 'entropy_inflation': 122}
+    0- 49 entropy 0.273 kl 0.0022 search_kl 0.161->0.144 switched 0.298 entropy_inflation 0
+   50- 99 entropy 0.314 kl 0.0016 search_kl 0.165->0.152 switched 0.293 entropy_inflation 0
+  100-149 entropy 0.349 kl 0.0014 search_kl 0.178->0.166 switched 0.290 entropy_inflation 22
+  150-199 entropy 0.387 kl 0.0012 search_kl 0.173->0.163 switched 0.284 entropy_inflation 50
+  200-249 entropy 0.424 kl 0.0013 search_kl 0.173->0.165 switched 0.282 entropy_inflation 50
+control 31 250 updates; alarms {'invalid_action': 2}
+    0- 49 entropy 0.252 kl 0.0023 search_kl nan->nan switched 0.000 entropy_inflation 0
+   50- 99 entropy 0.253 kl 0.0018 search_kl nan->nan switched 0.000 entropy_inflation 0
+  100-149 entropy 0.255 kl 0.0018 search_kl nan->nan switched 0.000 entropy_inflation 0
+  150-199 entropy 0.255 kl 0.0019 search_kl nan->nan switched 0.000 entropy_inflation 0
+  200-249 entropy 0.254 kl 0.0021 search_kl nan->nan switched 0.000 entropy_inflation 0
+control 47 250 updates; alarms {'invalid_action': 3}
+    0- 49 entropy 0.250 kl 0.0024 search_kl nan->nan switched 0.000 entropy_inflation 0
+   50- 99 entropy 0.253 kl 0.0019 search_kl nan->nan switched 0.000 entropy_inflation 0
+  100-149 entropy 0.256 kl 0.0020 search_kl nan->nan switched 0.000 entropy_inflation 0
+  150-199 entropy 0.256 kl 0.0019 search_kl nan->nan switched 0.000 entropy_inflation 0
+  200-249 entropy 0.259 kl 0.0019 search_kl nan->nan switched 0.000 entropy_inflation 0

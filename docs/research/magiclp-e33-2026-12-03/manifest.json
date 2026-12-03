@@ -1,0 +1,144 @@
+{
+  "plan": {
+    "pairs": 1000,
+    "track_pairs": 4000,
+    "verdict_pairs": 4000,
+    "mark_updates": 250,
+    "snapshot_every": 25,
+    "games": 100,
+    "describe": [
+      [
+        "control",
+        "incumbent"
+      ],
+      [
+        "teach",
+        "incumbent"
+      ],
+      [
+        "control",
+        "deep"
+      ],
+      [
+        "teach",
+        "deep"
+      ]
+    ],
+    "notes": [
+      "The question (E32): what search finds is not in the net's features, so the net cannot be distilled toward it after training (E29). Does training with search inside the loop help? In the teach arm each recorded learner seat, with chance 0.5, runs msearch 6:8:16:1:0.99 (E32's recommended setting) on the decisions its gate lets through, but plays its own sampled move, so PPO's data stay on-policy. learn.py adds 1.0 x KL(target || pi) on those decisions, where the target is the acting policy reweighted on the search's candidates by exp(lead / 0.03), keeping their total mass. Everything else is the control's recipe.",
+      "A one-mark pilot (250 updates per seed). Rule fixed before launch: go on to a full run only if, at mark 1, teach scores above control on the fresh seeds 1,221,000,000 / 1,231,000,000 (4,000 deals each) by at least one pooled standard error. The usual win rule (two standard errors, above 0.5 on both seeds) is reported but a one-mark pilot is not expected to pass it."
+    ],
+    "name": "E33",
+    "driver": "train_arms",
+    "kind": "teach",
+    "title": "pilot: magiclp6 retrained with its own search inside the loop, against magiclp6 retrained",
+    "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+    "engine": "sim-engine-v277",
+    "deep": "deep-format-v26",
+    "incumbent": {
+      "name": "magiclp6",
+      "path": "magiclp/magiclp-6.bin",
+      "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+    },
+    "marks": 1,
+    "track": [
+      770000000,
+      780000000
+    ],
+    "fresh": [
+      1221000000,
+      1231000000
+    ],
+    "arms": {
+      "teach": {
+        "teach": {
+          "spec": "6:8:16:1:0.99",
+          "frac": 0.5,
+          "coef": 1.0,
+          "tau": 0.03
+        }
+      },
+      "control": {}
+    },
+    "compare": [
+      [
+        "teach",
+        "control"
+      ]
+    ]
+  },
+  "plan_sha256": "6e61ee3bc9d39869d016fd6c35d6c26a542fd546af1b08be21c45cc07d1eb887",
+  "kit": {
+    "magiclp": "6cc0bd20e84d7da6be5d2f3a4895e753d8a625a2",
+    "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "99a37b4fe27bdcb4d66a1f4243bc3dd3566bad79ddd5cb6e6af4f842c2bc3ccd",
+      "etl/sim/sim_FRA.json.gz": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "27df0020d2856bb4a2db1e290e58916623f77b8ca346620bbbcc82f63c985abf"
+  },
+  "recipe": [
+    "--lam",
+    "0.9",
+    "--lr-max",
+    "0.0001"
+  ],
+  "seeds": [
+    31,
+    47
+  ],
+  "late": 4,
+  "grow_seed": 17,
+  "workers": 16,
+  "input_sha256": {
+    "e11/decks/pool-all.json": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+    "e11/decks/heldout-64.json": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+    "kits/f1a18443d-6cc0bd20e/docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347",
+    "kits/f1a18443d-6cc0bd20e/etl/sim/sim_FRA.json.gz": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+    "magiclp/magiclp-6.bin": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+  },
+  "source_sha256": {
+    "train_arms.py": "0f8e0c1539081c2930fa02f8694f2e1bdd5f905b7d1a745dd47aefb41558a64b",
+    "retrain.py": "54b8a9e5898148990ea91cd1494f9041d7699b8a8cbb84922db9023b25736527",
+    "train_long.py": "eabbd4ec52cdac2d43131457661f123c6c635dcf31823a6593ab2d635c492945",
+    "train_v21.py": "d7df5c01ee81618ec16804755b98383a49d156d840c51fcf718f55993e7e320e",
+    "attention_fixture.py": "7f8d8180c5c936fdd12178b80f9ef4f601d526b12250014588c492cc1f3b746d",
+    "aux_heads.py": "2031acd7b87610f0fe6652f7f155828b41975b11787e286acc96ef0e1b1aea87",
+    "average.py": "45ec87f2e79f7da231205bf00c61d6ab707e7f1d140c1ad784ef5f96c3723f41",
+    "bc.py": "38ff8e615841d73d0d8647473851dec37808516c56978bbffda3165f3fa74490",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0",
+    "check_actor.py": "a7afcff89209dfe8451969f902bc57306a06c20a76d41b830e1dcf5c4bd11952",
+    "compatibility.py": "d616b8748c87191942e33eb26eaa1bc06ad68f34f8334ac168790ffbd01acfff",
+    "diagnose.py": "71206f3fa031ebcbd1b8633e97f6eb45d79b7db1b443c02502441d99b0e147e7",
+    "distill.py": "b6f6752e55e19741b3235d4f7f6be4c6a5de6aa8dbbd861e2b271f1265297948",
+    "grow.py": "2adff162276c921ddaf03084c3d9a24265b3a7a36c66c5fc402ebcef85825975",
+    "health.py": "472a937ffd148b14256b70205ecbf67e21c4968aee7e4341556b5e92e315515c",
+    "learn.py": "1605446f0c0ed72482413a4218fbadce5d5cd3766583ffe11cedc79e220d93d5",
+    "net.py": "128c87faa67f956e68610fa650ac7cd5c190d66f6476b60d7f188982757d904d",
+    "plasticity.py": "765f5a71f4d6c4cfc8e69fa71b096cddd48f49ae2b0ff4ea5aa0fcbf52c3fa6e",
+    "search_probe.py": "1f79d065b19edf3a5fb2909dc966221a1238e85cc503717bc2763dad82b0e6fb",
+    "search_rules.py": "6e743af9e0dff6835e0e21b5961fd985024d6b7e1e16bdec083dc134853d7c69",
+    "shard.py": "7f2ee9b8cc8588cab4a04430f2da6a0c442e6637b9aa763de3277c0858848689",
+    "test_attention.py": "c9b8fca45033cb516f37b0f60083da43bd17194fea23d315530984e8b19b65aa",
+    "test_average_health.py": "d98fffdced364ebdf9eec5f04bca1f25f109de502a8048d8f3a015075d17cdd8",
+    "test_grow.py": "38160986ec983738ae4b94845984125091abcae3da34d75562bb22d9069b7c29",
+    "test_ref_aux.py": "77968be62d2bfb8837c3993ad56fc5e735059d8da4c829060beb2b8d3ed614da",
+    "test_search_targets.py": "41e3c75f5050ea9872eb92651da71a592145eebf66308280a8b143262e131b13",
+    "test_training_compatibility.py": "ad3b1fe73cdf5f7dd7e604c46f3faebae01807e25c1281dacd16728782b3949e",
+    "test_widen.py": "ca536582d34c2b6b0b0be238c9ed97313373ade001c9745005fecce031ff253d",
+    "train.py": "7eefba52b49d21914527dc0cfa7f2eb25e27157ce3396d9337183726527c6e97",
+    "widen.py": "d61d127d464af712dbf73f7b7861e399d3f59a334ba057a71b0538f999c7a9ca"
+  }
+}
