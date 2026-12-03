@@ -32,6 +32,7 @@
 
 mod belief;
 mod encode;
+mod encode_v2;
 mod net;
 mod noise;
 mod search;
@@ -533,11 +534,19 @@ fn play(
                         action
                     }
                     Seated::Mlp(mlp) => {
+                        let v2 = mlp.net.encoder_version() == 2;
                         let t = Instant::now();
-                        let view = game.policy_value_view(seat);
+                        let mut view = game.policy_value_view(seat);
+                        if v2 {
+                            encode_v2::restore_v2_creature(&mut view, game.state(), shared.engine);
+                        }
                         result.time.view_ns += ns(t);
                         let t = Instant::now();
-                        let enc = encode::encode(shared.vocab, &view, &actions);
+                        let enc = if v2 {
+                            encode_v2::encode(shared.vocab, &view, &actions)
+                        } else {
+                            encode::encode(shared.vocab, &view, &actions)
+                        };
                         result.time.encode_ns += ns(t);
                         let t = Instant::now();
                         let out = mlp.net.forward(&enc);

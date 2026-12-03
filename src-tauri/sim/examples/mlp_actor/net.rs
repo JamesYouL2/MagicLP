@@ -22,6 +22,10 @@ use crate::encode::{
 };
 use std::collections::HashMap;
 
+/// Object columns of `mlp-enc-v2` (the example's `encode_v2::OBJ_COLS_V2`); kept here
+/// because the library seat includes this file without the example's `encode_v2`.
+const OBJ_COLS_V2: usize = 72;
+
 #[cfg(test)]
 #[path = "net_tests.rs"]
 mod tests;
@@ -389,6 +393,10 @@ impl AttentionBlock {
 
 pub struct Net {
     vocab: usize,
+    /// 3 for `mlp-enc-v3` weights, 2 for pre-SIM-312 weights read through `encode_v2`.
+    encoder_version: u32,
+    /// Object columns the first layer reads: `F_OBJ` (v3) or `encode_v2::OBJ_COLS_V2`.
+    obj_cols: usize,
     emb_width: usize,
     obj_width: usize,
     head_width: usize,
@@ -441,9 +449,13 @@ impl Net {
             return Err("not an MLPW1/MLPW2/MLPW3 file".into());
         }
         let mut at = 5;
+        let mut encoder_version = 3;
         let (blocks, heads) = if bytes.starts_with(b"MLPW3") {
-            if read_u32(bytes, &mut at)? != 3 {
-                return Err("weights encoder identity mismatch (expected mlp-enc-v3)".into());
+            encoder_version = read_u32(bytes, &mut at)?;
+            if encoder_version != 3 && encoder_version != 2 {
+                return Err(
+                    "weights encoder identity mismatch (expected mlp-enc-v3 or mlp-enc-v2)".into(),
+                );
             }
             let blocks = read_u32(bytes, &mut at)? as usize;
             let heads = read_u32(bytes, &mut at)? as usize;
@@ -531,12 +543,19 @@ impl Net {
                 n_out,
             })
         };
+        let obj_cols = if encoder_version == 2 {
+            OBJ_COLS_V2
+        } else {
+            F_OBJ
+        };
         let mut net = Net {
             vocab,
+            encoder_version,
+            obj_cols,
             emb_width: emb,
             obj_width: obj,
             head_width: head,
-            obj1: linear("obj1", obj, emb + F_OBJ, true)?,
+            obj1: linear("obj1", obj, emb + obj_cols, true)?,
             obj2: linear("obj2", obj, obj, true)?,
             attention: Vec::new(),
             tr1: linear("tr1", trunk, N_GROUPS * 2 * obj + F_GLOBAL, true)?,
@@ -570,6 +589,10 @@ impl Net {
             return Err(format!("weights carry unknown tensor {extra}"));
         }
         Ok(net)
+    }
+
+    pub fn encoder_version(&self) -> u32 {
+        self.encoder_version
     }
 
     fn embedding(&self, index: i32) -> &[f32] {
@@ -638,10 +661,11 @@ impl Net {
     fn objects(&self, enc: &Encoded) -> Vec<f32> {
         let (emb, obj) = (self.emb_width, self.obj_width);
         let n_obj = enc.n_obj();
-        let mut x = vec![0.0f32; n_obj * (emb + F_OBJ)];
-        for (o, x) in x.chunks_exact_mut(emb + F_OBJ).enumerate() {
+        let cols = emb + self.obj_cols;
+        let mut x = vec![0.0f32; n_obj * cols];
+        for (o, x) in x.chunks_exact_mut(cols).enumerate() {
             x[..emb].copy_from_slice(self.embedding(enc.obj_vocab[o]));
-            for (c, scale) in OBJ_SCALE.iter().enumerate() {
+            for (c, scale) in OBJ_SCALE.iter().take(self.obj_cols).enumerate() {
                 x[emb + c] = f32::from(enc.obj_feat[o * F_OBJ + c]) * scale;
             }
         }
