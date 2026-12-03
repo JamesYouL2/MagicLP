@@ -409,6 +409,14 @@ fewer decisions.
 **Expert iteration:** E29 trained the net to imitate its own search's choices (`distill.py`,
 mode `searchplay`). It didn't work, the same failure DeepStruggle saw.
 
+**Search inside the training loop:** E33 (`train.py --teach`) let half the learner's seats
+run `6:8:16:1:0.99` during self-play while still playing their own sampled move, and added
+a loss pulling the policy towards the search's reweighting of it on those decisions. After
+one mark it scored 0.474 against the same recipe without search. The net can't tell which
+alternative the search will prefer, so it learned the average: less weight on its own first
+choice. Its entropy rose from 0.27 to 0.42
+([E33](research/magiclp-e33-2026-12-03/RESULT.md)).
+
 ---
 
 ## 9. Playing inside XMage and Forge
