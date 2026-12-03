@@ -340,7 +340,7 @@ each seed. E28 replayed E27's verdict on fresh seeds before MagicLP-6 was promot
 ## 8. Search on top of the net (E29, E30)
 
 `search.rs`. The side is spelled `msearch:K:W:H:Z:G:<weights>`, for example
-`msearch:4:16:16:2:0.9:magiclp-6.bin`.
+`msearch:6:8:16:1:0.99:magiclp-6.bin` (the recommended setting, below).
 
 ```
  decision with n legal actions
