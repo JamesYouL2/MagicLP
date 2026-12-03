@@ -100,6 +100,17 @@ class GauntletTest(unittest.TestCase):
         self.assertEqual(train_arms.seat(SEARCH, Path("/n.bin")), "msearch:4:16:16:1:0.95:/n.bin")
         self.assertEqual(train_arms.seat(NET, Path("/n.bin")), "mlp:/n.bin")
 
+    def test_teach_flags(self):
+        t = {"spec": "6:8:16:1:0.99", "frac": 0.5, "coef": 1.0, "tau": 0.03}
+        plan = load(arms=arms(x={"teach": t}))
+        self.assertEqual(train_arms.teach(plan, "x"), ["--teach", "6:8:16:1:0.99", "--teach-frac", "0.5",
+                                                       "--search-coef", "1.0", "--search-tau", "0.03"])
+        self.assertEqual(train_arms.teach(plan, "control"), [])
+        for bad in [{**t, "spec": "6:8"}, {**t, "frac": 0}, {**t, "coef": 0}, {k: v for k, v in t.items() if k != "tau"},
+                    {**t, "extra": 1}, "6:8:16:1:0.99"]:
+            with self.assertRaises(ValueError):
+                load(arms=arms(x={"teach": bad}))
+
 
 class ScheduleTest(unittest.TestCase):
     def setUp(self):

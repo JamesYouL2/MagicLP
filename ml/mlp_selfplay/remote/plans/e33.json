@@ -1,0 +1,68 @@
+{
+  "name": "E33",
+  "driver": "train_arms",
+  "kind": "teach",
+  "title": "pilot: magiclp6 retrained with its own search inside the loop, against magiclp6 retrained",
+  "simulator": "f1a18443d201d033ba10852dd58f9dde20769244",
+  "engine": "sim-engine-v277",
+  "deep": "deep-format-v26",
+  "incumbent": {
+    "name": "magiclp6",
+    "path": "magiclp/magiclp-6.bin",
+    "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+  },
+  "marks": 1,
+  "track": [
+    770000000,
+    780000000
+  ],
+  "fresh": [
+    1221000000,
+    1231000000
+  ],
+  "pairs": 1000,
+  "track_pairs": 4000,
+  "verdict_pairs": 4000,
+  "mark_updates": 250,
+  "snapshot_every": 25,
+  "games": 100,
+  "arms": {
+    "control": {},
+    "teach": {
+      "teach": {
+        "spec": "6:8:16:1:0.99",
+        "frac": 0.5,
+        "coef": 1.0,
+        "tau": 0.03
+      }
+    }
+  },
+  "compare": [
+    [
+      "teach",
+      "control"
+    ]
+  ],
+  "describe": [
+    [
+      "control",
+      "incumbent"
+    ],
+    [
+      "teach",
+      "incumbent"
+    ],
+    [
+      "control",
+      "deep"
+    ],
+    [
+      "teach",
+      "deep"
+    ]
+  ],
+  "notes": [
+    "The question (E32): what search finds is not in the net's features, so the net cannot be distilled toward it after training (E29). Does training with search inside the loop help? In the teach arm each recorded learner seat, with chance 0.5, runs msearch 6:8:16:1:0.99 (E32's recommended setting) on the decisions its gate lets through, but plays its own sampled move, so PPO's data stay on-policy. learn.py adds 1.0 x KL(target || pi) on those decisions, where the target is the acting policy reweighted on the search's candidates by exp(lead / 0.03), keeping their total mass. Everything else is the control's recipe.",
+    "A one-mark pilot (250 updates per seed). Rule fixed before launch: go on to a full run only if, at mark 1, teach scores above control on the fresh seeds 1,221,000,000 / 1,231,000,000 (4,000 deals each) by at least one pooled standard error. The usual win rule (two standard errors, above 0.5 on both seeds) is reported but a one-mark pilot is not expected to pass it."
+  ]
+}

@@ -12,6 +12,13 @@ pi - uniform, so it lifts near-zero actions instead of only flattening the top.
 `aux_heads.py` on the trunk. With kl_target > 0 an update also stops early
 once a minibatch's KL to the acting policy passes kl_stop * kl_target.
 
+`search_coef` (E33) adds search_coef * KL(target || pi) on decisions a teaching
+search seat searched (`search_targets`), averaged over the minibatch's decisions.
+The target keeps the acting policy pi_old off the search's candidates and, on them,
+reweights it by the search: pi'(c) = M pi_old(c) exp(lead_c / search_tau) / Z, with
+M the candidates' mass under pi_old and lead_c a candidate's mean rollout value
+minus the argmax's. Play stays on pi_old, so the PPO terms are unchanged.
+
 A sharp policy (the behaviour-cloned warm start spreads logits over 100 nats)
 can move one action's log-probability far in a step; the log-ratio is clamped
 before exp, and a step whose loss or gradient is not finite is skipped and
@@ -21,6 +28,7 @@ counted (`skipped`), never applied. A final minibatch of one decision is dropped
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 import numpy as np
@@ -54,6 +62,62 @@ class Config:
     aux_card: float = 0.0  # weight of the opponent next-action source- and target-card heads (aux_heads.py)
     gap_coef: float = 0.0  # weight of the logit-gap penalty (DeepStruggle R34): mean relu(top - z - gap)^2 per decision
     gap: float = 7.0  # logits an offered action may sit below the decision's top one before the penalty acts
+    search_coef: float = 0.0  # weight of KL(search target || pi) on searched decisions (E33)
+    search_tau: float = 0.03  # temperature of the search's reweighting of the acting policy
+
+
+def act_offsets(batch: Batch) -> np.ndarray:
+    return np.concatenate([[0], np.cumsum(batch.dec["nact"].astype(np.int64))[:-1]]).astype(np.int64)
+
+
+def search_rows(batch: Batch, path: str) -> list:
+    """The search log at `path` (selfplay `--teach`'s `<out>.search.jsonl`), one entry
+    per decision row of `batch` (None where no search ran)."""
+    log = {}
+    with open(path) as handle:
+        for line in handle:
+            d = json.loads(line)
+            log[(int(d["game"]), int(d["row"]))] = d
+    first = np.concatenate([[0], np.cumsum(batch.games["ndec"].astype(np.int64))[:-1]])
+    game_id = batch.games["game"].astype(np.int64)[batch.game]
+    row = np.arange(len(batch.dec)) - first[batch.game]
+    out = [log.get((int(g), int(r))) for g, r in zip(game_id, row)]
+    if sum(x is not None for x in out) != len(log):
+        raise ValueError(f"{path}: {len(log)} searches, {sum(x is not None for x in out)} matched to rows")
+    return out
+
+
+def search_targets(batch: Batch, rows: list, tau: float) -> tuple[np.ndarray, np.ndarray]:
+    """Per offered action, the search target (the acting policy where no search ran),
+    and per decision whether a search ran."""
+    off = act_offsets(batch)
+    nact = batch.dec["nact"].astype(np.int64)
+    target = np.zeros(len(batch.act), dtype=np.float64)
+    mask = np.zeros(len(batch.dec), dtype=bool)
+    for k, d in enumerate(rows):
+        if d is None:
+            continue
+        lg = batch.act["logit"][off[k]: off[k] + nact[k]].astype(np.float64)
+        p = np.exp(lg - lg.max())
+        p /= p.sum()
+        cand = np.asarray(d["cand"], dtype=np.int64)
+        means = np.asarray(d["means"], dtype=np.float64)
+        lead = (means - means[0]) / tau
+        w = p[cand] * np.exp(lead - lead.max())
+        if not w.sum() > 0:
+            continue
+        p[cand] = p[cand].sum() * w / w.sum()
+        target[off[k]: off[k] + nact[k]] = p
+        mask[k] = True
+    return target.astype(np.float32), mask
+
+
+def gather_acts(values: np.ndarray, batch: Batch, idx: np.ndarray) -> np.ndarray:
+    """`values` (one per offered action of `batch`) for the decisions `idx`, in order."""
+    off = act_offsets(batch)[idx]
+    lens = batch.dec["nact"].astype(np.int64)[idx]
+    starts = np.repeat(off - np.concatenate([[0], np.cumsum(lens)[:-1]]), lens)
+    return values[starts + np.arange(lens.sum())]
 
 
 def adapt_lr(lr: float, kl: float, cfg: Config) -> float:
@@ -147,7 +211,8 @@ def gap_penalty(logits: torch.Tensor, seg: torch.Tensor, nact: torch.Tensor, gap
 
 
 def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
-           ref: MlpNet | None = None, seed: int = 0, heads: aux_heads.AuxHeads | None = None) -> dict:
+           ref: MlpNet | None = None, seed: int = 0, heads: aux_heads.AuxHeads | None = None,
+           search: tuple[np.ndarray, np.ndarray] | None = None) -> dict:
     adv, ret = gae(batch, cfg.lam)
     use_aux = heads is not None and (cfg.aux_kind > 0 or cfg.aux_hand > 0 or cfg.aux_card > 0)
     lab = aux_heads.labels(batch) if use_aux else None
@@ -159,6 +224,8 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
     dev = next(net.parameters()).device
     clipped, steps, stopped, skipped = 0.0, 0, False, 0
     gap_loss_sum, gap_share_sum = 0.0, 0.0
+    use_search = search is not None and cfg.search_coef > 0 and bool(search[1].any())
+    search_kl_sum = 0.0
     for _ in range(cfg.epochs):
         if stopped:
             break
@@ -210,6 +277,13 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
                 nact = torch.as_tensor(part.dec["nact"].astype(np.float32), device=dev)
                 gap_loss, gap_share = gap_penalty(logits, seg, nact, cfg.gap)
                 loss = loss + cfg.gap_coef * gap_loss.mean()
+            if use_search:
+                tgt = torch.as_tensor(gather_acts(search[0], batch, idx), device=dev)
+                m = torch.as_tensor(search[1][idx].astype(np.float32), device=dev)
+                per = torch.zeros(len(idx), device=dev).index_add(
+                    0, seg, torch.special.xlogy(tgt, tgt) - tgt * logp_all)
+                search_kl = (per * m).sum() / len(idx)
+                loss = loss + cfg.search_coef * search_kl
             aux_parts = {}
             if use_aux:
                 kind = torch.as_tensor(lab["kind"][idx], device=dev)
@@ -228,6 +302,8 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
             opt.step()
             clipped += float(((ratio - 1).abs() > cfg.clip).float().mean())
             steps += 1
+            if use_search:
+                search_kl_sum += float(search_kl.detach())
             if cfg.gap_coef > 0:
                 gap_loss_sum += float(gap_loss.detach().mean())
                 gap_share_sum += float(gap_share.mean())
@@ -248,6 +324,12 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         kl = torch.zeros(n, dtype=torch.float64, device=dev).index_add(0, seg, old.exp() * (old - new))
         nact = torch.as_tensor(batch.dec["nact"].astype(np.float64), device=dev)
         kl_uniform = kl_from_uniform(new, seg, nact)
+        if use_search:
+            tgt = torch.as_tensor(search[0].astype(np.float64), device=dev)
+            m = torch.as_tensor(search[1], device=dev)
+            ent = torch.special.xlogy(tgt, tgt)
+            after = torch.zeros(n, dtype=torch.float64, device=dev).index_add(0, seg, ent - tgt * new)[m]
+            before = torch.zeros(n, dtype=torch.float64, device=dev).index_add(0, seg, ent - tgt * old)[m]
     v_old = batch.dec["value"].astype(np.float64)
     resid = np.var(ret - v_old)
     return {
@@ -259,6 +341,10 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
         "early_stop": stopped,
         "skipped": skipped,
         "kl_uniform": float(kl_uniform.mean()) if n else float("nan"),
+        # KL(search target || pi) over searched decisions: under the acting policy, after the update, and the
+        # minibatch term (per decision of the minibatch) averaged over steps.
+        **({"search_share": float(search[1].mean()), "search_kl_before": float(before.mean()),
+            "search_kl_after": float(after.mean()), "search_term": search_kl_sum / max(steps, 1)} if use_search else {}),
         # Before the coefficient, averaged over the applied steps: the penalty and the share of offered actions past the gap.
         **({"gap_loss": gap_loss_sum / max(steps, 1), "gap_share": gap_share_sum / max(steps, 1)} if cfg.gap_coef > 0 else {}),
         **({"aux_labeled_share": float((lab["kind"] >= 0).mean()) if n else float("nan"),

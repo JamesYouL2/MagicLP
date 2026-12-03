@@ -107,6 +107,10 @@ pub(super) struct SearchSeat<'a> {
     /// Unsearched decisions: argmax, or a sample at `temperature`.
     pub greedy: bool,
     pub temperature: f32,
+    /// E33 teaching seat: the search runs (and is logged) where the gate lets it, but
+    /// the seat plays as if it had not: its unsearched choice. Self-play stays on the
+    /// net's own policy (PPO's), and the log carries the search's values as a target.
+    pub teach: bool,
 }
 
 #[derive(Default, Clone, Copy, Debug, serde::Serialize)]
@@ -170,7 +174,11 @@ impl SearchStats {
 pub(super) struct Pick {
     pub index: usize,
     pub searched: bool,
+    /// The search's pick differs from the net's argmax (in a teaching seat, the search
+    /// would have switched; the seat still plays `index`).
     pub switched: bool,
+    /// The log-probability of `index` at the seat's temperature, when it was sampled.
+    pub logp: Option<f32>,
     pub detail: Option<serde_json::Value>,
 }
 
@@ -373,17 +381,19 @@ pub(super) fn decide(
     let top = argmax(&probs);
     let unsearched = |rng: &mut Rng| {
         if s.greedy {
-            top
+            (top, None)
         } else {
-            super::choose(&out.logits, false, s.temperature, rng).0
+            let (index, logp) = super::choose(&out.logits, false, s.temperature, rng);
+            (index, Some(logp))
         }
     };
     if probs[top] >= s.spec.gate {
-        let index = unsearched(rng);
+        let (index, logp) = unsearched(rng);
         return Pick {
             index,
             searched: false,
             switched: false,
+            logp,
             detail: None,
         };
     }
@@ -391,22 +401,34 @@ pub(super) fn decide(
     let result = search(shared, s, game, actions, &probs, top, ordinal, stats);
     stats.ns += started.elapsed().as_nanos() as u64;
     match result {
-        Ok((index, detail)) => {
+        Ok((pick, detail)) => {
             stats.searched += 1;
-            stats.switched += u64::from(index != top);
+            stats.switched += u64::from(pick != top);
+            let (index, logp) = if s.teach {
+                unsearched(rng)
+            } else {
+                (pick, None)
+            };
             Pick {
                 index,
                 searched: true,
-                switched: index != top,
+                switched: pick != top,
+                logp,
                 detail: Some(detail),
             }
         }
         Err(_) => {
             stats.refused += 1;
+            let (index, logp) = if s.teach {
+                unsearched(rng)
+            } else {
+                (top, None)
+            };
             Pick {
-                index: top,
+                index,
                 searched: false,
                 switched: false,
+                logp,
                 detail: None,
             }
         }
