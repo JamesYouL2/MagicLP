@@ -867,6 +867,8 @@ mod counter_replacement_tests {
             cards: HashMap::new(),
             n_cards: 0,
             size: 1,
+            basics: HashMap::new(),
+            n_basics: 0,
         };
         let rows = Rows {
             by_object: HashMap::from([(InstanceId(70), 0)]),
