@@ -269,6 +269,14 @@ fn question_parts(question: &Question) -> (usize, Vec<InstanceId>) {
         Question::ChooseCounterKind { target, .. } => (21, vec![*target]),
         // Existing counter-question family; keep the frozen tensor dimensions.
         Question::CounterReplacement { target, .. } => (21, vec![*target]),
+        Question::DamageReplacement { source, target, .. } => {
+            let mut subjects = source.iter().copied().collect::<Vec<_>>();
+            if let Target::Object(object) = target {
+                subjects.push(*object);
+            }
+            (21, subjects)
+        }
+        Question::LifeGainReplacement { .. } => (21, vec![]),
         Question::RevealFromOutsideTheGame { source, .. } => (22, vec![*source]),
         Question::ChooseRevealedFromOutsideTheGame { source, .. } => (23, vec![*source]),
         // BOT-176: no trained slot yet; read as the trigger question it belongs with.
@@ -504,9 +512,9 @@ fn mode_args(args: &mut [i16; F_ARG], mode: &Option<Mode>) {
             args[3] = 1;
             args[4] = i16::from(*index);
         }
-        Some(Mode::Subset(bits)) => {
+        Some(selection @ (Mode::Subset(_) | Mode::Repeated(_))) => {
             args[3] = 1;
-            args[4] = bits.count_ones() as i16;
+            args[4] = selection.chosen_count() as i16;
         }
     }
 }
@@ -625,6 +633,7 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
             targets,
             x,
             payment,
+            equip_alt,
         } => {
             r.kind = 9;
             r.source(obj(source));
@@ -632,6 +641,7 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
             mode_args(&mut r.args, mode);
             r.args[5] = i16::from(*x);
             r.args[7] = payment.len() as i16;
+            r.args[12] = i16::from(*equip_alt);
             r.args[15] = i16::from(*granted);
         }
         Action::ActivatePayingLife {
@@ -709,7 +719,11 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
         Action::PutOnLibrary { card, placement } => {
             r.kind = 21;
             r.source(obj(card));
-            r.args[12] = i16::from(*placement == LibraryPlacement::Top);
+            r.args[12] = match placement {
+                LibraryPlacement::Bottom => 0,
+                LibraryPlacement::Top => 1,
+                LibraryPlacement::SecondFromTop => 2,
+            };
         }
         Action::DeclineTake => r.kind = 22,
         Action::DeclineOptional => r.kind = 23,
@@ -737,7 +751,9 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
         Action::ChooseStoredChoice { .. } => r.kind = 30,
         // Like creature-type names in v3, keyword answers are not separately
         // represented. Distinguishing them needs a new encoding and retraining.
-        Action::ChooseKeyword { .. } => r.kind = 30,
+        Action::ChooseKeyword { .. }
+        | Action::ChooseClan { .. }
+        | Action::ChooseCardType { .. } => r.kind = 30,
         Action::ChooseOddOrEven { parity } => {
             r.kind = 31;
             r.args[12] = i16::from(*parity == Parity::Odd);
@@ -768,7 +784,47 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
                     r.args[12] = 1;
                     r.args[13] = clamp16(i64::from(occurrence));
                 }
+                decklogic_sim::action::CounterReplacementId::TurnOwnCreaturePlus {
+                    occurrence,
+                    ..
+                } => {
+                    r.args[12] = 2;
+                    r.args[13] = clamp16(i64::from(occurrence));
+                }
             }
+        }
+        Action::ChooseDamageReplacement { effect, .. } => {
+            use decklogic_sim::action::{DamageChange, DamageReplacementId};
+
+            r.kind = 32;
+            r.args[19] = 3;
+            r.args[12] = match effect.change {
+                DamageChange::Add(amount) => {
+                    r.args[14] = clamp16(i64::from(amount));
+                    0
+                }
+                DamageChange::Double => 1,
+                DamageChange::Prevent => 2,
+                DamageChange::SpendShield => 3,
+            };
+            if let DamageReplacementId::Static {
+                source,
+                ability,
+                op,
+                ..
+            } = effect.id
+            {
+                r.source(obj(&source));
+                r.args[16] = clamp16(i64::from(ability));
+                r.args[17] = clamp16(i64::from(op));
+            }
+        }
+        Action::ChooseLifeGainReplacement { effect, .. } => {
+            use decklogic_sim::action::LifeGainChange;
+
+            r.kind = 32;
+            r.args[19] = 4;
+            r.args[12] = i16::from(*effect == LifeGainChange::Double);
         }
         Action::ChooseWouldDieReplacement { effect, .. } => {
             use decklogic_sim::action::WouldDieEffectId;
@@ -791,6 +847,9 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
                 }
                 WouldDieEffectId::MarkedForExile => r.args[12] = 1,
                 WouldDieEffectId::Finality => r.args[12] = 2,
+                WouldDieEffectId::Shield => r.args[12] = 3,
+                WouldDieEffectId::PreventDamage => r.args[12] = 4,
+                WouldDieEffectId::HealInsteadOfDestroy => r.args[12] = 5,
             }
         }
         Action::ChooseNumber { number } => {
@@ -835,8 +894,15 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
             r.args[13] = clamp16(i64::from(*amount));
         }
         Action::Pass => r.kind = 46,
-        // BOT-176: no trained slot yet. The actor cannot tell two orders apart until it is retrained.
-        Action::ChooseTriggerOrder { .. } => r.kind = 46,
+        // The frozen actor uses the neutral slot for actions outside its training vocabulary.
+        Action::ChooseTriggerOrder { .. }
+        | Action::Plot { .. }
+        | Action::TurnFaceUp { .. }
+        | Action::TurnDisguiseFaceUp { .. }
+        | Action::UnlockRoom { .. }
+        | Action::ChooseEndure { .. }
+        | Action::BeginCastTargets { .. }
+        | Action::ChooseTutorDestination { .. } => r.kind = 46,
     }
     enc.act_kind.push(r.kind);
     enc.act_card.push(r.card);
@@ -892,6 +958,11 @@ mod counter_replacement_tests {
                 turn: 2,
                 occurrence: 1,
             },
+            CounterReplacementId::TurnOwnCreaturePlus {
+                seat: Seat::FIRST,
+                turn: 2,
+                occurrence: 0,
+            },
         ];
         for (index, id) in identities.into_iter().enumerate() {
             encode_action(
@@ -911,11 +982,12 @@ mod counter_replacement_tests {
             );
         }
         assert_eq!(ENCODING, "mlp-enc-v3");
-        assert_eq!(encoded.n_act(), 3);
-        assert_eq!(encoded.act_kind, vec![32; 3]);
+        assert_eq!(encoded.n_act(), 4);
+        assert_eq!(encoded.act_kind, vec![32; 4]);
         let args: Vec<_> = encoded.act_args.chunks_exact(F_ARG).collect();
         assert_ne!(args[0], args[1]);
         assert_ne!(args[1], args[2]);
+        assert_ne!(args[1], args[3]);
         assert_eq!(encoded.act_refs[0], 0);
         assert_eq!(encoded.act_refs[MAX_REFS], -1);
         assert_eq!(F_ARG, 20);

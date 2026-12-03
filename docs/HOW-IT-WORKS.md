@@ -231,7 +231,7 @@ growing the net deeper and wider in E27.
    │  each later MagicLP-N = the previous one, trained further with the same loop
    │  (soups at "marks"), promoted only if it beats the previous one on fresh seeds
    ▼
- MagicLP-2 … MagicLP-6 (E13 … E28)          MagicLP-6: 0.729 vs Deep v26
+ MagicLP-2 … MagicLP-6 (E13 … E28)          MagicLP-6: 0.729 vs Deep v26 (0.680 vs v67)
 ```
 
 ### One PPO iteration
@@ -329,8 +329,8 @@ each seed. E28 replayed E27's verdict on fresh seeds before MagicLP-6 was promot
 - **Paired comparisons** (E29, E30): two players face the same opponent on the same seed, so
   their games pair up one by one. The difference has a smaller SE than either score.
 - **Engine version matters.** A score is comparable only with scores from the same simulator
-  version (`sim-engine-v277` now). Deep gets a new version (v20, v21, v26) along with the
-  engine.
+  version (`sim-engine-v431` now). Deep gets a new version (v20, v21, v26, v67) along with the
+  engine. On v431, MagicLP-6 scores 0.680 against Deep v67 and still 0.726 against Deep v26 (E35).
 - **Knowledge** (`format-pool-v1`): what a bot may assume about cards it can't see, namely
   that they come from the format's card pool. The net itself doesn't use it. Deep and the
   world sampler in msearch do.
@@ -489,7 +489,7 @@ socket.
 
 | word | meaning |
 |---|---|
-| **Deep** | DeckLogic's search bot. It was the teacher for cloning, and it is the yardstick (Deep v26 now). |
+| **Deep** | DeckLogic's search bot. It was the teacher for cloning, and it is the yardstick (Deep v67 now). |
 | **incumbent** | the current best MagicLP (`magiclp-N.bin`), which a candidate must beat |
 | **shard** | one batch of recorded decisions, written by the actor and read by `shard.py` |
 | **snapshot / pool** | a copy of the learner every 25 updates; past snapshots are opponents |

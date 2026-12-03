@@ -109,8 +109,16 @@ fn counter_replacement_weights_require_current_encoder_identity() {
     current.extend_from_slice(&old[5..]);
     std::fs::write(&path, &current).unwrap();
     assert!(Net::load(path.to_str().unwrap(), vocab).is_ok());
-    // A v2 export has the wrong object width; it must refuse, never reshape.
+    // A v2 header loads only a v2-width (72-column) first layer: on v3-width
+    // tensors it must refuse, never reshape (`encode_v2`, policy::mlp_seat tests).
     current[5..9].copy_from_slice(&2u32.to_le_bytes());
+    std::fs::write(&path, &current).unwrap();
+    assert!(Net::load(path.to_str().unwrap(), vocab)
+        .err()
+        .unwrap()
+        .contains("obj1.weight: shape"));
+    // Any other identity is refused outright.
+    current[5..9].copy_from_slice(&4u32.to_le_bytes());
     std::fs::write(&path, &current).unwrap();
     assert!(Net::load(path.to_str().unwrap(), vocab)
         .err()

@@ -1,0 +1,20 @@
+{
+ "name": "E35",
+ "driver": "manual",
+ "kind": "baseline",
+ "title": "magiclp6 and its search on sim-engine-v431 against Deep v67",
+ "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+ "engine": "sim-engine-v431",
+ "deep": "deep-format-v67",
+ "incumbent": {
+  "name": "magiclp6",
+  "path": "magiclp/magiclp-6.bin",
+  "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+ },
+ "fresh": [
+  1271000000
+ ],
+ "notes": [
+  "1,271,000,000: mirrored deals on heldout-64, format-pool-v1 knowledge, kit d5cfce40a-dc0c4d6d1. Raw magiclp-6 against Deep v67 and against Deep v26 replayed on v431 (2,000 pairs each), msearch 6:8:16:1:0.99 against Deep v67 and against raw magiclp-6 (1,000 pairs each). Description only: no rule; scripts in docs/research/magiclp-e35-2026-12-03/scripts."
+ ]
+}
