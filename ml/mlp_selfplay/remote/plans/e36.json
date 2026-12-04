@@ -1,0 +1,27 @@
+{
+  "name": "E36",
+  "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+  "engine": "sim-engine-v431",
+  "deep": "deep-format-v67",
+  "old_deep": "deep-format-v26",
+  "incumbent": {
+    "name": "magiclp6",
+    "path": "magiclp/magiclp-6.bin",
+    "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+  },
+  "marks": 16,
+  "track": [
+    770000000,
+    780000000
+  ],
+  "fresh": [
+    1281000000,
+    1291000000
+  ],
+  "pairs": 1000,
+  "track_pairs": 4000,
+  "verdict_pairs": 4000,
+  "mark_updates": 250,
+  "snapshot_every": 25,
+  "games": 100
+}
