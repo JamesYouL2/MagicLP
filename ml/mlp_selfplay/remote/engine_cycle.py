@@ -308,9 +308,12 @@ def latest_magiclp(names: list[str]) -> str:
     return max(found)[1]
 
 
-def previous_deep(plans: Path = seeds.PLANS) -> str:
+def previous_deep(current: str, plans: Path = seeds.PLANS) -> str:
+    """The Deep the newest earlier plan measured against, skipping plans already on `current` (a baseline run
+    on the new kit before its retrain names the new Deep)."""
     done = sorted(plans.glob("e*.json"), key=lambda p: int(re.sub(r"\D", "", p.stem))) if plans.exists() else []
-    return json.loads(done[-1].read_text())["deep"] if done else LEGACY_DEEP
+    deeps = [json.loads(p.read_text())["deep"] for p in done]
+    return next((d for d in reversed(deeps) if d != current), LEGACY_DEEP)
 
 
 def make_plan(name: str, kit_manifest: dict, info: dict, incumbent: dict, old_deep: str, marks: int,
@@ -415,7 +418,7 @@ def plan(kit: Path, name: str | None, marks: int | None, incumbent: str | None, 
     marks = marks or KIND_MARKS[kind]
     inc = {"name": label, "path": path, "sha256": sha}
     if kind == "retrain":
-        body = make_plan(name, manifest, info, inc, previous_deep(), marks, seeds.allocate(2))
+        body = make_plan(name, manifest, info, inc, previous_deep(info["deep"]), marks, seeds.allocate(2))
         title = f"{label} on {info['engine']} against {info['deep']}"
     else:
         pool, exploiters = league_partners(path) if kind == "league" else ([], [])
