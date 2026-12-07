@@ -1,0 +1,77 @@
+{
+  "plan": {
+    "name": "E38",
+    "driver": "manual",
+    "kind": "multiset",
+    "title": "Training on several sets with a feature-only card embedding; TRK held out",
+    "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+    "engine": "sim-engine-v431",
+    "deep": "deep-format-v67",
+    "incumbent": {
+      "name": "magiclp6",
+      "path": "magiclp/magiclp-6.bin",
+      "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+    },
+    "marks": 6,
+    "mark_updates": 250,
+    "snapshot_every": 25,
+    "games": 100,
+    "track": [
+      770000000
+    ],
+    "track_pairs": 1000,
+    "fresh": [
+      1341000000,
+      1351000000
+    ],
+    "notes": [
+      "Driver ml/mlp_selfplay/remote/multiset.py, trainer ml/mlp_selfplay/train_multi.py. Arms, all from MagicLP-6 with its embedding refit as W . card features and no per-card delta, seed 31, 100 games per update, E36's recipe (lambda 0.9, lr cap 1e-4, eta 0.1, KL target 0.01, reference refresh 25), Deep v67 gauntlet: fra (FRA pool-all only), multi (FRA pool-all, HOB hob-generated-v1, FDN trophy, equal shares), multi-ops (multi plus one count column per operation name of the FRA, HOB and FDN packs, starting at weight 0). TRK is never played in training.",
+      "Budget fixed: 6 marks of 250 updates per arm; the verdict uses each arm's mark-6 SWA (last four snapshots), no mark selection. Tracking each mark on seed 770,000,000 (1,000 pairs): TRK vs E37's zero-shot MagicLP-6 feature net, FRA vs MagicLP-6. Blank nets use the mean card row of the arm's training sets; shuffle permutes the arm's TRK rows (seed 37).",
+      "Verdict seeds: 1,341,000,000 for TRK (trk-recipe-pod-v431), 1,351,000,000 for FRA (heldout-64). 2,000 pairs: on TRK multi-fra, multi-ops-fra, multi-ops-multi, and for each arm arm-blank, arm-shuffle, arm-zeroshot; on FRA arm-blank and arm-magiclp6. 1,000 pairs, description: each arm and zeroshot against Deep v67 on TRK.",
+      "Rule fixed before training: for arm X in {multi, multi-ops}, X helps if X beats fra on TRK by more than 2 paired SE. r_X = ((X vs X-blank on TRK) - 0.5) / ((X vs X-blank on FRA) - 0.5). X works if it helps, r_X >= 0.5 and X beats X-shuffle on TRK by more than 2 SE; helps-not-enough if it helps otherwise; no if it does not help. The call is the better of the two arms' (works > helps, not enough > no). Works: a learned feature encoder trained across sets is a viable phase card encoder. No: multi-set training does not fix E37's collapse with these features."
+    ]
+  },
+  "smoke": false,
+  "kit": {
+    "magiclp": "dc0c4d6d13ca8ac8722d43a267450b6430035953",
+    "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "900257863cf8e541672cfa15cc84e6ee0491c5b891d67f952f7bd5486b416be9",
+      "etl/sim/sim_FRA.json.gz": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "27df0020d2856bb4a2db1e290e58916623f77b8ca346620bbbcc82f63c985abf"
+  },
+  "input_sha256": {
+    "FRA": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+    "HOB": "ec92957f4df85e2b4333d4152e751a837a2b41cdffa66daaa8ada2dda9ec1d48",
+    "FDN": "b99f1bff6d3579898c7a5b20b1785e6124eb2a0e09e0165c48e3bba5aac4b51e",
+    "TRK": "674d028e1bc97f24c9675ec9de52e9334dbbeba238f9507014b48b38fbc01753",
+    "train-FRA": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+    "train-HOB": "546b4c44ccd2ce6f0f7ff0feb46678047eff4dc757aaec3df4fb18fdfa0aa85e",
+    "train-FDN": "34883de41acd64732f232910e0f0f381da3f3790fed495618f853aeed7fd3780",
+    "eval-FRA": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+    "eval-HOB": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+    "eval-FDN": "34883de41acd64732f232910e0f0f381da3f3790fed495618f853aeed7fd3780",
+    "eval-TRK": "d66fecc18419630aae42677d723c5cdcb46bb032b2adce3a2234723626fb5c99"
+  },
+  "source_sha256": {
+    "multiset.py": "eb32bf530795f97c38e9a61b1bfdf8d5c1fba252ebf9d47d23f5b51c954baa3e",
+    "train_multi.py": "329e00a552726f0a72da42a0d2d4a12f96658a0b494e796e9d3e23db8284a0b6",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0",
+    "learn.py": "1605446f0c0ed72482413a4218fbadce5d5cd3766583ffe11cedc79e220d93d5",
+    "train.py": "7eefba52b49d21914527dc0cfa7f2eb25e27157ce3396d9337183726527c6e97",
+    "transfer.py": "3a0d3c740ae71462c4916d8613673b8a5a55eb1d10b31b17e4d2e4eb33717c37"
+  }
+}
