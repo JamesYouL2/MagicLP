@@ -73,6 +73,16 @@ class PlanTest(unittest.TestCase):
             plan = retrain.load_plan(Path(tmp) / "e24.json")
         self.assertEqual(plan["deep"], "deep-format-v26")
 
+    def test_previous_deep_skips_plans_on_the_new_deep(self):
+        import json, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(ec.previous_deep("deep-format-v67", Path(tmp)), ec.LEGACY_DEEP)
+            for name, deep in (("e9", "deep-format-v21"), ("e34", "deep-format-v26"), ("e35", "deep-format-v67")):
+                (Path(tmp) / f"{name}.json").write_text(json.dumps({"deep": deep}))
+            self.assertEqual(ec.previous_deep("deep-format-v67", Path(tmp)), "deep-format-v26")
+            self.assertEqual(ec.previous_deep("deep-format-v70", Path(tmp)), "deep-format-v67")
+
     def test_run_script_waits_without_matching_itself(self):
         script = ec.run_script({"name": "E24"}, "92df2ee48-abcdef012")
         wait = next(line for line in script.splitlines() if line.startswith("while pgrep"))
