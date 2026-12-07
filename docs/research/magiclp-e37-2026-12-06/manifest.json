@@ -1,0 +1,74 @@
+{
+  "plan": {
+    "name": "E37",
+    "driver": "manual",
+    "kind": "transfer",
+    "title": "Card features across sets: MagicLP-6 on TRK, HOB and FDN with its card rows rebuilt from features, no training",
+    "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+    "engine": "sim-engine-v431",
+    "deep": "deep-format-v67",
+    "incumbent": {
+      "name": "magiclp6",
+      "path": "magiclp/magiclp-6.bin",
+      "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+    },
+    "fresh": [
+      1301000000,
+      1311000000,
+      1321000000,
+      1331000000
+    ],
+    "notes": [
+      "One seed per set, in order FRA (heldout-64), TRK (bot192 trk-recipe-pod-v431, 10 decks), HOB (bot94 hob-heldout-v1, 64), FDN (src-tauri/sim/cards/FDN/trophy.json, 49). Every match on a set uses its seed, so arms are paired deal by deal.",
+      "Nets (ml/mlp_selfplay/transfer.py): ident = magiclp-6; feat = every card and token row rebuilt as W . card_features (W the least-squares fit on FRA, deltas dropped); blank = every row FRA's mean card row (the net still sees each object's 76 columns: P/T, mana value, types, keyword bits); shuffle = feat's rows permuted among the set's cards and among its tokens (seed 37).",
+      "Matches (ml/mlp_selfplay/remote/transfer_eval.py), net against net 2,000 pairs: FRA ident-blank, ident-feat, feat-shuffle; each unseen set feat-blank, feat-shuffle. Against Deep v67, 1,000 pairs, description only: FRA ident and blank; each unseen set feat and blank.",
+      "Rule fixed before the matches: V = (FRA ident vs blank) - 0.5 must exceed 2 paired SE, else the test is uninformative. On each unseen set T, r_T = ((feat vs blank on T) - 0.5) / V. T holds if r_T >= 0.5 and feat beats both blank and shuffle by more than 2 paired SE; T collapses if r_T < 0.2 or feat does not beat blank by 2 SE. Call: holds if 2 of 3 sets hold (build a phase-native feature encoder), collapses if 2 of 3 collapse (go the hybrid route: rerank phase's own AI), partial otherwise."
+    ]
+  },
+  "kit": {
+    "magiclp": "dc0c4d6d13ca8ac8722d43a267450b6430035953",
+    "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "900257863cf8e541672cfa15cc84e6ee0491c5b891d67f952f7bd5486b416be9",
+      "etl/sim/sim_FRA.json.gz": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "27df0020d2856bb4a2db1e290e58916623f77b8ca346620bbbcc82f63c985abf"
+  },
+  "scale": 1.0,
+  "only": null,
+  "input_sha256": {
+    "FRA": {
+      "pack": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+      "decks": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8"
+    },
+    "TRK": {
+      "pack": "674d028e1bc97f24c9675ec9de52e9334dbbeba238f9507014b48b38fbc01753",
+      "decks": "d66fecc18419630aae42677d723c5cdcb46bb032b2adce3a2234723626fb5c99"
+    },
+    "HOB": {
+      "pack": "ec92957f4df85e2b4333d4152e751a837a2b41cdffa66daaa8ada2dda9ec1d48",
+      "decks": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03"
+    },
+    "FDN": {
+      "pack": "b99f1bff6d3579898c7a5b20b1785e6124eb2a0e09e0165c48e3bba5aac4b51e",
+      "decks": "34883de41acd64732f232910e0f0f381da3f3790fed495618f853aeed7fd3780"
+    }
+  },
+  "source_sha256": {
+    "transfer_eval.py": "9f39d208c111846e79702b4bcdbc19fa029de5685309b0500f9b812e0a6ae1e7",
+    "transfer.py": "3a0d3c740ae71462c4916d8613673b8a5a55eb1d10b31b17e4d2e4eb33717c37",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0"
+  }
+}
