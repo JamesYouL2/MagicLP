@@ -23,12 +23,15 @@ notes. It does not hold the simulator, the card data or the trained weights (see
 
 Win rates over mirrored deals on 64 held-out decks, ± one standard error. 0.5 is even.
 
-| Opponent | MagicLP-6's win rate |
-|---|---|
-| Deep v67, the Deep of simulator v431 | 0.680 ± 0.006 ([E35](docs/research/magiclp-e35-2026-12-03/RESULT.md)) |
-| Deep v67, with search (`msearch:6:8:16:1:0.99`) | 0.760 ± 0.008 |
-| Deep v26, the Deep of simulator v277 | 0.729 ± 0.003 |
-| MagicLP-5 | 0.511 ± 0.003 |
+| Opponent | MagicLP-7 | MagicLP-6 |
+|---|---|---|
+| Deep v67, the Deep of simulator v431 | 0.672 ± 0.006 ([E36](docs/research/magiclp-e36-2026-12-04/RESULT.md)) | 0.680 ± 0.006 ([E35](docs/research/magiclp-e35-2026-12-03/RESULT.md)) |
+| Deep v67, with search (`msearch:6:8:16:1:0.99`) | not measured | 0.760 ± 0.008 |
+| Deep v26, the Deep of simulator v277 | not measured | 0.729 ± 0.003 |
+| the previous MagicLP | 0.506 ± 0.003 | 0.511 ± 0.003 |
+
+The two columns use different deals. On E36's tracking deals MagicLP-6 scores 0.667 ± 0.006 against
+Deep v67, so MagicLP-7 is as strong against Deep as MagicLP-6, not stronger.
 
 Each MagicLP is the previous one trained further, and each was promoted only after beating the
 previous one on fresh seeds:
@@ -41,12 +44,14 @@ previous one on fresh seeds:
 | MagicLP-4 | 2026-11-24 | ~70M more decisions per seed ([E21](docs/research/magiclp-e21-2026-11-21/RESULT.md), [E22](docs/research/magiclp-e22-2026-11-23/RESULT.md)) | 0.529 ± 0.005 | 0.739 ± 0.006 (v21) |
 | MagicLP-5 | 2026-11-25 | ~21M more ([E23](docs/research/magiclp-e23-2026-11-24/RESULT.md)) | 0.505 ± 0.003 | 0.742 ± 0.006 (v21) |
 | MagicLP-6 | 2026-11-30 | ~22M more on simulator v277 with Deep v26 as partner ([E27](docs/research/magiclp-e27-2026-11-28/RESULT.md), confirmed in [E28](docs/research/magiclp-e28-2026-11-30/RESULT.md)) | 0.511 ± 0.003 | 0.729 ± 0.003 (v26) |
+| MagicLP-7 | 2026-12-07 | ~37M more decisions per seed on simulator v431 with Deep v67 as partner ([E36](docs/research/magiclp-e36-2026-12-04/RESULT.md)) | 0.506 ± 0.003 | 0.672 ± 0.006 (v67) |
 
 Scores against different Deep versions or simulator versions don't compare. MagicLP-5 scored
 0.727 ± 0.003 against Deep v26 on the same deals as MagicLP-6's 0.729, so the last step shows
 only head to head. On simulator v431, MagicLP-6 still scores 0.726 ± 0.006 against Deep v26, so
 the engine change cost it nothing. Deep v67 is the stronger opponent
-([E35](docs/research/magiclp-e35-2026-12-03/RESULT.md)).
+([E35](docs/research/magiclp-e35-2026-12-03/RESULT.md)). MagicLP-7 is MagicLP-6 retrained on simulator v431:
+it passed the promotion rule narrowly and plays at the same level, so the recipe is spent on v431 too.
 
 Other findings:
 
