@@ -64,3 +64,5 @@ update took about 7 s.
 L_13 (`~/work/runs/e36/nets/`, the mark-13 soup) is the rule's candidate to replace MagicLP-6. Whether to promote
 it is open at the time of this PR: by the numbers it is MagicLP-6 refreshed on v431, not an improvement. The fixed
 recipe is spent on this engine too, as on v215 (E23) and v277 (E24).
+
+**Promoted 2026-12-07:** the owner chose to promote L_13 as MagicLP-7 (`magiclp-7.bin`, sha256 `c5480a05…`), so the incumbent is current on v431.
