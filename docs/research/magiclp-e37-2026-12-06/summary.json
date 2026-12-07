@@ -1,0 +1,313 @@
+{
+  "transfer": {
+    "FRA": {
+      "net": "/home/james/work/runs/magiclp/magiclp-6.bin",
+      "net_sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292",
+      "source": "/home/james/.cargo/git/checkouts/decklogic-0d7f390a4b1e6868/d5cfce4/etl/sim/sim_FRA.json.gz",
+      "target": "/home/james/.cargo/git/checkouts/decklogic-0d7f390a4b1e6868/d5cfce4/etl/sim/sim_FRA.json.gz",
+      "seed": 37,
+      "source_rows": 307,
+      "target_rows": 307,
+      "target_cards": 290,
+      "r2_in_sample": 0.9993440167710841,
+      "r2_held_out": 0.8972963720930354,
+      "target_columns_unseen_in_source": [],
+      "target_other_ops": 39,
+      "target_rows_with_other": 44
+    },
+    "TRK": {
+      "net": "/home/james/work/runs/magiclp/magiclp-6.bin",
+      "net_sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292",
+      "source": "/home/james/.cargo/git/checkouts/decklogic-0d7f390a4b1e6868/d5cfce4/etl/sim/sim_FRA.json.gz",
+      "target": "/home/james/.cargo/git/checkouts/decklogic-0d7f390a4b1e6868/d5cfce4/etl/sim/sim_TRK.json.gz",
+      "seed": 37,
+      "source_rows": 307,
+      "target_rows": 354,
+      "target_cards": 336,
+      "r2_in_sample": 0.9993440167710841,
+      "r2_held_out": 0.8972963720930354,
+      "target_columns_unseen_in_source": [
+        "kw:14",
+        "kw:15",
+        "kw:18",
+        "kw:22",
+        "etb:sweeper",
+        "etb:recursion",
+        "activated:sacrifice",
+        "static:sweeper",
+        "static:bounce",
+        "mag:tap",
+        "mag:token",
+        "mag:pump"
+      ],
+      "target_other_ops": 64,
+      "target_rows_with_other": 89
+    },
+    "HOB": {
+      "net": "/home/james/work/runs/magiclp/magiclp-6.bin",
+      "net_sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292",
+      "source": "/home/james/.cargo/git/checkouts/decklogic-0d7f390a4b1e6868/d5cfce4/etl/sim/sim_FRA.json.gz",
+      "target": "/home/james/.cargo/git/checkouts/decklogic-0d7f390a4b1e6868/d5cfce4/etl/sim/sim_HOB.json.gz",
+      "seed": 37,
+      "source_rows": 307,
+      "target_rows": 253,
+      "target_cards": 240,
+      "r2_in_sample": 0.9993440167710841,
+      "r2_held_out": 0.8972963720930354,
+      "target_columns_unseen_in_source": [
+        "kw:15",
+        "kw:16",
+        "kw:18",
+        "resolves:mana",
+        "static:sweeper",
+        "static:bounce",
+        "mag:pump"
+      ],
+      "target_other_ops": 46,
+      "target_rows_with_other": 88
+    },
+    "FDN": {
+      "net": "/home/james/work/runs/magiclp/magiclp-6.bin",
+      "net_sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292",
+      "source": "/home/james/.cargo/git/checkouts/decklogic-0d7f390a4b1e6868/d5cfce4/etl/sim/sim_FRA.json.gz",
+      "target": "/home/james/.cargo/git/checkouts/decklogic-0d7f390a4b1e6868/d5cfce4/etl/sim/sim_FDN.json.gz",
+      "seed": 37,
+      "source_rows": 307,
+      "target_rows": 499,
+      "target_cards": 469,
+      "r2_in_sample": 0.9993440167710841,
+      "r2_held_out": 0.8972963720930354,
+      "target_columns_unseen_in_source": [
+        "kw:14",
+        "kw:15",
+        "etb:counter",
+        "etb:recursion",
+        "static:sweeper",
+        "static:bounce",
+        "static:recursion",
+        "mag:counter",
+        "mag:pump"
+      ],
+      "target_other_ops": 52,
+      "target_rows_with_other": 84
+    }
+  },
+  "decks": {
+    "FRA": 64,
+    "TRK": 10,
+    "HOB": 64,
+    "FDN": 49
+  },
+  "reports": {
+    "FRA:ident:blank": {
+      "set": "FRA",
+      "a": "ident",
+      "b": "blank",
+      "pairs": 2000,
+      "seed": 1301000000,
+      "score": 0.691875,
+      "paired_se": 0.006197424563729033,
+      "capped": 18
+    },
+    "FRA:ident:feat": {
+      "set": "FRA",
+      "a": "ident",
+      "b": "feat",
+      "pairs": 2000,
+      "seed": 1301000000,
+      "score": 0.503375,
+      "paired_se": 0.0029392599939706324,
+      "capped": 18
+    },
+    "FRA:feat:shuffle": {
+      "set": "FRA",
+      "a": "feat",
+      "b": "shuffle",
+      "pairs": 2000,
+      "seed": 1301000000,
+      "score": 0.79175,
+      "paired_se": 0.005710825291738113,
+      "capped": 10
+    },
+    "TRK:feat:blank": {
+      "set": "TRK",
+      "a": "feat",
+      "b": "blank",
+      "pairs": 2000,
+      "seed": 1311000000,
+      "score": 0.48,
+      "paired_se": 0.005772058413526715,
+      "capped": 100
+    },
+    "TRK:feat:shuffle": {
+      "set": "TRK",
+      "a": "feat",
+      "b": "shuffle",
+      "pairs": 2000,
+      "seed": 1311000000,
+      "score": 0.53975,
+      "paired_se": 0.005761537677408991,
+      "capped": 116
+    },
+    "HOB:feat:blank": {
+      "set": "HOB",
+      "a": "feat",
+      "b": "blank",
+      "pairs": 2000,
+      "seed": 1321000000,
+      "score": 0.528875,
+      "paired_se": 0.006186608865293432,
+      "capped": 23
+    },
+    "HOB:feat:shuffle": {
+      "set": "HOB",
+      "a": "feat",
+      "b": "shuffle",
+      "pairs": 2000,
+      "seed": 1321000000,
+      "score": 0.5915,
+      "paired_se": 0.006086965629547069,
+      "capped": 30
+    },
+    "FDN:feat:blank": {
+      "set": "FDN",
+      "a": "feat",
+      "b": "blank",
+      "pairs": 2000,
+      "seed": 1331000000,
+      "score": 0.5335,
+      "paired_se": 0.005925595441866598,
+      "capped": 46
+    },
+    "FDN:feat:shuffle": {
+      "set": "FDN",
+      "a": "feat",
+      "b": "shuffle",
+      "pairs": 2000,
+      "seed": 1331000000,
+      "score": 0.59975,
+      "paired_se": 0.006142583692324252,
+      "capped": 44
+    },
+    "FRA:ident:deep-format-v67": {
+      "set": "FRA",
+      "a": "ident",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1301000000,
+      "score": 0.6785,
+      "paired_se": 0.008865175764830792,
+      "capped": 6
+    },
+    "FRA:blank:deep-format-v67": {
+      "set": "FRA",
+      "a": "blank",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1301000000,
+      "score": 0.49225,
+      "paired_se": 0.009278390271271465,
+      "capped": 5
+    },
+    "TRK:feat:deep-format-v67": {
+      "set": "TRK",
+      "a": "feat",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1311000000,
+      "score": 0.256,
+      "paired_se": 0.008338676965414482,
+      "capped": 24
+    },
+    "TRK:blank:deep-format-v67": {
+      "set": "TRK",
+      "a": "blank",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1311000000,
+      "score": 0.28075,
+      "paired_se": 0.008474299454896037,
+      "capped": 21
+    },
+    "HOB:feat:deep-format-v67": {
+      "set": "HOB",
+      "a": "feat",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1321000000,
+      "score": 0.295,
+      "paired_se": 0.00882058970833596,
+      "capped": 4
+    },
+    "HOB:blank:deep-format-v67": {
+      "set": "HOB",
+      "a": "blank",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1321000000,
+      "score": 0.26475,
+      "paired_se": 0.00869169045600356,
+      "capped": 5
+    },
+    "FDN:feat:deep-format-v67": {
+      "set": "FDN",
+      "a": "feat",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1331000000,
+      "score": 0.3375,
+      "paired_se": 0.008662782104716325,
+      "capped": 42
+    },
+    "FDN:blank:deep-format-v67": {
+      "set": "FDN",
+      "a": "blank",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1331000000,
+      "score": 0.304,
+      "paired_se": 0.008596970856523103,
+      "capped": 38
+    }
+  },
+  "verdict": {
+    "value_fra": {
+      "set": "FRA",
+      "a": "ident",
+      "b": "blank",
+      "pairs": 2000,
+      "seed": 1301000000,
+      "score": 0.691875,
+      "paired_se": 0.006197424563729033,
+      "capped": 18
+    },
+    "sets": {
+      "TRK": {
+        "ratio": -0.1042345276872965,
+        "ratio_se": 0.030270196671117872,
+        "beats_blank": false,
+        "beats_shuffle": true,
+        "holds": false,
+        "collapses": true
+      },
+      "HOB": {
+        "ratio": 0.1504885993485341,
+        "ratio_se": 0.03260723177378571,
+        "beats_blank": true,
+        "beats_shuffle": true,
+        "holds": false,
+        "collapses": true
+      },
+      "FDN": {
+        "ratio": 0.17459283387622135,
+        "ratio_se": 0.03139322719812861,
+        "beats_blank": true,
+        "beats_shuffle": true,
+        "holds": false,
+        "collapses": true
+      }
+    },
+    "value_significant": true,
+    "call": "collapses"
+  }
+}

@@ -1,0 +1,26 @@
+{
+ "name": "E37",
+ "driver": "manual",
+ "kind": "transfer",
+ "title": "Card features across sets: MagicLP-6 on TRK, HOB and FDN with its card rows rebuilt from features, no training",
+ "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+ "engine": "sim-engine-v431",
+ "deep": "deep-format-v67",
+ "incumbent": {
+  "name": "magiclp6",
+  "path": "magiclp/magiclp-6.bin",
+  "sha256": "2f12027ae7841958acb183128a86a42b755f769a9ac05e75c1478cb9f5166292"
+ },
+ "fresh": [
+  1301000000,
+  1311000000,
+  1321000000,
+  1331000000
+ ],
+ "notes": [
+  "One seed per set, in order FRA (heldout-64), TRK (bot192 trk-recipe-pod-v431, 10 decks), HOB (bot94 hob-heldout-v1, 64), FDN (src-tauri/sim/cards/FDN/trophy.json, 49). Every match on a set uses its seed, so arms are paired deal by deal.",
+  "Nets (ml/mlp_selfplay/transfer.py): ident = magiclp-6; feat = every card and token row rebuilt as W . card_features (W the least-squares fit on FRA, deltas dropped); blank = every row FRA's mean card row (the net still sees each object's 76 columns: P/T, mana value, types, keyword bits); shuffle = feat's rows permuted among the set's cards and among its tokens (seed 37).",
+  "Matches (ml/mlp_selfplay/remote/transfer_eval.py), net against net 2,000 pairs: FRA ident-blank, ident-feat, feat-shuffle; each unseen set feat-blank, feat-shuffle. Against Deep v67, 1,000 pairs, description only: FRA ident and blank; each unseen set feat and blank.",
+  "Rule fixed before the matches: V = (FRA ident vs blank) - 0.5 must exceed 2 paired SE, else the test is uninformative. On each unseen set T, r_T = ((feat vs blank on T) - 0.5) / V. T holds if r_T >= 0.5 and feat beats both blank and shuffle by more than 2 paired SE; T collapses if r_T < 0.2 or feat does not beat blank by 2 SE. Call: holds if 2 of 3 sets hold (build a phase-native feature encoder), collapses if 2 of 3 collapse (go the hybrid route: rerank phase's own AI), partial otherwise."
+ ]
+}
