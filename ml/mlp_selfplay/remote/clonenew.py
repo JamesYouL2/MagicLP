@@ -207,7 +207,8 @@ def main() -> int:
         path = out / "nets" / f"{arm}-k{mark:02d}.bin"
         if not path.exists():
             pool = out / arm / "train" / "pool"
-            snaps = [pool / f"snap-{iters - k * every:06d}.bin" for k in range(LATE) if iters - k * every > 0]
+            first = base if arm == "cont" else 0  # only the arm's own snapshots, not E39's
+            snaps = [pool / f"snap-{iters - k * every:06d}.bin" for k in range(LATE) if iters - k * every > first]
             head, avg = average.average(snaps)
             average.write_weights(path, head, avg)
         return path
