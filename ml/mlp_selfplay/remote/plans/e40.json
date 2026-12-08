@@ -1,0 +1,50 @@
+{
+ "name": "E40",
+ "driver": "manual",
+ "kind": "clonenew",
+ "title": "A clone of Deep as the start on a new set: clone + DAgger + PPO on HOB against MagicLP-7 fine-tuned further",
+ "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+ "engine": "sim-engine-v431",
+ "deep": "deep-format-v67",
+ "incumbent": {
+  "name": "magiclp7",
+  "path": "magiclp/magiclp-7.bin",
+  "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+ },
+ "set": "HOB",
+ "e39": {
+  "updates": 1500,
+  "marks": 6,
+  "cardfeat_sha256": "5ffe63870d6d5797663d43bbb0b2dc132bb6383bb45483b6815c455c4c4e8e49",
+  "warm_init_sha256": "d2fb2e8d2bb3a6b1820ae55ff41dbd7b0b515f64e9a4e0ac1c20e90e24cc5146",
+  "warm_ckpt_sha256": "3ee070355c557b430357a45ff1af55d125c00595bff9bed970d05f6b95d47281",
+  "warm_k06_sha256": "57c99e8cfd35c91197204a3c0c9ca7cf500e7c85840e15b2c4edda814352e6f5"
+ },
+ "e39_warm": 0.4,
+ "imitation": {
+  "teacher_games": 80000,
+  "dagger_games": 40000,
+  "per_shard": 500,
+  "epochs": 6,
+  "lr": 0.001
+ },
+ "marks": 6,
+ "mark_updates": 250,
+ "snapshot_every": 25,
+ "games": 100,
+ "target": 0.6,
+ "track": [
+  770000000
+ ],
+ "track_pairs": 1000,
+ "fresh": [
+  1371000000
+ ],
+ "notes": [
+  "Driver ml/mlp_selfplay/remote/clonenew.py; imitation bc.py, PPO train.py (embedding = W . card features + per-card delta, delta decay 1.0, E39's card table). HOB only (sim_HOB pack, hob-generated-v1 decks), PPO seed 31, 100 games per update, Deep v67 as the gauntlet partner, 6 marks of 250 updates, recipe for every arm: lambda 0.9, lr cap 3e-4 (MagicLP-1's PPO cap; E36/E39 used 1e-4), eta 0.1, KL target 0.01, reference refresh 25.",
+  "cont: E39 warm's work directory copied at update 1,500 and resumed (optimizer, pool and gauntlet state kept), to update 3,000; only the lr cap changes. clone: Deep v67 plays 80,000 HOB games against itself (seed 40, 500-game shards, the last held out); a fresh net of MagicLP-7's sizes (torch seed 40) learns its picks and the outcomes for 6 epochs (lr 1e-3, cosine); then one DAgger round: that clone plays 40,000 games (sampled, beta 0, seed 41) while Deep labels every decision, and a fresh net (torch seed 41) trains 6 epochs on all 120,000 games. clone-warm: the same, both imitation rounds starting from MagicLP-7's E37 feat net (E39 warm's start, its own DAgger games on seed 42). Calibrated on the box 2026-12-08: 500 teacher games ~45 s, ~100 recorded decisions per game, ~19k decisions/s per epoch, ~260 KB of shards per game.",
+  "Tracking on seed 770,000,000 (E39's), 1,000 pairs on hob-heldout-v1 against Deep v67: each clone after round 0 (description), each arm's start (mark 0: cont = E39 warm's mark-6 SWA, the clones after DAgger) and its SWA of the last four snapshots at each mark. Reference, not rerun: E39 warm 0.400 +- 0.006 on the verdict seed; MagicLP-7 0.672 +- 0.006 against Deep v67 on FRA (E36).",
+  "Verdict seed 1,371,000,000, hob-heldout-v1, mark-6 SWAs, no mark selection: each arm against Deep v67; clone against cont; clone-warm against cont; clone-warm against clone (2,000 pairs each).",
+  "Rule fixed before training. Cost: cheap if the best arm scores >= 0.60 against Deep v67; partial if below that but more than 0.10 above E39 warm's 0.400; costly otherwise. Clone route: clone beats cont by more than 2 paired SE means a clone of Deep is a better start for a new set than MagicLP-7 at about the same box hours (clone's imitation, ~5 h, against the 4.7 h E39 warm had already trained; both then get 1,500 PPO updates). Body: clone-warm beats clone by more than 2 paired SE means MagicLP-7's weights help on top of a clone. Description only: imitation accuracy and box hours, each clone's score after round 0 and after DAgger, cont's gain per mark against E39 warm's last marks (lr cap effect), the first mark at which each arm reaches 0.60."
+ ]
+}
