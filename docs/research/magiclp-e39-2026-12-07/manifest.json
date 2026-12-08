@@ -1,0 +1,145 @@
+{
+  "plan": {
+    "name": "E39",
+    "driver": "manual",
+    "kind": "newset",
+    "title": "What a new set costs: MagicLP-7 fine-tuned on HOB against a fresh net",
+    "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+    "engine": "sim-engine-v431",
+    "deep": "deep-format-v67",
+    "incumbent": {
+      "name": "magiclp7",
+      "path": "magiclp/magiclp-7.bin",
+      "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+    },
+    "set": "HOB",
+    "marks": 6,
+    "mark_updates": 250,
+    "snapshot_every": 25,
+    "games": 100,
+    "target": 0.6,
+    "track": [
+      770000000
+    ],
+    "track_pairs": 1000,
+    "fresh": [
+      1361000000
+    ],
+    "notes": [
+      "Driver ml/mlp_selfplay/remote/newset.py, trainer ml/mlp_selfplay/train.py (the ordinary single-pack loop: embedding = W . card features + per-card delta, delta decay 1.0). Every arm trains on HOB only (sim_HOB pack, hob-generated-v1 decks), seed 31, 100 games per update, Deep v67 as the gauntlet partner, 6 marks of 250 updates. warm: MagicLP-7's net with HOB card rows W . features (E37's feat, W fitted on FRA), E36's recipe (lambda 0.9, lr cap 1e-4, eta 0.1, KL target 0.01, reference refresh 25). blank: the same with every HOB card and token row set to MagicLP-7's mean FRA card row (E37's blank), same recipe. scratch: a freshly initialised net of MagicLP-7's sizes (torch seed 39), the same recipe except the learning-rate cap left at learn.py's default 3e-3, since 1e-4 is a fine-tuning cap.",
+      "Tracking on seed 770,000,000, 1,000 pairs on hob-heldout-v1: each arm's start (mark 0) and its SWA of the last four snapshots at each mark, against Deep v67. Reference, not rerun: MagicLP-7 scores 0.672 +- 0.006 against Deep v67 on FRA (E36).",
+      "Verdict seed 1,361,000,000, hob-heldout-v1, mark-6 SWAs, no mark selection: each arm against Deep v67 (2,000 pairs); warm against scratch and warm against blank (2,000 pairs each).",
+      "Rule fixed before training. Cost: cheap if warm scores >= 0.60 against Deep v67 (a new set costs at most 1,500 updates from MagicLP-7); partial if warm is below 0.60 but more than 0.10 above its own mark-0 tracking score; costly otherwise. Body: warm beats scratch by more than 2 paired SE means MagicLP's trained body carries to a new set through fine-tuning. Start: warm beats blank by more than 2 paired SE means the card-feature start matters. Description only: the first mark at which each arm's tracking score reaches 0.60, in updates and box hours."
+    ]
+  },
+  "smoke": false,
+  "kit": {
+    "magiclp": "dc0c4d6d13ca8ac8722d43a267450b6430035953",
+    "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "900257863cf8e541672cfa15cc84e6ee0491c5b891d67f952f7bd5486b416be9",
+      "etl/sim/sim_FRA.json.gz": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "27df0020d2856bb4a2db1e290e58916623f77b8ca346620bbbcc82f63c985abf"
+  },
+  "recipe": {
+    "warm": [
+      "--lam",
+      "0.9",
+      "--lr-max",
+      "0.0001",
+      "--eta",
+      "0.1",
+      "--kl-target",
+      "0.01",
+      "--kl-stop",
+      "0",
+      "--ref-refresh",
+      "25"
+    ],
+    "blank": [
+      "--lam",
+      "0.9",
+      "--lr-max",
+      "0.0001",
+      "--eta",
+      "0.1",
+      "--kl-target",
+      "0.01",
+      "--kl-stop",
+      "0",
+      "--ref-refresh",
+      "25"
+    ],
+    "scratch": [
+      "--lam",
+      "0.9",
+      "--eta",
+      "0.1",
+      "--kl-target",
+      "0.01",
+      "--kl-stop",
+      "0",
+      "--ref-refresh",
+      "25"
+    ]
+  },
+  "seeds": [
+    31,
+    39
+  ],
+  "input_sha256": {
+    "sim_HOB.json.gz": "ec92957f4df85e2b4333d4152e751a837a2b41cdffa66daaa8ada2dda9ec1d48",
+    "sim_FRA.json.gz": "7686e0ec59fce1e686beaad03b7acea3ce65e0d9ade15c76f0f66671e35935cc",
+    "hob-generated-v1.decks.json": "546b4c44ccd2ce6f0f7ff0feb46678047eff4dc757aaec3df4fb18fdfa0aa85e",
+    "hob-heldout-v1.decks.json": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+    "magiclp-7.bin": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+  },
+  "source_sha256": {
+    "newset.py": "390ca5460a8272c79b4ed814045103215b8399ae7bdebf954c860f105aab1bfd",
+    "train_v21.py": "d7df5c01ee81618ec16804755b98383a49d156d840c51fcf718f55993e7e320e",
+    "attention_fixture.py": "7f8d8180c5c936fdd12178b80f9ef4f601d526b12250014588c492cc1f3b746d",
+    "aux_heads.py": "2031acd7b87610f0fe6652f7f155828b41975b11787e286acc96ef0e1b1aea87",
+    "average.py": "45ec87f2e79f7da231205bf00c61d6ab707e7f1d140c1ad784ef5f96c3723f41",
+    "bc.py": "38ff8e615841d73d0d8647473851dec37808516c56978bbffda3165f3fa74490",
+    "belief.py": "32bf45b1f12d3705bcd84a0cefdbf8bd8655293a05b00aa5efd0c26aa2907aa3",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0",
+    "check_actor.py": "a7afcff89209dfe8451969f902bc57306a06c20a76d41b830e1dcf5c4bd11952",
+    "compatibility.py": "d616b8748c87191942e33eb26eaa1bc06ad68f34f8334ac168790ffbd01acfff",
+    "diagnose.py": "71206f3fa031ebcbd1b8633e97f6eb45d79b7db1b443c02502441d99b0e147e7",
+    "distill.py": "b6f6752e55e19741b3235d4f7f6be4c6a5de6aa8dbbd861e2b271f1265297948",
+    "grow.py": "2adff162276c921ddaf03084c3d9a24265b3a7a36c66c5fc402ebcef85825975",
+    "health.py": "472a937ffd148b14256b70205ecbf67e21c4968aee7e4341556b5e92e315515c",
+    "learn.py": "1605446f0c0ed72482413a4218fbadce5d5cd3766583ffe11cedc79e220d93d5",
+    "net.py": "128c87faa67f956e68610fa650ac7cd5c190d66f6476b60d7f188982757d904d",
+    "plasticity.py": "765f5a71f4d6c4cfc8e69fa71b096cddd48f49ae2b0ff4ea5aa0fcbf52c3fa6e",
+    "search_probe.py": "1f79d065b19edf3a5fb2909dc966221a1238e85cc503717bc2763dad82b0e6fb",
+    "search_rules.py": "6e743af9e0dff6835e0e21b5961fd985024d6b7e1e16bdec083dc134853d7c69",
+    "shard.py": "7f2ee9b8cc8588cab4a04430f2da6a0c442e6637b9aa763de3277c0858848689",
+    "test_attention.py": "c9b8fca45033cb516f37b0f60083da43bd17194fea23d315530984e8b19b65aa",
+    "test_average_health.py": "d98fffdced364ebdf9eec5f04bca1f25f109de502a8048d8f3a015075d17cdd8",
+    "test_grow.py": "38160986ec983738ae4b94845984125091abcae3da34d75562bb22d9069b7c29",
+    "test_ref_aux.py": "77968be62d2bfb8837c3993ad56fc5e735059d8da4c829060beb2b8d3ed614da",
+    "test_search_targets.py": "41e3c75f5050ea9872eb92651da71a592145eebf66308280a8b143262e131b13",
+    "test_train_multi.py": "052fe0d18fa69db39dd5f3b81aba9ffb3cfc79fb53007fb178fe9a2688fe6186",
+    "test_training_compatibility.py": "ad3b1fe73cdf5f7dd7e604c46f3faebae01807e25c1281dacd16728782b3949e",
+    "test_transfer.py": "da1900be516c179b97c69b6447aec06fc2e35911d790ece9db79e5790c718b0e",
+    "test_widen.py": "ca536582d34c2b6b0b0be238c9ed97313373ade001c9745005fecce031ff253d",
+    "train.py": "7eefba52b49d21914527dc0cfa7f2eb25e27157ce3396d9337183726527c6e97",
+    "train_multi.py": "329e00a552726f0a72da42a0d2d4a12f96658a0b494e796e9d3e23db8284a0b6",
+    "transfer.py": "3a0d3c740ae71462c4916d8613673b8a5a55eb1d10b31b17e4d2e4eb33717c37",
+    "widen.py": "d61d127d464af712dbf73f7b7861e399d3f59a334ba057a71b0538f999c7a9ca"
+  }
+}
