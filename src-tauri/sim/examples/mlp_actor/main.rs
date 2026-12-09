@@ -33,6 +33,7 @@
 mod belief;
 mod encode;
 mod encode_v2;
+mod luck;
 mod net;
 mod noise;
 mod search;
@@ -1376,10 +1377,11 @@ fn main() -> Result<(), String> {
         "imitate" => imitate(&args, &shared, &decks)?,
         "searchplay" => searchplay(&args, &shared, &decks)?,
         "noise" => noise::noise(&args, &shared, &decks)?,
+        "luck" => luck::luck(&args, &shared, &decks)?,
         "encoder" => serde_json::json!({ "mode": "encoder" }),
         _ => {
             return Err(
-                "usage: mlp_actor selfplay|eval|imitate|searchplay|noise|encoder --pack P --decks D ..."
+                "usage: mlp_actor selfplay|eval|imitate|searchplay|noise|luck|encoder --pack P --decks D ..."
                     .into(),
             )
         }
