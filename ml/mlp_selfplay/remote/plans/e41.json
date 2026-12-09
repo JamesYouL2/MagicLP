@@ -1,0 +1,21 @@
+{
+ "name": "E41",
+ "driver": "manual",
+ "kind": "search",
+ "title": "sequence search: whole-turn plans among msearch's candidates",
+ "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+ "engine": "sim-engine-v431",
+ "deep": "deep-format-v67",
+ "incumbent": {
+  "name": "magiclp7",
+  "path": "magiclp/magiclp-7.bin",
+  "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+ },
+ "fresh": [
+  1411000000
+ ],
+ "notes": [
+  "Pilot only, run locally (5 workers) while E40 held the box; scripts in docs/research/magiclp-e41-2026-12-08/scripts. 1,411,000,000: mirrored deals on heldout-64, format-pool-v1 knowledge, each arm against raw magiclp-7: a 20-pair pilot of msearch 6:8:16:1:0.99 and 10:8:16:1:0.99 and mseq all/combat/main (p) and all (v), then 80 pairs of msearch 6:8:16:1:0.99 and mseq all:p with f, r, fc and rc.",
+  "Chosen above E40's 1,371,000,000 with room for E40 follow-ups (1,381,000,000 and 1,391,000,000 left free)."
+ ]
+}

@@ -23,8 +23,8 @@
 //!   a chunk of the turn, found by a beam in the first world. In each rollout a
 //!   plan's actions are played while they are offered (that turn), then the net
 //!   takes over; the horizon counts from the plan's end. When the switch rule picks
-//!   a plan, the seat plays the plan's later actions without searching while they
-//!   are offered on the same turn.
+//!   a plan, the seat plays its first action and (with `follow`) the plan's later
+//!   actions without searching while they are offered on the same turn.
 //!
 //! Every searched decision can be logged (candidates, their probabilities, the
 //! per-world values, the net's value right after each candidate in each world (`v1`)
@@ -292,12 +292,14 @@ fn score(outcome: Outcome, acting: Seat) -> f64 {
 /// through forced decisions to its next choice, then every rollout waiting on the
 /// net is scored in one batched forward pass. Each rollout's moves and result are
 /// what it would get alone.
+#[allow(clippy::too_many_arguments)]
 fn rollouts<'g>(
     shared: &Shared<'_>,
     net: &Net,
     games: Vec<(Game<'g>, Vec<Action>)>,
     acting: Seat,
     horizon: u32,
+    common: bool,
     stats: &mut SearchStats,
 ) -> Vec<(f64, f64)> {
     stats.rollouts += games.len() as u64;
@@ -345,7 +347,8 @@ fn rollouts<'g>(
                         }
                     }
                     Decision::Choose(actions) => {
-                        if r.pos < r.plan.len() && actions.seat() == acting {
+                        let horizon_reached = common && horizon > 0 && r.choices >= horizon;
+                        if r.pos < r.plan.len() && actions.seat() == acting && !horizon_reached {
                             let offered = if r.game.turn() == r.turn {
                                 actions.actions.iter().position(|a| *a == r.plan[r.pos])
                             } else {
@@ -353,6 +356,7 @@ fn rollouts<'g>(
                             };
                             if let Some(index) = offered {
                                 r.pos += 1;
+                                r.choices += u32::from(common);
                                 let t3 = std::time::Instant::now();
                                 let applied = r.game.apply(actions.actions[index].clone());
                                 stats.engine_ns += t3.elapsed().as_nanos() as u64;
@@ -363,6 +367,9 @@ fn rollouts<'g>(
                                 continue;
                             }
                             stats.diverged += 1;
+                            r.pos = r.plan.len();
+                        }
+                        if horizon_reached {
                             r.pos = r.plan.len();
                         }
                         let t1 = std::time::Instant::now();
@@ -391,9 +398,12 @@ fn rollouts<'g>(
             if r.first.is_none() {
                 r.first = Some(v);
             }
-            // The horizon counts from the plan's end.
-            if r.pos >= r.plan.len() || r.game.turn() != r.turn {
+            // The horizon counts from the plan's end, or with `common` from the start.
+            let live = r.pos < r.plan.len() && r.game.turn() == r.turn;
+            if !live {
                 r.pos = r.plan.len();
+            }
+            if common || !live {
                 if horizon > 0 && r.choices >= horizon {
                     r.result = Some(v);
                     continue;
@@ -520,7 +530,8 @@ pub(super) fn decide(
             stats.switched += u64::from(pick != top);
             if let Some(rest) = rest {
                 stats.plan_picks += 1;
-                if !s.teach && !rest.is_empty() {
+                let follow = s.spec.plan.is_some_and(|p| p.follow);
+                if follow && !s.teach && !rest.is_empty() {
                     s.follow = Some(Following {
                         actions: rest,
                         next: 0,
@@ -695,7 +706,8 @@ fn search(
         }
     }
     stats.setup_ns += ts.elapsed().as_nanos() as u64;
-    let pairs = rollouts(shared, s.net, games, seat, s.spec.horizon, stats);
+    let common = s.spec.plan.is_some_and(|p| p.common);
+    let pairs = rollouts(shared, s.net, games, seat, s.spec.horizon, common, stats);
     let results: Vec<f64> = pairs.iter().map(|p| p.0).collect();
     let firsts: Vec<f64> = pairs.iter().map(|p| p.1).collect();
     let values: Vec<&[f64]> = results.chunks_exact(cands.len()).collect();

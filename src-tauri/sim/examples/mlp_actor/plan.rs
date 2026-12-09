@@ -53,6 +53,13 @@ pub(super) enum PlanRank {
 pub(super) struct PlanSpec {
     pub scope: PlanScope,
     pub rank: PlanRank,
+    /// Play a picked plan's later actions without searching (`f`); with `r` the
+    /// seat searches afresh at each decision and a plan only picks the current one.
+    pub follow: bool,
+    /// The rollout horizon counts from the searched decision for every candidate,
+    /// a plan's own moves included (FOLLOW with a `c`: `fc`, `rc`); otherwise a
+    /// plan's horizon counts from the plan's end.
+    pub common: bool,
     /// Plans added to the search's single-action candidates.
     pub plans: usize,
     /// Own decisions in a plan, the first included.
@@ -61,11 +68,11 @@ pub(super) struct PlanSpec {
 }
 
 impl PlanSpec {
-    /// `SCOPE:RANK:P:D:B`, e.g. `all:p:4:8:8`.
+    /// `SCOPE:RANK:FOLLOW:P:D:B`, e.g. `all:p:f:4:8:8`.
     pub fn parse(parts: &[&str]) -> Result<PlanSpec, String> {
         let text = parts.join(":");
-        if parts.len() != 5 {
-            return Err(format!("plan spec {text}: want SCOPE:RANK:P:D:B"));
+        if parts.len() != 6 {
+            return Err(format!("plan spec {text}: want SCOPE:RANK:FOLLOW:P:D:B"));
         }
         let bad = |what: &str| format!("plan spec {text}: bad {what}");
         let spec = PlanSpec {
@@ -80,9 +87,15 @@ impl PlanSpec {
                 "v" => PlanRank::Value,
                 _ => return Err(bad("RANK (p or v)")),
             },
-            plans: parts[2].parse().map_err(|_| bad("P"))?,
-            depth: parts[3].parse().map_err(|_| bad("D"))?,
-            beam: parts[4].parse().map_err(|_| bad("B"))?,
+            follow: match parts[2] {
+                "f" | "fc" => true,
+                "r" | "rc" => false,
+                _ => return Err(bad("FOLLOW (f, r, fc or rc)")),
+            },
+            common: parts[2].ends_with('c'),
+            plans: parts[3].parse().map_err(|_| bad("P"))?,
+            depth: parts[4].parse().map_err(|_| bad("D"))?,
+            beam: parts[5].parse().map_err(|_| bad("B"))?,
         };
         if spec.plans < 1 || spec.depth < 2 || spec.beam < 1 {
             return Err(format!("plan spec {text}: want P >= 1, D >= 2, B >= 1"));
@@ -100,7 +113,16 @@ impl PlanSpec {
             PlanRank::Prob => "p",
             PlanRank::Value => "v",
         };
-        format!("{scope}:{rank}:{}:{}:{}", self.plans, self.depth, self.beam)
+        let follow = match (self.follow, self.common) {
+            (true, false) => "f",
+            (false, false) => "r",
+            (true, true) => "fc",
+            (false, true) => "rc",
+        };
+        format!(
+            "{scope}:{rank}:{follow}:{}:{}:{}",
+            self.plans, self.depth, self.beam
+        )
     }
 
     /// Whether the search plans at a decision offering `actions`.
@@ -333,14 +355,19 @@ mod tests {
 
     #[test]
     fn parses_plan_specs() {
-        let spec = PlanSpec::parse(&["combat", "v", "4", "6", "8"]).unwrap();
+        let spec = PlanSpec::parse(&["combat", "v", "r", "4", "6", "8"]).unwrap();
         assert_eq!(spec.scope, PlanScope::Combat);
         assert_eq!(spec.rank, PlanRank::Value);
+        assert!(!spec.follow && !spec.common);
+        let common = PlanSpec::parse(&["all", "p", "fc", "4", "6", "8"]).unwrap();
+        assert!(common.follow && common.common);
+        assert_eq!(common.label(), "all:p:fc:4:6:8");
         assert_eq!((spec.plans, spec.depth, spec.beam), (4, 6, 8));
-        assert_eq!(spec.label(), "combat:v:4:6:8");
-        assert!(PlanSpec::parse(&["turn", "p", "4", "6", "8"]).is_err());
-        assert!(PlanSpec::parse(&["all", "p", "4", "1", "8"]).is_err());
-        assert!(PlanSpec::parse(&["all", "p", "4", "6"]).is_err());
+        assert_eq!(spec.label(), "combat:v:r:4:6:8");
+        assert!(PlanSpec::parse(&["turn", "p", "f", "4", "6", "8"]).is_err());
+        assert!(PlanSpec::parse(&["all", "p", "x", "4", "6", "8"]).is_err());
+        assert!(PlanSpec::parse(&["all", "p", "f", "4", "1", "8"]).is_err());
+        assert!(PlanSpec::parse(&["all", "p", "f", "4", "6"]).is_err());
     }
 
     #[test]
@@ -358,12 +385,12 @@ mod tests {
             leaf(1, -0.2, 0.99, true),
         ];
         let by_p = pick(
-            &PlanSpec::parse(&["all", "p", "2", "8", "8"]).unwrap(),
+            &PlanSpec::parse(&["all", "p", "f", "2", "8", "8"]).unwrap(),
             leaves.clone(),
         );
         assert_eq!(by_p.iter().map(|l| l.logp).collect::<Vec<_>>(), [-0.3, -0.5]);
         let by_v = pick(
-            &PlanSpec::parse(&["all", "v", "1", "8", "8"]).unwrap(),
+            &PlanSpec::parse(&["all", "v", "f", "1", "8", "8"]).unwrap(),
             leaves,
         );
         assert_eq!(by_v[0].value, 0.9);

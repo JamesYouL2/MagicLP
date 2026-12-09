@@ -996,7 +996,7 @@ enum Side {
     /// (`msearch-hand:` / `msearch-full:` search oracle worlds instead).
     /// `msearch-belief:R:K:W:H:Z:G:<belief>:<weights>` (E34): honest worlds, `R`
     /// draws per world, kept by the belief's score of the opponent's hand.
-    /// `mseq:SCOPE:RANK:P:D:B:K:W:H:Z:G:<weights>` (E41): msearch with up to `P`
+    /// `mseq:SCOPE:RANK:FOLLOW:P:D:B:K:W:H:Z:G:<weights>` (E41): msearch with up to `P`
     /// multi-step plans among the candidates (`plan.rs`).
     Search(Box<Net>, search::SearchSpec, Option<Box<belief::Belief>>),
     Spec(PlayerSpec),
@@ -1024,16 +1024,16 @@ impl Side {
             return Ok(Side::Search(Box::new(net), spec, Some(Box::new(belief))));
         }
         if let Some(rest) = text.strip_prefix("mseq:") {
-            let parts: Vec<&str> = rest.splitn(11, ':').collect();
-            if parts.len() != 11 {
+            let parts: Vec<&str> = rest.splitn(12, ':').collect();
+            if parts.len() != 12 {
                 return Err(format!(
-                    "{text}: want mseq:SCOPE:RANK:P:D:B:K:W:H:Z:G:<weights>"
+                    "{text}: want mseq:SCOPE:RANK:FOLLOW:P:D:B:K:W:H:Z:G:<weights>"
                 ));
             }
-            let mut spec = search::SearchSpec::parse(&parts[5..10].join(":"))?;
-            spec.plan = Some(plan::PlanSpec::parse(&parts[..5])?);
+            let mut spec = search::SearchSpec::parse(&parts[6..11].join(":"))?;
+            spec.plan = Some(plan::PlanSpec::parse(&parts[..6])?);
             return Ok(Side::Search(
-                Box::new(Net::load(parts[10], vocab)?),
+                Box::new(Net::load(parts[11], vocab)?),
                 spec,
                 None,
             ));
@@ -1199,7 +1199,7 @@ fn searchplay(
     let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
     let net = Net::load(required("--net")?, shared.vocab.size)?;
     let mut spec = search::SearchSpec::parse(required("--spec")?)?;
-    // E41 `--plan SCOPE:RANK:P:D:B`: plans among the candidates (`plan.rs`).
+    // E41 `--plan SCOPE:RANK:FOLLOW:P:D:B`: plans among the candidates (`plan.rs`).
     if let Some(text) = flag(args, "--plan").filter(|t| !t.is_empty()) {
         spec.plan = Some(plan::PlanSpec::parse(&text.split(':').collect::<Vec<_>>())?);
     }
