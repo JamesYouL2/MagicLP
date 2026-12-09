@@ -25,6 +25,11 @@ it reaches, so the shards cover the student's own mistakes; `--extra-data
 DIR,...` adds every shard of earlier directories (the teacher's own games,
 earlier rounds) to the training set. The holdout stays this run's last shard.
 
+`--init CKPT` (a `{"net", "sizes", "encoder"}` checkpoint, as `train.py --init` takes) starts
+from that net instead of a fresh one, with its layer sizes; with `--card-features` its plain
+table is refit to `W . features + delta` by least squares (`net.split`), so it starts as the
+same function. E40 clones Deep from MagicLP-7's weights this way.
+
 Architecture: `--emb/--obj/--trunk/--head/--depth` set the layer widths and
 trunk depth (the actor reads them from the weight shapes) and `--attn N` adds
 N attention blocks over the objects (exported to the Rust actor as `MLPW2`
@@ -50,7 +55,8 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from learn import outcomes, segment_log_softmax  # noqa: E402
-from net import CardEmbedding, MlpNet, plain, save_weights, sizes, tensors  # noqa: E402
+from compatibility import require_checkpoint  # noqa: E402
+from net import CardEmbedding, MlpNet, plain, save_weights, sizes, split, tensors  # noqa: E402
 from shard import read, subset  # noqa: E402
 
 
@@ -119,6 +125,7 @@ def main() -> int:
     parser.add_argument("--extra-data", default="", help="comma-separated shard directories added to training")
     parser.add_argument("--card-features", default="", help="card_features.py table: embedding = W . features + delta")
     parser.add_argument("--delta-decay", type=float, default=0.1)
+    parser.add_argument("--init", default="", help="start from this checkpoint's net and sizes instead of a fresh net")
     for key, value in sizes().items():
         parser.add_argument(f"--{key}", type=int, default=value)
     parser.add_argument("--train-probe", type=int, default=4, help="training shards scored each epoch (0: none)")
@@ -165,9 +172,19 @@ def main() -> int:
         probe = subset(probe, np.arange(min(len(probe.dec), len(holdout.dec))))
 
     torch.manual_seed(args.seed)
-    net = MlpNet(enc, **arch)
+    if args.init:
+        start = require_checkpoint(torch.load(args.init, map_location="cpu"), enc)
+        arch = {**arch, **start.get("sizes", {})}
+        net = MlpNet(enc, **arch)
+        net.load_state_dict(start["net"])
+    else:
+        net = MlpNet(enc, **arch)
     if args.card_features:
-        net.emb = CardEmbedding(np.load(args.card_features)["table"], arch["emb"])
+        table = np.load(args.card_features)["table"]
+        if args.init:
+            net = split(net, table)
+        else:
+            net.emb = CardEmbedding(table, arch["emb"])
     net.to(args.device)
     if args.card_features:
         delta = [net.emb.delta.weight]
