@@ -36,6 +36,7 @@ mod encode_v2;
 mod luck;
 mod net;
 mod noise;
+mod plan;
 mod search;
 
 use decklogic_sim::action::{Action, ActionSet, Decision, Outcome, Question, Window};
@@ -919,6 +920,7 @@ fn selfplay(
                         temperature,
                         teach: true,
                         belief: None,
+                        follow: None,
                     });
                 }
             }
@@ -995,6 +997,8 @@ enum Side {
     /// (`msearch-hand:` / `msearch-full:` search oracle worlds instead).
     /// `msearch-belief:R:K:W:H:Z:G:<belief>:<weights>` (E34): honest worlds, `R`
     /// draws per world, kept by the belief's score of the opponent's hand.
+    /// `mseq:SCOPE:RANK:FOLLOW:P:D:B:K:W:H:Z:G:<weights>` (E41): msearch with up to `P`
+    /// multi-step plans among the candidates (`plan.rs`).
     Search(Box<Net>, search::SearchSpec, Option<Box<belief::Belief>>),
     Spec(PlayerSpec),
 }
@@ -1019,6 +1023,21 @@ impl Side {
             let net = Net::load(parts[7], vocab)?;
             let belief = belief::Belief::load(parts[6], belief_size, net.trunk_width())?;
             return Ok(Side::Search(Box::new(net), spec, Some(Box::new(belief))));
+        }
+        if let Some(rest) = text.strip_prefix("mseq:") {
+            let parts: Vec<&str> = rest.splitn(12, ':').collect();
+            if parts.len() != 12 {
+                return Err(format!(
+                    "{text}: want mseq:SCOPE:RANK:FOLLOW:P:D:B:K:W:H:Z:G:<weights>"
+                ));
+            }
+            let mut spec = search::SearchSpec::parse(&parts[6..11].join(":"))?;
+            spec.plan = Some(plan::PlanSpec::parse(&parts[..6])?);
+            return Ok(Side::Search(
+                Box::new(Net::load(parts[11], vocab)?),
+                spec,
+                None,
+            ));
         }
         // msearch-hand / msearch-full: oracle worlds (E30, research only).
         for (prefix, mode) in [
@@ -1070,6 +1089,7 @@ impl Side {
                 greedy: true,
                 temperature: 1.0,
                 teach: false,
+                follow: None,
             }),
             Side::Spec(spec) => Seated::Other(spec.build(seed, basis)?, false),
         })
@@ -1170,6 +1190,8 @@ fn imitate(
 /// search's pick where it ran) and the row's spare byte has bit 0 set when the
 /// search ran and bit 1 when it overrode the net. `<out>.search.jsonl` has one line
 /// per searched decision (`game`, `row`, candidates, per-world values, pick).
+/// With `--plan`, its `v` rows also hold the plans' values, after the single
+/// actions', and `plans` describes them.
 fn searchplay(
     args: &[String],
     shared: &Shared<'_>,
@@ -1177,7 +1199,11 @@ fn searchplay(
 ) -> Result<serde_json::Value, String> {
     let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
     let net = Net::load(required("--net")?, shared.vocab.size)?;
-    let spec = search::SearchSpec::parse(required("--spec")?)?;
+    let mut spec = search::SearchSpec::parse(required("--spec")?)?;
+    // E41 `--plan SCOPE:RANK:FOLLOW:P:D:B`: plans among the candidates (`plan.rs`).
+    if let Some(text) = flag(args, "--plan").filter(|t| !t.is_empty()) {
+        spec.plan = Some(plan::PlanSpec::parse(&text.split(':').collect::<Vec<_>>())?);
+    }
     let temperature = real(args, "--temp", 0.0)? as f32;
     let knowledge = knowledge(args, decks)?;
     let games = number(args, "--games", 100)?;
@@ -1215,6 +1241,7 @@ fn searchplay(
                 temperature: temperature.max(1e-3),
                 teach: false,
                 belief: None,
+                follow: None,
             })
         };
         let mut seats = [seat_for(Seat::FIRST), seat_for(Seat::SECOND)];

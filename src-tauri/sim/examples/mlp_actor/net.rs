@@ -421,6 +421,7 @@ pub struct Net {
     card_table: Vec<f32>,
 }
 
+#[derive(Clone)]
 pub struct Forward {
     pub value: f32,
     pub logits: Vec<f32>,

@@ -1,0 +1,25 @@
+# 20-pair pilot (seed 1,411,000,000, 5 workers, one arm at a time; s/game column is search time x2 per game, see RESULT.md)
+m6   score 0.700±0.056 err 0 search s/game 19.3 wall 86s searched 1242 switched 313 planned 0 plan_cands 0 picks 0 followed 0 dropped 0 diverged 0 refused 0 beam% 0
+m10  score 0.688±0.065 err 0 search s/game 26.9 wall 120s searched 1234 switched 313 planned 0 plan_cands 0 picks 0 followed 0 dropped 0 diverged 0 refused 0 beam% 0
+sa   score 0.600±0.058 err 0 search s/game 24.4 wall 103s searched 804 switched 202 planned 804 plan_cands 1639 picks 125 followed 445 dropped 34 diverged 3274 refused 0 beam% 6
+sc   score 0.700±0.056 err 0 search s/game 25.6 wall 109s searched 1186 switched 295 planned 280 plan_cands 431 picks 27 followed 67 dropped 0 diverged 0 refused 0 beam% 1
+sm   score 0.650±0.064 err 0 search s/game 25.9 wall 114s searched 1002 switched 236 planned 694 plan_cands 1065 picks 81 followed 207 dropped 25 diverged 2532 refused 0 beam% 3
+sv   score 0.637±0.050 err 0 search s/game 25.6 wall 109s searched 829 switched 212 planned 829 plan_cands 1778 picks 132 followed 495 dropped 32 diverged 3188 refused 0 beam% 6
+
+m10 - m6: -0.013 ± 0.038
+sa - m6: -0.100 ± 0.046
+sc - m6: +0.000 ± 0.000
+sm - m6: -0.050 ± 0.034
+sv - m6: -0.062 ± 0.044
+
+# 80 pairs (seed 1,411,000,000, 5 workers, one arm at a time; s/game is search seconds per game)
+m6    score 0.688±0.031 err 0 search s/game 10.4 searched 4460 switched 1102 plan_cands 0 picks 0 followed 0 dropped 0 diverged 0
+saf   score 0.656±0.030 err 0 search s/game 13.6 searched 3306 switched 769 plan_cands 6853 picks 556 followed 2027 dropped 157 diverged 14135
+sar   score 0.694±0.034 err 0 search s/game 25.3 searched 4630 switched 1056 plan_cands 10252 picks 1017 followed 0 dropped 0 diverged 20400
+safc  score 0.662±0.033 err 0 search s/game 26.8 searched 3853 switched 887 plan_cands 8179 picks 348 followed 1075 dropped 120 diverged 16252
+sarc  score 0.691±0.031 err 0 search s/game 23.0 searched 4545 switched 1097 plan_cands 9932 picks 438 followed 0 dropped 0 diverged 19812
+saf - m6: -0.031 ± 0.029
+sar - m6: +0.006 ± 0.026
+safc - m6: -0.025 ± 0.028
+sarc - m6: +0.003 ± 0.023
+
