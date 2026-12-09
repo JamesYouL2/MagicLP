@@ -1,0 +1,33 @@
+{
+ "name": "E39",
+ "driver": "manual",
+ "kind": "newset",
+ "title": "What a new set costs: MagicLP-7 fine-tuned on HOB against a fresh net",
+ "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+ "engine": "sim-engine-v431",
+ "deep": "deep-format-v67",
+ "incumbent": {
+  "name": "magiclp7",
+  "path": "magiclp/magiclp-7.bin",
+  "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+ },
+ "set": "HOB",
+ "marks": 6,
+ "mark_updates": 250,
+ "snapshot_every": 25,
+ "games": 100,
+ "target": 0.6,
+ "track": [
+  770000000
+ ],
+ "track_pairs": 1000,
+ "fresh": [
+  1361000000
+ ],
+ "notes": [
+  "Driver ml/mlp_selfplay/remote/newset.py, trainer ml/mlp_selfplay/train.py (the ordinary single-pack loop: embedding = W . card features + per-card delta, delta decay 1.0). Every arm trains on HOB only (sim_HOB pack, hob-generated-v1 decks), seed 31, 100 games per update, Deep v67 as the gauntlet partner, 6 marks of 250 updates. warm: MagicLP-7's net with HOB card rows W . features (E37's feat, W fitted on FRA), E36's recipe (lambda 0.9, lr cap 1e-4, eta 0.1, KL target 0.01, reference refresh 25). blank: the same with every HOB card and token row set to MagicLP-7's mean FRA card row (E37's blank), same recipe. scratch: a freshly initialised net of MagicLP-7's sizes (torch seed 39), the same recipe except the learning-rate cap left at learn.py's default 3e-3, since 1e-4 is a fine-tuning cap.",
+  "Tracking on seed 770,000,000, 1,000 pairs on hob-heldout-v1: each arm's start (mark 0) and its SWA of the last four snapshots at each mark, against Deep v67. Reference, not rerun: MagicLP-7 scores 0.672 +- 0.006 against Deep v67 on FRA (E36).",
+  "Verdict seed 1,361,000,000, hob-heldout-v1, mark-6 SWAs, no mark selection: each arm against Deep v67 (2,000 pairs); warm against scratch and warm against blank (2,000 pairs each).",
+  "Rule fixed before training. Cost: cheap if warm scores >= 0.60 against Deep v67 (a new set costs at most 1,500 updates from MagicLP-7); partial if warm is below 0.60 but more than 0.10 above its own mark-0 tracking score; costly otherwise. Body: warm beats scratch by more than 2 paired SE means MagicLP's trained body carries to a new set through fine-tuning. Start: warm beats blank by more than 2 paired SE means the card-feature start matters. Description only: the first mark at which each arm's tracking score reaches 0.60, in updates and box hours."
+ ]
+}
