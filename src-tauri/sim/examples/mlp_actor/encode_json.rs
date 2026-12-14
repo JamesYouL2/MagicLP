@@ -3,16 +3,19 @@
 //! as the JSON a protocol bot is sent instead of the simulator's Rust types.
 //!
 //! It must produce exactly what [`crate::encode::encode`] produces for the same
-//! position: same rows, same columns, same values. `decklogic-simlib`'s
-//! `encoder_parity` test plays games and compares the two at every decision.
+//! position: same rows, same columns, same values. Checked by playing the same
+//! deals through `mlp_lib` and the typed `mlp_actor` and comparing every pair's
+//! result and decision count (README, "The public simulator library").
 //! Read [`crate::encode`] for what each column means; this file only says
 //! where each value sits in the JSON.
+//!
+//! Adapted from DeckLogic's copy of this actor (MIT; see LICENSE).
 
 use crate::encode::{Encoded, Vocab, F_ARG, F_GLOBAL, F_OBJ, MAX_REFS, ROLE_SOURCE, ROLE_TARGET};
 use serde_json::Value;
 use std::collections::HashMap;
 
-/// `RemovableCounter` in declaration order: the encoder's column is the index.
+/// The protocol's counter kinds in the encoder's column order: the column is the index.
 pub const COUNTER_KINDS: [&str; 37] = [
     "plus",
     "minus",
