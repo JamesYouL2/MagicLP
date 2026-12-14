@@ -39,6 +39,7 @@ mod net;
 mod noise;
 mod plan;
 mod search;
+mod shard;
 
 use decklogic_sim::action::{Action, ActionSet, Decision, Outcome, Question, Window};
 use decklogic_sim::cards::pack::SimPack;
@@ -49,14 +50,13 @@ use decklogic_sim::run::head_to_head::{MatchKnowledge, PlayerSpec};
 use decklogic_sim::state::GameConfig;
 use decklogic_sim::view::{SeatView, StackKindView};
 use decklogic_sim::DealModel;
-use encode::{Encoded, Vocab, F_ARG, F_GLOBAL, F_OBJ, MAX_REFS};
+use encode::{Vocab, F_ARG, F_GLOBAL, F_OBJ, MAX_REFS};
 use net::Net;
+use shard::{choose, Rng, Rows};
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
-
-const BLOCK_MAGIC: u32 = 0x4D4C_5049; // mlp-enc-v3; v2 shards use 0x4D4C_5048, v1 0x4D4C_5047
 
 #[derive(serde::Deserialize)]
 struct NamedDeck {
@@ -84,25 +84,6 @@ fn number(args: &[String], name: &str, default: u64) -> Result<u64, String> {
 
 fn real(args: &[String], name: &str, default: f64) -> Result<f64, String> {
     flag(args, name).map_or(Ok(default), |v| v.parse().map_err(|_| name.to_string()))
-}
-
-/// splitmix64: the actor's only randomness, seeded per game.
-struct Rng(u64);
-
-impl Rng {
-    fn next(&mut self) -> u64 {
-        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = self.0;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        z ^ (z >> 31)
-    }
-    fn unit(&mut self) -> f64 {
-        (self.next() >> 11) as f64 / (1u64 << 53) as f64
-    }
-    fn below(&mut self, n: u64) -> u64 {
-        self.next() % n
-    }
 }
 
 /// Tier 2 probes over the decisions an MLP seat made with a choice.
@@ -174,65 +155,6 @@ impl Probes {
     }
 }
 
-/// One game's recorded decisions, in the shard's packed layout.
-#[derive(Default)]
-struct Rows {
-    n_dec: u32,
-    n_obj: u32,
-    n_act: u32,
-    dec: Vec<u8>,
-    obj: Vec<u8>,
-    act: Vec<u8>,
-}
-
-impl Rows {
-    fn push(
-        &mut self,
-        seat: Seat,
-        enc: &Encoded,
-        chosen: usize,
-        logp: f32,
-        value: f32,
-        logits: &[f32],
-    ) {
-        self.n_dec += 1;
-        self.n_obj += enc.n_obj() as u32;
-        self.n_act += enc.n_act() as u32;
-        self.dec.push(seat.index() as u8);
-        self.dec.push(0);
-        self.dec.extend((enc.n_obj() as u32).to_le_bytes());
-        self.dec.extend((enc.n_act() as u32).to_le_bytes());
-        self.dec.extend((chosen as u32).to_le_bytes());
-        self.dec.extend(logp.to_le_bytes());
-        self.dec.extend(value.to_le_bytes());
-        for g in &enc.global {
-            self.dec.extend(g.to_le_bytes());
-        }
-        for o in 0..enc.n_obj() {
-            self.obj.extend(enc.obj_vocab[o].to_le_bytes());
-            self.obj.push(enc.obj_group[o]);
-            self.obj.extend(
-                enc.obj_feat[o * F_OBJ..(o + 1) * F_OBJ]
-                    .iter()
-                    .map(|v| *v as u8),
-            );
-        }
-        for (a, logit) in logits.iter().enumerate().take(enc.n_act()) {
-            self.act.push(enc.act_kind[a]);
-            self.act.extend(enc.act_card[a].to_le_bytes());
-            for r in &enc.act_refs[a * MAX_REFS..(a + 1) * MAX_REFS] {
-                self.act.extend(r.to_le_bytes());
-            }
-            self.act
-                .extend_from_slice(&enc.act_role[a * MAX_REFS..(a + 1) * MAX_REFS]);
-            for v in &enc.act_args[a * F_ARG..(a + 1) * F_ARG] {
-                self.act.extend(v.to_le_bytes());
-            }
-            self.act.extend(logit.to_le_bytes());
-        }
-    }
-}
-
 struct MlpSeat<'a> {
     net: &'a Net,
     greedy: bool,
@@ -250,32 +172,6 @@ enum Seated<'a> {
     Dagger(MlpSeat<'a>, Box<dyn Bot>, f64),
     /// E29: the net with decision-time rollout search (`search.rs`).
     Search(search::SearchSeat<'a>),
-}
-
-/// Softmax sample (or argmax, lowest index on ties) and the chosen action's
-/// log-probability under the distribution it was drawn from.
-fn choose(logits: &[f32], greedy: bool, temperature: f32, rng: &mut Rng) -> (usize, f32) {
-    let scaled: Vec<f64> = logits
-        .iter()
-        .map(|l| f64::from(*l) / f64::from(temperature))
-        .collect();
-    let max = scaled.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let total: f64 = scaled.iter().map(|l| (l - max).exp()).sum();
-    let index = if greedy {
-        scaled.iter().position(|l| *l == max).unwrap_or(0)
-    } else {
-        let mut u = rng.unit() * total;
-        let mut pick = scaled.len() - 1;
-        for (i, l) in scaled.iter().enumerate() {
-            u -= (l - max).exp();
-            if u < 0.0 {
-                pick = i;
-                break;
-            }
-        }
-        pick
-    };
-    (index, (scaled[index] - max - total.ln()) as f32)
 }
 
 #[derive(Default)]
@@ -454,7 +350,7 @@ fn play(
                             let logp = -(n as f32).ln();
                             result
                                 .rows
-                                .push(seat, &enc, index, logp, 0.5, &vec![0.0; n]);
+                                .push(seat.index() as u8, &enc, index, logp, 0.5, &vec![0.0; n]);
                             result.chosen[seat.index()] += 1;
                             result.probes[seat.index()].observe(&view.base, &actions, &action);
                         }
@@ -479,7 +375,7 @@ fn play(
                         match actions.actions.iter().position(|a| *a == label) {
                             Some(label_index) => {
                                 result.rows.push(
-                                    seat,
+                                    seat.index() as u8,
                                     &enc,
                                     label_index,
                                     -(n as f32).ln(),
@@ -522,7 +418,7 @@ fn play(
                             let at = result.rows.dec.len() + 1;
                             result
                                 .rows
-                                .push(seat, &enc, pick.index, logp, out.value, &out.logits);
+                                .push(seat.index() as u8, &enc, pick.index, logp, out.value, &out.logits);
                             result.rows.dec[at] =
                                 u8::from(pick.searched) | (u8::from(pick.switched) << 1);
                             if let Some(mut detail) = pick.detail {
@@ -561,7 +457,7 @@ fn play(
                         if mlp.record {
                             result
                                 .rows
-                                .push(seat, &enc, index, logp, out.value, &out.logits);
+                                .push(seat.index() as u8, &enc, index, logp, out.value, &out.logits);
                             if let Some(log) = shared.hands {
                                 // Its own stream, so the game is the same with or without it.
                                 let mut hr = Rng(
@@ -716,20 +612,7 @@ fn write_block(
     opponent: i16,
     mask: u8,
 ) -> Result<(), String> {
-    let mut block = Vec::with_capacity(32 + r.rows.dec.len() + r.rows.obj.len() + r.rows.act.len());
-    for v in [BLOCK_MAGIC, id, r.rows.n_dec, r.rows.n_obj, r.rows.n_act] {
-        block.extend(v.to_le_bytes());
-    }
-    block.extend(r.reward[0].to_le_bytes());
-    block.extend(r.reward[1].to_le_bytes());
-    block.push(u8::from(r.capped));
-    block.push(mask);
-    block.extend(opponent.to_le_bytes());
-    block.extend_from_slice(&r.rows.dec);
-    block.extend_from_slice(&r.rows.obj);
-    block.extend_from_slice(&r.rows.act);
-    let mut file = out.lock().map_err(|_| "shard lock poisoned")?;
-    file.write_all(&block).map_err(|e| e.to_string())
+    shard::write_block(out, id, &r.rows, r.reward, r.capped, opponent, mask)
 }
 
 /// Runs `tasks` jobs on `workers` threads and returns how many failed. A failed job is
@@ -856,8 +739,7 @@ fn selfplay(
     let n = decks.len() as u64;
     let errors = run_workers(number(args, "--workers", 3)? as usize, games, |t| {
         let id = first_id + t;
-        let mut rng =
-            Rng(base.wrapping_mul(0x2545_F491_4F6C_DD1D) ^ id.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let mut rng = shard::game_rng(base, id);
         let i = rng.below(n);
         let j = (i + 1 + rng.below(n - 1)) % n;
         let on_play = if id.is_multiple_of(2) {
@@ -1136,8 +1018,7 @@ fn imitate(
     let n = decks.len() as u64;
     let errors = run_workers(number(args, "--workers", 3)? as usize, games, |t| {
         let id = first_id + t;
-        let mut rng =
-            Rng(base.wrapping_mul(0x2545_F491_4F6C_DD1D) ^ id.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let mut rng = shard::game_rng(base, id);
         let i = rng.below(n);
         let j = (i + 1 + rng.below(n - 1)) % n;
         let on_play = if id.is_multiple_of(2) {
@@ -1220,8 +1101,7 @@ fn searchplay(
     let n = decks.len() as u64;
     let errors = run_workers(number(args, "--workers", 3)? as usize, games, |t| {
         let id = first_id + t;
-        let mut rng =
-            Rng(base.wrapping_mul(0x2545_F491_4F6C_DD1D) ^ id.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let mut rng = shard::game_rng(base, id);
         let i = rng.below(n);
         let j = (i + 1 + rng.below(n - 1)) % n;
         let on_play = if id.is_multiple_of(2) {
