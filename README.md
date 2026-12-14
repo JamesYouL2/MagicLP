@@ -103,7 +103,7 @@ Other findings:
 | `ml/mlp_selfplay/` | The Python learner: shard reader, network, PPO update, cloning, weight averaging, tests. Its [README](ml/mlp_selfplay/README.md) describes each file. |
 | `ml/mlp_selfplay/remote/` | Drivers for the long runs: `engine_cycle.py`, `retrain.py` and the experiment plans for the Linux box, plus the older Windows GPU scripts |
 | `src-tauri/sim/examples/mlp_actor/` | The Rust actor: plays games with the current network and writes training shards; `search.rs` is msearch |
-| `lib_actor/` | The actor on DeckLogic's public simulator library: evaluation only, no DeckLogic source needed |
+| `lib_actor/` | The actor on DeckLogic's public simulator library: evaluation, msearch, self-play and imitation shards, no DeckLogic source needed |
 | `ml/xmage_spike/` | Bridges to XMage and Forge: the decision server, the Java players, the match drivers and XMage patches |
 | `ml/phase_spike/` | The adapter that seats MagicLP in the phase engine |
 | `docs/research/` | The notes listed above, with their evidence files |
@@ -122,8 +122,8 @@ DeckLogic at the same commit.
 Trained weights are not in the repository tree. MagicLP-1 to MagicLP-7 are attached to the
 [weights release](https://github.com/JamesYouL2/MagicLP/releases/tag/weights-v7), with their hashes.
 
-`lib_actor/` is the exception: it plays on DeckLogic's public simulator library and
-needs nothing private. See [The public simulator library](#the-public-simulator-library).
+`lib_actor/` is the exception: it plays, searches and writes training shards on
+DeckLogic's public simulator library and needs nothing private. See [The public simulator library](#the-public-simulator-library).
 
 ## Build and check
 
@@ -174,27 +174,49 @@ with no access to DeckLogic:
 
 ```bash
 cd lib_actor && cargo build --release          # lib_actor/target/release/mlp_lib
-./target/release/mlp_lib info --lib <kit>/libdecklogic_simlib.so
-./target/release/mlp_lib eval --lib <kit>/libdecklogic_simlib.so \
-    --pack sim_FRA.json.gz --decks decks.json \
+export DECKLOGIC_SIMLIB=<kit>/libdecklogic_simlib.so   # or --lib on each call
+./target/release/mlp_lib info
+./target/release/mlp_lib eval --pack sim_FRA.json.gz --decks decks.json \
     --a mlp:magiclp-6.bin --b deep --pairs 1 --limit 1000 --seed 1 --workers 8
 ```
 
+Because it takes `mlp_actor`'s arguments and writes its reports and shards, the
+Python trainers run on it unchanged:
+
+```bash
+.venv/bin/python ml/mlp_selfplay/train.py --actor lib_actor/target/release/mlp_lib \
+    --pack sim_FRA.json.gz --decks decks.json --eval-decks heldout.json --work out/run ...
+```
+
 - **What it shares with the typed actor.** `net.rs` (the forward pass),
-  `encode_core.rs` (the tensor's sizes, scales and card vocabulary) and
-  `encode_json.rs` (the `mlp-enc-v3` encoder reading JSON). `encode_json.rs` comes from
-  DeckLogic, whose own test compares it with the typed encoder at every decision of
-  games on every pack.
-- **What it plays.** `eval` only: a net (`mlp:<weights>`, greedy) or a player the
-  library seats (`random`, `beginner`, `quick`, `deep`, or an engine label). It deals
-  the games `mlp_actor eval` deals for the same arguments and writes a report of the
-  same shape.
-- **What it does not do yet.** Self-play shards, imitation and msearch still need the
-  typed actor, so training still needs the private simulator.
+  `encode_core.rs` (the tensor's sizes, scales and card vocabulary),
+  `encode_json.rs` (the `mlp-enc-v3` encoder reading JSON) and `shard.rs` (the
+  shard format and the actor's random stream).
+- **What it plays.** `eval` (a net `mlp:<weights>`, a searching net
+  `msearch:K:W:H:Z:G:<weights>`, or a player the library seats: `random`,
+  `beginner`, `quick`, `deep`, or an engine label), `selfplay` (pool and gauntlet
+  partners), `imitate` (with `--student`, DAgger) and `encoder`. Each deals, seats and
+  samples as the same `mlp_actor` mode, and msearch draws its worlds with the
+  library's `sample` and `clone`.
+- **Parity.** On a library built from the pinned simulator (v431), the two actors
+  write byte-identical shards for `imitate` (the kit fingerprint), DAgger and
+  `selfplay` with pool and gauntlet partners, and `train.py` run on each gives the same
+  net after three updates. `eval` and msearch `eval` give the same score, decision
+  counts, probes and search counters pair by pair.
+- **What stays in `mlp_actor`.** `searchplay`, the `--teach` and `--hands` options,
+  `noise`, `luck`, and the oracle, belief and plan variants of msearch read simulator
+  state the protocol does not carry.
+- **Speed.** The library actor reads every decision as JSON: self-play and imitation take
+  about 1.2 to 1.4 times as long as on `mlp_actor`, msearch about 2.7 times (its rollouts
+  parse a decision at every step).
 - **Knowledge.** The library seats its ladder players, Deep included, with a knowledge
   profile of its own and refuses `--knowledge` for them. `mlp_actor` gives Deep the
-  pod's card pool. The report's `seated` block says which applied.
-- **Engine.** A library is one engine version (`mlp_lib info`). The public kit is
+  pod's card pool. The report's `seated` block says which applied. The library also
+  refuses `blind-public-v1` for engine labels that need the pool (`deep-format-v20`),
+  which `mlp_actor` seats anyway.
+- **Engine.** A library is one engine version (`mlp_lib info`; every report's `engine`).
+  The report's `deep` is the policy version of the player the library seats as `deep`,
+  not `mlp_actor`'s label for it (`deep-format-v67` on v431). The public kit is
   `sim-engine-v281`; MagicLP-7 was trained on v431 and MagicLP-6 on v277. Scores
   compare only within one engine and one opponent.
 
