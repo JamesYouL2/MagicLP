@@ -269,6 +269,7 @@ fn question_parts(question: &Question) -> (usize, Vec<InstanceId>) {
         Question::ChooseCounterKind { target, .. } => (21, vec![*target]),
         // Existing counter-question family; keep the frozen tensor dimensions.
         Question::CounterReplacement { target, .. } => (21, vec![*target]),
+        Question::ManaActivationReversal { source, .. } => (21, vec![*source]),
         Question::DamageReplacement { source, target, .. } => {
             let mut subjects = source.iter().copied().collect::<Vec<_>>();
             if let Target::Object(object) = target {
@@ -276,7 +277,7 @@ fn question_parts(question: &Question) -> (usize, Vec<InstanceId>) {
             }
             (21, subjects)
         }
-        Question::LifeGainReplacement { .. } => (21, vec![]),
+        Question::LifeGainReplacement { .. } | Question::TurnSkipReplacement { .. } => (21, vec![]),
         Question::RevealFromOutsideTheGame { source, .. } => (22, vec![*source]),
         Question::ChooseRevealedFromOutsideTheGame { source, .. } => (23, vec![*source]),
         // BOT-176: no trained slot yet; read as the trigger question it belongs with.
@@ -582,6 +583,8 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
         }
         Action::Cast {
             beam_up_grant,
+            phyrexian_life: _,
+            mana_symbols: _,
             card,
             mode,
             targets,
@@ -806,6 +809,14 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
                 DamageChange::Double => 1,
                 DamageChange::Prevent => 2,
                 DamageChange::SpendShield => 3,
+                DamageChange::Triple => 4,
+                DamageChange::RedirectToObject(target) => {
+                    r.target(obj(&target));
+                    5
+                }
+                DamageChange::PreventAndAddPlusCounters => 6,
+                DamageChange::PreventAndReflectDuringTurn => 7,
+                DamageChange::PreventAndAddCounter { .. } => 8,
             };
             if let DamageReplacementId::Static {
                 source,
@@ -850,6 +861,11 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
                 WouldDieEffectId::Shield => r.args[12] = 3,
                 WouldDieEffectId::PreventDamage => r.args[12] = 4,
                 WouldDieEffectId::HealInsteadOfDestroy => r.args[12] = 5,
+                WouldDieEffectId::ResolvedDreamExile => r.args[12] = 7,
+                WouldDieEffectId::ResolvedAdventure => r.args[12] = 8,
+                WouldDieEffectId::ResolvedOmen => r.args[12] = 9,
+                WouldDieEffectId::ResolvedRebound => r.args[12] = 10,
+                WouldDieEffectId::Regenerate => r.args[12] = 6,
             }
         }
         Action::ChooseNumber { number } => {
@@ -887,7 +903,7 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
         Action::TakeLifeLoss => r.kind = 43,
         Action::PayLife { amount } => {
             r.kind = 44;
-            r.args[13] = i16::from(*amount);
+            r.args[13] = clamp16(i64::from(*amount));
         }
         Action::AssignCombatDamage { amount } => {
             r.kind = 45;
@@ -896,13 +912,19 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
         Action::Pass => r.kind = 46,
         // The frozen actor uses the neutral slot for actions outside its training vocabulary.
         Action::ChooseTriggerOrder { .. }
+        | Action::ChooseTurnSkipReplacement { .. }
+        | Action::ChooseManaActivationReversal { .. }
+        | Action::Foretell { .. }
         | Action::Plot { .. }
+        | Action::Suspend { .. }
         | Action::TurnFaceUp { .. }
         | Action::TurnDisguiseFaceUp { .. }
+        | Action::TurnMorphFaceUp { .. }
         | Action::UnlockRoom { .. }
         | Action::ChooseEndure { .. }
         | Action::BeginCastTargets { .. }
-        | Action::ChooseTutorDestination { .. } => r.kind = 46,
+        | Action::ChooseTutorDestination { .. }
+        | Action::ChooseLibraryOrGraveyardSearch { .. } => r.kind = 46,
     }
     enc.act_kind.push(r.kind);
     enc.act_card.push(r.card);
