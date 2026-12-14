@@ -63,4 +63,4 @@ errors and no invalid actions.
 
 E43 is **partial** by its rule. Training a new set from MagicLP-7 on human decks gets to Deep v67's level in about
 2,000 updates (8 marks, 0.501) and then climbs at about 0.004 per 250 updates. More of the same run is not a good
-use of the box. E44 tests the other route: one net trained on six sets at once, with two sets never trained on.
+use of the box. E44 tests the other route: one net trained on six sets at once, scored also on a set it never trains on (TRK).
