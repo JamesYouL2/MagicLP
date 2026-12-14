@@ -1,0 +1,30 @@
+# MagicLP's actor on DeckLogic's public simulator library (decklogic-simlib/1).
+#
+# This package needs no access to DeckLogic's source: its only link to the
+# simulator is the prebuilt shared library from a decklogic-botkit release,
+# loaded at run time through the kit's own Rust wrapper. It shares net.rs,
+# encode_core.rs and encode_json.rs with the typed actor in the repository root.
+[package]
+name = "magiclp-lib-actor"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Stands alone: the root package pins the private simulator and is not built here.
+[workspace]
+
+[[bin]]
+name = "mlp_lib"
+path = "main.rs"
+
+[dependencies]
+# The wrapper from the public Bot Kit repository, at the commit of the
+# sim-engine-v281 release. It works with any decklogic-simlib/1 library.
+decklogic-simlib-client = { git = "https://github.com/Unrealities-Media/decklogic-botkit", rev = "26a4173d317ba9d4f631070558c5c1aaf6c30ab8" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+flate2 = "1"
+
+[profile.release]
+debug = 0
