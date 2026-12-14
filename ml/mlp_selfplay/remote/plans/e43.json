@@ -1,0 +1,49 @@
+{
+ "name": "E43",
+ "driver": "manual",
+ "kind": "humanlong",
+ "title": "The long run on human decks: E42's HOB arm continued to mark 18",
+ "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+ "engine": "sim-engine-v431",
+ "deep": "deep-format-v67",
+ "incumbent": {
+  "name": "magiclp7",
+  "path": "magiclp/magiclp-7.bin",
+  "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+ },
+ "set": "HOB",
+ "train_decks": {
+  "path": "hob-decks/hob-pool-all.json",
+  "sha256": "fb1d5c2680d6a91eb3147b38af2c21fec3b4f46c3908877d1e887b87b830a335",
+  "decks": 2719
+ },
+ "extends": {
+  "run": "e42",
+  "marks": 6
+ },
+ "reference": {
+  "name": "mark6",
+  "path": "e42/nets/human-k06.bin",
+  "sha256": "6d00b5736eaabefa5c1a8e0a70678ad8a1fe4e962238ff43b9e6a31eb81e3e11"
+ },
+ "marks": 18,
+ "mark_updates": 250,
+ "snapshot_every": 25,
+ "games": 100,
+ "target": 0.6,
+ "partial": 0.5,
+ "track": [
+  770000000
+ ],
+ "track_pairs": 1000,
+ "fresh": [
+  1451000000
+ ],
+ "notes": [
+  "Driver ml/mlp_selfplay/remote/humanlong.py, trainer ml/mlp_selfplay/train.py. One arm, human: E42's arm continued. The driver copies E42's training state (checkpoint with optimizer and reference net, snapshot pool, metrics, mark nets, tracking evals) from the box's runs/e42 and trains marks 7 to 18 with nothing changed: E36's recipe (lambda 0.9, lr cap 1e-4, eta 0.1, KL target 0.01, reference refresh 25), seed 31, 100 games per update, Deep v67 as the gauntlet partner, training decks hob-pool-all (2,719 human HOB trophy decks). Marks 0-6 in its tables are E42's.",
+  "Why: E42 showed the training decks were a cause of the HOB gap (0.460 +- 0.007 against Deep v67 on hob-heldout-v1 from human decks, 0.392 from the 64 generated ones) but left 0.46 on HOB against MagicLP-7's 0.672 on FRA. Its tracking read 0.446, 0.469, 0.467 at marks 4-6. E40's decision named a long run as the next step if a second set is wanted; this is it, with the decks fixed first. E39 warm continued at lr cap 3e-4 slid in E40, so the cap stays at 1e-4.",
+  "Tracking on seed 770,000,000, 1,000 pairs on hob-heldout-v1: the SWA of the last four snapshots at each mark against Deep v67, continuing E42's column.",
+  "Verdict seed 1,451,000,000, hob-heldout-v1, 2,000 pairs each: the mark-18 SWA (human) against Deep v67; E42's mark-6 SWA (mark6, the reference) against Deep v67 on the same deals; human against mark6.",
+  "Rule fixed before training. Climb: human beats mark6 head to head by more than 2 paired SE means twelve more marks still made the net stronger. Cost (E39's bands): cheap if human scores >= 0.60 against Deep v67; partial if below 0.60 but above 0.50; costly otherwise. Description only: the slope of the tracking curve over marks 13-18, and what it implies for the distance left to 0.672."
+ ]
+}
