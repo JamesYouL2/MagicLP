@@ -32,7 +32,6 @@
 
 mod belief;
 mod encode;
-mod encode_core;
 mod encode_v2;
 mod luck;
 mod net;
@@ -1386,7 +1385,7 @@ fn main() -> Result<(), String> {
     let mode = args.get(1).cloned().unwrap_or_default();
     let required = |name: &str| flag(&args, name).ok_or(format!("needs {name}"));
     let pack = load_pack(required("--pack")?)?;
-    let vocab = encode::vocab_of(&pack);
+    let vocab = Vocab::of(&pack);
     let engine = Engine::new(pack).map_err(|e| e.to_string())?;
     let decks = load_decks(required("--decks")?)?;
     let shared = Shared {

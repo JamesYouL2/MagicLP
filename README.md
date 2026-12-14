@@ -103,7 +103,6 @@ Other findings:
 | `ml/mlp_selfplay/` | The Python learner: shard reader, network, PPO update, cloning, weight averaging, tests. Its [README](ml/mlp_selfplay/README.md) describes each file. |
 | `ml/mlp_selfplay/remote/` | Drivers for the long runs: `engine_cycle.py`, `retrain.py` and the experiment plans for the Linux box, plus the older Windows GPU scripts |
 | `src-tauri/sim/examples/mlp_actor/` | The Rust actor: plays games with the current network and writes training shards; `search.rs` is msearch |
-| `lib_actor/` | The actor on DeckLogic's public simulator library: evaluation only, no DeckLogic source needed |
 | `ml/xmage_spike/` | Bridges to XMage and Forge: the decision server, the Java players, the match drivers and XMage patches |
 | `ml/phase_spike/` | The adapter that seats MagicLP in the phase engine |
 | `docs/research/` | The notes listed above, with their evidence files |
@@ -119,11 +118,7 @@ by git revision. DeckLogic is a private repository, so the build needs read acce
 to it. The card packs (`etl/sim/sim_*.json.gz`) and sample decks also come from
 DeckLogic at the same commit.
 
-Trained weights are not in the repository tree. MagicLP-1 to MagicLP-7 are attached to the
-[weights release](https://github.com/JamesYouL2/MagicLP/releases/tag/weights-v7), with their hashes.
-
-`lib_actor/` is the exception: it plays on DeckLogic's public simulator library and
-needs nothing private. See [The public simulator library](#the-public-simulator-library).
+Trained weights are not in this repository.
 
 ## Build and check
 
@@ -162,45 +157,6 @@ The data files come from cargo's own checkout of the pinned commit. Each kit has
 of a small fixed-seed shard, which is the same on every machine for one engine and
 one actor source. `same` compares the fingerprint and the data files, not the
 binaries, which differ by platform.
-
-## The public simulator library
-
-DeckLogic publishes its simulator as a prebuilt shared library in the
-[decklogic-botkit](https://github.com/Unrealities-Media/decklogic-botkit) releases, and
-its card packs in a [public manifest](https://unrealities-media.github.io/DeckLogic/sim/manifest.json).
-`lib_actor/` is the actor on that route. It loads the library at run time through the
-kit's Rust wrapper and reads each decision as the bot protocol's JSON, so it builds
-with no access to DeckLogic:
-
-```bash
-cd lib_actor && cargo build --release          # lib_actor/target/release/mlp_lib
-./target/release/mlp_lib info --lib <kit>/libdecklogic_simlib.so
-./target/release/mlp_lib eval --lib <kit>/libdecklogic_simlib.so \
-    --pack sim_FRA.json.gz --decks decks.json \
-    --a mlp:magiclp-6.bin --b deep --pairs 1 --limit 1000 --seed 1 --workers 8
-```
-
-- **What it shares with the typed actor.** `net.rs` (the forward pass),
-  `encode_core.rs` (the tensor's sizes, scales and card vocabulary) and
-  `encode_json.rs` (the `mlp-enc-v3` encoder reading JSON). `encode_json.rs` comes from
-  DeckLogic, whose own test compares it with the typed encoder at every decision of
-  games on every pack.
-- **What it plays.** `eval` only: a net (`mlp:<weights>`, greedy) or a player the
-  library seats (`random`, `beginner`, `quick`, `deep`, or an engine label). It deals
-  the games `mlp_actor eval` deals for the same arguments and writes a report of the
-  same shape.
-- **What it does not do yet.** Self-play shards, imitation and msearch still need the
-  typed actor, so training still needs the private simulator.
-- **Knowledge.** The library seats its ladder players, Deep included, with a knowledge
-  profile of its own and refuses `--knowledge` for them. `mlp_actor` gives Deep the
-  pod's card pool. The report's `seated` block says which applied.
-- **Engine.** A library is one engine version (`mlp_lib info`). The public kit is
-  `sim-engine-v281`; MagicLP-7 was trained on v431 and MagicLP-6 on v277. Scores
-  compare only within one engine and one opponent.
-
-`cargo test --release` in `lib_actor/` runs a whole match on the kit's demo pack when
-`DECKLOGIC_SIMLIB` names the library and `DECKLOGIC_KIT_DEMO` the kit's
-`sdk/sample/demo` folder.
 
 ## The simulator pin
 
