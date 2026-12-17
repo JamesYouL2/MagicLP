@@ -198,7 +198,8 @@ Python trainers run on it unchanged:
   partners), `imitate` (with `--student`, DAgger) and `encoder`. Each deals, seats and
   samples as the same `mlp_actor` mode, and msearch draws its worlds with the
   library's `sample` and `clone`.
-- **Parity.** On a library built from the pinned simulator (v431), the two actors
+- **Parity.** Checked on simulator v431, the pin before E44; not yet rechecked on v460, whose new
+  questions and actions `encode_json.rs` sends to its default slots. On a library built from v431, the two actors
   write byte-identical shards for `imitate` (the kit fingerprint), DAgger and
   `selfplay` with pool and gauntlet partners, and `train.py` run on each gives the same
   net after three updates. `eval` and msearch `eval` give the same score, decision

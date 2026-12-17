@@ -329,8 +329,8 @@ each seed. E28 replayed E27's verdict on fresh seeds before MagicLP-6 was promot
 - **Paired comparisons** (E29, E30): two players face the same opponent on the same seed, so
   their games pair up one by one. The difference has a smaller SE than either score.
 - **Engine version matters.** A score is comparable only with scores from the same simulator
-  version (`sim-engine-v431` now). Deep gets a new version (v20, v21, v26, v67) along with the
-  engine. On v431, MagicLP-6 scores 0.680 against Deep v67 and still 0.726 against Deep v26 (E35).
+  version (`sim-engine-v460` since E44). Deep gets a new version (v20, v21, v26, v67, v100) along
+  with the engine; from E44 on, v67 is still the yardstick, played by name. On v431, MagicLP-6 scores 0.680 against Deep v67 and still 0.726 against Deep v26 (E35).
 - **Knowledge** (`format-pool-v1`): what a bot may assume about cards it can't see, namely
   that they come from the format's card pool. The net itself doesn't use it. Deep and the
   world sampler in msearch do.
