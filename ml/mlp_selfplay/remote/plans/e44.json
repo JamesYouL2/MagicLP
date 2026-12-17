@@ -1,0 +1,141 @@
+{
+ "name": "E44",
+ "driver": "manual",
+ "kind": "sixset",
+ "title": "One net on six sets and human trophy decks; TRK held out",
+ "simulator": "fc8054f7ed9f56d19ea6237c91bba47edf3acfaa",
+ "engine": "sim-engine-v460",
+ "deep": "deep-format-v67",
+ "shipped_deep": "deep-format-v100",
+ "incumbent": {
+  "name": "magiclp7",
+  "path": "magiclp/magiclp-7.bin",
+  "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+ },
+ "references": {
+  "e42human": {
+   "set": "HOB",
+   "path": "e42/nets/human-k06.bin",
+   "sha256": "6d00b5736eaabefa5c1a8e0a70678ad8a1fe4e962238ff43b9e6a31eb81e3e11"
+  },
+  "e38multi": {
+   "set": "TRK",
+   "path": "e38/nets/multi-k06/TRK-feat.bin",
+   "sha256": "dca4ed6fc6b362722d574b6d29e0cae2a833603a9e46b8e3e01c4a19258e0eca"
+  }
+ },
+ "decks_dir": "e44-decks",
+ "train": {
+  "FRA": {
+   "file": "fra-pool-all.json",
+   "sha256": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+   "decks": 2139
+  },
+  "HOB": {
+   "file": "hob-pool-all.json",
+   "sha256": "fb1d5c2680d6a91eb3147b38af2c21fec3b4f46c3908877d1e887b87b830a335",
+   "decks": 2719
+  },
+  "ECL": {
+   "file": "ecl-pool-all.json",
+   "sha256": "cb018d2b2c45c6c51dc694a3ec86c4eebd77520a4b88d87a768a4404836ad5fd",
+   "decks": 3807
+  },
+  "TMT": {
+   "file": "tmt-pool-all.json",
+   "sha256": "1e775a59484139f331e963faadb42e09214d949e0126617d9b4b1d526c39fccc",
+   "decks": 1315
+  },
+  "MSH": {
+   "file": "msh-pool-all.json",
+   "sha256": "82920f830d6b7f20888305bf4a313abd614578bd769624170123dbdfbedf773d",
+   "decks": 3015
+  },
+  "TLA": {
+   "file": "tla-pool-all.json",
+   "sha256": "5b8bc79c1b089a362ae0c65d6ff9034018da96f8f187fa0727621e42706e16a3",
+   "decks": 4377
+  }
+ },
+ "pods": {
+  "FRA": {
+   "set": "FRA",
+   "file": "fra-heldout-64.json",
+   "sha256": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+   "decks": 64
+  },
+  "HOB": {
+   "set": "HOB",
+   "file": "hob-heldout-v1.decks.json",
+   "sha256": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+   "decks": 64
+  },
+  "ECL": {
+   "set": "ECL",
+   "file": "ecl-heldout-64.json",
+   "sha256": "55622b4164eb1bd10c3fb3fea2c5f03c3e7a3984c8b42ba71bb402d839d50983",
+   "decks": 64
+  },
+  "TMT": {
+   "set": "TMT",
+   "file": "tmt-heldout-64.json",
+   "sha256": "17633627a8284a212e30e041fe8c7cb9281f9d7a02e4211456bdf927269ace40",
+   "decks": 64
+  },
+  "MSH": {
+   "set": "MSH",
+   "file": "msh-heldout-64.json",
+   "sha256": "3f7cabb7e0baeea1ca597dd475b25116d0e3f8db55bafb2795472f6168c69f24",
+   "decks": 64
+  },
+  "TLA": {
+   "set": "TLA",
+   "file": "tla-heldout-64.json",
+   "sha256": "cc7a967e7a8d15499e8102f06e44bb3aad0af629671365366bed137eb399767e",
+   "decks": 64
+  },
+  "TRK": {
+   "set": "TRK",
+   "file": "trk-heldout-64.json",
+   "sha256": "8e2ec330758bd6972d780ab1c1344bc43a64e0c6c4f8eaced3bc5fa308baa2f5",
+   "decks": 64
+  },
+  "TRK-recipe": {
+   "set": "TRK",
+   "file": "trk-recipe-pod-v431.json",
+   "sha256": "d66fecc18419630aae42677d723c5cdcb46bb032b2adce3a2234723626fb5c99",
+   "decks": 10
+  }
+ },
+ "heldout": [
+  "TRK"
+ ],
+ "e38_ratio": {
+  "pod": "TRK-recipe",
+  "ratio": 0.17,
+  "se": 0.03
+ },
+ "seed": 44,
+ "marks": 8,
+ "mark_updates": 250,
+ "snapshot_every": 25,
+ "games": 120,
+ "track": [
+  770000000
+ ],
+ "track_pairs": 1000,
+ "fresh": [
+  1471000000,
+  1481000000
+ ],
+ "notes": [
+  "Driver ml/mlp_selfplay/remote/sixset.py, trainer ml/mlp_selfplay/train_multi.py (E38's, plus a self-play timeout). One arm, six: MagicLP-7 with its embedding refit as W . card features (card_features.py's columns, no per-card delta, no operation columns: E38 found them useless), then PPO self-play on FRA, HOB, ECL, TMT, MSH and TLA at once, 20 games per set per update, E36's recipe (lambda 0.9, lr cap 1e-4, eta 0.1, KL target 0.01, reference refresh 25), Deep v67 as the gauntlet partner, 8 marks of 250 updates. TRK, the newest set, is never played in training. SOS is left out: on this engine a game with mana that can only be spent on instant or sorcery spells (SOS: Resonating Lute, Hydro-Channeler, Tablet of Discovery, Abstract Paintmage, Great Hall of the Biblioplex) can loop forever inside the engine during combat. The first launch (2026-12-14 16:04 UTC) hung on two such SOS games at update 1; a scan on the box found 14 hung runs of 96 deck pairs with Resonating Lute and 1 of 96 without it (that pair had Hydro-Channeler and Tablet of Discovery), and none in 64 games on each of FRA, HOB, ECL, TMT, MSH, TLA and TRK. OM1 is left out: 17Lands has only pick-two drafts for it. A self-play call that runs past actor_timeout_s is killed and its games are played again on other deals (game ids moved by 1e9, at most three times); an evaluation match that runs past 2 s per pair plus 600 s stops the driver.",
+  "Decks: every set trains on human trophy decks. FRA pool-all (2,139, E11's) and HOB hob-pool-all (2,719, E42's) are unchanged. ECL, TMT, MSH, TLA: 17Lands game_data_public.<SET>.PremierDraft.csv.gz (downloaded 2026-12-13; sha256 ECL 54b94edb...ff48, TMT 399f35cf...e4a9, MSH 8a6bd93a...6edf, TLA 6bb12e5c...536b; TRK PremierDraftCombined adc19bf9...2841), mined with decklogic-etl sim-trophy against the pinned packs, split by remote/set_pools.py with BOT-94's rule: decks whose sha256(draft_id) starts with a byte below 128 are reserved, the first 64 reserved in row order are the set's held-out pod, and the unreserved decks are its training pool (3,807 / 1,315 / 3,015 / 4,377). Pods: fra heldout-64, hob-heldout-v1, <set>-heldout-64 for ECL, TMT, MSH, TLA and TRK, and E38's trk-recipe-pod-v431 (10 recipe decks) so that TRK can be compared with E38.",
+  "Nets: at each mark, the SWA of the last four snapshots, folded for each of the seven sets (rows = that set's features . W). blank: every card row replaced by the mean card row of the six training sets. shuffle: TRK's card rows permuted among its cards and among its tokens (seed 37, as E38). References, old nets replayed on this engine (same encoding): MagicLP-7 on FRA; E42's human mark-6 net on HOB (one set, 1,500 updates from MagicLP-7); E38's multi mark-6 net on TRK (three sets, MagicLP-6 start).",
+  "Tracking each mark on seed 770,000,000, 1,000 pairs: six against its blank on FRA and TRK; six against MagicLP-7 on FRA; six against Deep v67 on HOB.",
+  "Verdict, mark-8 nets, no mark selection. Seed 1,471,000,000 (the held-out set), 2,000 pairs: six against its blank and against its shuffle on TRK and TRK-recipe; six against e38multi on TRK and TRK-recipe. Seed 1,481,000,000 (trained sets), 2,000 pairs: six against its blank on each of the six trained sets; six against MagicLP-7 on FRA; six against e42human on HOB. Description, 1,000 pairs against Deep v67 (seed by the pod's kind): six on all eight pods, MagicLP-7 on FRA, e42human on HOB, e38multi on TRK-recipe. Description, 1,000 pairs against Deep v100, the bot this DeckLogic seats as Deep (same seeds): six on all eight pods and MagicLP-7 on FRA. Deep v67 stays the training partner and the yardstick so that scores line up with E36 to E42; on this engine MagicLP-7 scores 0.658 +- 0.020 against v67 and 0.669 +- 0.019 against v100 on FRA heldout-64 (200 pairs, seed 770,000,000). Seed 1,461,000,000 was used by box-free public-library checks and is not free.",
+  "Rule fixed before training. value(P) = (six against its blank on pod P) - 0.5. r_P = value(P) / value(FRA), E38's ratio: the share of the card knowledge the net has on FRA that it has on a set it never played. works: r_TRK >= 0.5 and six beats its shuffle on TRK by more than 2 paired SE. better, not enough: not works, and r on TRK-recipe is above E38's three-set 0.17 by more than 2 SE of the difference (E38's SE 0.03). no: otherwise. Works: a card-feature encoder trained across six sets on human decks carries to an unseen set, so one net could cover new sets without per-set training. No: more sets and better decks do not fix E37's collapse with these card features; only richer card inputs could.",
+  "Description only, no rule: what one net for six sets costs on FRA (six against MagicLP-7; E38's three-set net lost 0.03 to MagicLP-6) and on HOB (six against e42human, which had 4.5 times the HOB play), the table against Deep v67 on every pod, and r against the mean value over the six trained sets."
+ ],
+ "actor_timeout_s": 600
+}

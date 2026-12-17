@@ -1,0 +1,434 @@
+{
+  "marks": {
+    "1": {
+      "decisions": 3320646,
+      "update_s": 72.84957418060303,
+      "alarms": [],
+      "invalid_updates": 0,
+      "hung_calls": 2,
+      "gauntlet": {
+        "deep-format-v67": 0.405
+      },
+      "FRA_vs_six:blank": {
+        "score": 0.6755,
+        "se": 0.008471807453048064
+      },
+      "TRK_vs_six:blank": {
+        "score": 0.5265,
+        "se": 0.008529096991797946
+      },
+      "FRA_vs_magiclp7": {
+        "score": 0.48125,
+        "se": 0.007559304239186376
+      },
+      "HOB_vs_deep-format-v67": {
+        "score": 0.32575,
+        "se": 0.008987781579328596
+      }
+    },
+    "2": {
+      "decisions": 6488279,
+      "update_s": 55.46042692756653,
+      "alarms": [
+        "invalid_action"
+      ],
+      "invalid_updates": 1,
+      "hung_calls": 2,
+      "gauntlet": {
+        "deep-format-v67": 0.437
+      },
+      "FRA_vs_six:blank": {
+        "score": 0.66625,
+        "se": 0.008580329804824519
+      },
+      "TRK_vs_six:blank": {
+        "score": 0.55475,
+        "se": 0.008537436695245523
+      },
+      "FRA_vs_magiclp7": {
+        "score": 0.47775,
+        "se": 0.00798474756605957
+      },
+      "HOB_vs_deep-format-v67": {
+        "score": 0.348,
+        "se": 0.008963891529428027
+      }
+    },
+    "3": {
+      "decisions": 9579973,
+      "update_s": 33.90540994739533,
+      "alarms": [],
+      "invalid_updates": 0,
+      "hung_calls": 1,
+      "gauntlet": {
+        "deep-format-v67": 0.438
+      },
+      "FRA_vs_six:blank": {
+        "score": 0.67525,
+        "se": 0.00866313958605582
+      },
+      "TRK_vs_six:blank": {
+        "score": 0.57675,
+        "se": 0.008470164176754835
+      },
+      "FRA_vs_magiclp7": {
+        "score": 0.46025,
+        "se": 0.008180731132475914
+      },
+      "HOB_vs_deep-format-v67": {
+        "score": 0.363,
+        "se": 0.009290711346141279
+      }
+    },
+    "4": {
+      "decisions": 12553676,
+      "update_s": 38.46340254306793,
+      "alarms": [],
+      "invalid_updates": 0,
+      "hung_calls": 2,
+      "gauntlet": {
+        "deep-format-v67": 0.457
+      },
+      "FRA_vs_six:blank": {
+        "score": 0.666,
+        "se": 0.008508313075539172
+      },
+      "TRK_vs_six:blank": {
+        "score": 0.58175,
+        "se": 0.008743906071853389
+      },
+      "FRA_vs_magiclp7": {
+        "score": 0.4675,
+        "se": 0.008262082788983143
+      },
+      "HOB_vs_deep-format-v67": {
+        "score": 0.37375,
+        "se": 0.009108040068746583
+      }
+    },
+    "5": {
+      "decisions": 15487800,
+      "update_s": 53.957240145683286,
+      "alarms": [],
+      "invalid_updates": 0,
+      "hung_calls": 7,
+      "gauntlet": {
+        "deep-format-v67": 0.459
+      },
+      "FRA_vs_six:blank": {
+        "score": 0.671,
+        "se": 0.008836689826348266
+      },
+      "TRK_vs_six:blank": {
+        "score": 0.5645,
+        "se": 0.008848335608635257
+      },
+      "FRA_vs_magiclp7": {
+        "score": 0.45975,
+        "se": 0.00800040273635927
+      },
+      "HOB_vs_deep-format-v67": {
+        "score": 0.37975,
+        "se": 0.009182142955173908
+      }
+    },
+    "6": {
+      "decisions": 18391916,
+      "update_s": 48.41762908649444,
+      "alarms": [
+        "invalid_action"
+      ],
+      "invalid_updates": 1,
+      "hung_calls": 4,
+      "gauntlet": {
+        "deep-format-v67": 0.474
+      },
+      "FRA_vs_six:blank": {
+        "score": 0.6725,
+        "se": 0.00865700258136115
+      },
+      "TRK_vs_six:blank": {
+        "score": 0.55075,
+        "se": 0.008576741688893134
+      },
+      "FRA_vs_magiclp7": {
+        "score": 0.45275,
+        "se": 0.008001184690810232
+      },
+      "HOB_vs_deep-format-v67": {
+        "score": 0.3915,
+        "se": 0.008770956600034033
+      }
+    },
+    "7": {
+      "decisions": 21321630,
+      "update_s": 57.2254166431427,
+      "alarms": [],
+      "invalid_updates": 0,
+      "hung_calls": 1,
+      "gauntlet": {
+        "deep-format-v67": 0.483
+      },
+      "FRA_vs_six:blank": {
+        "score": 0.6625,
+        "se": 0.008677214071581025
+      },
+      "TRK_vs_six:blank": {
+        "score": 0.5605,
+        "se": 0.008361199654335507
+      },
+      "FRA_vs_magiclp7": {
+        "score": 0.46225,
+        "se": 0.00784691095345874
+      },
+      "HOB_vs_deep-format-v67": {
+        "score": 0.40775,
+        "se": 0.009240553301903778
+      }
+    },
+    "8": {
+      "decisions": 24270105,
+      "update_s": 43.565312114715574,
+      "alarms": [],
+      "invalid_updates": 0,
+      "hung_calls": 2,
+      "gauntlet": {
+        "deep-format-v67": 0.469
+      },
+      "FRA_vs_six:blank": {
+        "score": 0.66175,
+        "se": 0.008730730963851928
+      },
+      "TRK_vs_six:blank": {
+        "score": 0.57325,
+        "se": 0.008754917822920306
+      },
+      "FRA_vs_magiclp7": {
+        "score": 0.45825,
+        "se": 0.008109266162711433
+      },
+      "HOB_vs_deep-format-v67": {
+        "score": 0.42575,
+        "se": 0.008660221529322283
+      }
+    }
+  },
+  "reports": {
+    "TRK:six:six:blank": {
+      "pod": "TRK",
+      "a": "six",
+      "b": "six:blank",
+      "pairs": 2000,
+      "seed": 1471000000,
+      "score": 0.56725,
+      "paired_se": 0.006091060602196449,
+      "capped": 2
+    },
+    "TRK:six:six:shuffle": {
+      "pod": "TRK",
+      "a": "six",
+      "b": "six:shuffle",
+      "pairs": 2000,
+      "seed": 1471000000,
+      "score": 0.624,
+      "paired_se": 0.006301337431586573,
+      "capped": 0
+    },
+    "TRK-recipe:six:six:blank": {
+      "pod": "TRK-recipe",
+      "a": "six",
+      "b": "six:blank",
+      "pairs": 2000,
+      "seed": 1471000000,
+      "score": 0.56575,
+      "paired_se": 0.005998454757663887,
+      "capped": 15
+    },
+    "TRK-recipe:six:six:shuffle": {
+      "pod": "TRK-recipe",
+      "a": "six",
+      "b": "six:shuffle",
+      "pairs": 2000,
+      "seed": 1471000000,
+      "score": 0.612625,
+      "paired_se": 0.006164814040470016,
+      "capped": 10
+    },
+    "FRA:six:six:blank": {
+      "pod": "FRA",
+      "a": "six",
+      "b": "six:blank",
+      "pairs": 2000,
+      "seed": 1481000000,
+      "score": 0.68875,
+      "paired_se": 0.006045555650356765,
+      "capped": 12
+    },
+    "HOB:six:six:blank": {
+      "pod": "HOB",
+      "a": "six",
+      "b": "six:blank",
+      "pairs": 2000,
+      "seed": 1481000000,
+      "score": 0.619875,
+      "paired_se": 0.006049703847778249,
+      "capped": 13
+    },
+    "ECL:six:six:blank": {
+      "pod": "ECL",
+      "a": "six",
+      "b": "six:blank",
+      "pairs": 2000,
+      "seed": 1481000000,
+      "score": 0.58,
+      "paired_se": 0.0057585006872520675,
+      "capped": 6
+    },
+    "TMT:six:six:blank": {
+      "pod": "TMT",
+      "a": "six",
+      "b": "six:blank",
+      "pairs": 2000,
+      "seed": 1481000000,
+      "score": 0.626375,
+      "paired_se": 0.006173480429855508,
+      "capped": 11
+    },
+    "MSH:six:six:blank": {
+      "pod": "MSH",
+      "a": "six",
+      "b": "six:blank",
+      "pairs": 2000,
+      "seed": 1481000000,
+      "score": 0.643875,
+      "paired_se": 0.00594733575551226,
+      "capped": 1
+    },
+    "TLA:six:six:blank": {
+      "pod": "TLA",
+      "a": "six",
+      "b": "six:blank",
+      "pairs": 2000,
+      "seed": 1481000000,
+      "score": 0.584375,
+      "paired_se": 0.006096075438786624,
+      "capped": 1
+    },
+    "HOB:six:e42human": {
+      "pod": "HOB",
+      "a": "six",
+      "b": "e42human",
+      "pairs": 2000,
+      "seed": 1481000000,
+      "score": 0.434,
+      "paired_se": 0.0057304815861849824,
+      "capped": 22
+    },
+    "TRK:six:e38multi": {
+      "pod": "TRK",
+      "a": "six",
+      "b": "e38multi",
+      "pairs": 2000,
+      "seed": 1471000000,
+      "score": 0.59475,
+      "paired_se": 0.006002435619536686,
+      "capped": 4
+    },
+    "TRK-recipe:six:e38multi": {
+      "pod": "TRK-recipe",
+      "a": "six",
+      "b": "e38multi",
+      "pairs": 2000,
+      "seed": 1471000000,
+      "score": 0.563375,
+      "paired_se": 0.005878431565165371,
+      "capped": 54
+    },
+    "FRA:six:magiclp7": {
+      "pod": "FRA",
+      "a": "six",
+      "b": "magiclp7",
+      "pairs": 2000,
+      "seed": 1481000000,
+      "score": 0.449625,
+      "paired_se": 0.005680047196597654,
+      "capped": 5
+    },
+    "FRA:six:deep-format-v67": {
+      "pod": "FRA",
+      "a": "six",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1481000000,
+      "score": 0.6225,
+      "paired_se": 0.009277921633093742,
+      "capped": 4
+    },
+    "HOB:six:deep-format-v67": {
+      "pod": "HOB",
+      "a": "six",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1481000000,
+      "score": 0.4165,
+      "paired_se": 0.00931340375423992,
+      "capped": 2
+    },
+    "ECL:six:deep-format-v67": {
+      "pod": "ECL",
+      "a": "six",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1481000000,
+      "score": 0.42375,
+      "paired_se": 0.009465095114446825,
+      "capped": 5
+    },
+    "TMT:six:deep-format-v67": {
+      "pod": "TMT",
+      "a": "six",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1481000000,
+      "score": 0.4475,
+      "paired_se": 0.009497839699582159,
+      "capped": 26
+    },
+    "MSH:six:deep-format-v67": {
+      "pod": "MSH",
+      "a": "six",
+      "b": "deep-format-v67",
+      "pairs": 1000,
+      "seed": 1481000000,
+      "score": 0.4435,
+      "paired_se": 0.009455006459392082,
+      "capped": 4
+    }
+  },
+  "rule": {
+    "value": {
+      "FRA": 0.18874999999999997,
+      "HOB": 0.11987499999999995,
+      "ECL": 0.07999999999999996,
+      "TMT": 0.12637500000000002,
+      "MSH": 0.14387499999999998,
+      "TLA": 0.08437499999999998,
+      "TRK": 0.06725000000000003,
+      "TRK-recipe": 0.06574999999999998
+    },
+    "ratio": {
+      "TRK": {
+        "ratio": 0.35629139072847704,
+        "se": 0.03422887505625983,
+        "beats_shuffle": true
+      },
+      "TRK-recipe": {
+        "ratio": 0.34834437086092707,
+        "se": 0.033681542786234135,
+        "beats_shuffle": true
+      }
+    },
+    "trained_mean": 0.12387499999999997,
+    "call": "better, not enough"
+  }
+}

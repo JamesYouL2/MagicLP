@@ -21,6 +21,7 @@ which `fold.py`-style tables for any other pack follow: rows = features(pack) . 
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import gzip
 import json
@@ -118,11 +119,29 @@ def fold(net: MlpNet, enc: dict, lo: int, hi: int, path: str) -> None:
     save_weights(out, path)
 
 
-def run_actor(args, mode: str, pack: str, decks: str, *rest: str) -> dict:
+HANG_SHIFT, HANG_TRIES = 1_000_000_000, 3
+
+
+def run_actor(args, mode: str, pack: str, decks: str, *rest: str, timeout: float | None = None) -> dict:
     out = rest[rest.index("--out") + 1]
-    subprocess.run([args.actor, mode, "--pack", pack, "--decks", decks, "--workers", str(args.workers), *rest], check=True)
+    subprocess.run([args.actor, mode, "--pack", pack, "--decks", decks, "--workers", str(args.workers), *rest], check=True,
+                   timeout=timeout)
     with open(out + ".json") as handle:
         return json.load(handle)
+
+
+def selfplay(args, pack: str, decks: str, first: int, rest: list[str]) -> tuple[dict, int]:
+    """One set's self-play games. Some engine states never return (E44: SOS's instant-or-sorcery-only mana), so with
+    --actor-timeout a call that runs too long is killed and the same games are played again on other deals (game ids
+    moved by HANG_SHIFT), at most HANG_TRIES times. Returns the report and how many calls were killed."""
+    for hung in range(HANG_TRIES):
+        try:
+            return run_actor(args, "selfplay", pack, decks, *rest, "--first-id", str(first + hung * HANG_SHIFT),
+                             timeout=args.actor_timeout or None), hung
+        except subprocess.TimeoutExpired:
+            print(f"selfplay on {pack} (first id {first + hung * HANG_SHIFT}) ran past {args.actor_timeout}s; "
+                  "killed, playing other deals", flush=True)
+    raise SystemExit(f"selfplay on {pack} hung {HANG_TRIES} times in a row")
 
 
 def main() -> int:
@@ -148,6 +167,10 @@ def main() -> int:
     parser.add_argument("--gauntlet-floor", type=float, default=0.2)
     parser.add_argument("--gauntlet-min", type=int, default=300)
     parser.add_argument("--gauntlet-window", type=int, default=1000)
+    parser.add_argument("--parallel-sets", action="store_true",
+                        help="run the sets' self-play calls at the same time (same games, less waiting on slow ones)")
+    parser.add_argument("--actor-timeout", type=float, default=0,
+                        help="seconds before a self-play call counts as hung and is replayed on other deals (0: never)")
     for field, default in vars(Config()).items():
         parser.add_argument(f"--{field.replace('_', '-')}", type=type(default), default=default)
     args = parser.parse_args()
@@ -239,21 +262,28 @@ def main() -> int:
         it = state["iteration"]
         started = time.time()
         standing = train.gauntlet_scores(gauntlet, partners, args)
-        batches, totals, act_s, first = [], [], 0.0, it * args.games
+        batches, totals, hung = [], [], {}
+        jobs, first = [], it * args.games
         for s, n in zip(sets, counts):
             if n == 0:
                 continue
             latest = path(f"latest-{s['name']}.bin")
             fold(net, s["enc"], s["lo"], s["hi"], latest)
             shard = path(f"shard-{it}-{s['name']}")
-            played = run_actor(args, "selfplay", s["pack"], s["decks"], "--net", latest,
-                               "--pool", ",".join(f"{p}-{s['name']}.bin" for p in state["pool"]),
-                               "--pool-frac", str(args.pool_frac),
-                               *(["--gauntlet", ",".join(partners),
-                                  "--gauntlet-p", ",".join(f"{standing[p]['p']:.6f}" for p in partners)] if partners else []),
-                               "--games", str(n), "--seed", str(args.seed), "--first-id", str(first), "--out", shard)
+            jobs.append((s, shard, first, [
+                "--net", latest, "--pool", ",".join(f"{p}-{s['name']}.bin" for p in state["pool"]),
+                "--pool-frac", str(args.pool_frac),
+                *(["--gauntlet", ",".join(partners),
+                   "--gauntlet-p", ",".join(f"{standing[p]['p']:.6f}" for p in partners)] if partners else []),
+                "--games", str(n), "--seed", str(args.seed), "--out", shard]))
             first += n
-            act_s += played["wall_s"]
+        act_started = time.time()
+        # Each game's deal and seats follow from its id, so playing the sets side by side plays the same games.
+        with ThreadPoolExecutor(max_workers=len(jobs) if args.parallel_sets else 1) as pool:
+            played_all = list(pool.map(lambda j: selfplay(args, j[0]["pack"], j[0]["decks"], j[2], j[3]), jobs))
+        act_s = time.time() - act_started
+        for (s, shard, _, _), (played, killed) in zip(jobs, played_all):
+            hung[s["name"]] = killed
             totals.append(played["totals"])
             batches.append(shifted(read([shard + ".bin"], s["enc"]), s["lo"]))
             os.remove(shard + ".bin")
@@ -267,6 +297,7 @@ def main() -> int:
                "invalid": sum(t["invalid"] + t["errors"] + t["internal"] for t in totals),
                "per_set": {s["name"]: {"games": t["games"], "first_wins": t["first_wins"], "capped": t["capped"]}
                            for s, t in zip([s for s, n in zip(sets, counts) if n], totals)},
+               "hung": {k: v for k, v in hung.items() if v},
                "pool": len(state["pool"]), "gauntlet": standing, "gauntlet_changes": changes}
         learn_started = time.time()
         row["lr"] = opt.param_groups[0]["lr"]
