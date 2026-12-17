@@ -1,0 +1,80 @@
+{
+  "reports": {
+    "six-k04:m7-k06": {
+      "a": "six-k04",
+      "b": "m7-k06",
+      "seed": 1521000000,
+      "deals": 4,
+      "pairs": 8064,
+      "score": 0.4913194444444444,
+      "paired_se": 0.0028058583010552797,
+      "capped": 16
+    },
+    "m7-k04:m7-k06": {
+      "a": "m7-k04",
+      "b": "m7-k06",
+      "seed": 1521000000,
+      "deals": 4,
+      "pairs": 8064,
+      "score": 0.48369295634920634,
+      "paired_se": 0.0026763555500466537,
+      "capped": 33
+    },
+    "six-k04:m7-k04": {
+      "a": "six-k04",
+      "b": "m7-k04",
+      "seed": 1521000000,
+      "deals": 4,
+      "pairs": 8064,
+      "score": 0.5105096726190477,
+      "paired_se": 0.0028120985709425205,
+      "capped": 29
+    },
+    "six-k04:deep-format-v67": {
+      "a": "six-k04",
+      "b": "deep-format-v67",
+      "seed": 1521000000,
+      "deals": 1,
+      "pairs": 2016,
+      "score": 0.509796626984127,
+      "paired_se": 0.006518708035114876,
+      "capped": 5
+    },
+    "m7-k04:deep-format-v67": {
+      "a": "m7-k04",
+      "b": "deep-format-v67",
+      "seed": 1521000000,
+      "deals": 1,
+      "pairs": 2016,
+      "score": 0.4859871031746032,
+      "paired_se": 0.006545514495470043,
+      "capped": 11
+    },
+    "m7-k06:deep-format-v67": {
+      "a": "m7-k06",
+      "b": "deep-format-v67",
+      "seed": 1521000000,
+      "deals": 1,
+      "pairs": 2016,
+      "score": 0.5065724206349206,
+      "paired_se": 0.00647097762296478,
+      "capped": 7
+    }
+  },
+  "rule": {
+    "six": true,
+    "m7": false,
+    "six_beats_m7": true,
+    "confirm": "six-k04"
+  },
+  "change_vs_deep": {
+    "six-k04": {
+      "change": 0.003224206349206349,
+      "paired_se": 0.007856326647517611
+    },
+    "m7-k04": {
+      "change": -0.02058531746031746,
+      "paired_se": 0.007034570904400675
+    }
+  }
+}

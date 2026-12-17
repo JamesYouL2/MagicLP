@@ -1,0 +1,31 @@
+{
+ "name": "E47",
+ "driver": "manual",
+ "kind": "budget",
+ "title": "Do 1,000 updates on a new set match 1,500? E45's saved TRK nets at unequal budgets",
+ "simulator": "fc8054f7ed9f56d19ea6237c91bba47edf3acfaa",
+ "engine": "sim-engine-v460",
+ "deep": "deep-format-v67",
+ "shipped_deep": "deep-format-v100",
+ "set": "TRK",
+ "eval_decks": {"path": "e45-decks/trk-heldout-64.json", "sha256": "8e2ec330758bd6972d780ab1c1344bc43a64e0c6c4f8eaced3bc5fa308baa2f5", "decks": 64},
+ "nets": {
+  "six-k04": {"path": "e45/nets/six-k04.bin", "sha256": "25162a194668c9895dfbf7f70fcededb3f99dd4908624b00b24b3f96779467af"},
+  "m7-k04": {"path": "e45/nets/m7-k04.bin", "sha256": "3dbec9cd8a7c18eb7d50a9e12506e8764f54a2d2c650963fc5e6cfa1bf7db540"},
+  "m7-k06": {"path": "e45/nets/m7-k06.bin", "sha256": "c0e7fc70bdfbe530152807b24e3f095d9b304f06b64daa3a009bca71eac891b0"}
+ },
+ "candidates": {"six": "six-k04", "m7": "m7-k04"},
+ "full": "m7-k06",
+ "margin": 0.48,
+ "h2h_deals": 4,
+ "deep_deals": 1,
+ "track": [],
+ "fresh": [1521000000],
+ "next_free_seed": 1531000000,
+ "notes": [
+  "Section 1 of docs/GENERALIZATION-PLAN.md. Driver ml/mlp_selfplay/remote/budget.py; no training. Nets from E45 (race.py), each the SWA of its last four snapshots; each mark is 250 updates of 100 games. six-k04 and m7-k04 had 1,000 updates on TRK, m7-k06 had 1,500. Before this plan was written, all three files were rebuilt from E45's snapshots and came out byte for byte the same.",
+  "Matches on trk-heldout-64, seed 1,521,000,000. Net against net: all 2,016 deck pairs, 4 deals each, both seats (8,064 pairs). Each net against Deep v67: all 2,016 deck pairs, 1 deal each, the same deals for all three nets. The plan document says 2,000 pairs per match; at that size a net truly 1 point weaker than the full recipe would pass the rule only about 40% of the time, so the head-to-head matches are four times larger.",
+  "Rule fixed before any of these matches. A candidate qualifies if its score against m7-k06 minus 2 paired SE is above 0.48: at most two points lost for one third fewer training games. If both qualify, confirm m7-k04 (the simpler start) unless six-k04 beats m7-k04 by more than 2 paired SE. If one qualifies, confirm that one. If neither does, keep 1,500 updates as the TRK reference. Qualifying is for confirmation on new sets and seeds only; it does not change the default recipe.",
+  "Description only: each candidate's score against Deep v67 minus m7-k06's, paired by deal. The paired SE covers match noise only: there is one training run per net, and TRK is development data."
+ ]
+}

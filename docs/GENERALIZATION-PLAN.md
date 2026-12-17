@@ -1,6 +1,6 @@
 # How quickly can MagicLP learn a new set?
 
-**Start by testing whether 1,000 updates can buy the strength of 1,500.** Use the saved TRK models first. If ordinary fine-tuning already clears that bar, shorten the recipe. If only a multi-set start clears it, measure whether the savings justify maintaining that model.
+**Step 1 is done ([E47](research/magiclp-e47-2026-12-17/RESULT.md)): on TRK, 1,000 updates come within two points of 1,500 from the six-set start, but not from MagicLP-7.** Next, confirm that recipe on two sets outside the six-set training (section 2), and measure whether the savings justify maintaining a multi-set model.
 
 This proposal prioritizes single-pass play on new Limited sets. Keep MagicLP-7 as the FRA specialist. Evaluate search separately for players who can afford extra thinking time.
 
@@ -13,10 +13,13 @@ This proposal prioritizes single-pass play on new Limited sets. Keep MagicLP-7 a
 | [E43](research/magiclp-e43-2026-12-13/summary.json), v431 | Raising the HOB budget from 1,500 to 4,500 updates improved the score against Deep v67 from 46.9% to 52.9% on matched deals. | Keep a full-budget specialist as a reference on each set. |
 | E44, v460 | The six-set model beat its blank-card version 56.7% on unseen TRK, but scored 45.0% against MagicLP-7 on FRA. | A useful starting point can still be a weaker specialist. |
 | E45, v460 | On TRK, the six-set start scored 64.9% against the MagicLP-7 start at zero updates on tracking deals. Fresh deals gave 52.4% ± 0.6 points at 250 updates and 49.6% ± 0.6 at 1,500. | The early advantage is real on these deals. The evidence for a lasting advantage is weak. |
+| [E47](research/magiclp-e47-2026-12-17/summary.json), v460 | On TRK, against the full 1,500-update recipe, 1,000 updates scored 49.1% ± 0.3 from the six-set start and 48.4% ± 0.3 from MagicLP-7. | Only the six-set start clears the 48% bar. Confirm it before shortening the recipe. |
 
-The last two rows use local `docs/research/magiclp-e*/summary.json` files in the `research/e44-sixset` and `research/e45-race` worktrees. They are provisional and outside `main` at `2fe04d4`. E44 completed its decision matches, but a TLA timeout interrupted the remaining opponent comparisons. E46 is a plan in the E45 worktree. No E46 outcome is assumed here.
+The E44 and E45 write-ups are in PRs #45 and #46. E44 completed its decision matches, but a TLA timeout interrupted the remaining opponent comparisons. E46 (PR #47) has been training since 2026-12-17 11:36 UTC. No E46 outcome is assumed here.
 
-## 1. Use the existing checkpoints before training again
+## 1. Use the existing checkpoints before training again (done: E47)
+
+**Result: confirm `six-k04`.** It scored 49.1% ± 0.3 against `m7-k06`, so its lower bound (48.6%) passes. `m7-k04` scored 48.4% ± 0.3, and its lower bound (47.8%) narrowly misses. `six-k04` also beat `m7-k04`, 51.0% ± 0.3. The head-to-head matches used 8,064 pairs instead of the 2,000 proposed below, because at 2,000 a net truly one point weaker would pass only about 40% of the time. The original proposal follows.
 
 E45 compared starts at equal budgets. Its estimate of updates saved depended on one noisy tracking score against Deep. Directly play **unequal budgets** on the same withheld decks.
 
