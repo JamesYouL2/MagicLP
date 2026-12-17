@@ -1,0 +1,46 @@
+{
+ "name": "E42",
+ "driver": "manual",
+ "kind": "humanpool",
+ "title": "The new-set gap and the training decks: E39's warm arm on human HOB trophy decks",
+ "simulator": "d5cfce40a173f13fd48683d66cc8cf956effea5f",
+ "engine": "sim-engine-v431",
+ "deep": "deep-format-v67",
+ "incumbent": {
+  "name": "magiclp7",
+  "path": "magiclp/magiclp-7.bin",
+  "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+ },
+ "set": "HOB",
+ "train_decks": {
+  "path": "hob-decks/hob-pool-all.json",
+  "sha256": "fb1d5c2680d6a91eb3147b38af2c21fec3b4f46c3908877d1e887b87b830a335",
+  "decks": 2719
+ },
+ "reference": {
+  "name": "e39warm",
+  "path": "e39/nets/warm-k06.bin",
+  "sha256": "57c99e8cfd35c91197204a3c0c9ca7cf500e7c85840e15b2c4edda814352e6f5"
+ },
+ "e39_warm": 0.4,
+ "e39_track": [0.2825, 0.34175, 0.3565, 0.381, 0.4005, 0.407, 0.4195],
+ "marks": 6,
+ "mark_updates": 250,
+ "snapshot_every": 25,
+ "games": 100,
+ "target": 0.6,
+ "track": [
+  770000000
+ ],
+ "track_pairs": 1000,
+ "fresh": [
+  1441000000
+ ],
+ "notes": [
+  "Driver ml/mlp_selfplay/remote/humanpool.py, trainer ml/mlp_selfplay/train.py. One arm, human: E39's warm arm with one change, the training decks. MagicLP-7's net with HOB card rows W . features (E37's feat), embedding = W . card features + per-card delta (delta decay 1.0), E36's recipe (lambda 0.9, lr cap 1e-4, eta 0.1, KL target 0.01, reference refresh 25), seed 31, 100 games per update, Deep v67 as the gauntlet partner, 6 marks of 250 updates. Training decks: hob-pool-all, the 2,719 unreserved decks (sha256(draft_id) first byte >= 128, FRA's pool-all convention) of the 5,371 HOB PremierDraft trophy decks mined with decklogic-etl sim-trophy from 17Lands' game_data_public.HOB.PremierDraft.csv.gz (downloaded 2026-12-12, sha256 1ca977bb...0676) against the pinned HOB pack; built by remote/hob_pool.py. hob-heldout-v1's 64 decks are all reserved, so none is in the pool.",
+  "Why: E39 and E40 trained on hob-generated-v1, 64 bot-drafted decks. 10.8% of hob-heldout-v1's nonbasic card slots are cards those decks never play (17 cards, mostly the set's nonbasic lands), and the card-usage distance between the two pools is 0.39 (total variation; FRA's training and held-out pools: 0.17; hob-pool-all and hob-heldout-v1: 0.12). E40's clone-warm mark-6 net scores 0.528 +- 0.008 against Deep v67 on hob-generated-v1 and 0.438 +- 0.007 on hob-heldout-v1.",
+  "Tracking on E39's seed 770,000,000, 1,000 pairs on hob-heldout-v1: the start (mark 0, which should reproduce E39 warm's 0.2825) and the SWA of the last four snapshots at each mark, against Deep v67, beside E39 warm's score at the same mark (e39_track).",
+  "Verdict seed 1,441,000,000, hob-heldout-v1, 2,000 pairs each: human's mark-6 SWA against Deep v67; E39's warm mark-6 SWA (the reference, trained on hob-generated-v1) against Deep v67 on the same deals; human against the reference. Seeds 1,421,000,000 and 1,431,000,000 were used by box-only checks (hobcheck, hobwhy) and are not free.",
+  "Rule fixed before training. Pool: human beats the reference head to head by more than 2 paired SE means the training decks are a cause of the new-set gap. Cost (E39's bands): cheap if human scores >= 0.60 against Deep v67; partial if below 0.60 but more than 0.10 above E39 warm's 0.400; costly otherwise. Description only: the tracking curve against E39 warm's at equal updates, and whether human is still climbing at mark 6."
+ ]
+}
