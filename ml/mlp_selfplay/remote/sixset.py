@@ -93,6 +93,12 @@ def verdict_matches(plan: dict) -> list[dict]:
     return [{**m, "seed": seed(m["pod"])} for m in rows]
 
 
+def rule_needs(plan: dict, m: dict) -> bool:
+    """Whether the plan's rule reads this verdict match: the arm against its blank or shuffle, or against the
+    net it is compared with. Every other verdict match only describes the nets."""
+    return m["a"] == ARM and (m["b"] in (f"{ARM}:blank", f"{ARM}:shuffle") or m["b"] == plan.get("compare"))
+
+
 def rule(plan: dict, rep: dict) -> dict:
     """E38's ratio on every pod, and the plan's call. `rep` maps "pod:a:b" to a report."""
     def get(pod, b):
@@ -119,6 +125,20 @@ def rule(plan: dict, rep: dict) -> dict:
     trained = [out["value"][p] for p, x in plan["pods"].items() if x["set"] not in plan["heldout"] and p in out["value"]]
     if len(trained) == len(plan["train"]):
         out["trained_mean"] = sum(trained) / len(trained)
+    compare = plan.get("compare")
+    if compare:  # E46: "better" is a direct match against the net the plan names, on each held-out set's pod
+        out["vs_compare"] = {}
+        for pod in plan["heldout"]:
+            r = get(pod, compare)
+            if r is not None:
+                out["vs_compare"][pod] = {"score": r["score"], "se": r["paired_se"],
+                                          "beats": r["score"] - 0.5 > 2 * r["paired_se"]}
+        if all(p in out["ratio"] and "beats_shuffle" in out["ratio"][p] and p in out["vs_compare"]
+               for p in plan["heldout"]):
+            works = all(out["ratio"][p]["ratio"] >= 0.5 and out["ratio"][p]["beats_shuffle"] for p in plan["heldout"])
+            better = all(out["vs_compare"][p]["beats"] for p in plan["heldout"])
+            out["call"] = "works" if works else "better, not enough" if better else "no"
+        return out
     e38 = plan["e38_ratio"]
     if all(p in out["ratio"] and "beats_shuffle" in out["ratio"][p] for p in (*plan["heldout"], e38["pod"])):
         works = all(out["ratio"][p]["ratio"] >= 0.5 and out["ratio"][p]["beats_shuffle"] for p in plan["heldout"])
@@ -163,9 +183,11 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--workers", type=int, default=16)
     parser.add_argument("--smoke", action="store_true", help="tiny budget: 2 updates a mark, 2 marks, 4-pair matches")
+    parser.add_argument("--plan", default=str(PLAN), help="the plan (default E44's; E46 is the same run on features v2)")
     args = parser.parse_args()
     kit, dl, runs, out = (Path(p).resolve() for p in (args.kit, args.decklogic, args.runs, args.out))
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(Path(args.plan).read_text())
+    features = plan.get("features", "v1")
     actor = kit / ACTOR
     kit_manifest = json.loads((kit / "manifest.json").read_text())
     if kit_manifest["simulator"] != plan["simulator"]:
@@ -181,7 +203,8 @@ def main() -> int:
             raise SystemExit(f"{path} is not the plan's file")
     old = {plan["incumbent"]["name"]: plan["incumbent"], **plan["references"]}
     for name, ref in old.items():
-        if digest(runs / ref["path"]) != ref["sha256"]:
+        # a reference made after the plan was written (E46's E44 net) has no sha256 there: it is frozen below
+        if ref["sha256"] is not None and digest(runs / ref["path"]) != ref["sha256"]:
             raise SystemExit(f"{runs / ref['path']} is not the plan's {name}")
     magiclp = runs / plan["incumbent"]["path"]
     marks, mark_updates, every = plan["marks"], plan["mark_updates"], plan["snapshot_every"]
@@ -196,6 +219,11 @@ def main() -> int:
               "source_sha256": {p.name: digest(p) for p in [Path(__file__).resolve(), HERE.parent / "train_multi.py",
                                                             HERE.parent / "card_features.py", HERE.parent / "learn.py",
                                                             HERE.parent / "train.py"]}}
+    if features == "v2":
+        frozen["source_sha256"].update({p.name: digest(p) for p in [HERE.parent / "mechanics.py",
+                                                                    HERE.parent / "mechanics.json"]})
+    if any(ref["sha256"] is None for ref in old.values()):
+        frozen["reference_sha256"] = {name: digest(runs / ref["path"]) for name, ref in old.items()}
     manifest = out / "manifest.json"
     if manifest.exists() and json.loads(manifest.read_text()) != frozen:
         raise SystemExit("Frozen configuration, inputs or source changed; use a new --out")
@@ -228,7 +256,7 @@ def main() -> int:
         rows = [json.loads(x) for x in metrics.read_text().splitlines()] if metrics.exists() else []
         if len(rows) < iters:
             cmd = [sys.executable, "-u", str(HERE.parent / "train_multi.py"), "--actor", str(actor), "--work", str(work),
-                   "--init", str(init_checkpoint()), "--eval-decks", str(kit / POD), "--features", "v1",
+                   "--init", str(init_checkpoint()), "--eval-decks", str(kit / POD), "--features", features,
                    "--iters", str(iters), "--games", str(games), "--seed", str(plan["seed"]),
                    "--workers", str(args.workers), "--threads", str(args.workers), "--snapshot-every", str(every),
                    "--gauntlet", f"{plan['deep']}@format-pool-v1", "--actor-timeout", str(plan["actor_timeout_s"]),
@@ -255,7 +283,7 @@ def main() -> int:
         for s in names:
             with gzip.open(packs[s]) as handle:
                 pack = json.load(handle)
-            tables[s], cards[s] = train_multi.feature_table(pack, []) @ w, len(pack["cards"])
+            tables[s], cards[s] = train_multi.feature_table(pack, [], v2=features == "v2") @ w, len(pack["cards"])
         blank_row = np.concatenate([tables[s][1:] for s in plan["train"]]).mean(0)
         header, tensors = average.average([f"{s}-{home}.bin" for s in snaps])
         trunk = [(n, a) for n, a in tensors if n != "emb.weight"]
@@ -326,7 +354,17 @@ def main() -> int:
             row[f"{m['pod']}_vs_{m['b']}"] = {"score": got["score"], "se": got["paired_se"]}
         save()
     for m in verdict_matches(plan):
-        got = match(m, nets, "verdict", 4 if args.smoke else m["pairs"])
+        try:
+            got = match(m, nets, "verdict", 4 if args.smoke else m["pairs"])
+        except subprocess.TimeoutExpired:
+            if rule_needs(plan, m):
+                raise
+            # A description match is not worth the run: E44 lost its last matches to one TLA game that stalled
+            # inside the engine's mana planner (Great Divide Guide). Record it and go on.
+            print(json.dumps({"state": "timed out", **m}), flush=True)
+            summary.setdefault("timed_out", []).append(m)
+            save()
+            continue
         summary["reports"][f"{m['pod']}:{m['a']}:{m['b']}"] = got
         summary["rule"] = rule(plan, summary["reports"])
         save()
@@ -337,7 +375,8 @@ def main() -> int:
 def write_result(out: Path, plan: dict, summary: dict) -> None:
     held = ", ".join(plan["heldout"])
     tracked = [f"{m['pod']}_vs_{m['b']}" for m in track_matches(plan)]
-    lines = [f"# E44: one net on six sets, {held} held out ({plan['engine']}, {plan['deep']})", "",
+    lines = [f"# {plan['name']}: one net on six sets, {held} held out ({plan['engine']}, {plan['deep']}, "
+             f"features {plan.get('features', 'v1')})", "",
              f"`six` continues MagicLP-7 with a feature-only card embedding (train_multi.py) on {', '.join(plan['train'])}, "
              f"human trophy decks for every set. {held} is never trained on. Nets at each mark are the SWA of the last "
              "four snapshots, folded for each set; blank has the mean trained card row for every card, shuffle has the "
@@ -356,12 +395,16 @@ def write_result(out: Path, plan: dict, summary: dict) -> None:
               "| pod | a | b | pairs | score of a | capped |", "|---|---|---|---|---|---|"]
     for r in summary["reports"].values():
         lines.append(f"| {r['pod']} | {r['a']} | {r['b']} | {r['pairs']} | {r['score']:.3f} ± {r['paired_se']:.3f} | {r['capped']} |")
+    for r in summary.get("timed_out", []):
+        lines.append(f"| {r['pod']} | {r['a']} | {r['b']} | {r['pairs']} | timed out, not scored | |")
     lines += ["", "## Rule", ""] + [n for n in plan["notes"] if n.startswith("Rule")] + [""]
     rr = summary.get("rule", {})
     for pod, v in rr.get("value", {}).items():
         x = rr["ratio"].get(pod)
         lines.append(f"- {pod}: card value {v:+.3f}" + (f"; r = {x['ratio']:.2f} ± {x['se']:.2f}" if x else "")
                      + (f"; beats its shuffle {x['beats_shuffle']}" if x and "beats_shuffle" in x else "") + ".")
+    for pod, x in rr.get("vs_compare", {}).items():
+        lines.append(f"- {pod}: against {plan['compare']} {x['score']:.3f} ± {x['se']:.3f}; beats it {x['beats']}.")
     if "trained_mean" in rr:
         lines.append(f"- Mean card value over the six trained sets: {rr['trained_mean']:+.3f}.")
     if "call" in rr:

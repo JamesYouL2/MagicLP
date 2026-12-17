@@ -8,12 +8,13 @@ PPO update are unchanged. Each update plays `--games` games split over the sets 
 `--shares`), each set with its own pack, decks and a weight file folded from the global net for that pack.
 
     python train_multi.py --actor BIN --work DIR --init init.pt \\
-        --set FRA=PACK:DECKS --set HOB=PACK:DECKS ... --eval-decks FRA_EVAL [--features v1|ops] [--ops-from PACKS]
+        --set FRA=PACK:DECKS --set HOB=PACK:DECKS ... --eval-decks FRA_EVAL [--features v1|ops|v2] [--ops-from PACKS]
 
 The first --set is the home set: probes run on it, `--init` must be for its pack, and its encoder identity
 (with the global row count as vocab) is the checkpoint's. `--features ops` adds one column per DeckLogic
 operation name found in `--ops-from` packs (default: the --set packs) to card_features.py's columns; those
-columns start at weight 0, so the start is MagicLP's function exactly.
+columns start at weight 0, so the start is MagicLP's function exactly. `--features v2` adds mechanics.py's
+concept columns (every mechanic of every card mapped through mechanics.json), also starting at weight 0.
 
 Writes, per snapshot, pool/snap-NNNNNN-<SET>.bin for every set, plus `w.npz` (W and the column names), from
 which `fold.py`-style tables for any other pack follow: rows = features(pack) . W.
@@ -36,6 +37,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import card_features  # noqa: E402
+import mechanics  # noqa: E402
 import health  # noqa: E402
 import train  # noqa: E402
 from compatibility import require_checkpoint  # noqa: E402
@@ -66,9 +68,16 @@ def pack_ops(pack: dict) -> set:
     return names
 
 
-def feature_table(pack: dict, ops: list[str]) -> np.ndarray:
-    """card_features.py's full-column table, plus a count column per name in `ops` (none for v1)."""
+def feature_table(pack: dict, ops: list[str], v2: bool = False) -> np.ndarray:
+    """card_features.py's full-column table, plus a count column per name in `ops` (none for v1), plus with `v2`
+    mechanics.py's concept columns. v2 refuses a pack that uses a name mechanics.json does not map."""
     table, _, _ = card_features.build(pack)
+    if v2:
+        mech, _, missing = mechanics.build(pack)
+        if missing:
+            raise SystemExit(f"{pack.get('set_code')}: {len(missing)} names mechanics.json does not map "
+                             f"(python mechanics.py check), e.g. {sorted(missing)[:3]}")
+        table = np.concatenate([table, mech], axis=1)
     if not ops:
         return table
     index = {name: i for i, name in enumerate(ops)}
@@ -150,7 +159,7 @@ def main() -> int:
         parser.add_argument(name, required=True)
     parser.add_argument("--set", action="append", required=True, help="NAME=PACK:DECKS; the first is the home set")
     parser.add_argument("--shares", default="", help="comma-separated game shares per set (default equal)")
-    parser.add_argument("--features", choices=("v1", "ops"), default="v1")
+    parser.add_argument("--features", choices=("v1", "ops", "v2"), default="v1")
     parser.add_argument("--ops-from", default="", help="comma-separated packs whose operation names become columns")
     parser.add_argument("--iters", type=int, default=10)
     parser.add_argument("--games", type=int, default=100)
@@ -202,13 +211,13 @@ def main() -> int:
             with gzip.open(p) as handle:
                 names |= pack_ops(json.load(handle))
         ops = sorted(names)
-    columns = card_features.columns() + [f"op:{o}" for o in ops]
+    columns = card_features.columns() + (mechanics.columns() if args.features == "v2" else []) + [f"op:{o}" for o in ops]
     offset = 0
     tables = []
     for s in sets:
         enc_report = run_actor(args, "encoder", s["pack"], s["decks"], "--out", path(f"encoder-{s['name']}"))
         s["enc"] = enc_report["encoder"]
-        table = feature_table(packs[s["name"]], ops)
+        table = feature_table(packs[s["name"]], ops, v2=args.features == "v2")
         if table.shape[0] != s["enc"]["vocab"]:
             raise SystemExit(f"{s['name']}: {table.shape[0]} feature rows, encoder vocab {s['enc']['vocab']}")
         s["lo"], s["hi"] = offset, offset + table.shape[0]
