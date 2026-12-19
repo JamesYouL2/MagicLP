@@ -1,0 +1,85 @@
+{
+ "name": "E48",
+ "driver": "manual",
+ "kind": "confirm-budget",
+ "title": "Confirm E47 on new sets: 1,000 updates from E44's net against 1,500 from MagicLP-7",
+ "simulator": "b58bbfad8d8e22faa658afbef48ed83d11b53083",
+ "engine": "sim-engine-v474",
+ "sets": {
+  "SOS": {
+   "train_decks": {
+    "file": "sos-pool-all.json",
+    "sha256": "5a5ecb5e01d41e72380ab2467d334b5717119aa0e1f06debf9dd74bf242636bc",
+    "decks": 4219
+   },
+   "eval_decks": {
+    "file": "sos-heldout-64.json",
+    "sha256": "8a179e9f12e10288f333cbbd3301ac66df5512089ea38533fd64b0650f20039a",
+    "decks": 64
+   }
+  },
+  "TDM": {
+   "train_decks": {
+    "file": "tdm-pool-all.json",
+    "sha256": "63f861e2dd50eea1a012d73533c7b1abfe8e493c334fe6dbeb9baec82c92108a",
+    "decks": 4146
+   },
+   "eval_decks": {
+    "file": "tdm-heldout-64.json",
+    "sha256": "1b85991dcf8269be64cb0b601d73dbcc20f2dcb26660cbc3ccc1fbf14729b6a1",
+    "decks": 64
+   }
+  }
+ },
+ "decks_dir": "e48-decks",
+ "incumbent": {
+  "name": "magiclp7",
+  "path": "magiclp/magiclp-7.bin",
+  "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+ },
+ "six": {
+  "name": "e44six",
+  "pool": "e44/six/train/pool",
+  "snapshots": [
+   2000,
+   1975,
+   1950,
+   1925
+  ],
+  "home": "FRA",
+  "check": {
+   "pack": "e48-decks/sim_TRK-fc8054f7e.json.gz",
+   "net": "e44/nets/six-k08/TRK-feat.bin"
+  }
+ },
+ "partner": "deep-format-v67",
+ "deeps": [
+  "deep-format-v100"
+ ],
+ "seeds": [
+  48,
+  49
+ ],
+ "short_updates": 1000,
+ "full_updates": 1500,
+ "snapshot_every": 25,
+ "games": 100,
+ "actor_timeout_s": 600,
+ "eval_timeout_s": 14400,
+ "margin": 0.48,
+ "h2h_deals": 4,
+ "deep_deals": 1,
+ "track": [],
+ "fresh": [
+  1531000000,
+  1541000000
+ ],
+ "next_free_seed": 1551000000,
+ "notes": [
+  "Section 2 of docs/GENERALIZATION-PLAN.md. Driver ml/mlp_selfplay/remote/confirm_budget.py. SOS and TDM: no net has trained on either (an aborted E44 launch stopped at update 1 on SOS). Human 17Lands trophy decks, split by set_pools.py; the 64-deck pods are never trained on. TDM decks are the ones the v474 pack models (5 of its cards are unmodelled).",
+  "Both recipes are E45's: train.py, 100 games per update, Deep v67 as the gauntlet partner, E36's settings. A self-play call past 600 s is killed and replayed on other deals. Both arms of a cell share the training seed.",
+  "Matches per cell: six against m7 on all 2,016 deck pairs, 4 deals each, both seats (8,064 pairs); each net against Deep v100, 1 deal each, on the same deals. Deal seed 1,531,000,000 for training seed 48 and 1,541,000,000 for 49.",
+  "Rule fixed before training. A cell passes if the six net (1,000 updates) scores above 0.48 against the m7 net (1,500 updates) after subtracting 2 paired SE. The shorter recipe is confirmed only if all four cells pass; otherwise 1,500 updates stays the default.",
+  "Description only: the scores against Deep v100. A match against Deep that runs past its timeout is recorded and skipped; a head-to-head that does leaves the run incomplete."
+ ]
+}
