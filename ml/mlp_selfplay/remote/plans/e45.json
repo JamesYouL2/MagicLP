@@ -1,0 +1,40 @@
+{
+ "name": "E45",
+ "driver": "manual",
+ "kind": "race",
+ "title": "New-set race on TRK: E44's six-set net against MagicLP-7 as the start, same training",
+ "simulator": "fc8054f7ed9f56d19ea6237c91bba47edf3acfaa",
+ "engine": "sim-engine-v460",
+ "deep": "deep-format-v67",
+ "shipped_deep": "deep-format-v100",
+ "set": "TRK",
+ "incumbent": {
+  "name": "magiclp7",
+  "path": "magiclp/magiclp-7.bin",
+  "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+ },
+ "six": {
+  "name": "e44six",
+  "path": "e44/nets/six-k08/TRK-feat.bin",
+  "done_log": "e44-driver.log",
+  "note": "E44's mark-8 SWA folded for TRK (W . TRK features); its sha256 is frozen in the manifest at first run, since E44 writes it after this plan"
+ },
+ "decks_dir": "e45-decks",
+ "train_decks": {"file": "trk-pool-all.json", "sha256": "9a2e2a6dda777bf892dfd337cf731ecdc35df7816b13921e38a33b5ce4ec2a56", "decks": 1342},
+ "eval_decks": {"file": "trk-heldout-64.json", "sha256": "8e2ec330758bd6972d780ab1c1344bc43a64e0c6c4f8eaced3bc5fa308baa2f5", "decks": 64},
+ "seed": 45,
+ "marks": 6,
+ "mark_updates": 250,
+ "snapshot_every": 25,
+ "games": 100,
+ "track": [770000000],
+ "track_pairs": 1000,
+ "fresh": [1491000000],
+ "next_free_seed": 1501000000,
+ "notes": [
+  "Driver ml/mlp_selfplay/remote/race.py, trainer ml/mlp_selfplay/train.py (the ordinary single-pack loop: embedding = W . v1 card features + per-card delta, delta decay 1.0). Both arms train on TRK only (sim_TRK pack at fc8054f7e, trk-pool-all: the 1,342 TRK 17Lands trophy decks outside BOT-94's reserved half, less any with a held-out deck's cards; set_pools.py), seed 45, 100 games per update, Deep v67 as the gauntlet partner, E36's recipe (lambda 0.9, lr cap 1e-4, eta 0.1, KL target 0.01, reference refresh 25), 6 marks of 250 updates. m7: MagicLP-7 with TRK card rows W . features (E37's feat, W fitted on FRA; E39's warm start). six: E44's six-set net at its last mark (SWA), folded for TRK. TRK was never trained on by either start.",
+  "Tracking on seed 770,000,000, 1,000 pairs on trk-heldout-64 (TRK human pod, never trained on): each arm's start (mark 0) and its SWA of the last four snapshots at each mark, against Deep v67, and six against m7 at the same mark.",
+  "Verdict seed 1,491,000,000, trk-heldout-64, 2,000 pairs, no mark selection: six against m7 at mark 1 and at mark 6; each arm's mark-6 SWA against Deep v67.",
+  "Rule fixed before training. Head start: six beats m7 at mark 1 by more than 2 paired SE. Lasting: six beats m7 at mark 6 by more than 2 paired SE. Verdict: works if lasting (a multi-set start is the better way into a new set); head start only if head start and not lasting (it saves early updates but the two meet); no otherwise. Description only: each arm's tracking curve against Deep v67, and the first mark at which six's tracking score reaches m7's mark-6 score (updates saved)."
+ ]
+}
