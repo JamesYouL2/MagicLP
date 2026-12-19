@@ -9,7 +9,7 @@ them. A variant that plays the same games must write the same shards (`digest`, 
 `busy` is the actors' CPU seconds over wall seconds times the machine's logical CPUs.
 
 `learn` times learn.update on one real batch, from the same weights every time, with the card embedding worked out
-per occurrence (`each`, train_multi.py's) and once per card (`once`, the same function with fewer multiplications).
+per occurrence (`each`, as E44 and E46 did) and once per card (`once`, train_multi.py's now; the same function).
 
 CFG: {"actor": BIN, "actors": {NAME: BIN}, "cpus": 16, "seed": N, "partner": SPEC, "pool": 20,
       "sets": {SET: {"pack": P, "decks": D, "net": W}}}. The net also stands in for all of the snapshot pool, so
@@ -150,9 +150,9 @@ def learn_bench(args, cfg: dict) -> None:
     import train_multi
     from net import MlpNet
 
-    class Once(train_multi.FeatureEmbedding):
+    class Each(train_multi.FeatureEmbedding):
         def forward(self, idx):
-            return self.proj(self.table)[idx]
+            return self.proj(self.table[idx])
 
     recipe = learn.Config(lam=0.9, lr_max=1e-4, eta=0.1, kl_target=0.01, kl_stop=0, ref_refresh=25)
     with tempfile.TemporaryDirectory() as tmp:
@@ -177,8 +177,8 @@ def learn_bench(args, cfg: dict) -> None:
             for threads, emb in [(int(x), e) for x in args.threads.split(",") for e in ("each", "once")]:
                 torch.set_num_threads(threads)
                 net = copy.deepcopy(base)
-                if emb == "once":
-                    net.emb.__class__ = Once
+                if emb == "each":
+                    net.emb.__class__ = Each
                 ref = copy.deepcopy(net).eval().requires_grad_(False)
                 opt = torch.optim.Adam(net.parameters(), lr=1e-4)
                 at = time.time()
