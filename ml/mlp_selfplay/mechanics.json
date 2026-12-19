@@ -1,0 +1,2177 @@
+{
+ "version": 1,
+ "doc": "MagicLP's mechanic registry (features v2, mechanics.py). Every name a DeckLogic sim pack uses to describe a card is mapped here to a closed set of concepts, so a card from a set the net never played gets features from what its mechanics do, not from their names. Sections: concepts (the closed vocabulary, each with the DSL words that mean it), phrases (multi-word DSL names whose meaning is not the sum of their words; matched first, longest first), inert (DSL words with no meaning of their own), keywords (the engine's KeywordSet bits, src-tauri/sim/src/keywords.rs), card_fields (top-level card definition fields), mechanics (printed keywords and ability words from the packs' oracle text) and flavor (printed ability words with no rules meaning). `python mechanics.py check --pack ...` fails on any name in a pack that is not here: a new set's new mechanics must be mapped before it can train.",
+ "concepts": {
+  "destroy": {
+   "doc": "destroy a permanent",
+   "words": [
+    "destroy",
+    "destroyed",
+    "condemn",
+    "regeneration"
+   ]
+  },
+  "exile": {
+   "doc": "exile from any zone",
+   "words": [
+    "exile",
+    "exiled",
+    "exiles",
+    "departed",
+    "chapter",
+    "airbend"
+   ]
+  },
+  "damage": {
+   "doc": "deal damage",
+   "words": [
+    "damage",
+    "damages",
+    "deal",
+    "deals",
+    "dealt",
+    "damaged",
+    "excess",
+    "divided",
+    "noncombat",
+    "recipient",
+    "primary",
+    "reflect"
+   ]
+  },
+  "fight": {
+   "doc": "fight or bite: a creature deals damage equal to its power",
+   "words": [
+    "fight",
+    "bite"
+   ]
+  },
+  "bounce": {
+   "doc": "return a permanent to its owner's hand",
+   "words": [
+    "bounce",
+    "beam",
+    "beamed",
+    "owners",
+    "airbend",
+    "sneak",
+    "sneaked"
+   ]
+  },
+  "counterspell": {
+   "doc": "counter a spell or ability",
+   "words": []
+  },
+  "tap": {
+   "doc": "tap, stun, freeze",
+   "words": [
+    "tap",
+    "tapped",
+    "stun",
+    "waterbend",
+    "station"
+   ]
+  },
+  "untap": {
+   "doc": "untap",
+   "words": [
+    "untap",
+    "untapped",
+    "remain",
+    "vigilance"
+   ]
+  },
+  "shrink": {
+   "doc": "-X/-X, -1/-1 counters, wither",
+   "words": [
+    "minus",
+    "shrink",
+    "wither",
+    "negative",
+    "blight",
+    "blighted",
+    "blights"
+   ]
+  },
+  "edict": {
+   "doc": "a player sacrifices",
+   "words": [
+    "sacrifices"
+   ]
+  },
+  "sacrifice": {
+   "doc": "sacrifice your own permanent",
+   "words": [
+    "sacrifice",
+    "sacrificed",
+    "casualty",
+    "devour"
+   ]
+  },
+  "draw": {
+   "doc": "draw cards, loot, connive, cycle",
+   "words": [
+    "draw",
+    "draws",
+    "drew",
+    "drawn",
+    "connive",
+    "rummage",
+    "cycle",
+    "cycled"
+   ]
+  },
+  "tutor": {
+   "doc": "search a library",
+   "words": [
+    "tutor",
+    "search",
+    "searches",
+    "wish",
+    "intercept",
+    "recruit"
+   ]
+  },
+  "impulse": {
+   "doc": "play cards from exile or the top of the library, free casts",
+   "words": [
+    "permission",
+    "play",
+    "playable",
+    "played",
+    "plays",
+    "cascade",
+    "free",
+    "budget",
+    "produced",
+    "discover",
+    "outside"
+   ]
+  },
+  "selection": {
+   "doc": "scry, surveil, look, reveal",
+   "words": [
+    "scry",
+    "scried",
+    "surveil",
+    "surveilled",
+    "look",
+    "reorder",
+    "reveal",
+    "revealed",
+    "reveals",
+    "explore",
+    "options",
+    "select",
+    "piles",
+    "behold",
+    "beheld"
+   ]
+  },
+  "mill": {
+   "doc": "put library cards into a graveyard",
+   "words": [
+    "mill",
+    "milled"
+   ]
+  },
+  "discard": {
+   "doc": "discard",
+   "words": [
+    "discard",
+    "discards",
+    "discarded"
+   ]
+  },
+  "return": {
+   "doc": "return a card from the graveyard or exile",
+   "words": [
+    "return",
+    "returned",
+    "unearth",
+    "reanimate",
+    "rebound"
+   ]
+  },
+  "graveyard_cast": {
+   "doc": "cast or play from the graveyard",
+   "words": [
+    "escape",
+    "flashback",
+    "mayhem",
+    "finality"
+   ]
+  },
+  "token": {
+   "doc": "create tokens",
+   "words": [
+    "token",
+    "tokens",
+    "create",
+    "creates",
+    "creation",
+    "populate",
+    "amass",
+    "goblins",
+    "army",
+    "fractal",
+    "incubation"
+   ]
+  },
+  "artifact_token": {
+   "doc": "Treasure, Food and other artifact tokens",
+   "words": [
+    "treasure",
+    "food"
+   ]
+  },
+  "copy": {
+   "doc": "copy a spell, permanent or card",
+   "words": [
+    "copy",
+    "copies",
+    "mutant",
+    "conspire"
+   ]
+  },
+  "steal": {
+   "doc": "gain or exchange control",
+   "words": [
+    "steal",
+    "exchange",
+    "give"
+   ]
+  },
+  "blink": {
+   "doc": "exile and return at once",
+   "words": [
+    "blink"
+   ]
+  },
+  "pump": {
+   "doc": "+X/+X until end of turn, doubling",
+   "words": [
+    "pump",
+    "buff",
+    "double",
+    "twice",
+    "triple",
+    "hone"
+   ]
+  },
+  "counters": {
+   "doc": "+1/+1 and other counters placed or moved",
+   "words": [
+    "plus",
+    "grow",
+    "proliferate",
+    "counter",
+    "counters",
+    "distribute",
+    "move",
+    "placement",
+    "placements",
+    "riot",
+    "blight",
+    "blighted",
+    "blights",
+    "earthbend"
+   ]
+  },
+  "counter_kind": {
+   "doc": "a named counter kind (charge, lore, quest, ...)",
+   "words": [
+    "charge",
+    "age",
+    "quest",
+    "ice",
+    "page",
+    "fire",
+    "hope",
+    "advance",
+    "growth",
+    "shield",
+    "soul",
+    "tower",
+    "plan",
+    "peace",
+    "promotion",
+    "film",
+    "divinity",
+    "fellowship",
+    "ingenuity",
+    "invasion",
+    "revival",
+    "conqueror",
+    "storied",
+    "station"
+   ]
+  },
+  "anthem": {
+   "doc": "a lasting buff to a group",
+   "words": [
+    "anthem",
+    "team"
+   ]
+  },
+  "grant": {
+   "doc": "grant abilities or triggers",
+   "words": [
+    "grant",
+    "share"
+   ]
+  },
+  "keyword": {
+   "doc": "keyword abilities granted, shared or counted",
+   "words": [
+    "keyword",
+    "keywords"
+   ]
+  },
+  "lose_abilities": {
+   "doc": "lose abilities or keywords",
+   "words": [
+    "suppress"
+   ]
+  },
+  "animate": {
+   "doc": "becomes a creature or another type",
+   "words": [
+    "animate",
+    "animated",
+    "animating",
+    "become",
+    "becomes",
+    "form",
+    "submersible",
+    "crew",
+    "station",
+    "earthbend"
+   ]
+  },
+  "transform": {
+   "doc": "transform, prepare, class levels and other card states",
+   "words": [
+    "transform",
+    "transforms",
+    "prepare",
+    "prepared",
+    "unprepare",
+    "unprepared",
+    "class",
+    "level",
+    "harness",
+    "harnessed",
+    "reform"
+   ]
+  },
+  "lifegain": {
+   "doc": "gain life",
+   "words": [
+    "heal",
+    "gained",
+    "lifelink"
+   ]
+  },
+  "life": {
+   "doc": "life totals involved",
+   "words": [
+    "life",
+    "totals"
+   ]
+  },
+  "lifeloss": {
+   "doc": "lose life, drain",
+   "words": [
+    "lose",
+    "loses",
+    "lost",
+    "drain"
+   ]
+  },
+  "poison": {
+   "doc": "poison counters, infect",
+   "words": [
+    "poison",
+    "infect"
+   ]
+  },
+  "win": {
+   "doc": "win or lose the game",
+   "words": [
+    "win"
+   ]
+  },
+  "mana": {
+   "doc": "add mana, mana spent",
+   "words": [
+    "mana",
+    "ramp",
+    "bonus",
+    "symbols",
+    "spent",
+    "unspent"
+   ]
+  },
+  "land": {
+   "doc": "lands, land drops, landfall",
+   "words": [
+    "land",
+    "lands",
+    "basic",
+    "basics",
+    "landfall",
+    "forestfall",
+    "mountainfall",
+    "plainsfall",
+    "nonbasic",
+    "planet",
+    "drop",
+    "drops",
+    "earthbend"
+   ]
+  },
+  "cost_reduction": {
+   "doc": "spells cost less or are paid other ways",
+   "words": [
+    "reduction",
+    "reduce",
+    "waiver",
+    "affinity",
+    "convoke",
+    "improvise",
+    "waterbend",
+    "delve"
+   ]
+  },
+  "payment": {
+   "doc": "pay a cost, tax, unless a player pays",
+   "words": [
+    "pay",
+    "pays",
+    "payment",
+    "paid",
+    "increase",
+    "generic"
+   ]
+  },
+  "alt_cost": {
+   "doc": "an alternative way to cast",
+   "words": [
+    "sneak",
+    "sneaked",
+    "web",
+    "sling",
+    "evoked",
+    "alternative",
+    "miracle"
+   ]
+  },
+  "kicker": {
+   "doc": "optional additional costs: kicker, teamwork, gift, entwine",
+   "words": [
+    "kicked",
+    "unkicked",
+    "teamwork",
+    "gift",
+    "promised"
+   ]
+  },
+  "extra": {
+   "doc": "extra turns, combats, land drops, triggers",
+   "words": [
+    "extra",
+    "additional",
+    "take",
+    "time"
+   ]
+  },
+  "protection": {
+   "doc": "hexproof, indestructible, prevent, regenerate, phase out",
+   "words": [
+    "hexproof",
+    "protection",
+    "protect",
+    "indestructible",
+    "prevent",
+    "prevented",
+    "regenerate",
+    "ward",
+    "phase",
+    "phases",
+    "out",
+    "everything",
+    "survive",
+    "uncounterable",
+    "countered"
+   ]
+  },
+  "restrict": {
+   "doc": "can't, skip, must, ban",
+   "words": [
+    "cannot",
+    "cant",
+    "skip",
+    "skips",
+    "ban",
+    "require",
+    "must",
+    "only",
+    "max",
+    "size",
+    "suspect"
+   ]
+  },
+  "evasion": {
+   "doc": "flying and other evasion",
+   "words": [
+    "nonflying",
+    "trample"
+   ]
+  },
+  "combat": {
+   "doc": "attacking and blocking",
+   "words": [
+    "combat",
+    "attack",
+    "attacks",
+    "attacked",
+    "attacking",
+    "attacker",
+    "attackers",
+    "block",
+    "blocks",
+    "blocked",
+    "blocking",
+    "blocker",
+    "defenders",
+    "defender",
+    "able",
+    "declare",
+    "alone",
+    "nonattacking",
+    "hits",
+    "raise",
+    "haste",
+    "trample",
+    "vigilance",
+    "lifelink",
+    "sneak",
+    "sneaked"
+   ]
+  },
+  "etb": {
+   "doc": "entering the battlefield",
+   "words": [
+    "etb",
+    "enter",
+    "enters",
+    "entered",
+    "entering",
+    "entry",
+    "entries",
+    "entrant",
+    "grouped",
+    "champion",
+    "championed"
+   ]
+  },
+  "dies": {
+   "doc": "dying or leaving the battlefield",
+   "words": [
+    "dies",
+    "die",
+    "died",
+    "dying",
+    "death",
+    "dead",
+    "morbid",
+    "leaves",
+    "leave",
+    "left",
+    "watch"
+   ]
+  },
+  "cast": {
+   "doc": "casting spells",
+   "words": [
+    "cast",
+    "casts",
+    "spell",
+    "spells",
+    "historic",
+    "modal",
+    "third",
+    "storm",
+    "printed",
+    "paradigm"
+   ]
+  },
+  "timing": {
+   "doc": "steps, turns and durations",
+   "words": [
+    "upkeep",
+    "end",
+    "step",
+    "main",
+    "begin",
+    "begun",
+    "cleanup",
+    "turn",
+    "turns",
+    "next",
+    "delayed",
+    "schedule",
+    "during",
+    "before",
+    "first",
+    "second",
+    "until",
+    "permanently",
+    "indefinitely",
+    "speed",
+    "suspend",
+    "haste"
+   ]
+  },
+  "instant_sorcery": {
+   "doc": "instants, sorceries, noncreature spells, flash",
+   "words": [
+    "instant",
+    "instants",
+    "sorcery",
+    "sorceries",
+    "lesson",
+    "noncreature",
+    "flash",
+    "split",
+    "shrine"
+   ]
+  },
+  "creature": {
+   "doc": "creatures",
+   "words": [
+    "creature",
+    "creatures",
+    "summoning",
+    "sickness"
+   ]
+  },
+  "tribal": {
+   "doc": "creature types",
+   "words": [
+    "subtype",
+    "subtypes",
+    "type",
+    "types",
+    "changeling",
+    "angel",
+    "demon",
+    "dragon",
+    "dwarf",
+    "elf",
+    "goblin",
+    "orc",
+    "spiders",
+    "wizard",
+    "zombie",
+    "whale",
+    "hero",
+    "heroes",
+    "humans",
+    "lorwyn",
+    "traits",
+    "federation",
+    "behold",
+    "beheld",
+    "bear"
+   ]
+  },
+  "artifact": {
+   "doc": "artifacts, equipment, vehicles",
+   "words": [
+    "artifact",
+    "artifacts",
+    "nonartifact",
+    "equipment",
+    "equip",
+    "spacecraft"
+   ]
+  },
+  "attach": {
+   "doc": "auras and equipment attached",
+   "words": [
+    "attach",
+    "attached",
+    "attachment",
+    "unattach",
+    "equipped",
+    "enchanted",
+    "aura"
+   ]
+  },
+  "enchantment": {
+   "doc": "enchantments",
+   "words": [
+    "enchantment"
+   ]
+  },
+  "planeswalker": {
+   "doc": "loyalty, planeswalkers, emblems",
+   "words": [
+    "loyalty",
+    "planeswalker",
+    "planeswalkers",
+    "empower",
+    "jace",
+    "emblem",
+    "zero"
+   ]
+  },
+  "graveyard": {
+   "doc": "the graveyard zone",
+   "words": [
+    "graveyard",
+    "graveyards"
+   ]
+  },
+  "hand": {
+   "doc": "the hand zone",
+   "words": [
+    "hand"
+   ]
+  },
+  "library": {
+   "doc": "the library zone",
+   "words": [
+    "library",
+    "libraries",
+    "bottom",
+    "top",
+    "tops",
+    "shuffle"
+   ]
+  },
+  "stack": {
+   "doc": "the stack",
+   "words": [
+    "stack",
+    "item",
+    "items",
+    "resolution",
+    "resolved",
+    "nth"
+   ]
+  },
+  "opponent": {
+   "doc": "opponents",
+   "words": [
+    "opponent",
+    "opponents",
+    "opposing"
+   ]
+  },
+  "you": {
+   "doc": "you and what you control",
+   "words": [
+    "you",
+    "your",
+    "yours",
+    "own",
+    "owned",
+    "owner",
+    "controlled",
+    "controller",
+    "controls",
+    "control",
+    "controlling",
+    "under",
+    "seat",
+    "active"
+   ]
+  },
+  "target": {
+   "doc": "targets",
+   "words": [
+    "target",
+    "targets",
+    "targeting",
+    "targeted",
+    "single",
+    "change",
+    "redirect"
+   ]
+  },
+  "each": {
+   "doc": "each or all of a group",
+   "words": [
+    "each",
+    "all",
+    "global",
+    "players"
+   ]
+  },
+  "player": {
+   "doc": "players",
+   "words": [
+    "player"
+   ]
+  },
+  "scale": {
+   "doc": "amounts that scale: counts, X, per, among",
+   "words": [
+    "count",
+    "counted",
+    "per",
+    "for",
+    "among",
+    "distinct",
+    "differently",
+    "number",
+    "total",
+    "sum",
+    "greatest",
+    "largest",
+    "half",
+    "x",
+    "value",
+    "values",
+    "amount",
+    "amounts",
+    "equal",
+    "equals",
+    "scaled",
+    "characteristic",
+    "abs",
+    "gap",
+    "difference",
+    "rounded",
+    "five",
+    "four",
+    "ten",
+    "three",
+    "two",
+    "one",
+    "4",
+    "much",
+    "lesser",
+    "small",
+    "literal",
+    "enduring",
+    "story",
+    "group"
+   ]
+  },
+  "power": {
+   "doc": "power and toughness",
+   "words": [
+    "power",
+    "powers",
+    "toughness",
+    "pt",
+    "base",
+    "stats",
+    "positive",
+    "record",
+    "greater",
+    "assigns"
+   ]
+  },
+  "threshold": {
+   "doc": "at least, at most, thresholds",
+   "words": [
+    "at",
+    "least",
+    "most",
+    "more",
+    "fewer",
+    "less",
+    "exceeds",
+    "above",
+    "below",
+    "threshold",
+    "starting",
+    "floor",
+    "empty",
+    "than"
+   ]
+  },
+  "choice": {
+   "doc": "choices, modes, dilemmas, random",
+   "words": [
+    "choose",
+    "chooses",
+    "choice",
+    "chosen",
+    "choosing",
+    "modes",
+    "random",
+    "coin",
+    "flips",
+    "clash",
+    "odd",
+    "even",
+    "parity",
+    "dilemma",
+    "dilemmas",
+    "faced",
+    "name",
+    "named",
+    "names",
+    "incarnation",
+    "elements",
+    "bend",
+    "bent"
+   ]
+  },
+  "optional": {
+   "doc": "may, optional",
+   "words": [
+    "optional",
+    "may",
+    "allow",
+    "accepts"
+   ]
+  },
+  "replacement": {
+   "doc": "replacement effects",
+   "words": [
+    "replacement",
+    "replace",
+    "instead",
+    "would"
+   ]
+  },
+  "static": {
+   "doc": "static abilities",
+   "words": [
+    "static"
+   ]
+  },
+  "triggered": {
+   "doc": "triggers, reflexive triggers, trigger doubling",
+   "words": [
+    "reflexive",
+    "trigger",
+    "triggered",
+    "triggering",
+    "triggers",
+    "multiplies",
+    "caused"
+   ]
+  },
+  "legendary": {
+   "doc": "legendary, the legend rule",
+   "words": [
+    "legendary",
+    "legend",
+    "legends",
+    "rule"
+   ]
+  },
+  "color": {
+   "doc": "colors, devotion",
+   "words": [
+    "color",
+    "colors",
+    "colored",
+    "colorless",
+    "red",
+    "green",
+    "devotion",
+    "multicolored"
+   ]
+  },
+  "condition": {
+   "doc": "if, unless, while",
+   "words": [
+    "if",
+    "condition",
+    "conditional",
+    "unless",
+    "while",
+    "when",
+    "has",
+    "is",
+    "was",
+    "did",
+    "does",
+    "not",
+    "no",
+    "without",
+    "present",
+    "matches",
+    "matching",
+    "except",
+    "known",
+    "always",
+    "unrestricted",
+    "assimilate"
+   ]
+  },
+  "hidden": {
+   "doc": "face down",
+   "words": [
+    "face",
+    "down"
+   ]
+  },
+  "blight": {
+   "doc": "ECL's blight: -1/-1 counters on your own creature",
+   "words": [
+    "blight",
+    "blighted",
+    "blights"
+   ]
+  },
+  "battlefield": {
+   "doc": "the battlefield zone",
+   "words": [
+    "battlefield"
+   ]
+  }
+ },
+ "phrases": {
+  "counter_spell": [
+   "counterspell",
+   "cast"
+  ],
+  "counter_unless": [
+   "counterspell",
+   "payment"
+  ],
+  "counter_opposing": [
+   "counterspell",
+   "opponent"
+  ],
+  "gain_life": [
+   "lifegain"
+  ],
+  "gains_life": [
+   "lifegain"
+  ],
+  "life_gain": [
+   "lifegain"
+  ],
+  "gained_life": [
+   "lifegain"
+  ],
+  "gain_control": [
+   "steal"
+  ],
+  "gains_control": [
+   "steal"
+  ],
+  "give_control": [
+   "steal"
+  ],
+  "exchange_control": [
+   "steal"
+  ],
+  "win_game": [
+   "win"
+  ],
+  "win_if": [
+   "win",
+   "condition"
+  ],
+  "lose_game": [
+   "win"
+  ],
+  "cannot_lose": [
+   "win",
+   "restrict"
+  ],
+  "cannot_win": [
+   "win",
+   "restrict"
+  ],
+  "no_lose": [
+   "win",
+   "restrict"
+  ],
+  "loses_all_abilities": [
+   "lose_abilities"
+  ],
+  "keyword_loss": [
+   "lose_abilities",
+   "keyword"
+  ],
+  "mana_loss": [
+   "mana"
+  ],
+  "exile_top": [
+   "impulse",
+   "library"
+  ],
+  "exile_library_top": [
+   "impulse",
+   "library"
+  ],
+  "exile_return": [
+   "blink"
+  ],
+  "exile_until_leaves": [
+   "exile"
+  ],
+  "return_source": [
+   "return"
+  ],
+  "put_on_library": [
+   "bounce",
+   "library"
+  ],
+  "shuffle_target_into": [
+   "bounce",
+   "library"
+  ],
+  "web_sling": [
+   "alt_cost",
+   "bounce"
+  ],
+  "beam_up": [
+   "bounce"
+  ],
+  "end_the_turn": [
+   "timing"
+  ],
+  "first_strike": [
+   "combat"
+  ],
+  "double_strike": [
+   "combat"
+  ],
+  "split_second": [
+   "protection",
+   "instant_sorcery"
+  ],
+  "behold_many": [
+   "tribal",
+   "selection"
+  ],
+  "game": [],
+  "a": [],
+  "cost_reduction": [
+   "cost_reduction"
+  ],
+  "cost_increase": [
+   "payment"
+  ]
+ },
+ "inert": [
+  "and",
+  "as",
+  "by",
+  "can",
+  "dont",
+  "done",
+  "effect",
+  "from",
+  "have",
+  "in",
+  "into",
+  "itself",
+  "of",
+  "on",
+  "onto",
+  "or",
+  "the",
+  "then",
+  "that",
+  "though",
+  "through",
+  "to",
+  "with",
+  "within",
+  "way",
+  "made",
+  "apply",
+  "are",
+  "be",
+  "get",
+  "gets",
+  "keep",
+  "keeps",
+  "kind",
+  "last",
+  "link",
+  "linked",
+  "previous",
+  "object",
+  "source",
+  "self",
+  "sources",
+  "event",
+  "other",
+  "another",
+  "others",
+  "card",
+  "cards",
+  "permanent",
+  "permanents",
+  "put",
+  "set",
+  "sets",
+  "ability",
+  "abilities",
+  "mandatory",
+  "remember",
+  "place",
+  "repeat",
+  "using",
+  "current",
+  "existing",
+  "missing",
+  "nonland",
+  "nonlands",
+  "nontoken",
+  "side",
+  "actual",
+  "up",
+  "loss",
+  "affected",
+  "filtered",
+  "any",
+  "game",
+  "a",
+  "ignore",
+  "activate",
+  "activated",
+  "activates",
+  "activation",
+  "activations",
+  "adds",
+  "add",
+  "adjustment",
+  "profile",
+  "mode",
+  "history",
+  "scope",
+  "rest",
+  "both",
+  "once",
+  "this",
+  "it",
+  "gain",
+  "gains",
+  "remove",
+  "removed",
+  "pair",
+  "zone",
+  "cost",
+  "same",
+  "shared",
+  "scoped",
+  "fixed",
+  "communicator"
+ ],
+ "keywords": {
+  "flying": {
+   "bit": 0,
+   "concepts": [
+    "evasion"
+   ]
+  },
+  "reach": {
+   "bit": 1,
+   "concepts": [
+    "combat"
+   ]
+  },
+  "menace": {
+   "bit": 2,
+   "concepts": [
+    "evasion"
+   ]
+  },
+  "deathtouch": {
+   "bit": 3,
+   "concepts": [
+    "destroy",
+    "combat"
+   ]
+  },
+  "lifelink": {
+   "bit": 4,
+   "concepts": [
+    "lifegain",
+    "combat"
+   ]
+  },
+  "trample": {
+   "bit": 5,
+   "concepts": [
+    "evasion",
+    "combat"
+   ]
+  },
+  "vigilance": {
+   "bit": 6,
+   "concepts": [
+    "combat",
+    "untap"
+   ]
+  },
+  "first strike": {
+   "bit": 7,
+   "concepts": [
+    "combat"
+   ]
+  },
+  "double strike": {
+   "bit": 8,
+   "concepts": [
+    "combat",
+    "pump"
+   ]
+  },
+  "defender": {
+   "bit": 9,
+   "concepts": [
+    "restrict"
+   ]
+  },
+  "haste": {
+   "bit": 10,
+   "concepts": [
+    "combat",
+    "timing"
+   ]
+  },
+  "flash": {
+   "bit": 11,
+   "concepts": [
+    "instant_sorcery",
+    "timing"
+   ]
+  },
+  "ward": {
+   "bit": 12,
+   "concepts": [
+    "protection",
+    "payment"
+   ]
+  },
+  "hexproof": {
+   "bit": 13,
+   "concepts": [
+    "protection"
+   ]
+  },
+  "indestructible": {
+   "bit": 14,
+   "concepts": [
+    "protection"
+   ]
+  },
+  "can't block": {
+   "bit": 15,
+   "concepts": [
+    "restrict"
+   ]
+  },
+  "can't be blocked": {
+   "bit": 16,
+   "concepts": [
+    "evasion"
+   ]
+  },
+  "doesn't untap": {
+   "bit": 17,
+   "concepts": [
+    "restrict",
+    "tap"
+   ]
+  },
+  "islandwalk": {
+   "bit": 18,
+   "concepts": [
+    "evasion",
+    "land"
+   ]
+  },
+  "can't attack": {
+   "bit": 19,
+   "concepts": [
+    "restrict"
+   ]
+  },
+  "prowess": {
+   "bit": 20,
+   "concepts": [
+    "pump",
+    "instant_sorcery"
+   ]
+  },
+  "convoke": {
+   "bit": 21,
+   "concepts": [
+    "cost_reduction"
+   ]
+  },
+  "can't attack alone": {
+   "bit": 22,
+   "concepts": [
+    "restrict"
+   ]
+  },
+  "fear": {
+   "bit": 23,
+   "concepts": [
+    "evasion"
+   ]
+  },
+  "attacks each combat if able": {
+   "bit": 24,
+   "concepts": [
+    "restrict",
+    "combat"
+   ]
+  },
+  "can't be blocked by more than one creature": {
+   "bit": 25,
+   "concepts": [
+    "evasion"
+   ]
+  },
+  "color protection display": {
+   "bit": 26,
+   "concepts": [
+    "protection",
+    "color"
+   ]
+  },
+  "shroud": {
+   "bit": 27,
+   "concepts": [
+    "protection"
+   ]
+  },
+  "improvise": {
+   "bit": 28,
+   "concepts": [
+    "cost_reduction",
+    "artifact"
+   ]
+  },
+  "delve": {
+   "bit": 29,
+   "concepts": [
+    "cost_reduction",
+    "graveyard"
+   ]
+  },
+  "shadow": {
+   "bit": 30,
+   "concepts": [
+    "evasion"
+   ]
+  },
+  "infect": {
+   "bit": 31,
+   "concepts": [
+    "poison",
+    "shrink"
+   ]
+  },
+  "split second": {
+   "bit": 32,
+   "concepts": [
+    "protection",
+    "instant_sorcery"
+   ]
+  },
+  "wither": {
+   "bit": 33,
+   "concepts": [
+    "shrink",
+    "damage"
+   ]
+  },
+  "partner": {
+   "bit": 34,
+   "concepts": []
+  }
+ },
+ "card_fields": {
+  "structural": [
+   "grp_id",
+   "name",
+   "cost",
+   "types",
+   "subtypes",
+   "colors",
+   "power",
+   "toughness",
+   "keywords",
+   "legendary",
+   "layout",
+   "abilities",
+   "arena_printing_aliases",
+   "min_blockers",
+   "spent_color_checks"
+  ],
+  "fields": {
+   "additional_cost": [
+    "payment"
+   ],
+   "additional_cost_blight_x": [
+    "blight",
+    "payment",
+    "scale"
+   ],
+   "additional_cost_options": [
+    "payment",
+    "choice"
+   ],
+   "additional_cost_pay_x_life": [
+    "payment",
+    "life",
+    "scale"
+   ],
+   "additional_cost_waterbend_x": [
+    "payment",
+    "cost_reduction",
+    "scale"
+   ],
+   "alternative_cost": [
+    "alt_cost"
+   ],
+   "alternative_cost_min_opponent_spells_this_turn": [
+    "alt_cost",
+    "opponent"
+   ],
+   "alternative_cost_opponent_turn_only": [
+    "alt_cost",
+    "opponent",
+    "timing"
+   ],
+   "attach_filter": [
+    "attach"
+   ],
+   "attack_condition": [
+    "restrict",
+    "combat"
+   ],
+   "attack_tax": [
+    "payment",
+    "combat",
+    "restrict"
+   ],
+   "begin_on_battlefield": [
+    "etb"
+   ],
+   "can_block_only": [
+    "restrict",
+    "combat"
+   ],
+   "cant_be_blocked_by": [
+    "evasion"
+   ],
+   "cascade": [
+    "impulse",
+    "cast"
+   ],
+   "cast_condition": [
+    "restrict",
+    "cast"
+   ],
+   "cast_cost_reduction": [
+    "cost_reduction"
+   ],
+   "castable_from_exile": [
+    "impulse",
+    "exile"
+   ],
+   "changeling": [
+    "tribal"
+   ],
+   "characteristic_pt": [
+    "power",
+    "scale"
+   ],
+   "chosen_basic_land_type": [
+    "land",
+    "choice"
+   ],
+   "combat_condition": [
+    "combat",
+    "condition"
+   ],
+   "enters_prepared": [
+    "transform",
+    "etb"
+   ],
+   "enters_with_plus_counters": [
+    "counters",
+    "etb"
+   ],
+   "enters_with_plus_counters_for_web_sling_mana_value": [
+    "counters",
+    "etb",
+    "alt_cost"
+   ],
+   "enters_with_plus_equal_greatest_other_power": [
+    "counters",
+    "etb",
+    "scale"
+   ],
+   "enters_with_x_plus_counters": [
+    "counters",
+    "etb",
+    "scale"
+   ],
+   "entry_copy_counters": [
+    "copy",
+    "etb",
+    "counters"
+   ],
+   "entry_copy_exceptions": [
+    "copy",
+    "etb"
+   ],
+   "entry_copy_from_graveyard": [
+    "copy",
+    "etb",
+    "graveyard"
+   ],
+   "entry_copy_includes_artifacts": [
+    "copy",
+    "etb",
+    "artifact"
+   ],
+   "entry_copy_not_legendary": [
+    "copy",
+    "etb"
+   ],
+   "entry_copy_own_creatures": [
+    "copy",
+    "etb"
+   ],
+   "entry_stored_choice": [
+    "choice",
+    "etb"
+   ],
+   "entwine_cost": [
+    "kicker",
+    "choice"
+   ],
+   "evoke": [
+    "alt_cost",
+    "sacrifice"
+   ],
+   "flashback_additional_cost": [
+    "graveyard_cast",
+    "payment"
+   ],
+   "flashback_cost": [
+    "graveyard_cast"
+   ],
+   "foretell_cost": [
+    "alt_cost",
+    "exile"
+   ],
+   "gift_treasure": [
+    "kicker",
+    "opponent",
+    "artifact_token"
+   ],
+   "graveyard_cast_additional_cost": [
+    "graveyard_cast",
+    "payment"
+   ],
+   "graveyard_cast_with_finality": [
+    "graveyard_cast"
+   ],
+   "intrinsic_entry_counters": [
+    "counters",
+    "etb"
+   ],
+   "kicked_enters_with_plus_counters": [
+    "kicker",
+    "counters",
+    "etb"
+   ],
+   "kicker_cost": [
+    "kicker"
+   ],
+   "kicker_keyword": [
+    "kicker"
+   ],
+   "may_cast_as_though_flash": [
+    "instant_sorcery",
+    "timing"
+   ],
+   "mayhem_cost": [
+    "graveyard_cast",
+    "discard"
+   ],
+   "mayhem_land": [
+    "graveyard_cast",
+    "discard",
+    "land"
+   ],
+   "morph_cost": [
+    "hidden",
+    "alt_cost"
+   ],
+   "no_mana_cost": [
+    "restrict",
+    "cast"
+   ],
+   "overload": [
+    "alt_cost",
+    "each"
+   ],
+   "replicate_cost": [
+    "copy",
+    "kicker"
+   ],
+   "snow": [],
+   "starting_loyalty": [
+    "planeswalker"
+   ],
+   "storm": [
+    "copy",
+    "cast",
+    "scale"
+   ],
+   "sunburst": [
+    "counters",
+    "color",
+    "scale"
+   ],
+   "suspend": [
+    "timing",
+    "exile",
+    "alt_cost"
+   ],
+   "uncopyable": [],
+   "uncounterable": [
+    "protection"
+   ],
+   "ward": [
+    "protection",
+    "payment"
+   ],
+   "ward_mana_alternative": [
+    "protection",
+    "payment"
+   ]
+  }
+ },
+ "mechanics": {
+  "affinity": [
+   "cost_reduction",
+   "scale"
+  ],
+  "beam me up": [
+   "bounce",
+   "payment"
+  ],
+  "cascade": [
+   "impulse",
+   "cast"
+  ],
+  "champion": [
+   "exile",
+   "etb",
+   "tribal"
+  ],
+  "changeling": [
+   "tribal"
+  ],
+  "channel": [
+   "discard",
+   "payment"
+  ],
+  "converge": [
+   "color",
+   "scale"
+  ],
+  "convoke": [
+   "cost_reduction",
+   "creature",
+   "tap"
+  ],
+  "crew": [
+   "animate",
+   "tap",
+   "artifact"
+  ],
+  "cumulative upkeep": [
+   "payment",
+   "timing",
+   "counter_kind"
+  ],
+  "cycling": [
+   "draw",
+   "discard"
+  ],
+  "landcycling": [
+   "tutor",
+   "land",
+   "discard"
+  ],
+  "deathtouch": [
+   "destroy",
+   "combat"
+  ],
+  "defender": [
+   "restrict"
+  ],
+  "delve": [
+   "cost_reduction",
+   "graveyard"
+  ],
+  "devour": [
+   "sacrifice",
+   "counters",
+   "etb"
+  ],
+  "domain": [
+   "land",
+   "scale"
+  ],
+  "double strike": [
+   "combat",
+   "pump"
+  ],
+  "enchant": [
+   "attach"
+  ],
+  "enrage": [
+   "damage",
+   "triggered"
+  ],
+  "entwine": [
+   "kicker",
+   "choice"
+  ],
+  "equip": [
+   "attach",
+   "artifact",
+   "payment"
+  ],
+  "evoke": [
+   "alt_cost",
+   "sacrifice"
+  ],
+  "exhaust": [
+   "payment",
+   "restrict"
+  ],
+  "extort": [
+   "lifeloss",
+   "lifegain",
+   "payment",
+   "cast"
+  ],
+  "federation": [
+   "tribal",
+   "scale"
+  ],
+  "ferocious": [
+   "power",
+   "threshold"
+  ],
+  "firebending": [
+   "mana",
+   "combat"
+  ],
+  "first strike": [
+   "combat"
+  ],
+  "flash": [
+   "instant_sorcery",
+   "timing"
+  ],
+  "flashback": [
+   "graveyard_cast"
+  ],
+  "flying": [
+   "evasion"
+  ],
+  "foretell": [
+   "alt_cost",
+   "exile"
+  ],
+  "gift": [
+   "kicker",
+   "opponent"
+  ],
+  "graft": [
+   "counters",
+   "etb"
+  ],
+  "haste": [
+   "combat",
+   "timing"
+  ],
+  "hexproof": [
+   "protection"
+  ],
+  "improvise": [
+   "cost_reduction",
+   "artifact"
+  ],
+  "increment": [
+   "counters",
+   "mana",
+   "cast"
+  ],
+  "indestructible": [
+   "protection"
+  ],
+  "infect": [
+   "poison",
+   "shrink"
+  ],
+  "infusion": [
+   "lifegain",
+   "condition"
+  ],
+  "islandwalk": [
+   "evasion",
+   "land"
+  ],
+  "kicker": [
+   "kicker"
+  ],
+  "landfall": [
+   "land",
+   "triggered"
+  ],
+  "level up": [
+   "transform",
+   "payment"
+  ],
+  "lifelink": [
+   "lifegain",
+   "combat"
+  ],
+  "magecraft": [
+   "instant_sorcery",
+   "cast",
+   "triggered"
+  ],
+  "mayhem": [
+   "graveyard_cast",
+   "discard"
+  ],
+  "menace": [
+   "evasion"
+  ],
+  "modal": [
+   "choice"
+  ],
+  "modular": [
+   "counters",
+   "artifact",
+   "dies"
+  ],
+  "morph": [
+   "hidden",
+   "alt_cost"
+  ],
+  "opus": [
+   "instant_sorcery",
+   "mana",
+   "threshold"
+  ],
+  "overload": [
+   "alt_cost",
+   "each"
+  ],
+  "paradigm": [
+   "copy",
+   "cast",
+   "exile"
+  ],
+  "partner": [],
+  "prowess": [
+   "pump",
+   "instant_sorcery"
+  ],
+  "raid": [
+   "combat",
+   "condition"
+  ],
+  "reach": [
+   "combat"
+  ],
+  "rebound": [
+   "return",
+   "cast",
+   "exile"
+  ],
+  "replicate": [
+   "copy",
+   "kicker"
+  ],
+  "repartee": [
+   "instant_sorcery",
+   "target",
+   "triggered"
+  ],
+  "retrace": [
+   "graveyard_cast",
+   "discard",
+   "land"
+  ],
+  "riot": [
+   "counters",
+   "combat",
+   "choice"
+  ],
+  "shadow": [
+   "evasion"
+  ],
+  "shroud": [
+   "protection"
+  ],
+  "sneak": [
+   "alt_cost",
+   "bounce",
+   "combat"
+  ],
+  "split second": [
+   "protection",
+   "instant_sorcery"
+  ],
+  "spree": [
+   "kicker",
+   "choice"
+  ],
+  "station": [
+   "animate",
+   "counter_kind",
+   "tap"
+  ],
+  "storied": [
+   "legendary",
+   "artifact",
+   "threshold"
+  ],
+  "storm": [
+   "copy",
+   "cast",
+   "scale"
+  ],
+  "sunburst": [
+   "counters",
+   "color",
+   "scale"
+  ],
+  "suspend": [
+   "timing",
+   "exile",
+   "alt_cost"
+  ],
+  "teamwork": [
+   "kicker",
+   "tap"
+  ],
+  "threshold": [
+   "graveyard",
+   "threshold"
+  ],
+  "trample": [
+   "evasion",
+   "combat"
+  ],
+  "unearth": [
+   "return",
+   "graveyard_cast"
+  ],
+  "vigilance": [
+   "combat",
+   "untap"
+  ],
+  "vivid": [
+   "selection",
+   "color",
+   "scale"
+  ],
+  "ward": [
+   "protection",
+   "payment"
+  ],
+  "web-slinging": [
+   "alt_cost",
+   "bounce"
+  ],
+  "wither": [
+   "shrink",
+   "damage"
+  ],
+  "alliance": [
+   "etb",
+   "triggered"
+  ],
+  "grandeur": [
+   "discard",
+   "legendary"
+  ],
+  "disappear": [
+   "dies",
+   "triggered"
+  ],
+  "power-up": [
+   "counters",
+   "payment"
+  ]
+ },
+ "flavor": [
+  "animal may-ham",
+  "avian telepathy",
+  "boast",
+  "brontosaurus",
+  "ceaseless tempest",
+  "cloaking device",
+  "cosmic awareness",
+  "cybernetic senses",
+  "darkforce inversion",
+  "designed only for killing",
+  "dinosaur formula",
+  "embiggen fist",
+  "fateful bite",
+  "fear gas",
+  "find new host",
+  "from the future",
+  "genius industrialist",
+  "hailing frequencies",
+  "intangibility",
+  "lizard formula",
+  "mental organism",
+  "mind swap",
+  "mine vibranium",
+  "mystic arcanum",
+  "nosh",
+  "open a channel",
+  "pact boon",
+  "photographic reflexes",
+  "radar sense",
+  "reckless behavior",
+  "seismic takedown",
+  "sensational save",
+  "share",
+  "smear campaign",
+  "sonic attack",
+  "sonic blast",
+  "strange new worlds",
+  "survey the realm",
+  "top of the food chain",
+  "transfer symbiont",
+  "trick arrows",
+  "tyrannosaurus rex",
+  "unbreakable skin",
+  "undying vengeance",
+  "unreliable visions",
+  "unrivaled lethality",
+  "venom blast",
+  "vibro-shock gauntlets",
+  "wasp's sting",
+  "web support"
+ ]
+}

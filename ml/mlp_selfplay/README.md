@@ -17,6 +17,7 @@ here is a shipped bot or a ladder label. Design, gates and results:
 | `average.py` | Uniform weight averaging of `MLPW1`/`MLPW2` files (SWA over one run's snapshots, or a soup of branches from one checkpoint), numpy only, with a SHA-256 receipt. |
 | `bc.py` | Imitation: the actor's `imitate` mode writes teacher-labeled shards, and this trains a fresh net on them. `--student` turns it into DAgger, `--extra-data` adds earlier rounds, and the size flags set the architecture. |
 | `card_features.py` | The per-card feature table behind `--card-features` (embedding = W · features + a decayed delta). |
+| `mechanics.py`, `mechanics.json` | Card features v2 (`train_multi.py --features v2`): every mechanic a card uses (DSL names, keyword bits, card fields, printed keywords and ability words) mapped to shared concepts. See *A new set* below. |
 | `diagnose.py` | Scores a trained net on a train sample and the holdout, by action kind. |
 | `remote/` | Drivers and setup notes for the Windows GPU box runs, including the resumable E6 attention comparison in `attention.py`. |
 | `check_actor.py` | Stage 1 checks: torch/Rust value and logit parity, legality of every recorded choice, determinism across worker counts. |
@@ -51,3 +52,35 @@ heads remain training-only; snapshots and final exports retain MLPW3's explicit
 encoder version 2. `average.py` supports current MLPW3 SWA/soup and compatible
 legacy MLPW1/2 averages separately, preserves the input header, and refuses mixed
 encoder identities. Averaging does not qualify or upgrade historical weights.
+
+## A new set: mapping its mechanics
+
+Features v2 only work if every mechanic of a set is in `mechanics.json`; a pack
+that uses an unmapped name is refused by `train_multi.py --features v2`. When
+DeckLogic adds a set (or an engine bump adds operations), run
+
+```bash
+python mechanics.py check --pack etl/sim/sim_NEW.json.gz
+```
+
+and map everything it lists:
+
+- **a DSL word** (`word 'x' (in op:...)`): add it to the `words` of each concept
+  it means, or to `inert` if it carries no meaning of its own. If the name means
+  something its words do not (`counter_spell` is not about counters), add the
+  whole name, or the part that misleads, to `phrases`.
+- **a keyword bit**: add the engine's new `KeywordSet` entry
+  (`src-tauri/sim/src/keywords.rs`) to `keywords` with its bit and concepts;
+  `test_mechanics.py` checks the table against the engine.
+- **a card field**: add it to `card_fields.fields` with its concepts, or to
+  `card_fields.structural`.
+- **a printed mechanic**: a set's own keyword or ability word goes in
+  `mechanics` with the concepts it stands for (what it does, not its name), so
+  cards of the next set that do the same thing share columns with it. A flavor
+  word with no rules meaning goes in `flavor`.
+
+Prefer existing concepts. A new concept adds five columns that start at zero
+in every trained net and carry nothing to an unseen set until some trained set
+uses it. `python mechanics.py show --pack ... --card NAME` prints one card's
+concepts by role, to check a mapping reads right.
+

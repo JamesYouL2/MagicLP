@@ -1,0 +1,25 @@
+{
+  "mode": "eval",
+  "engine": "sim-engine-v460",
+  "pack_checksum": "b23e831c0dfedeadfcc4c056c6619387bf5d72f0e6270b6b9d6e6d6925b0144b",
+  "pairs": 1000,
+  "score": 0.55475,
+  "paired_se": 0.009534455587150365,
+  "pod": "TLA",
+  "a": "six:blank",
+  "b": "deep-format-v100",
+  "seed": 1511000000,
+  "totals": {
+    "games": 2000,
+    "capped": 1,
+    "draws": 0,
+    "errors": 0,
+    "invalid": 0,
+    "internal": 0
+  },
+  "six_minus_blank_same_deals": {
+    "mean": 0.10725,
+    "paired_se": 0.01183
+  },
+  "note": "Run by hand on 2026-12-19, after the verdict matches; same decks, deals and settings as the verdict match of six against deep-format-v100 on TLA. Box: ~/work/runs/e46-tla-control."
+}
