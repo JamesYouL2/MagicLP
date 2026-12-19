@@ -160,6 +160,19 @@ def stop_reason(rows: list[dict], iters: int, mark_updates: int) -> str | None:
     return None
 
 
+def mark_stats(rows: list[dict], iters: int, mark_updates: int) -> dict:
+    """A mark's training numbers, from the updates up to that mark only. On a resumed run the metrics file
+    already holds later updates, which are not the mark's (E46's marks 1-3 were first reported that way)."""
+    rows = rows[:iters]
+    steady = rows[-mark_updates:]
+    return {"decisions": sum(r["recorded"] for r in rows),
+            "update_s": sum(r["wall_s"] for r in steady) / len(steady),
+            "alarms": sorted({a for r in steady for a in r["alarms"]}),
+            "invalid_updates": sum(bool(r["invalid"]) for r in steady),
+            "hung_calls": sum(sum(r.get("hung", {}).values()) for r in steady),
+            "gauntlet": {p.split("@")[0]: g["score"] for p, g in steady[-1]["gauntlet"].items()}}
+
+
 def shuffled(table: np.ndarray, cards: int) -> np.ndarray:
     """`table` with its card rows permuted among themselves and its token rows among themselves (row 0 stays)."""
     rng = np.random.default_rng(SHUFFLE_SEED)
@@ -266,7 +279,7 @@ def main() -> int:
             with (out / ARM / "train.log").open("ab") as log:
                 subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT)
             rows = [json.loads(x) for x in metrics.read_text().splitlines()]
-        return rows
+        return rows[:iters]
 
     def build_nets(mark: int, iters: int) -> dict[str, dict[str, Path]]:
         """The SWA of the last LATE snapshots, folded for every set, with each set's blank and the held-out
@@ -341,14 +354,8 @@ def main() -> int:
             save()
             raise SystemExit(f"training stopped at mark {mark}: {why}")
         nets = build_nets(mark, iters)
-        steady = rows[-mark_updates:]
         row = summary["marks"].setdefault(key, {})
-        row.update({"decisions": sum(r["recorded"] for r in rows),
-                    "update_s": sum(r["wall_s"] for r in steady) / len(steady),
-                    "alarms": sorted({a for r in steady for a in r["alarms"]}),
-                    "invalid_updates": sum(bool(r["invalid"]) for r in steady),
-                    "hung_calls": sum(sum(r.get("hung", {}).values()) for r in steady),
-                    "gauntlet": {p.split("@")[0]: g["score"] for p, g in steady[-1]["gauntlet"].items()}})
+        row.update(mark_stats(rows, iters, mark_updates))
         for m in track_matches(plan):
             got = match(m, nets, f"k{mark:02d}", track_pairs)
             row[f"{m['pod']}_vs_{m['b']}"] = {"score": got["score"], "se": got["paired_se"]}

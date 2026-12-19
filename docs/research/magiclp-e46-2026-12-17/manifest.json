@@ -1,0 +1,189 @@
+{
+  "plan": {
+    "name": "E46",
+    "driver": "manual",
+    "kind": "sixset",
+    "title": "E44 again on features v2 (every mechanic mapped to concepts); TRK held out",
+    "simulator": "fc8054f7ed9f56d19ea6237c91bba47edf3acfaa",
+    "engine": "sim-engine-v460",
+    "deep": "deep-format-v67",
+    "shipped_deep": "deep-format-v100",
+    "incumbent": {
+      "name": "magiclp7",
+      "path": "magiclp/magiclp-7.bin",
+      "sha256": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1"
+    },
+    "references": {
+      "e42human": {
+        "set": "HOB",
+        "path": "e42/nets/human-k06.bin",
+        "sha256": "6d00b5736eaabefa5c1a8e0a70678ad8a1fe4e962238ff43b9e6a31eb81e3e11"
+      },
+      "e38multi": {
+        "set": "TRK",
+        "path": "e38/nets/multi-k06/TRK-feat.bin",
+        "sha256": "dca4ed6fc6b362722d574b6d29e0cae2a833603a9e46b8e3e01c4a19258e0eca"
+      },
+      "e44six": {
+        "set": "TRK",
+        "path": "e44/nets/six-k08/TRK-feat.bin",
+        "sha256": null
+      }
+    },
+    "decks_dir": "e44-decks",
+    "train": {
+      "FRA": {
+        "file": "fra-pool-all.json",
+        "sha256": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+        "decks": 2139
+      },
+      "HOB": {
+        "file": "hob-pool-all.json",
+        "sha256": "fb1d5c2680d6a91eb3147b38af2c21fec3b4f46c3908877d1e887b87b830a335",
+        "decks": 2719
+      },
+      "ECL": {
+        "file": "ecl-pool-all.json",
+        "sha256": "cb018d2b2c45c6c51dc694a3ec86c4eebd77520a4b88d87a768a4404836ad5fd",
+        "decks": 3807
+      },
+      "TMT": {
+        "file": "tmt-pool-all.json",
+        "sha256": "1e775a59484139f331e963faadb42e09214d949e0126617d9b4b1d526c39fccc",
+        "decks": 1315
+      },
+      "MSH": {
+        "file": "msh-pool-all.json",
+        "sha256": "82920f830d6b7f20888305bf4a313abd614578bd769624170123dbdfbedf773d",
+        "decks": 3015
+      },
+      "TLA": {
+        "file": "tla-pool-all.json",
+        "sha256": "5b8bc79c1b089a362ae0c65d6ff9034018da96f8f187fa0727621e42706e16a3",
+        "decks": 4377
+      }
+    },
+    "pods": {
+      "FRA": {
+        "set": "FRA",
+        "file": "fra-heldout-64.json",
+        "sha256": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+        "decks": 64
+      },
+      "HOB": {
+        "set": "HOB",
+        "file": "hob-heldout-v1.decks.json",
+        "sha256": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+        "decks": 64
+      },
+      "ECL": {
+        "set": "ECL",
+        "file": "ecl-heldout-64.json",
+        "sha256": "55622b4164eb1bd10c3fb3fea2c5f03c3e7a3984c8b42ba71bb402d839d50983",
+        "decks": 64
+      },
+      "TMT": {
+        "set": "TMT",
+        "file": "tmt-heldout-64.json",
+        "sha256": "17633627a8284a212e30e041fe8c7cb9281f9d7a02e4211456bdf927269ace40",
+        "decks": 64
+      },
+      "MSH": {
+        "set": "MSH",
+        "file": "msh-heldout-64.json",
+        "sha256": "3f7cabb7e0baeea1ca597dd475b25116d0e3f8db55bafb2795472f6168c69f24",
+        "decks": 64
+      },
+      "TLA": {
+        "set": "TLA",
+        "file": "tla-heldout-64.json",
+        "sha256": "cc7a967e7a8d15499e8102f06e44bb3aad0af629671365366bed137eb399767e",
+        "decks": 64
+      },
+      "TRK": {
+        "set": "TRK",
+        "file": "trk-heldout-64.json",
+        "sha256": "8e2ec330758bd6972d780ab1c1344bc43a64e0c6c4f8eaced3bc5fa308baa2f5",
+        "decks": 64
+      },
+      "TRK-recipe": {
+        "set": "TRK",
+        "file": "trk-recipe-pod-v431.json",
+        "sha256": "d66fecc18419630aae42677d723c5cdcb46bb032b2adce3a2234723626fb5c99",
+        "decks": 10
+      }
+    },
+    "heldout": [
+      "TRK"
+    ],
+    "seed": 44,
+    "marks": 8,
+    "mark_updates": 250,
+    "snapshot_every": 25,
+    "games": 120,
+    "track": [
+      770000000
+    ],
+    "track_pairs": 1000,
+    "fresh": [
+      1501000000,
+      1511000000
+    ],
+    "notes": [
+      "Same as E44 (plans/e44.json: driver sixset.py, trainer train_multi.py, one arm six from MagicLP-7, seed 44, FRA HOB ECL TMT MSH TLA on the same human trophy pools, 20 games per set per update, E36's recipe, Deep v67 gauntlet, 8 marks of 250 updates, TRK never played, the same pods, blank and shuffle nets and tracking matches), with one change: card features v2. The embedding is W . [card_features.py's columns, mechanics.py's columns]. mechanics.py maps every name a card's definition uses (DSL op, trigger, condition, amount and cost names, split into words and phrases; keyword bits, including bits 32-34 that v1 drops; card fields such as kicker or flashback; the keywords and ability words printed in its oracle text) through mechanics.json to 83 concepts in five roles (what it does, what it triggers on, what it checks, what it costs, what it is printed with): 415 columns. Every one of the 11 packs at fc8054f7e is fully mapped (mechanics.py check). The added columns start at weight 0, so the start is E44's exactly.",
+      "References as E44, plus e44six: E44's mark-8 SWA folded for TRK (v1 features), frozen in the manifest by sha256 at first run.",
+      "Verdict, mark-8 nets, no mark selection. Seed 1,501,000,000 on held-out pods (TRK, TRK-recipe), 1,511,000,000 on trained pods: the same matches as E44, plus six against e44six on TRK and TRK-recipe (2,000 pairs each) and e44six against Deep v67 on TRK-recipe.",
+      "Rule fixed before training. r_P = value(P) / value(FRA), value = six against its blank on P minus 0.5 (E44's). works: r_TRK >= 0.5 and six beats its shuffle on TRK by more than 2 paired SE. better, not enough: not works, and six beats e44six on TRK (zero-shot, both never trained on TRK) by more than 2 paired SE. no: otherwise. Works: mapping each set's mechanics to shared concepts is what lets one net play a set it has never seen. Better: the mapping helps but is not enough on its own. No: the mapped concepts do not carry what a new set's cards do; the next input would be the cards' rules text itself.",
+      "Description only: r and card value on every pod and mark, each beside E44's at the same mark (same deals on the tracking seed); six against Deep v67 and v100 on all pods; trained-set strength against E44 (FRA against MagicLP-7, HOB against Deep v67)."
+    ],
+    "actor_timeout_s": 600,
+    "features": "v2",
+    "compare": "e44six"
+  },
+  "smoke": false,
+  "kit": {
+    "magiclp": "954922c44c693c9497860a513af33f39669ea88b",
+    "simulator": "fc8054f7ed9f56d19ea6237c91bba47edf3acfaa",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "de5c48c740cf7adaaebb67198bd53e645b9e105a45177e538610a7e1c2525ad0",
+      "etl/sim/sim_FRA.json.gz": "67db7afc82672dfe3f650b253e5a1faa52a5c2881dea32b1f50e9a736d5e01d2",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "c1b88b38ae9329a0fec62b4c2ee71e6fd6f7d484941f0ef7484f5107a1b0371e"
+  },
+  "pack_sha256": {
+    "FRA": "67db7afc82672dfe3f650b253e5a1faa52a5c2881dea32b1f50e9a736d5e01d2",
+    "HOB": "ec92957f4df85e2b4333d4152e751a837a2b41cdffa66daaa8ada2dda9ec1d48",
+    "ECL": "cb4fd50f6a6af15d109d8edbe1f28dc555d8f57b4296418eb63a270376fe56f5",
+    "TMT": "864a13192366d57461d68cd12f3557e3abc3d7482b28894fe6047554d716b153",
+    "MSH": "1f5e290752b7fa0125be32a2c331782c63046ae71224447f72cd48674dc3a4b2",
+    "TLA": "f442738766e721d508400271dc7c4b4914cc3c452ae0981d71de1d23321c95e0",
+    "TRK": "b88f19403cea11715f7318666996c33dfb80330f93fa1730b8398df9a2cd40b4"
+  },
+  "source_sha256": {
+    "sixset.py": "03d9d8a89c4a09ef15bee8c1b306d6b84856251d250b6057afde202739242e07",
+    "train_multi.py": "feaa3eeb9adde35e338b2e9d366734d91dc5b4a7a3d175be333ea3f9a9fe84c5",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0",
+    "learn.py": "1605446f0c0ed72482413a4218fbadce5d5cd3766583ffe11cedc79e220d93d5",
+    "train.py": "7eefba52b49d21914527dc0cfa7f2eb25e27157ce3396d9337183726527c6e97",
+    "mechanics.py": "d09db178ddee9bc685909f252f80c7915ae2b667221f7f5821ff36ca1dcbac07",
+    "mechanics.json": "e13276c11beb32fa899785edf1edd1b4ae45e30d75b6d6e6aabf2412c917208a"
+  },
+  "reference_sha256": {
+    "magiclp7": "c5480a0588bb387f493e4ca2e01ecdbc4e6c4d83c1dd7cd4e7ff46db6105e4f1",
+    "e42human": "6d00b5736eaabefa5c1a8e0a70678ad8a1fe4e962238ff43b9e6a31eb81e3e11",
+    "e38multi": "dca4ed6fc6b362722d574b6d29e0cae2a833603a9e46b8e3e01c4a19258e0eca",
+    "e44six": "17a4338fea08e38bc3f3aba87031f1164b9d35caff593f345a1913cb789f125f"
+  }
+}

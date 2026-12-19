@@ -43,7 +43,9 @@ class PlanTest(unittest.TestCase):
             if path.name != "e46.json":
                 others |= seeds.plan_seeds(json.loads(path.read_text()))
         held, trained = PLAN["fresh"]
-        self.assertGreater(held, max(others))
+        # later plans may use higher seeds; E46's must only stay a full step from everyone else's
+        for seed in (held, trained):
+            self.assertTrue(all(abs(seed - other) >= seeds.STEP for other in others))
         self.assertEqual(trained - held, seeds.STEP)
 
     def test_verdict_plays_e44s_net_on_trk(self):
@@ -94,6 +96,19 @@ class TimedOut(unittest.TestCase):
             sixset.write_result(Path(d), PLAN, {"marks": {}, "reports": {}, "timed_out": [m]})
             text = (Path(d) / "RESULT.md").read_text()
         self.assertIn(f"| TLA | six | {PLAN['deep']} | 1000 | timed out, not scored | |", text)
+
+
+class MarkStats(unittest.TestCase):
+    def test_a_resumed_mark_reads_only_its_own_updates(self):
+        rows = [{"recorded": 10, "wall_s": float(i), "alarms": ["invalid_action"] if i == 2 else [],
+                 "invalid": int(i == 2), "hung": {"TLA": 1} if i == 5 else {},
+                 "gauntlet": {"deep@pool": {"score": i / 10}}} for i in range(1, 7)]
+        for mark in (1, 2, 3):  # the file holds three marks of two updates; each must not see the later ones
+            self.assertEqual(sixset.mark_stats(rows, 2 * mark, 2), sixset.mark_stats(rows[:2 * mark], 2 * mark, 2))
+        self.assertEqual(sixset.mark_stats(rows, 2, 2),
+                         {"decisions": 20, "update_s": 1.5, "alarms": ["invalid_action"], "invalid_updates": 1,
+                          "hung_calls": 0, "gauntlet": {"deep": 0.2}})
+
 
 if __name__ == "__main__":
     unittest.main()
