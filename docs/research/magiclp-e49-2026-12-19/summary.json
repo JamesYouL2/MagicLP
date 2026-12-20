@@ -1,0 +1,127 @@
+{
+  "reports": {
+    "FRA:search": {
+      "score": 0.7375,
+      "paired_se": 0.008670001091056341,
+      "capped": 8,
+      "search_s": 4.7413972735005
+    },
+    "HOB:search": {
+      "score": 0.55925,
+      "paired_se": 0.008958637993283013,
+      "capped": 3,
+      "search_s": 3.8323747131725
+    },
+    "ECL:search": {
+      "score": 0.58475,
+      "paired_se": 0.008949023551344758,
+      "capped": 13,
+      "search_s": 4.6436192147265
+    },
+    "TMT:search": {
+      "score": 0.63475,
+      "paired_se": 0.008936430903738714,
+      "capped": 15,
+      "search_s": 4.688253286886
+    },
+    "MSH:search": {
+      "score": 0.616,
+      "paired_se": 0.008909173551647399,
+      "capped": 4,
+      "search_s": 4.6653571474125
+    },
+    "TLA:search": {
+      "score": 0.8005,
+      "paired_se": 0.008032077207314645,
+      "capped": 0,
+      "search_s": 11.828994006196
+    },
+    "FRA:raw": {
+      "score": 0.627,
+      "paired_se": 0.009155863139531402,
+      "capped": 10,
+      "search_s": 0.0
+    },
+    "HOB:raw": {
+      "score": 0.40175,
+      "paired_se": 0.008781318184022831,
+      "capped": 11,
+      "search_s": 0.0
+    },
+    "ECL:raw": {
+      "score": 0.43275,
+      "paired_se": 0.009069023358922644,
+      "capped": 7,
+      "search_s": 0.0
+    },
+    "TMT:raw": {
+      "score": 0.456,
+      "paired_se": 0.009152746733782862,
+      "capped": 14,
+      "search_s": 0.0
+    },
+    "MSH:raw": {
+      "score": 0.42975,
+      "paired_se": 0.00945207804026601,
+      "capped": 3,
+      "search_s": 0.0
+    },
+    "TLA:raw": {
+      "score": 0.64025,
+      "paired_se": 0.009426361641364808,
+      "capped": 3,
+      "search_s": 0.0
+    }
+  },
+  "gain": {
+    "FRA": {
+      "gain": 0.1105,
+      "paired_se": 0.01027839459231817
+    },
+    "HOB": {
+      "gain": 0.1575,
+      "paired_se": 0.011161017799390802
+    },
+    "ECL": {
+      "gain": 0.152,
+      "paired_se": 0.011080106893381885
+    },
+    "TMT": {
+      "gain": 0.17875,
+      "paired_se": 0.011591820728764218
+    },
+    "MSH": {
+      "gain": 0.18625,
+      "paired_se": 0.011646204170096434
+    },
+    "TLA": {
+      "gain": 0.16025,
+      "paired_se": 0.010903041493721548
+    }
+  },
+  "timed_out": [],
+  "rule": {
+    "search": {
+      "won": {
+        "FRA": true,
+        "HOB": true,
+        "ECL": true,
+        "TMT": true,
+        "MSH": true,
+        "TLA": true
+      },
+      "all_sets": true
+    },
+    "raw": {
+      "won": {
+        "FRA": true,
+        "HOB": false,
+        "ECL": false,
+        "TMT": false,
+        "MSH": false,
+        "TLA": true
+      },
+      "all_sets": false
+    }
+  }
+}
