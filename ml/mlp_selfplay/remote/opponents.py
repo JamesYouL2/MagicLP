@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -69,7 +70,7 @@ def write_result(out: Path, plan: dict, summary: dict) -> None:
              "## Training", "", "| round | arm | updates | hours | decisions | games played again after a stall | "
              "updates with an invalid action | alarms | " + " | ".join(f"{s} vs start" for s in plan["target_sets"]) + " |",
              "|---|---|---|---|---|---|---|---|" + "---|" * len(plan["target_sets"])]
-    for x in summary["rounds"].values():
+    for x in (x for x in summary["rounds"].values() if x["track"]):
         lines.append(f"| {x['round']} | {x['arm']} | {x['updates']:,} | {x['hours']:.2f} | {x['decisions']:,} | {x['hung']} | "
                      f"{x['invalid_updates']} | {', '.join(x['alarms'])} | "
                      + " | ".join(cell(x["track"].get(s)) for s in plan["target_sets"]) + " |")
@@ -100,7 +101,10 @@ def main() -> int:
     kit, dl, runs, out = (Path(p).resolve() for p in (args.kit, args.decklogic, args.runs, args.out))
     plan = json.loads(PLAN.read_text())
     if args.smoke:
-        plan = {**plan, "rounds": 2, "round_hours": 1 / 60, "snapshot_every": 1, "pairs": 4, "guard_pairs": 4, "track_pairs": 4}
+        plan = {**plan, "rounds": 2, "round_hours": 1 / 60, "snapshot_every": 1, "pairs": 4, "guard_pairs": 4, "track_pairs": 4,
+                "track_every": 1, "fresh": plan["track"]}  # a trial must not touch the fresh deals
+    if plan["rounds"] % plan["track_every"]:
+        raise SystemExit("the last round must be a tracked one")
     sets = json.loads(SETS.read_text())
     names, home, arms = list(sets["train"]), plan["start"]["home"], list(plan["arms"])
     actor = kit / ACTOR
@@ -217,20 +221,23 @@ def main() -> int:
             cmd = [sys.executable, "-u", str(HERE.parent / "train_multi.py"), "--actor", str(actor), "--work", str(work),
                    "--init", "unused", "--eval-decks", str(kit / POD), "--features", plan["start"]["features"],
                    "--iters", "1000000", "--max-seconds", str(limit), "--games", str(plan["games"]), "--seed",
-                   str(plan["seed"]), "--workers", str(args.workers), "--threads", str(args.workers), "--snapshot-every",
+                   str(plan["seed"]), "--workers", str(args.workers), "--threads", str(plan["threads"]), "--snapshot-every",
                    str(plan["snapshot_every"]), "--gauntlet", plan["arms"][arm], "--gauntlet-floor", "1",
                    "--actor-timeout", str(plan["actor_timeout_s"]), "--parallel-sets", *RECIPE]
             for s in names:
                 cmd += ["--set", f"{s}={pack[s]}:{decks[s]}"]
             with (out / f"{arm}.log").open("ab") as log:
-                subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT)
+                subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT,
+                               env={**os.environ, "OMP_WAIT_POLICY": plan["omp_wait_policy"]})
         rows = [json.loads(x) for x in (work / "metrics.jsonl").read_text().splitlines()]
         state = json.loads((work / "state.json").read_text())
         last = state["iteration"] - state["iteration"] % plan["snapshot_every"]
         if key not in summary["rounds"]:
-            made = nets_of(f"{arm}-r{r}", work / "pool", last)
-            track = {s: match(f"{arm}-r{r}-vs-start", s, made[s], f"mlp:{first[s]}", plan["track_pairs"], plan["track"][0])
-                     for s in plan["target_sets"]}
+            track = {}
+            if r % plan["track_every"] == 0:  # the last round always is: see main's check
+                made = nets_of(f"{arm}-r{r}", work / "pool", last)
+                track = {s: match(f"{arm}-r{r}-vs-start", s, made[s], f"mlp:{first[s]}", plan["track_pairs"],
+                                  plan["track"][0]) for s in plan["target_sets"]}
             summary["rounds"][key] = {
                 "round": r, "arm": arm, "updates": len(rows), "hours": state["seconds"] / 3600, "net_update": last,
                 "decisions": sum(x["recorded"] for x in rows), "hung": sum(sum(x["hung"].values()) for x in rows),
@@ -238,7 +245,8 @@ def main() -> int:
                 "alarms": sorted({a for x in rows for a in x["alarms"]}), "track": track}
             prune(work / "pool", {Path(p).name for p in state["pool"]}, home)
             save()
-        nets[arm] = {s: out / "nets" / f"{arm}-r{r}" / f"{s}.bin" for s in names}
+        if r == plan["rounds"]:
+            nets[arm] = {s: out / "nets" / f"{arm}-r{r}" / f"{s}.bin" for s in names}
 
     for s in plan["target_sets"]:
         for a in ("start", *arms):

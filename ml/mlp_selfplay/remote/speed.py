@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import random
 import resource
 import statistics
 import subprocess
@@ -143,6 +144,14 @@ def act(args, cfg: dict) -> None:
                   f"{sum(r['recorded'] for r in got) / wall * 3600 / 1e6:9.2f}  errors {sum(r['errors'] for r in got)}")
 
 
+def host_probe(cpus: int) -> float:
+    """Seconds for one fixed loop on every logical CPU at once: how much of the machine this guest is getting now."""
+    at = time.time()
+    for p in [subprocess.Popen([sys.executable, "-c", "sum(i * i for i in range(6_000_000))"]) for _ in range(cpus)]:
+        p.wait()
+    return time.time() - at
+
+
 def learn_bench(args, cfg: dict) -> None:
     import numpy as np
     import torch
@@ -174,7 +183,10 @@ def learn_bench(args, cfg: dict) -> None:
     base.load_state_dict({**ckpt["net"], "emb.table": torch.as_tensor(table)})
     with open(args.out, "a") as log:
         for r in range(args.repeat):
-            for threads, emb in [(int(x), e) for x in args.threads.split(",") for e in ("each", "once")]:
+            order = [(int(x), e) for x in args.threads.split(",") for e in args.emb.split(",")]
+            random.shuffle(order)
+            for threads, emb in order:
+                host = host_probe(cfg["cpus"])
                 torch.set_num_threads(threads)
                 net = copy.deepcopy(base)
                 if emb == "each":
@@ -183,7 +195,7 @@ def learn_bench(args, cfg: dict) -> None:
                 opt = torch.optim.Adam(net.parameters(), lr=1e-4)
                 at = time.time()
                 got = learn.update(net, opt, batch, recipe, ref, seed=1)
-                row = {"learn_threads": threads, "emb": emb, "repeat": r, "s": time.time() - at, "decisions": len(batch.dec),
+                row = {"learn_threads": threads, "emb": emb, "wait": os.environ.get("OMP_WAIT_POLICY", ""), "host_s": host, "repeat": r, "s": time.time() - at, "decisions": len(batch.dec),
                        "objects": len(batch.obj), "kl": got["kl"], "explained_variance": got["explained_variance"]}
                 log.write(json.dumps(row) + "\n")
                 print(json.dumps(row), flush=True)
@@ -200,6 +212,7 @@ def main() -> int:
     parser.add_argument("--ckpt")
     parser.add_argument("--features", default="v2")
     parser.add_argument("--threads", default="16,8,4")
+    parser.add_argument("--emb", default="each,once")
     parser.add_argument("--repeat", type=int, default=3)
     args = parser.parse_args()
     cfg = json.loads(Path(args.config).read_text())
