@@ -16,12 +16,15 @@ import train_multi  # noqa: E402
 PLAN = json.loads(opponents.PLAN.read_text())
 
 
-def test_every_arm_gets_every_round_and_each_goes_first():
-    got = opponents.turns(list(PLAN["arms"]), PLAN["rounds"])
-    assert sorted(got) == sorted((r, a) for r in range(1, PLAN["rounds"] + 1) for a in PLAN["arms"])
-    assert [a for r, a in got][::3] == ["deep67", "deep20", "nodeep"] * (PLAN["rounds"] // 3)
-    assert PLAN["rounds"] % PLAN["track_every"] == 0 and PLAN["rounds"] * PLAN["round_hours"] == pytest.approx(6)
-    assert [r for r, _ in got] == sorted(r for r, _ in got)
+def test_arms_never_share_a_cpu_and_every_arm_gets_every_block_equally():
+    seen = {a: [] for a in PLAN["arms"]}
+    for r in range(1, PLAN["rounds"] + 1):
+        got = opponents.cpus(PLAN, r)
+        used = [c for mine in got.values() for c in mine]
+        assert len(set(used)) == len(used) == 15 and max(used) < 16
+        for a, mine in got.items():
+            seen[a].append(mine[0])
+    assert all(sorted(x) == [0, 0, 5, 5, 10, 10] for x in seen.values())
 
 
 def test_call():

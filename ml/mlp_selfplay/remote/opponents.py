@@ -1,8 +1,9 @@
 """E50 driver: which training opponent makes the six-set net strongest in the same number of hours?
 
 Every arm goes on from E46's run (its net, optimizer and snapshot pool, refolded for the plan's packs) with
-train_multi.py, and differs only in the fixed partner of 30% of the games: Deep v67, Deep v20 or none. The arms take
-turns, one round of training time each. Then every arm and the start play Deep v100 raw. Rerun to resume.
+train_multi.py, and differs only in the fixed partner of 30% of the games: Deep v67, Deep v20 or none. The arms train
+at the same time, each held to its own logical CPUs, so a slow spell on the machine hits all of them. Then every arm
+and the start play Deep v100 raw. Rerun to resume.
 
     python opponents.py --kit KIT --decklogic CHECKOUT --runs RUNS --out OUT [--workers 16] [--smoke]
 """
@@ -31,9 +32,11 @@ PLAN, SETS = HERE / "plans" / "e50.json", HERE / "plans" / "e46.json"
 LATE = 4
 
 
-def turns(arms: list[str], rounds: int) -> list[tuple[int, str]]:
-    """(round, arm) in playing order; each round starts one arm further on."""
-    return [(r + 1, arms[(r + k) % len(arms)]) for r in range(rounds) for k in range(len(arms))]
+def cpus(plan: dict, r: int) -> dict[str, list[int]]:
+    """Each arm's logical CPUs in round r. The blocks move one arm on every round, as they are not all alike (two of
+    them share a core with a neighbour)."""
+    n, arms = plan["cpus_per_arm"], list(plan["arms"])
+    return {a: list(range((k + r) % len(arms) * n, (k + r) % len(arms) * n + n)) for k, a in enumerate(arms)}
 
 
 def mean_gain(per_set: list[dict]) -> dict:
@@ -70,7 +73,7 @@ def write_result(out: Path, plan: dict, summary: dict) -> None:
              "## Training", "", "| round | arm | updates | hours | decisions | games played again after a stall | "
              "updates with an invalid action | alarms | " + " | ".join(f"{s} vs start" for s in plan["target_sets"]) + " |",
              "|---|---|---|---|---|---|---|---|" + "---|" * len(plan["target_sets"])]
-    for x in (x for x in summary["rounds"].values() if x["track"]):
+    for x in summary["rounds"].values():
         lines.append(f"| {x['round']} | {x['arm']} | {x['updates']:,} | {x['hours']:.2f} | {x['decisions']:,} | {x['hung']} | "
                      f"{x['invalid_updates']} | {', '.join(x['alarms'])} | "
                      + " | ".join(cell(x["track"].get(s)) for s in plan["target_sets"]) + " |")
@@ -96,15 +99,13 @@ def main() -> int:
     for name in ("--kit", "--decklogic", "--runs", "--out"):
         parser.add_argument(name, required=True)
     parser.add_argument("--workers", type=int, default=16)
-    parser.add_argument("--smoke", action="store_true", help="two one-minute rounds, a snapshot per update, 4-pair matches")
+    parser.add_argument("--smoke", action="store_true", help="two two-minute rounds, a snapshot per update, 4-pair matches")
     args = parser.parse_args()
     kit, dl, runs, out = (Path(p).resolve() for p in (args.kit, args.decklogic, args.runs, args.out))
     plan = json.loads(PLAN.read_text())
     if args.smoke:
-        plan = {**plan, "rounds": 2, "round_hours": 1 / 60, "snapshot_every": 1, "pairs": 4, "guard_pairs": 4, "track_pairs": 4,
-                "track_every": 1, "fresh": plan["track"]}  # a trial must not touch the fresh deals
-    if plan["rounds"] % plan["track_every"]:
-        raise SystemExit("the last round must be a tracked one")
+        plan = {**plan, "rounds": 2, "round_hours": 1 / 30, "snapshot_every": 1, "pairs": 4, "guard_pairs": 4, "track_pairs": 4,
+                "fresh": plan["track"]}  # a trial must not touch the fresh deals
     sets = json.loads(SETS.read_text())
     names, home, arms = list(sets["train"]), plan["start"]["home"], list(plan["arms"])
     actor = kit / ACTOR
@@ -208,45 +209,52 @@ def main() -> int:
         return {s: fold([p.with_name(p.name[:11]) for p in snaps], tables[s], home, folder / f"{s}.bin") for s in names}
 
     first = nets_of("start", init / "pool", plan["start"]["iteration"])
-    nets = {}
-    for r, arm in turns(arms, plan["rounds"]):
-        work = out / arm
-        if not (work / "state.json").exists():
-            work.mkdir(exist_ok=True)
-            (work / "ckpt.pt").write_bytes((init / "ckpt.pt").read_bytes())
-            (work / "state.json").write_text((init / "state.json").read_text())
-        key, limit = f"{r}:{arm}", r * plan["round_hours"] * 3600
-        if key not in summary["rounds"]:
-            print(json.dumps({"state": "training", "round": r, "arm": arm}), flush=True)
-            cmd = [sys.executable, "-u", str(HERE.parent / "train_multi.py"), "--actor", str(actor), "--work", str(work),
-                   "--init", "unused", "--eval-decks", str(kit / POD), "--features", plan["start"]["features"],
-                   "--iters", "1000000", "--max-seconds", str(limit), "--games", str(plan["games"]), "--seed",
-                   str(plan["seed"]), "--workers", str(args.workers), "--threads", str(plan["threads"]), "--snapshot-every",
-                   str(plan["snapshot_every"]), "--gauntlet", plan["arms"][arm], "--gauntlet-floor", "1",
-                   "--actor-timeout", str(plan["actor_timeout_s"]), "--parallel-sets", *RECIPE]
-            for s in names:
-                cmd += ["--set", f"{s}={pack[s]}:{decks[s]}"]
-            with (out / f"{arm}.log").open("ab") as log:
-                subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT,
-                               env={**os.environ, "OMP_WAIT_POLICY": plan["omp_wait_policy"]})
-        rows = [json.loads(x) for x in (work / "metrics.jsonl").read_text().splitlines()]
-        state = json.loads((work / "state.json").read_text())
-        last = state["iteration"] - state["iteration"] % plan["snapshot_every"]
-        if key not in summary["rounds"]:
-            track = {}
-            if r % plan["track_every"] == 0:  # the last round always is: see main's check
-                made = nets_of(f"{arm}-r{r}", work / "pool", last)
-                track = {s: match(f"{arm}-r{r}-vs-start", s, made[s], f"mlp:{first[s]}", plan["track_pairs"],
-                                  plan["track"][0]) for s in plan["target_sets"]}
-            summary["rounds"][key] = {
+    def command(arm: str, r: int, mine: list[int]) -> list[str]:
+        cmd = ["taskset", "-c", ",".join(map(str, mine)), sys.executable, "-u", str(HERE.parent / "train_multi.py"),
+               "--actor", str(actor), "--work", str(out / arm), "--init", "unused", "--eval-decks", str(kit / POD),
+               "--features", plan["start"]["features"], "--iters", "1000000", "--max-seconds",
+               str(r * plan["round_hours"] * 3600), "--games", str(plan["games"]), "--seed", str(plan["seed"]),
+               "--workers", str(plan["workers_per_set"]), "--threads", str(len(mine)), "--snapshot-every",
+               str(plan["snapshot_every"]), "--gauntlet", plan["arms"][arm], "--gauntlet-floor", "1",
+               "--actor-timeout", str(plan["actor_timeout_s"]), "--parallel-sets", *RECIPE]
+        for s in names:
+            cmd += ["--set", f"{s}={pack[s]}:{decks[s]}"]
+        return cmd
+
+    for arm in arms:
+        if not (out / arm / "state.json").exists():
+            (out / arm).mkdir(exist_ok=True)
+            (out / arm / "ckpt.pt").write_bytes((init / "ckpt.pt").read_bytes())
+            (out / arm / "state.json").write_text((init / "state.json").read_text())
+    for r in range(1, plan["rounds"] + 1):
+        left = [a for a in arms if f"{r}:{a}" not in summary["rounds"]]
+        if left:
+            print(json.dumps({"state": "training", "round": r, "arms": left}), flush=True)
+            running = []
+            for arm in left:
+                with (out / f"{arm}.log").open("ab") as log:
+                    running.append(subprocess.Popen(command(arm, r, cpus(plan, r)[arm]), stdout=log, stderr=subprocess.STDOUT,
+                                                    env={**os.environ, "OMP_WAIT_POLICY": plan["omp_wait_policy"]}))
+            failed = [a for a, p in zip(left, running) if p.wait()]
+            if failed:
+                raise SystemExit(f"round {r}: {', '.join(failed)} stopped; see its log")
+        for arm in left:  # the machine is free again: score the round
+            work = out / arm
+            rows = [json.loads(x) for x in (work / "metrics.jsonl").read_text().splitlines()]
+            state = json.loads((work / "state.json").read_text())
+            last = state["iteration"] - state["iteration"] % plan["snapshot_every"]
+            made = nets_of(f"{arm}-r{r}", work / "pool", last)
+            track = {s: match(f"{arm}-r{r}-vs-start", s, made[s], f"mlp:{first[s]}", plan["track_pairs"], plan["track"][0])
+                     for s in plan["target_sets"]}
+            summary["rounds"][f"{r}:{arm}"] = {
                 "round": r, "arm": arm, "updates": len(rows), "hours": state["seconds"] / 3600, "net_update": last,
+                "act_s": sum(x["act_s"] for x in rows) / len(rows), "learn_s": sum(x["learn_s"] for x in rows) / len(rows),
                 "decisions": sum(x["recorded"] for x in rows), "hung": sum(sum(x["hung"].values()) for x in rows),
                 "invalid_updates": sum(bool(x["invalid"]) for x in rows),
                 "alarms": sorted({a for x in rows for a in x["alarms"]}), "track": track}
             prune(work / "pool", {Path(p).name for p in state["pool"]}, home)
             save()
-        if r == plan["rounds"]:
-            nets[arm] = {s: out / "nets" / f"{arm}-r{r}" / f"{s}.bin" for s in names}
+    nets = {a: {s: out / "nets" / f"{a}-r{plan['rounds']}" / f"{s}.bin" for s in names} for a in arms}
 
     for s in plan["target_sets"]:
         for a in ("start", *arms):
