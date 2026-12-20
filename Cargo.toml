@@ -18,7 +18,7 @@ path = "src-tauri/sim/examples/mlp_actor/main.rs"
 # The simulator pin. Bump `rev` to adopt a newer engine; the engine stamp the
 # actor reports (ENGINE_VERSION) changes with it, so re-run the parity check
 # (learner/check_actor.py) and a baseline evaluation after every bump.
-decklogic-sim = { git = "https://github.com/Unrealities-Media/DeckLogic", rev = "fc8054f7ed9f56d19ea6237c91bba47edf3acfaa" }
+decklogic-sim = { git = "https://github.com/Unrealities-Media/DeckLogic", rev = "b58bbfad8d8e22faa658afbef48ed83d11b53083" }
 
 # What the actor uses directly, at the simulator's own versions.
 serde = { version = "1.0", features = ["derive"] }

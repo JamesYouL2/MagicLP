@@ -16,7 +16,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 
 /// The protocol's counter kinds in the encoder's column order: the column is the index.
-pub const COUNTER_KINDS: [&str; 37] = [
+pub const COUNTER_KINDS: [&str; 58] = [
     "plus",
     "minus",
     "stun",
@@ -54,6 +54,27 @@ pub const COUNTER_KINDS: [&str; 37] = [
     "double_strike",
     "blight",
     "reach",
+    "invasion",
+    "haste",
+    "menace",
+    "vigilance",
+    "void",
+    "growth",
+    "tower",
+    "dream",
+    "defense",
+    "conqueror",
+    "fire",
+    "ice",
+    "age",
+    "incarnation",
+    "film",
+    "ingenuity",
+    "bait",
+    "stash",
+    "decayed",
+    "point",
+    "luck",
 ];
 
 /// `Color` in declaration order.

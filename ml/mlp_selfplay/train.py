@@ -85,12 +85,29 @@ BRIER_WARMUP = 20
 BRIER_EMA = 0.1
 
 
-def actor(args, mode: str, *rest: str, decks: str) -> dict:
+HANG_SHIFT, HANG_TRIES = 1_000_000_000, 3  # train_multi.py's
+
+
+def actor(args, mode: str, *rest: str, decks: str, timeout: float | None = None) -> dict:
     out = rest[rest.index("--out") + 1]
     subprocess.run([args.actor, mode, "--pack", args.pack, "--decks", decks,
-                    "--workers", str(args.workers), *rest], check=True)
+                    "--workers", str(args.workers), *rest], check=True, timeout=timeout)
     with open(out + ".json") as handle:
         return json.load(handle)
+
+
+def selfplay(args, first: int, *rest: str) -> tuple[dict, int]:
+    """One update's self-play games. With --actor-timeout, a call that runs too long (a game the engine stalls in)
+    is killed and replayed on other deals (game ids moved by HANG_SHIFT), at most HANG_TRIES times, as in
+    train_multi.py. Returns the report and how many calls were killed."""
+    for hung in range(HANG_TRIES):
+        try:
+            return actor(args, "selfplay", *rest, "--first-id", str(first + hung * HANG_SHIFT), decks=args.decks,
+                         timeout=args.actor_timeout or None), hung
+        except subprocess.TimeoutExpired:
+            print(f"selfplay (first id {first + hung * HANG_SHIFT}) ran past {args.actor_timeout}s; killed, "
+                  "playing other deals", flush=True)
+    raise SystemExit(f"selfplay hung {HANG_TRIES} times in a row")
 
 
 def probe(args, weights: str, out: str) -> dict:
@@ -191,6 +208,8 @@ def main() -> int:
     for key, value in sizes().items():
         parser.add_argument(f"--{key}", type=int, default=value, help="layer size of a run without --init")
     parser.add_argument("--threads", type=int, default=3)
+    parser.add_argument("--actor-timeout", type=float, default=0,
+                        help="seconds before a self-play call counts as hung and is replayed on other deals (0: never)")
     parser.add_argument("--device", default="cpu", help="torch device for the learner (cuda on a GPU box)")
     for field, default in vars(Config()).items():
         parser.add_argument(f"--{field.replace('_', '-')}", type=type(default), default=default)
@@ -261,18 +280,18 @@ def main() -> int:
         save_weights(plain(net), path("latest.bin"))
         shard = path(f"shard-{it}")
         standing = gauntlet_scores(gauntlet, partners, args)
-        played = actor(args, "selfplay", "--net", path("latest.bin"),
+        played, hung = selfplay(args, it * args.games, "--net", path("latest.bin"),
                        "--pool", args.opponents or ",".join(state["pool"]), "--pool-frac", str(args.pool_frac),
                        *(["--gauntlet", ",".join(partners),
                           "--gauntlet-p", ",".join(f"{standing[p]['p']:.6f}" for p in partners)] if partners else []),
                        *(["--teach", args.teach, "--teach-frac", str(args.teach_frac)] if args.teach else []),
                        "--games", str(args.games), "--seed", str(args.seed),
-                       "--first-id", str(it * args.games), "--out", shard, decks=args.decks)
+                       "--out", shard)
         batch = read([shard + ".bin"], enc)
         search = search_targets(batch, search_rows(batch, shard + ".search.jsonl"), cfg.search_tau) if args.teach else None
         totals = played["totals"]
         changes = record_gauntlet(gauntlet, partners, batch.games, args, it)
-        row = {"iteration": it, "act_s": played["wall_s"], **describe(batch),
+        row = {"iteration": it, "act_s": played["wall_s"], "hung": hung, **describe(batch),
                "decisions_per_game": totals["decisions"] / max(totals["games"], 1),
                "forced_share": totals["forced"] / max(totals["decisions"], 1),
                "invalid": totals["invalid"] + totals["errors"] + totals["internal"],

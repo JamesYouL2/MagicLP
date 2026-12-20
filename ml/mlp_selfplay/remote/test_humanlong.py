@@ -27,7 +27,8 @@ def test_rule_bands_and_climb():
 def test_verdict_seed_is_new_to_earlier_plans():
     rows = humanlong.verdict_matches(PLAN)
     assert {m["seed"] for m in rows} == set(PLAN["fresh"]) and len(rows) == 3
-    earlier = [json.loads(p.read_text()) for p in seeds.PLANS.glob("*.json") if p.name != "e43.json"]
+    earlier = [json.loads(p.read_text()) for p in seeds.PLANS.glob("e*.json") if int(p.stem[1:]) < 43]
+    assert len(earlier) > 10
     assert PLAN["fresh"][0] > max(max(seeds.plan_seeds(p), default=0) for p in earlier)
     assert PLAN["marks"] > PLAN["extends"]["marks"]
 
