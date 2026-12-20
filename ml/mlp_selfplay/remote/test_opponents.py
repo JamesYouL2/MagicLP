@@ -49,6 +49,22 @@ def test_prune_keeps_the_pool_and_what_refolds_the_rest(tmp_path):
         "snap-000025-FRA.bin", "snap-000025-w.npz", "snap-000050-FRA.bin", "snap-000050-HOB.bin", "snap-000050-w.npz"]
 
 
+def test_late_snapshots(tmp_path):
+    init, pool = tmp_path / "init", tmp_path / "arm"
+    for folder, updates in ((init, range(1525, 2001, 25)), (pool, (2025, 2050))):
+        folder.mkdir()
+        for i in updates:
+            (folder / f"snap-{i:06d}-w.npz").write_text("x")
+    of = lambda *a: [(p.parent.name, p.name) for p in opponents.late(*a)]  # noqa: E731
+    assert of([init, init], 2000, 25) == [("init", f"snap-{i:06d}") for i in (1925, 1950, 1975, 2000)]
+    assert of([init, pool], 2050, 25) == [("init", "snap-001975"), ("init", "snap-002000"), ("arm", "snap-002025"),
+                                          ("arm", "snap-002050")]
+    (pool / "snap-002025-w.npz").unlink()
+    with pytest.raises(SystemExit):
+        opponents.late([init, pool], 2050, 25)
+    assert len(opponents.late([init, pool], 2050, None)) == 4
+
+
 def test_retable_refuses_other_columns():
     state = {"emb.table": torch.zeros(3, 5), "x": 1}
     assert opponents.retable(state, torch.ones(4, 5))["emb.table"].shape == (4, 5)

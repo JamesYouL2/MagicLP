@@ -58,6 +58,16 @@ def retable(state: dict, table) -> dict:
     return {**state, "emb.table": table}
 
 
+def late(pools: list[Path], last: int, every: int | None) -> list[Path]:
+    """The LATE newest snapshots up to update `last`, `every` updates apart (None: any). The start's pool stands in
+    until an arm has enough of its own, and may be given twice."""
+    found = {int(p.name[5:11]): p.with_name(p.name[:11]) for pool in pools for p in pool.glob("snap-*-w.npz")}
+    at = sorted(i for i in found if i <= last)[-LATE:]
+    if len(at) < LATE or every and at != [last - k * every for k in reversed(range(LATE))]:
+        raise SystemExit(f"no {LATE} snapshots in a row up to update {last}: {at}")
+    return [found[i] for i in at]
+
+
 def prune(pool: Path, keep: set[str], home: str) -> None:
     """Drop the per-set files of snapshots no longer in the pool; their W and home net can refold any of them."""
     for path in pool.glob("snap-*.bin"):
@@ -200,13 +210,9 @@ def main() -> int:
     def nets_of(tag: str, pool: Path, last: int) -> dict[str, Path]:
         folder = out / "nets" / tag
         folder.mkdir(exist_ok=True)
-        every = plan["snapshot_every"]
-        # The start's snapshots stand in until an arm has LATE of its own (only a smoke run is that short).
-        snaps = sorted((p for p in [*(init / "pool").glob("snap-*-w.npz"), *pool.glob("snap-*-w.npz")]
-                        if int(p.name[5:11]) <= last), key=lambda p: p.name)[-LATE:]
-        if not args.smoke and [int(p.name[5:11]) for p in snaps] != [last - k * every for k in reversed(range(LATE))]:
-            raise SystemExit(f"{tag}: the last {LATE} snapshots are not consecutive")
-        return {s: fold([p.with_name(p.name[:11]) for p in snaps], tables[s], home, folder / f"{s}.bin") for s in names}
+        # A trial snapshots every update, so its first ones do not follow on from the start's, 25 apart.
+        snaps = late([init / "pool", pool], last, None if args.smoke else plan["snapshot_every"])
+        return {s: fold(snaps, tables[s], home, folder / f"{s}.bin") for s in names}
 
     first = nets_of("start", init / "pool", plan["start"]["iteration"])
     def command(arm: str, r: int, mine: list[int]) -> list[str]:
