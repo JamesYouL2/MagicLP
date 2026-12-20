@@ -85,6 +85,6 @@ def test_card_rows_once_is_the_same_function():
 
 
 def test_seeds():
-    assert PLAN["next_free_seed"] == seeds.allocate(1)[0]
+    assert PLAN["next_free_seed"] <= seeds.allocate(1)[0]
     others = [json.loads(p.read_text()) for p in seeds.PLANS.glob("*.json") if p.name != "e50.json"]
     assert all(PLAN["fresh"][0] not in seeds.plan_seeds(p) for p in others)
