@@ -1,0 +1,125 @@
+{
+  "plan": {
+    "name": "E49",
+    "driver": "manual",
+    "kind": "beat-deep",
+    "title": "One six-set net against Deep v100 on all six sets, with search and without",
+    "simulator": "b58bbfad8d8e22faa658afbef48ed83d11b53083",
+    "engine": "sim-engine-v474",
+    "deep": "deep-format-v100",
+    "decks_dir": "e44-decks",
+    "pods": {
+      "FRA": {
+        "file": "fra-heldout-64.json",
+        "sha256": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+        "decks": 64
+      },
+      "HOB": {
+        "file": "hob-heldout-v1.decks.json",
+        "sha256": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+        "decks": 64
+      },
+      "ECL": {
+        "file": "ecl-heldout-64.json",
+        "sha256": "55622b4164eb1bd10c3fb3fea2c5f03c3e7a3984c8b42ba71bb402d839d50983",
+        "decks": 64
+      },
+      "TMT": {
+        "file": "tmt-heldout-64.json",
+        "sha256": "17633627a8284a212e30e041fe8c7cb9281f9d7a02e4211456bdf927269ace40",
+        "decks": 64
+      },
+      "MSH": {
+        "file": "msh-heldout-64.json",
+        "sha256": "3f7cabb7e0baeea1ca597dd475b25116d0e3f8db55bafb2795472f6168c69f24",
+        "decks": 64
+      },
+      "TLA": {
+        "file": "tla-heldout-64.json",
+        "sha256": "cc7a967e7a8d15499e8102f06e44bb3aad0af629671365366bed137eb399767e",
+        "decks": 64
+      }
+    },
+    "net": {
+      "name": "e46six",
+      "pool": "e46/six/train/pool",
+      "snapshots": [
+        2000,
+        1975,
+        1950,
+        1925
+      ],
+      "home": "FRA",
+      "folded": "e46/nets/six-k08",
+      "changed_packs": [
+        "MSH"
+      ]
+    },
+    "search": "msearch:6:8:16:1:0.99",
+    "pairs": 1000,
+    "eval_timeout_s": 10800,
+    "track": [],
+    "fresh": [
+      1551000000
+    ],
+    "next_free_seed": 1561000000,
+    "notes": [
+      "Goal set 2026-12-19: beat Deep v100 on all six training sets, first with decision-time search (v1), then without (v2). Driver ml/mlp_selfplay/remote/beat_deep.py; no training.",
+      "The net is E46's six-set net at mark 8, one set of weights folded for each set. MSH gained two cards since E46, so its card table is rebuilt from the same weights; the other five fold to E46's own files. Search is E32's setting, chosen on FRA.",
+      "A 400-pair pilot on the tracking deals (seed 770,000,000, sim-engine-v460) preceded this plan. With search the net scored TMT 0.641, ECL 0.613, MSH 0.600 and HOB 0.593; raw it lost all four. FRA and TLA were not in the pilot: raw they scored 0.622 and 0.662 in E46.",
+      "Rule fixed before these matches. A set is won if the net's score against Deep v100 minus 2 paired SE is above 0.5. v1 is met if all six sets are won with search, v2 if all six are won raw. A set that times out is not won and leaves its goal open.",
+      "The pods were used to judge E46, and the net was chosen before this plan, so only the deals are fresh, not the decks."
+    ]
+  },
+  "smoke": false,
+  "kit": {
+    "magiclp": "6eeba7bed525bc8ce1fdedaaf75f9ecd5528b8f7",
+    "simulator": "b58bbfad8d8e22faa658afbef48ed83d11b53083",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "8840a17fec889bb1b7f4b1579b54fc3a426781fc5180cf26aed0e2fff52a7eee",
+      "etl/sim/sim_FRA.json.gz": "67db7afc82672dfe3f650b253e5a1faa52a5c2881dea32b1f50e9a736d5e01d2",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "c1b88b38ae9329a0fec62b4c2ee71e6fd6f7d484941f0ef7484f5107a1b0371e"
+  },
+  "input_sha256": {
+    "sim_FRA.json.gz": "67db7afc82672dfe3f650b253e5a1faa52a5c2881dea32b1f50e9a736d5e01d2",
+    "sim_HOB.json.gz": "ec92957f4df85e2b4333d4152e751a837a2b41cdffa66daaa8ada2dda9ec1d48",
+    "sim_ECL.json.gz": "cb4fd50f6a6af15d109d8edbe1f28dc555d8f57b4296418eb63a270376fe56f5",
+    "sim_TMT.json.gz": "864a13192366d57461d68cd12f3557e3abc3d7482b28894fe6047554d716b153",
+    "sim_MSH.json.gz": "591d1d0e33eac1f8a1cd51ab6f6021e75d1707d829c393f0800d7c1c3ea4c6a9",
+    "sim_TLA.json.gz": "f442738766e721d508400271dc7c4b4914cc3c452ae0981d71de1d23321c95e0",
+    "fra-heldout-64.json": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+    "hob-heldout-v1.decks.json": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+    "ecl-heldout-64.json": "55622b4164eb1bd10c3fb3fea2c5f03c3e7a3984c8b42ba71bb402d839d50983",
+    "tmt-heldout-64.json": "17633627a8284a212e30e041fe8c7cb9281f9d7a02e4211456bdf927269ace40",
+    "msh-heldout-64.json": "3f7cabb7e0baeea1ca597dd475b25116d0e3f8db55bafb2795472f6168c69f24",
+    "tla-heldout-64.json": "cc7a967e7a8d15499e8102f06e44bb3aad0af629671365366bed137eb399767e",
+    "nets/FRA.bin": "bbd16bef48ceb4f4fb53dfb7c23b0e2bb19e3ebc785a9f21bbbcdbc18b2aa9f0",
+    "nets/HOB.bin": "df3af0202a4aced7c25c05f077682385a82ba6db5fbc454f41a63933bf89f576",
+    "nets/ECL.bin": "a54e1fcd390166ed5b3ad3e27db9ae6e9006fc3bc90e63def90522b61eeb0795",
+    "nets/TMT.bin": "9faccfe4ef4db0d9ead8719c62910b23cc67276f16d0282028634e4071886bda",
+    "nets/MSH.bin": "41083317f6bf6ed8d49a0f6f62ffcdc2762130c2be1caededdff9121829dd2d4",
+    "nets/TLA.bin": "6e3841fbff96e067d909e1ce28c30f8616c8f5dc0bed1c8f0260aa4bfb5e0b94"
+  },
+  "source_sha256": {
+    "beat_deep.py": "1653f8b0e508b35dbef94afeac055bcbab1ba27b1d368faf7ee22476c2c5f49f",
+    "confirm_budget.py": "fff017a0363a7c994d781f454fc42278113aac922ebaa68c262e59fb7d92716a",
+    "train_multi.py": "feaa3eeb9adde35e338b2e9d366734d91dc5b4a7a3d175be333ea3f9a9fe84c5",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0",
+    "mechanics.py": "d09db178ddee9bc685909f252f80c7915ae2b667221f7f5821ff36ca1dcbac07",
+    "mechanics.json": "e13276c11beb32fa899785edf1edd1b4ae45e30d75b6d6e6aabf2412c917208a",
+    "average.py": "45ec87f2e79f7da231205bf00c61d6ab707e7f1d140c1ad784ef5f96c3723f41"
+  }
+}
