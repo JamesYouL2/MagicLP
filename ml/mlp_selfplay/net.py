@@ -111,10 +111,13 @@ class MlpNet(nn.Module):
         """Value per decision [D] and logit per offered action [A]; with `trunk`, also the
         trunk output [D, TRUNK] that training-only auxiliary heads (`aux_heads.py`) read."""
         n_dec = t["glob"].shape[0]
+        # Each distinct object row is encoded once (`distinct_objects`) and `obj_row` says which one an object is.
         x = torch.cat([self.emb(t["obj_vocab"]), t["obj_feat"] * self.obj_scale], dim=1)
-        h_obj = torch.relu(self.obj2(torch.relu(self.obj1(x))))
+        coded, row = torch.relu(self.obj2(torch.relu(self.obj1(x)))), t.get("obj_row")
+        h_obj = coded if row is None else coded.index_select(0, row)
         if len(self.blocks):
             h_obj = self.attend(h_obj, t["obj_dec"], n_dec)
+            coded, row = h_obj, None
         width = self.obj_width
         slot = t["obj_dec"] * self.n_groups + t["obj_group"]
         size = n_dec * self.n_groups
@@ -128,14 +131,13 @@ class MlpNet(nn.Module):
             h = torch.relu(getattr(self, name)(h))
         value = torch.sigmoid(self.v2(torch.relu(self.v1(h)))).squeeze(1)
 
-        refs = t["act_refs"]  # [A, R] global object rows, -1 none
-        present = (refs >= 0).unsqueeze(2)
-        rows = (h_obj[refs.clamp(min=0)] if len(h_obj)
-                else h_obj.new_zeros(*refs.shape, width))  # [A, R, OBJ]
-        source = (t["act_role"] == 0).unsqueeze(2) & present
-        target = (t["act_role"] != 0).unsqueeze(2) & present
-        z = self.a_h(h)[t["act_dec"]] + self.a_kind(t["act_kind"])
-        z = z + self.a_src((rows * source).sum(1)) + self.a_tgt((rows * target).sum(1))
+        refs, is_source = t["act_refs"], t["act_role"] == 0  # [A, R] global object rows, -1 none
+        z = self.a_h(h).index_select(0, t["act_dec"]) + self.a_kind(t["act_kind"])
+        for layer, role in ((self.a_src, is_source), (self.a_tgt, ~is_source)):  # most slots are empty: visit the rest
+            act, slot = torch.nonzero((refs >= 0) & role, as_tuple=True)
+            named = refs[act, slot]
+            named = coded.index_select(0, named if row is None else row[named])
+            z = z + layer(named.new_zeros(len(refs), width).index_add(0, act, named))
         z = z + self.a_args(t["act_args"] * self.arg_scale)
         card = t["act_card"]
         z = z + self.a_card(self.emb(card)) * (card != 0).unsqueeze(1)
@@ -186,15 +188,64 @@ def split(net: MlpNet, table: np.ndarray) -> MlpNet:
     return net
 
 
+def distinct_objects(obj: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The first row of each distinct (vocab, feat) in `obj`, and which of them each row is. The same card in the
+    same state recurs in decision after decision: about 4% of a six-set update's object rows are distinct."""
+    if not len(obj):
+        return np.zeros(0, np.int64), np.zeros(0, np.int64)
+    width = 4 + obj.dtype["feat"].shape[0]
+    raw = np.zeros((len(obj), (width + 7) // 8 * 8), np.uint8)
+    raw[:, :4] = np.ascontiguousarray(obj["vocab"]).view(np.uint8).reshape(-1, 4)
+    raw[:, 4:width] = obj["feat"].view(np.uint8)
+    words = raw.view(np.uint64)
+    mix = np.random.default_rng(0).integers(1, 2**64, words.shape[1], dtype=np.uint64) | np.uint64(1)
+    _, first, row = np.unique((words * mix).sum(1, dtype=np.uint64), return_index=True, return_inverse=True)
+    if not np.array_equal(words[first[row]], words):  # two different rows share a hash: compare whole rows
+        _, first, row = np.unique(words, axis=0, return_index=True, return_inverse=True)
+    return first.astype(np.int64), row.reshape(-1).astype(np.int64)
+
+
+def part_tensors(t: dict, sizes: dict, idx: torch.Tensor) -> dict:
+    """The inputs of decisions `idx` (sorted) out of `t`, a whole batch's `tensors`: what `tensors(subset(...))`
+    returns, cut from tensors already built. `sizes` is `row_ranges` of the batch."""
+    def rows(first: torch.Tensor, count: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        n = count[idx]
+        start = torch.cumsum(n, 0) - n
+        dec = torch.repeat_interleave(torch.arange(len(idx), device=idx.device), n)
+        return dec, torch.arange(len(dec), device=idx.device) + (first[idx] - start)[dec], start
+
+    obj_dec, obj, obj_start = rows(sizes["obj_first"], sizes["nobj"])
+    act_dec, act, _ = rows(sizes["act_first"], sizes["nact"])
+    used, row = torch.unique(t["obj_row"].index_select(0, obj), return_inverse=True)
+    refs = t["act_refs"].index_select(0, act)
+    shift = (obj_start - sizes["obj_first"][idx])[act_dec].unsqueeze(1)
+    out = {"glob": t["glob"].index_select(0, idx), "obj_dec": obj_dec, "act_dec": act_dec, "obj_row": row,
+           "act_refs": torch.where(refs >= 0, refs + shift, -1), "obj_group": t["obj_group"].index_select(0, obj)}
+    out.update({k: t[k].index_select(0, used) for k in ("obj_vocab", "obj_feat")})
+    out.update({k: t[k].index_select(0, act) for k in ("act_kind", "act_card", "act_role", "act_args")})
+    return out
+
+
+def row_ranges(batch: Batch, device: str = "cpu") -> dict:
+    """Where each decision's object and action rows start, and how many it has."""
+    out = {}
+    for name in ("nobj", "nact"):
+        count = torch.as_tensor(batch.dec[name].astype(np.int64), device=device)
+        out[name], out[f"{name[1:]}_first"] = count, torch.cumsum(count, 0) - count
+    return out
+
+
 def tensors(batch: Batch, device: str = "cpu") -> dict:
     """The torch inputs of a shard batch."""
+    first, row = distinct_objects(batch.obj)
     f = lambda a: torch.as_tensor(np.ascontiguousarray(a), dtype=torch.float32, device=device)  # noqa: E731
     i = lambda a: torch.as_tensor(np.ascontiguousarray(a), dtype=torch.int64, device=device)  # noqa: E731
     return {
         "glob": f(batch.dec["glob"]),
-        "obj_vocab": i(batch.obj["vocab"]),
+        "obj_row": i(row),
+        "obj_vocab": i(batch.obj["vocab"][first]),
         "obj_group": i(batch.obj["group"]),
-        "obj_feat": f(batch.obj["feat"]),
+        "obj_feat": f(batch.obj["feat"][first]),
         "obj_dec": i(batch.obj_dec),
         "act_dec": i(batch.act_dec),
         "act_kind": i(batch.act["kind"]),
