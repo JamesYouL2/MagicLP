@@ -4,7 +4,7 @@ Goes on from the start's checkpoint, optimizer and snapshot pool with train_mult
 at each of the plan's marks for a match against the start. At the last mark the new net and the start play Deep v100
 raw on the same fresh deals. Rerun to resume.
 
-    python longer.py --plan plans/e51.json --kit KIT --decklogic CHECKOUT --runs RUNS --out OUT [--workers 16] [--smoke]
+    python longer.py --plan plans/e52.json --kit KIT --decklogic CHECKOUT --runs RUNS --out OUT [--workers 16] [--smoke]
 """
 from __future__ import annotations
 
@@ -27,6 +27,14 @@ from confirm_budget import fold  # noqa: E402
 from opponents import SETS, late, mean_gain, prune  # noqa: E402
 from race import ACTOR, KNOWLEDGE, digest, write_json  # noqa: E402
 from sixset import POD, RECIPE  # noqa: E402
+
+
+def valid(report: dict, engine: str, pairs: int, max_faulted: int = 0) -> bool:
+    """A complete match on this engine. The engine now and then refuses a move it offered (E51: about 1 in 35,000 HOB
+    games) and the game counts as a draw; a plan may allow `max_faulted` such games in a match. Errors never pass."""
+    t = report["totals"]
+    return (report["engine"] == engine and report["pairs"] == pairs and t["games"] == 2 * pairs and not t.get("errors", 0)
+            and t.get("invalid", 0) + t.get("internal", 0) <= max_faulted)
 
 
 def call(plan: dict, g: dict) -> str:
@@ -135,10 +143,10 @@ def main() -> int:
                            stdout=subprocess.DEVNULL, timeout=plan["eval_timeout_s"])
         r = json.loads(report.read_text())
         t = r["totals"]
-        if (r["engine"] != plan["engine"] or r["pairs"] != pairs or t["games"] != 2 * pairs
-                or any(t.get(x, 0) for x in ("invalid", "errors", "internal"))):
+        if not valid(r, plan["engine"], pairs, plan.get("max_faulted_games", 0)):
             raise SystemExit(f"Invalid report {report}")
-        return {"score": r["score"], "paired_se": r["paired_se"], "pairs": pairs, "capped": t.get("capped", 0)}
+        return {"score": r["score"], "paired_se": r["paired_se"], "pairs": pairs, "capped": t.get("capped", 0),
+                "faulted": t.get("invalid", 0) + t.get("internal", 0)}
 
     made: dict[str, Path] = {}
     for mark in plan["marks"]:

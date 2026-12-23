@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE))
 import longer  # noqa: E402
 import seeds  # noqa: E402
 
-PLAN = json.loads((HERE / "plans" / "e51.json").read_text())
+PLAN = json.loads((HERE / "plans" / "e52.json").read_text())
 
 
 def test_marks_double_the_training_and_end_on_snapshots():
@@ -25,6 +25,14 @@ def test_marks_double_the_training_and_end_on_snapshots():
 def test_call():
     assert longer.call(PLAN, {"gain": 0.02, "paired_se": 0.004}) == "train on"
     assert longer.call(PLAN, {"gain": 0.0199, "paired_se": 0.001}) == "stop"
+
+
+def test_a_match_may_hold_a_few_refused_moves_but_no_errors():
+    report = lambda **t: {"engine": "e", "pairs": 10, "totals": {"games": 20, **t}}  # noqa: E731
+    assert longer.valid(report(), "e", 10) and not longer.valid(report(invalid=1), "e", 10)
+    assert longer.valid(report(invalid=1, internal=1), "e", 10, 2) and not longer.valid(report(invalid=3), "e", 10, 2)
+    assert not longer.valid(report(errors=1), "e", 10, 2)
+    assert not longer.valid(report(), "other", 10, 2) and not longer.valid(report(), "e", 11, 2)
 
 
 def test_result_before_and_after_the_matches(tmp_path):
@@ -45,5 +53,5 @@ def test_result_before_and_after_the_matches(tmp_path):
 
 def test_seeds():
     assert PLAN["next_free_seed"] == seeds.allocate(1)[0]
-    others = [json.loads(p.read_text()) for p in seeds.PLANS.glob("*.json") if p.name != "e51.json"]
+    others = [json.loads(p.read_text()) for p in seeds.PLANS.glob("*.json") if p.name != "e52.json"]
     assert all(PLAN["fresh"][0] not in seeds.plan_seeds(p) for p in others)
