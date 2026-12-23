@@ -180,7 +180,7 @@ fn question_parts(q: &Value) -> (usize, Vec<u64>) {
             subjects.extend(id(&q["target"]["object"]));
             (21, subjects)
         }
-        "life_gain_replacement" => (21, vec![]),
+        "life_gain_replacement" | "mill_replacement" => (21, vec![]),
         "reveal_from_outside_the_game" => (22, one("source")),
         "choose_revealed_from_outside_the_game" => (23, one("source")),
         // trigger_order, and any kind this encoder predates.
@@ -625,6 +625,11 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: i64, a: &V
             r.source(obj("permanent"));
         }
         "pay_optional_cost" => r.kind = 28,
+        "pay_optional_mana_with_life" => {
+            r.kind = 28;
+            r.args[13] = clamp16(int(&a["black_pips"]).saturating_mul(2));
+            r.args[14] = a["x"].as_i64().map_or(-1, clamp16);
+        }
         "pay_ward" => {
             r.kind = 29;
             r.args[7] = len(&a["payment"]) as i16;
@@ -688,6 +693,17 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: i64, a: &V
             r.args[19] = 4;
             r.args[12] = i16::from(a["effect"] == "double");
         }
+        "choose_mill_replacement" => {
+            r.kind = 32;
+            r.args[19] = 5;
+            let change = &a["change"];
+            if let Some(factor) = change["multiply"].as_i64() {
+                r.args[12] = 1;
+                r.args[13] = clamp16(factor);
+            } else {
+                r.args[13] = clamp16(int(&change["add"]));
+            }
+        }
         "choose_would_die_replacement" => {
             r.kind = 32;
             r.args[19] = 2;
@@ -731,6 +747,10 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: i64, a: &V
         "select_for_proliferate" => {
             r.kind = 39;
             r.source(obj("object"));
+        }
+        "choose_attachment_player" => {
+            r.kind = 17;
+            r.args[usize::from(int(&a["player"]) != seat)] = 1;
         }
         "select_player_for_proliferate" => {
             r.kind = 39;

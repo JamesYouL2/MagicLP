@@ -104,6 +104,7 @@ fn question_parts(question: &Question) -> (usize, Vec<InstanceId>) {
         Question::CastProducedWithinBudget { source, .. } => (19, vec![*source]),
         Question::RemoveCounters { target, .. } => (20, vec![*target]),
         Question::ChooseCounterKind { target, .. } => (21, vec![*target]),
+        Question::PlaceSagaLore { saga, .. } => (21, vec![*saga]),
         // Existing counter-question family; keep the frozen tensor dimensions.
         Question::CounterReplacement { target, .. } => (21, vec![*target]),
         Question::ManaActivationReversal { source, .. } => (21, vec![*source]),
@@ -114,7 +115,9 @@ fn question_parts(question: &Question) -> (usize, Vec<InstanceId>) {
             }
             (21, subjects)
         }
-        Question::LifeGainReplacement { .. } | Question::TurnSkipReplacement { .. } => (21, vec![]),
+        Question::LifeGainReplacement { .. }
+        | Question::MillReplacement { .. }
+        | Question::TurnSkipReplacement { .. } => (21, vec![]),
         Question::RevealFromOutsideTheGame { source, .. } => (22, vec![*source]),
         Question::ChooseRevealedFromOutsideTheGame { source, .. } => (23, vec![*source]),
         // BOT-176: no trained slot yet; read as the trigger question it belongs with.
@@ -584,6 +587,11 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
             r.source(obj(permanent));
         }
         Action::PayOptionalCost => r.kind = 28,
+        Action::PayOptionalManaWithLife { black_pips, x, .. } => {
+            r.kind = 28;
+            r.args[13] = i16::from(*black_pips) * 2;
+            r.args[14] = x.map_or(-1, i16::from);
+        }
         Action::PayWard { payment } => {
             r.kind = 29;
             r.args[7] = payment.len() as i16;
@@ -667,6 +675,18 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
                 r.args[17] = clamp16(i64::from(op));
             }
         }
+        Action::ChooseMillReplacement { change, .. } => {
+            use decklogic_sim::action::MillChange;
+
+            r.kind = 32;
+            r.args[19] = 5;
+            let (multiply, value) = match change {
+                MillChange::Multiply(factor) => (true, *factor),
+                MillChange::Add(bonus) => (false, *bonus),
+            };
+            r.args[12] = i16::from(multiply);
+            r.args[13] = i16::from(value);
+        }
         Action::ChooseLifeGainReplacement { effect, .. } => {
             use decklogic_sim::action::LifeGainChange;
 
@@ -726,6 +746,10 @@ fn encode_action(enc: &mut Encoded, vocab: &Vocab, rows: &Rows, seat: Seat, acti
         Action::SelectForProliferate(id) => {
             r.kind = 39;
             r.source(obj(id));
+        }
+        Action::ChooseAttachmentPlayer { player } => {
+            r.kind = 17;
+            r.args[usize::from(*player != seat)] = 1;
         }
         Action::SelectPlayerForProliferate { player } => {
             r.kind = 39;
