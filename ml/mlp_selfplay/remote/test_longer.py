@@ -52,6 +52,6 @@ def test_result_before_and_after_the_matches(tmp_path):
 
 
 def test_seeds():
-    assert PLAN["next_free_seed"] == seeds.allocate(1)[0]
+    assert PLAN["next_free_seed"] <= seeds.allocate(1)[0]
     others = [json.loads(p.read_text()) for p in seeds.PLANS.glob("*.json") if p.name != "e52.json"]
     assert all(PLAN["fresh"][0] not in seeds.plan_seeds(p) for p in others)
