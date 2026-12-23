@@ -1,11 +1,11 @@
-"""E50 driver: which training opponent makes the six-set net strongest in the same number of hours?
+"""Which training opponent makes the six-set net strongest in the same number of hours? (E50, E53)
 
-Every arm goes on from E46's run (its net, optimizer and snapshot pool, refolded for the plan's packs) with
-train_multi.py, and differs only in the fixed partner of 30% of the games: Deep v67, Deep v20 or none. The arms train
+Every arm goes on from the plan's start (its net, optimizer and snapshot pool, refolded for the plan's packs) with
+train_multi.py, and differs only in the fixed partner of 30% of the games: a version of Deep, or none. The arms train
 at the same time, each held to its own logical CPUs, so a slow spell on the machine hits all of them. Then every arm
 and the start play Deep v100 raw. Rerun to resume.
 
-    python opponents.py --kit KIT --decklogic CHECKOUT --runs RUNS --out OUT [--workers 16] [--smoke]
+    python opponents.py --plan plans/e53.json --kit KIT --decklogic CHECKOUT --runs RUNS --out OUT [--workers 16] [--smoke]
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from confirm_budget import fold  # noqa: E402
 from race import ACTOR, KNOWLEDGE, digest, write_json  # noqa: E402
 from sixset import POD, RECIPE  # noqa: E402
 
-PLAN, SETS = HERE / "plans" / "e50.json", HERE / "plans" / "e46.json"
+SETS = HERE / "plans" / "e46.json"
 LATE = 4
 
 
@@ -37,6 +37,14 @@ def cpus(plan: dict, r: int) -> dict[str, list[int]]:
     them share a core with a neighbour)."""
     n, arms = plan["cpus_per_arm"], list(plan["arms"])
     return {a: list(range((k + r) % len(arms) * n, (k + r) % len(arms) * n + n)) for k, a in enumerate(arms)}
+
+
+def valid(report: dict, engine: str, pairs: int, max_faulted: int = 0) -> bool:
+    """A complete match on this engine. The engine now and then refuses a move it offered (E51: about 1 in 35,000 HOB
+    games) and the game counts as a draw; a plan may allow `max_faulted` such games in a match. Errors never pass."""
+    t = report["totals"]
+    return (report["engine"] == engine and report["pairs"] == pairs and t["games"] == 2 * pairs and not t.get("errors", 0)
+            and t.get("invalid", 0) + t.get("internal", 0) <= max_faulted)
 
 
 def mean_gain(per_set: list[dict]) -> dict:
@@ -106,13 +114,13 @@ def write_result(out: Path, plan: dict, summary: dict) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    for name in ("--kit", "--decklogic", "--runs", "--out"):
+    for name in ("--plan", "--kit", "--decklogic", "--runs", "--out"):
         parser.add_argument(name, required=True)
     parser.add_argument("--workers", type=int, default=16)
     parser.add_argument("--smoke", action="store_true", help="two two-minute rounds, a snapshot per update, 4-pair matches")
     args = parser.parse_args()
     kit, dl, runs, out = (Path(p).resolve() for p in (args.kit, args.decklogic, args.runs, args.out))
-    plan = json.loads(PLAN.read_text())
+    plan = json.loads(Path(args.plan).read_text())
     if args.smoke:
         plan = {**plan, "rounds": 2, "round_hours": 1 / 30, "snapshot_every": 1, "pairs": 4, "guard_pairs": 4, "track_pairs": 4,
                 "fresh": plan["track"]}  # a trial must not touch the fresh deals
@@ -153,7 +161,7 @@ def main() -> int:
         with gzip.open(pack[s]) as handle:
             tables[s] = train_multi.feature_table(json.load(handle), [], v2=plan["start"]["features"] == "v2")
 
-    # The start every arm shares: E46's checkpoint and pool with the card tables of the plan's packs.
+    # The start every arm shares: its checkpoint and pool with the card tables of the plan's packs.
     init = out / "init"
     if not (init / "state.json").exists():
         subprocess.run([str(actor), "encoder", "--pack", str(pack[home]), "--decks", str(decks[home]), "--workers", "1",
@@ -202,10 +210,10 @@ def main() -> int:
                            stdout=subprocess.DEVNULL, timeout=plan["eval_timeout_s"])
         r = json.loads(report.read_text())
         t = r["totals"]
-        if (r["engine"] != plan["engine"] or r["pairs"] != pairs or t["games"] != 2 * pairs
-                or any(t.get(x, 0) for x in ("invalid", "errors", "internal"))):
+        if not valid(r, plan["engine"], pairs, plan.get("max_faulted_games", 0)):
             raise SystemExit(f"Invalid report {report}")
-        return {"score": r["score"], "paired_se": r["paired_se"], "pairs": pairs, "capped": t.get("capped", 0)}
+        return {"score": r["score"], "paired_se": r["paired_se"], "pairs": pairs, "capped": t.get("capped", 0),
+                "faulted": t.get("invalid", 0) + t.get("internal", 0)}
 
     def nets_of(tag: str, pool: Path, last: int) -> dict[str, Path]:
         folder = out / "nets" / tag

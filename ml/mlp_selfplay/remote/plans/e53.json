@@ -1,0 +1,51 @@
+{
+ "name": "E53",
+ "driver": "manual",
+ "kind": "opponents",
+ "title": "The six-set net trained on against Deep v10, v20, v30 or no Deep, the same hours each",
+ "simulator": "3fb118f54de7d09fc98630c5993a1aa402281d2b",
+ "engine": "sim-engine-v487",
+ "deep": "deep-format-v100",
+ "start": {
+  "run": "e52/train",
+  "iteration": 13600,
+  "features": "v2",
+  "home": "FRA"
+ },
+ "arms": {
+  "deep10": "deep-format-v10@format-pool-v1",
+  "deep20": "deep-format-v20@format-pool-v1",
+  "deep30": "deep-format-v30@format-pool-v1",
+  "nodeep": ""
+ },
+ "baseline": "deep20",
+ "rounds": 8,
+ "round_hours": 1.5,
+ "cpus_per_arm": 4,
+ "workers_per_set": 2,
+ "omp_wait_policy": "PASSIVE",
+ "seed": 44,
+ "games": 120,
+ "snapshot_every": 25,
+ "actor_timeout_s": 600,
+ "eval_timeout_s": 10800,
+ "target_sets": ["HOB", "ECL", "MSH", "TMT"],
+ "guard_sets": ["FRA", "TLA"],
+ "pairs": 2000,
+ "guard_pairs": 1000,
+ "track_pairs": 1000,
+ "max_faulted_games": 3,
+ "track": [770000000],
+ "fresh": [1591000000],
+ "next_free_seed": 1601000000,
+ "notes": [
+  "Asked 2026-12-22: which fixed partner should the long six-set training use, Deep v10 (the fastest version tested), v20 (the partner now), v30 (about even with the net, the best value in the 2026-12-21 sweep) or none? E50 tied v20 with no Deep over nine hours; since then the learning step got more than twice as fast, so Deep's games are again most of an update's cost. Driver ml/mlp_selfplay/remote/opponents.py.",
+  "Waits for E52. All arms go on from E52's run at update 13,600 with its optimizer and its last 20 snapshots, whatever E52's call. Same engine, decks, recipe and seed, so the same deals per update; 20 games per set per update.",
+  "The arms train at the same time, each held to 4 of the machine's 16 logical CPUs (two whole cores). The blocks rotate every round and every arm has each block twice. Each arm gets twelve hours (the sum of its updates' wall time), 48 CPU-hours against E50's 45.",
+  "Deep's share is held at 30% in the three Deep arms (--gauntlet-floor 1). In nodeep those games go to self-play and past snapshots in their usual proportion (60/40).",
+  "Rule fixed before training. An arm's score is the mean over HOB, ECL, MSH and TMT of its raw win rate against Deep v100 on the same fresh deals, 2,000 pairs a set. deep10, deep30 or nodeep replaces deep20 if its score is higher by more than 2 paired SE; if several are, the highest score is taken. Otherwise Deep v20 stays.",
+  "The engine now and then refuses a move it offered (a HOB attack-tax question) and the game ends as a draw. A match may hold up to 3 such games (max_faulted_games); more, or any error, stops the run.",
+  "Description only: each arm against the start after every round (tracking deals) and at the end; FRA and TLA against Deep v100 (1,000 pairs).",
+  "One training seed per arm: the paired SE covers the deals, not how much a training run varies. If the best two are close, a second seed of each is needed before calling one better."
+ ]
+}
