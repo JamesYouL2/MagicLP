@@ -55,7 +55,8 @@ class FeatureEmbedding(torch.nn.Module):
         self.proj = torch.nn.Linear(table.shape[1], width, bias=False)
 
     def forward(self, idx: torch.Tensor) -> torch.Tensor:
-        return self.proj(self.table[idx])
+        # One product per card, not per occurrence: a batch names the same few thousand cards many times.
+        return self.proj(self.table)[idx]
 
 
 def pack_ops(pack: dict) -> set:
@@ -162,6 +163,8 @@ def main() -> int:
     parser.add_argument("--features", choices=("v1", "ops", "v2"), default="v1")
     parser.add_argument("--ops-from", default="", help="comma-separated packs whose operation names become columns")
     parser.add_argument("--iters", type=int, default=10)
+    parser.add_argument("--max-seconds", type=float, default=0,
+                        help="stop once the updates of this --work took this long in all, restarts included (0: no limit)")
     parser.add_argument("--games", type=int, default=100)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--workers", type=int, default=3)
@@ -267,7 +270,7 @@ def main() -> int:
     def save_w() -> None:
         np.savez(path("w.npz"), w=net.emb.proj.weight.detach().cpu().numpy().T, columns=np.array(columns))
 
-    while state["iteration"] < args.iters:
+    while state["iteration"] < args.iters and not (args.max_seconds and state.get("seconds", 0) >= args.max_seconds):
         it = state["iteration"]
         started = time.time()
         standing = train.gauntlet_scores(gauntlet, partners, args)
@@ -343,6 +346,7 @@ def main() -> int:
             state["pool"] = (state["pool"] + [snap])[-args.pool_max:]
             row["tier2"] = train.probe(probe_args, f"{snap}-{home['name']}.bin", path(f"probe-{state['iteration']:06d}"))
         row["wall_s"] = time.time() - started
+        state["seconds"] = state.get("seconds", 0) + row["wall_s"]
         with open(path("metrics.jsonl"), "a") as handle:
             handle.write(json.dumps(row) + "\n")
         torch.save({"net": net.state_dict(), "opt": opt.state_dict(), "sizes": net.sizes, "encoder": enc,
