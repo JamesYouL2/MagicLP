@@ -28,6 +28,7 @@ counted (`skipped`), never applied. A final minibatch of one decision is dropped
 
 from __future__ import annotations
 
+import ctypes
 import json
 from dataclasses import dataclass
 
@@ -35,7 +36,7 @@ import numpy as np
 import torch
 
 import aux_heads
-from net import MlpNet, tensors
+from net import MlpNet, part_tensors, row_ranges, tensors
 from shard import Batch, subset
 
 
@@ -64,6 +65,18 @@ class Config:
     gap: float = 7.0  # logits an offered action may sit below the decision's top one before the penalty acts
     search_coef: float = 0.0  # weight of KL(search target || pi) on searched decisions (E33)
     search_tau: float = 0.03  # temperature of the search's reweighting of the acting policy
+
+
+def keep_freed_memory() -> bool:
+    """Tell glibc to reuse freed blocks instead of returning them to the system. An update allocates and frees the
+    same large tensors over and over, and faulting the pages back in was about a fifth of its time on the box. Affects
+    this process only (not the actors it starts); False where there is no glibc."""
+    try:
+        mallopt = ctypes.CDLL(None).mallopt
+    except (AttributeError, OSError, TypeError):
+        return False
+    no_mmap, trim, pad = (-4, 0), (-1, 2**31 - 1), (-2, 2**28)  # M_MMAP_MAX, M_TRIM_THRESHOLD, M_TOP_PAD
+    return all([mallopt(*option) == 1 for option in (no_mmap, trim, pad)])
 
 
 def act_offsets(batch: Batch) -> np.ndarray:
@@ -226,6 +239,11 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
     gap_loss_sum, gap_share_sum = 0.0, 0.0
     use_search = search is not None and cfg.search_coef > 0 and bool(search[1].any())
     search_kl_sum = 0.0
+    whole, ranges = tensors(batch, dev), row_ranges(batch, dev)
+    ref_all = None
+    if cfg.eta > 0 and ref is not None:  # the reference does not move within an update: one pass serves every epoch
+        with torch.no_grad():
+            ref_all = segment_log_softmax(ref(whole)[1], whole["act_dec"], n)
     for _ in range(cfg.epochs):
         if stopped:
             break
@@ -239,7 +257,7 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
                 # E10 arms). Dropping it loses one decision per epoch.
                 continue
             part = subset(batch, idx)
-            t = tensors(part, dev)
+            t = part_tensors(whole, ranges, torch.as_tensor(idx, device=dev))
             if use_aux:
                 value, logits, h = net(t, trunk=True)
             else:
@@ -265,9 +283,7 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
             loss = -surrogate.mean() - cfg.entropy_coef * entropy.mean()
             loss = loss + cfg.value_coef * ((value - torch.as_tensor(ret[idx], dtype=torch.float32, device=dev)) ** 2).mean()
             if cfg.eta > 0 and ref is not None:
-                with torch.no_grad():
-                    _, ref_logits = ref(t)
-                ref_logp = segment_log_softmax(ref_logits, seg, len(idx))
+                ref_logp = torch.as_tensor(gather_acts(ref_all.cpu().numpy(), batch, idx), device=dev)
                 kl = torch.zeros(len(idx), device=dev).index_add(0, seg, logp_all.exp() * (logp_all - ref_logp))
                 loss = loss + cfg.eta * kl.mean()
             if cfg.uniform_coef > 0:
@@ -316,9 +332,8 @@ def update(net: MlpNet, opt: torch.optim.Optimizer, batch: Batch, cfg: Config,
 
     # Exact KL(old || new) over every offered action, after the update.
     with torch.no_grad():
-        t = tensors(batch, dev)
-        value, logits = net(t)
-        seg = t["act_dec"]
+        value, logits = net(whole)
+        seg = whole["act_dec"]
         new = segment_log_softmax(logits.double(), seg, n)
         old = segment_log_softmax(torch.as_tensor(batch.act["logit"].astype(np.float64), device=dev), seg, n)
         kl = torch.zeros(n, dtype=torch.float64, device=dev).index_add(0, seg, old.exp() * (old - new))

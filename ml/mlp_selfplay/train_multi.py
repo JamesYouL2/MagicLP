@@ -41,7 +41,7 @@ import mechanics  # noqa: E402
 import health  # noqa: E402
 import train  # noqa: E402
 from compatibility import require_checkpoint  # noqa: E402
-from learn import Config, adapt_lr, describe, update  # noqa: E402
+from learn import Config, adapt_lr, describe, keep_freed_memory, update  # noqa: E402
 from net import MlpNet, save_weights  # noqa: E402
 from shard import Batch, read  # noqa: E402
 
@@ -231,6 +231,7 @@ def main() -> int:
     enc = {**home["enc"], "vocab": int(table.shape[0])}
 
     torch.manual_seed(args.seed)
+    keep_freed_memory()
     if os.path.exists(path("ckpt.pt")):
         ckpt = require_checkpoint(torch.load(path("ckpt.pt"), map_location="cpu"), enc)
         arch = ckpt["sizes"]
