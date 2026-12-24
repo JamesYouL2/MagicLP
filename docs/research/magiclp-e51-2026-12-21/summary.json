@@ -1,0 +1,269 @@
+{
+  "marks": {
+    "4250": {
+      "mark": 4250,
+      "updates": 843,
+      "hours": 5.1662569240729015,
+      "decisions": 9970376,
+      "act_s": 12.512252973350625,
+      "learn_s": 9.255747333257364,
+      "hung": 2,
+      "invalid_updates": 1,
+      "alarms": [
+        "invalid_action"
+      ],
+      "track": {
+        "HOB": {
+          "score": 0.506,
+          "paired_se": 0.007451142162079615,
+          "pairs": 1000,
+          "capped": 16
+        },
+        "ECL": {
+          "score": 0.49525,
+          "paired_se": 0.00724343874861276,
+          "pairs": 1000,
+          "capped": 7
+        },
+        "MSH": {
+          "score": 0.5035,
+          "paired_se": 0.0076760453145920836,
+          "pairs": 1000,
+          "capped": 2
+        },
+        "TMT": {
+          "score": 0.503,
+          "paired_se": 0.007231410187044595,
+          "pairs": 1000,
+          "capped": 7
+        }
+      }
+    },
+    "5100": {
+      "mark": 5100,
+      "updates": 1693,
+      "hours": 10.220758155253199,
+      "decisions": 19993664,
+      "act_s": 12.9809119477472,
+      "learn_s": 8.48630581265431,
+      "hung": 7,
+      "invalid_updates": 3,
+      "alarms": [
+        "invalid_action"
+      ],
+      "track": {
+        "HOB": {
+          "score": 0.518,
+          "paired_se": 0.008100408422827587,
+          "pairs": 1000,
+          "capped": 6
+        },
+        "ECL": {
+          "score": 0.5165,
+          "paired_se": 0.007435256083890679,
+          "pairs": 1000,
+          "capped": 4
+        },
+        "MSH": {
+          "score": 0.488,
+          "paired_se": 0.008057351979460756,
+          "pairs": 1000,
+          "capped": 4
+        },
+        "TMT": {
+          "score": 0.49925,
+          "paired_se": 0.007873940337368317,
+          "pairs": 1000,
+          "capped": 9
+        }
+      }
+    },
+    "5950": {
+      "mark": 5950,
+      "updates": 2543,
+      "hours": 14.290389915439818,
+      "decisions": 29996243,
+      "act_s": 12.18447172299549,
+      "learn_s": 7.797539929822351,
+      "hung": 9,
+      "invalid_updates": 3,
+      "alarms": [
+        "invalid_action"
+      ],
+      "track": {
+        "HOB": {
+          "score": 0.522,
+          "paired_se": 0.008446143341036633,
+          "pairs": 1000,
+          "capped": 8
+        },
+        "ECL": {
+          "score": 0.53075,
+          "paired_se": 0.007602613842438494,
+          "pairs": 1000,
+          "capped": 3
+        },
+        "MSH": {
+          "score": 0.51025,
+          "paired_se": 0.007985687741748211,
+          "pairs": 1000,
+          "capped": 1
+        },
+        "TMT": {
+          "score": 0.5145,
+          "paired_se": 0.008410439078043735,
+          "pairs": 1000,
+          "capped": 9
+        }
+      }
+    },
+    "6800": {
+      "mark": 6800,
+      "updates": 3393,
+      "hours": 17.67720309575399,
+      "decisions": 40110302,
+      "act_s": 11.178224504995304,
+      "learn_s": 7.346049171262809,
+      "hung": 11,
+      "invalid_updates": 3,
+      "alarms": [
+        "invalid_action"
+      ],
+      "track": {
+        "HOB": {
+          "score": 0.5335,
+          "paired_se": 0.007782243462737088,
+          "pairs": 1000,
+          "capped": 6
+        },
+        "ECL": {
+          "score": 0.5225,
+          "paired_se": 0.007578006081825006,
+          "pairs": 1000,
+          "capped": 2
+        },
+        "MSH": {
+          "score": 0.52475,
+          "paired_se": 0.008390192657670797,
+          "pairs": 1000,
+          "capped": 3
+        },
+        "TMT": {
+          "score": 0.53075,
+          "paired_se": 0.007917045984274519,
+          "pairs": 1000,
+          "capped": 9
+        }
+      }
+    }
+  },
+  "reports": {
+    "start:HOB": {
+      "score": 0.41875,
+      "paired_se": 0.006439716898036999,
+      "pairs": 2000,
+      "capped": 14
+    },
+    "new:HOB": {
+      "score": 0.443875,
+      "paired_se": 0.006289208555901954,
+      "pairs": 2000,
+      "capped": 15
+    },
+    "start:ECL": {
+      "score": 0.449625,
+      "paired_se": 0.006431270116015394,
+      "pairs": 2000,
+      "capped": 15
+    },
+    "new:ECL": {
+      "score": 0.472375,
+      "paired_se": 0.00640054983627205,
+      "pairs": 2000,
+      "capped": 21
+    },
+    "start:MSH": {
+      "score": 0.44975,
+      "paired_se": 0.006486216482058433,
+      "pairs": 2000,
+      "capped": 8
+    },
+    "new:MSH": {
+      "score": 0.465,
+      "paired_se": 0.006495371038090309,
+      "pairs": 2000,
+      "capped": 14
+    },
+    "start:TMT": {
+      "score": 0.482,
+      "paired_se": 0.006765141060375999,
+      "pairs": 2000,
+      "capped": 39
+    },
+    "new:TMT": {
+      "score": 0.509,
+      "paired_se": 0.0067671927302777116,
+      "pairs": 2000,
+      "capped": 42
+    },
+    "start:FRA": {
+      "score": 0.6135,
+      "paired_se": 0.009284608443760806,
+      "pairs": 1000,
+      "capped": 12
+    },
+    "new:FRA": {
+      "score": 0.613,
+      "paired_se": 0.009470781155517041,
+      "pairs": 1000,
+      "capped": 10
+    },
+    "start:TLA": {
+      "score": 0.6655,
+      "paired_se": 0.009196157856372403,
+      "pairs": 1000,
+      "capped": 6
+    },
+    "new:TLA": {
+      "score": 0.7225,
+      "paired_se": 0.008750446864036083,
+      "pairs": 1000,
+      "capped": 4
+    }
+  },
+  "set_gain": {
+    "HOB": {
+      "gain": 0.025125,
+      "paired_se": 0.0072935135468050446
+    },
+    "ECL": {
+      "gain": 0.02275,
+      "paired_se": 0.007457397343414711
+    },
+    "MSH": {
+      "gain": 0.01525,
+      "paired_se": 0.007648968695912903
+    },
+    "TMT": {
+      "gain": 0.027,
+      "paired_se": 0.007614262176616138
+    },
+    "FRA": {
+      "gain": -0.0005,
+      "paired_se": 0.010421533397651152
+    },
+    "TLA": {
+      "gain": 0.057,
+      "paired_se": 0.0105942549638112
+    }
+  },
+  "score": {
+    "start": 0.45003125,
+    "new": 0.4725625
+  },
+  "gain": {
+    "gain": 0.02253125,
+    "paired_se": 0.0037524310919747426
+  },
+  "call": "train on"
+}

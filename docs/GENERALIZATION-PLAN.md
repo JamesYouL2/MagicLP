@@ -1,5 +1,7 @@
 # How quickly can MagicLP learn a new set?
 
+For the per-set strength target, see [Beating Deep v100 on every Limited set](DEEP-V100-PLAN.md). It uses the adaptation results below and adds a direct match requirement on every set.
+
 **Step 1 is done ([E47](research/magiclp-e47-2026-12-17/RESULT.md)): on TRK, 1,000 updates come within two points of 1,500 from the six-set start, but not from MagicLP-7.** Next, confirm that recipe on two sets outside the six-set training (section 2), and measure whether the savings justify maintaining a multi-set model.
 
 This proposal prioritizes single-pass play on new Limited sets. Keep MagicLP-7 as the FRA specialist. Evaluate search separately for players who can afford extra thinking time.
