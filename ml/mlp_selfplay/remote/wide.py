@@ -176,7 +176,7 @@ def main() -> int:
             cmd = [sys.executable, "-u", str(HERE.parent / "train_multi.py"), "--actor", str(actor), "--work", str(work),
                    "--init", "unused", "--eval-decks", str(kit / POD), "--features", plan["start"]["features"],
                    "--iters", "1000000", "--max-seconds", str(r * plan["round_hours"] * 3600), "--games", str(plan["games"]),
-                   "--seed", str(plan["seed"]), "--workers", str(plan["workers_per_set"]), "--threads", str(args.workers),
+                   "--seed", str(plan["seed"]), "--workers", str(plan["workers_per_set"]), "--threads", str(plan["threads"]),
                    "--snapshot-every", str(plan["snapshot_every"]), "--actor-timeout", str(plan["actor_timeout_s"]),
                    "--parallel-sets", *RECIPE]
             for s in names:
