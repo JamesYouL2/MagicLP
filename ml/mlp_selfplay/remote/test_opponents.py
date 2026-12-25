@@ -13,7 +13,8 @@ import opponents  # noqa: E402
 import seeds  # noqa: E402
 import train_multi  # noqa: E402
 
-PLAN = json.loads(opponents.PLAN.read_text())
+PLAN = json.loads((seeds.PLANS / "e50.json").read_text())
+E53 = json.loads((seeds.PLANS / "e53.json").read_text())
 
 
 def test_arms_never_share_a_cpu_and_every_arm_gets_every_block_equally():
@@ -25,6 +26,27 @@ def test_arms_never_share_a_cpu_and_every_arm_gets_every_block_equally():
         for a, mine in got.items():
             seen[a].append(mine[0])
     assert all(sorted(x) == [0, 0, 5, 5, 10, 10] for x in seen.values())
+
+
+def test_e53_uses_the_whole_machine_and_every_arm_gets_every_block_twice():
+    seen = {a: [] for a in E53["arms"]}
+    for r in range(1, E53["rounds"] + 1):
+        got = opponents.cpus(E53, r)
+        assert sorted(c for mine in got.values() for c in mine) == list(range(16))
+        for a, mine in got.items():
+            seen[a].append(mine[0])
+    assert all(sorted(x) == [0, 0, 4, 4, 8, 8, 12, 12] for x in seen.values())
+
+
+def test_e53_goes_on_from_e52_and_keeps_v20_unless_beaten():
+    e52 = json.loads((seeds.PLANS / "e52.json").read_text())
+    assert E53["start"]["iteration"] == e52["marks"][-1]
+    assert all(E53[k] == e52[k] for k in ("engine", "simulator", "seed", "games", "snapshot_every", "target_sets"))
+    assert E53["arms"][E53["baseline"]] == e52["partner"]
+    g = lambda x: {"gain": x, "paired_se": 0.004}  # noqa: E731
+    score = {"deep10": 0.47, "deep20": 0.46, "deep30": 0.48, "nodeep": 0.45}
+    assert opponents.call(E53, score, {"deep10": g(0.01), "deep30": g(0.02), "nodeep": g(-0.01)}) == "deep30"
+    assert opponents.call(E53, score, {a: g(0.008) for a in ("deep10", "deep30", "nodeep")}) == "deep20"
 
 
 def test_call():
@@ -84,7 +106,8 @@ def test_card_rows_once_is_the_same_function():
     assert torch.allclose(once, each, atol=1e-6) and torch.allclose(got, emb.proj.weight.grad, rtol=1e-4)
 
 
-def test_seeds():
-    assert PLAN["next_free_seed"] <= seeds.allocate(1)[0]
-    others = [json.loads(p.read_text()) for p in seeds.PLANS.glob("*.json") if p.name != "e50.json"]
-    assert all(PLAN["fresh"][0] not in seeds.plan_seeds(p) for p in others)
+@pytest.mark.parametrize("plan", [PLAN, E53], ids=["e50", "e53"])
+def test_seeds(plan):
+    assert plan["next_free_seed"] <= seeds.allocate(1)[0]
+    others = [json.loads(p.read_text()) for p in seeds.PLANS.glob("*.json") if p.name != f"{plan['name'].lower()}.json"]
+    assert all(plan["fresh"][0] not in seeds.plan_seeds(p) for p in others)

@@ -24,17 +24,9 @@ sys.path.insert(0, str(HERE))
 
 from beat_deep import gain, wins  # noqa: E402
 from confirm_budget import fold  # noqa: E402
-from opponents import SETS, late, mean_gain, prune  # noqa: E402
+from opponents import SETS, late, mean_gain, prune, valid  # noqa: E402
 from race import ACTOR, KNOWLEDGE, digest, write_json  # noqa: E402
 from sixset import POD, RECIPE  # noqa: E402
-
-
-def valid(report: dict, engine: str, pairs: int, max_faulted: int = 0) -> bool:
-    """A complete match on this engine. The engine now and then refuses a move it offered (E51: about 1 in 35,000 HOB
-    games) and the game counts as a draw; a plan may allow `max_faulted` such games in a match. Errors never pass."""
-    t = report["totals"]
-    return (report["engine"] == engine and report["pairs"] == pairs and t["games"] == 2 * pairs and not t.get("errors", 0)
-            and t.get("invalid", 0) + t.get("internal", 0) <= max_faulted)
 
 
 def call(plan: dict, g: dict) -> str:
