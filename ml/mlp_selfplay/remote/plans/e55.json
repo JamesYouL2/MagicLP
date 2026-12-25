@@ -3,8 +3,8 @@
  "driver": "manual",
  "kind": "wide",
  "title": "The six-set net trained on against itself on all 14 sets",
- "simulator": null,
- "engine": null,
+ "simulator": "f4a706780814c5496bd877d51d07de327bb9783a",
+ "engine": "sim-engine-v491",
  "deep": "deep-format-v100",
  "start": {
   "run": "e53/nodeep",
@@ -149,9 +149,9 @@
  "next_free_seed": 1611000000,
  "notes": [
   "Asked 2026-12-24: a short run on every set we have decks for, after the engine update. All 14 sets become the default for later runs unless that makes the net weaker than its start or the training collapses. Driver ml/mlp_selfplay/remote/wide.py.",
-  "Not to be started before the user says so. The engine (simulator, engine) is filled in once DeckLogic's stall fixes (v489 and v490) are merged and MagicLP is moved to them; the driver refuses to run without it.",
+  "Not to be started before the user says so. The engine is DeckLogic f4a706780 (sim-engine-v491), which has the stall fixes from #816 and #827.",
   "One arm on the whole machine, six hours of training. It goes on from E53's no-Deep arm at update 17,680 with its optimizer and its last 20 snapshots, with no fixed partner (E53's call): self-play and past snapshots, 60/40. 10 games per set per update, where the six-set runs played 20.",
-  "Eight sets are new to this net: SOS, TRK, TDM, FDN, DFT, EOE, FIN and OM1. The net keeps nothing per card, so its size does not change. mechanics.json maps every name in the 14 packs of v490's branch; check it again on the merged engine.",
+  "Eight sets are new to this net: SOS, TRK, TDM, FDN, DFT, EOE, FIN and OM1. The net keeps nothing per card, so its size does not change. mechanics.json maps every name in the 14 packs of the merged engine (checked 2026-12-25).",
   "A self-play call that runs past 60 s is killed and played again on other deals (was 600 s). In the scan of 2026-12-24 (14,000 calls of 10 games on a busy machine) 2 calls ran longer than that, and both would have finished.",
   "Learning uses 8 threads that stay active, one per core of this machine: 5.5 s for a whole update, against 5.9 s with 16 active threads, 6.8 s with 8 passive and 7.7 s with 16 passive (2026-12-25, the same four updates, two or three runs of each, taking turns).",
   "Rule fixed before training. The start and the new net play Deep v100 raw on the same fresh deals, 2,000 pairs on each of the six old sets. Go back to the old sets if the mean over the six falls by more than 2 paired SE, or any one of them falls by more than 0.02 and more than 2.5 paired SE, or the new net scores under 0.45 on the mean of the six against the start after any round (collapse; the run stops there). Otherwise every set stays.",
