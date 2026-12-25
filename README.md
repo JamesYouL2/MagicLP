@@ -7,8 +7,9 @@
 
 MagicLP is a small neural network (1.8M parameters) that plays Magic: The Gathering Limited
 inside a rules simulator. By default it picks each move with one forward pass and no
-lookahead. It was trained by cloning a search bot called Deep, then by PPO self-play, and
-each release is an average of two training runs.
+lookahead. It was trained by cloning a search bot called Deep, then by PPO self-play.
+MagicLP-1 to MagicLP-7 play one set, Reality Fracture (FRA), and each is an average of two training
+runs. MagicLP-8 plays six sets and comes from one run.
 
 **Start with [How MagicLP works](docs/HOW-IT-WORKS.md)**, which covers the whole system in box
 diagrams: one decision, the network, training, the machines, measurement, search, and play in
@@ -23,6 +24,28 @@ notes. It does not hold the simulator, the card data or the trained weights (see
 
 Win rates over mirrored deals on 64 held-out decks, ± one standard error. 0.5 is even.
 
+### MagicLP-8: six sets
+
+One network for six Limited sets, playing without search against Deep v100, the strongest Deep
+measured so far ([E53](docs/research/magiclp-e53-2026-12-24/RESULT.md), simulator v487):
+
+| Set | MagicLP-8 vs Deep v100 | |
+|---|---|---|
+| TLA | 0.712 ± 0.009 | wins |
+| FRA | 0.609 ± 0.009 | wins |
+| TMT | 0.519 ± 0.007 | wins narrowly |
+| ECL | 0.505 ± 0.006 | too close to call |
+| MSH | 0.489 ± 0.007 | too close to call |
+| HOB | 0.479 ± 0.006 | loses |
+
+- **On FRA, use MagicLP-7.** It is still the stronger net there: MagicLP-8 scores 0.446 ± 0.006 against it
+  ([match](docs/research/magiclp-8-2026-12-25/RESULT.md)).
+- **Search was not measured with MagicLP-8.** An earlier net from the same training beat Deep v100 on all
+  six sets with it ([E49](docs/research/magiclp-e49-2026-12-19/RESULT.md)).
+- **TLA says less than its score.** Deep v100 looks weak on that set (E49).
+
+### MagicLP-1 to MagicLP-7: FRA only
+
 | Opponent | MagicLP-7 | MagicLP-6 |
 |---|---|---|
 | Deep v67, the Deep of simulator v431 | 0.672 ± 0.006 ([E36](docs/research/magiclp-e36-2026-12-04/RESULT.md)) | 0.680 ± 0.006 ([E35](docs/research/magiclp-e35-2026-12-03/RESULT.md)) |
@@ -33,8 +56,8 @@ Win rates over mirrored deals on 64 held-out decks, ± one standard error. 0.5 i
 The two columns use different deals. On E36's tracking deals MagicLP-6 scores 0.667 ± 0.006 against
 Deep v67, so MagicLP-7 is as strong against Deep as MagicLP-6, not stronger.
 
-Each MagicLP is the previous one trained further, and each was promoted only after beating the
-previous one on fresh seeds:
+Each of these is the previous one trained further, and each was promoted only after beating the
+previous one on fresh seeds. MagicLP-8 did not go through that rule: it was released for covering six sets.
 
 | | promoted | how it was made | vs the previous MagicLP | vs Deep (version) |
 |---|---|---|---|---|
@@ -45,6 +68,7 @@ previous one on fresh seeds:
 | MagicLP-5 | 2026-11-25 | ~21M more ([E23](docs/research/magiclp-e23-2026-11-24/RESULT.md)) | 0.505 ± 0.003 | 0.742 ± 0.006 (v21) |
 | MagicLP-6 | 2026-11-30 | ~22M more on simulator v277 with Deep v26 as partner ([E27](docs/research/magiclp-e27-2026-11-28/RESULT.md), confirmed in [E28](docs/research/magiclp-e28-2026-11-30/RESULT.md)) | 0.511 ± 0.003 | 0.729 ± 0.003 (v26) |
 | MagicLP-7 | 2026-12-07 | ~37M more decisions per seed on simulator v431 with Deep v67 as partner ([E36](docs/research/magiclp-e36-2026-12-04/RESULT.md)) | 0.506 ± 0.003 | 0.672 ± 0.006 (v67) |
+| MagicLP-8 | 2026-12-25 (released) | MagicLP-7 with its card table computed from card features, then ~219M more decisions on six sets ([E46](docs/research/magiclp-e46-2026-12-17/RESULT.md), [E50](docs/research/magiclp-e50-2026-12-20/RESULT.md)–[E53](docs/research/magiclp-e53-2026-12-24/RESULT.md)) | 0.446 ± 0.006 (FRA) | 0.609 ± 0.009 (v100) |
 
 Scores against different Deep versions or simulator versions don't compare. MagicLP-5 scored
 0.727 ± 0.003 against Deep v26 on the same deals as MagicLP-6's 0.729, so the last step shows
@@ -119,8 +143,9 @@ by git revision. DeckLogic is a private repository, so the build needs read acce
 to it. The card packs (`etl/sim/sim_*.json.gz`) and sample decks also come from
 DeckLogic at the same commit.
 
-Trained weights are not in the repository tree. MagicLP-1 to MagicLP-7 are attached to the
-[weights release](https://github.com/JamesYouL2/MagicLP/releases/tag/weights-v7), with their hashes.
+Trained weights are not in the repository tree. They are attached to two releases, with their hashes:
+[MagicLP-8](https://github.com/JamesYouL2/MagicLP/releases/tag/weights-v8), one file per set, and
+[MagicLP-1 to MagicLP-7](https://github.com/JamesYouL2/MagicLP/releases/tag/weights-v7).
 
 `lib_actor/` is the exception: it plays, searches and writes training shards on
 DeckLogic's public simulator library and needs nothing private. See [The public simulator library](#the-public-simulator-library).
