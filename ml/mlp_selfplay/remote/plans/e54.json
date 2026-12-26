@@ -2,34 +2,63 @@
  "name": "E54",
  "driver": "manual",
  "kind": "oneset",
- "title": "The six-set net trained on on HOB alone: is it short of practice, or do the sets compete?",
- "simulator": "3fb118f54de7d09fc98630c5993a1aa402281d2b",
- "engine": "sim-engine-v487",
+ "title": "The six-set net trained further on HOB alone: is it short of practice, or do the sets compete?",
+ "simulator": "f4a706780814c5496bd877d51d07de327bb9783a",
+ "engine": "sim-engine-v491",
  "deep": "deep-format-v100",
  "set": "HOB",
- "start": {"run": "e53/init", "nets": "e53/nets/start", "iteration": 13600, "features": "v2", "home": "FRA"},
- "six": {"run": "e53", "arm": "deep20", "round": 8, "games_per_set": 20},
- "partner": "deep-format-v20@format-pool-v1",
+ "start": {
+  "run": "e53/nodeep",
+  "iteration": 17680,
+  "features": "v2",
+  "home": "FRA"
+ },
+ "wide": {
+  "run": "e55",
+  "round": 4,
+  "games_per_set": 10
+ },
+ "train": {
+  "FRA": {
+   "pool": "e44-decks/fra-pool-all.json",
+   "pool_sha256": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+   "pod": "e44-decks/fra-heldout-64.json",
+   "pod_sha256": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+   "decks": 2139
+  },
+  "HOB": {
+   "pool": "e44-decks/hob-pool-all.json",
+   "pool_sha256": "fb1d5c2680d6a91eb3147b38af2c21fec3b4f46c3908877d1e887b87b830a335",
+   "pod": "e44-decks/hob-heldout-v1.decks.json",
+   "pod_sha256": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+   "decks": 2719
+  }
+ },
  "long_updates": 1500,
  "workers": 16,
- "threads": 6,
- "omp_wait_policy": "PASSIVE",
+ "threads": 8,
+ "omp_wait_policy": "ACTIVE",
  "seed": 44,
- "games": 120,
+ "games": 140,
  "snapshot_every": 25,
- "actor_timeout_s": 600,
+ "actor_timeout_s": 60,
  "eval_timeout_s": 10800,
  "pairs": 4000,
  "max_faulted_games": 3,
- "track": [770000000],
- "fresh": [1601000000],
- "next_free_seed": 1611000000,
+ "track": [
+  770000000
+ ],
+ "fresh": [
+  1611000000
+ ],
+ "next_free_seed": 1621000000,
  "notes": [
-  "Asked 2026-12-23: is a wider net a good next step? E17 and E27 widened a trained one-set net and gained nothing (0.492 and 0.502 against the same net trained on at its old size). A HOB-only net of today's size (E43) reached 0.528 against Deep v67 after 450,000 HOB games; the six-set net stood near 0.43 after about 85,000, where E43 stood at 0.431 to 0.446 after 75,000 to 100,000. That points to practice, not size, but engine and start differ. Driver ml/mlp_selfplay/remote/oneset.py.",
-  "Waits for E53. One new run: E53's start (E52's net at update 13,600 with its optimizer and snapshots), the same recipe, seed and learning code, the same Deep v20 in 30% of the games, but all 120 games of an update on HOB. The net keeps its size and all six sets' cards.",
-  "It is compared with E53's deep20 arm, which goes on from the same start with 20 HOB games per update. The equal mark is the update (to the nearest snapshot) at which the new run has played as many HOB games as that arm's final net. Both have then taken about as many learning steps per HOB game, so the difference is the other five sets' games. The run goes on to 1,500 updates (180,000 HOB games) for the long mark.",
-  "Rule fixed before training. Start, E53's deep20 net, equal and long play Deep v100 raw on HOB on the same 4,000 fresh pairs. 'compete' if equal beats deep20 by more than 2 paired SE: the sets hold each other back in one net, and a wider six-set net is worth a test. Otherwise 'practice' if long beats start by more than 2 paired SE: the net can still learn HOB at this size and needs more HOB games, not width. Otherwise 'stuck': HOB does not improve even alone, and width is unlikely to be the fix.",
-  "Description only: equal against deep20 head to head on the tracking deals; the gain of equal over start and of deep20 over start.",
-  "Limits: one training seed and one set. 'compete' shows that the other sets cost HOB something, not that width repairs it. Nets are the average of the last four snapshots, which span six times as many HOB games in the new run, so equal is slightly behind its mark."
+  "Asked 2026-12-23 (is a wider net a good next step?), put on hold 2026-12-24 and rewritten 2026-12-25, before any training. The first version compared with E53's deep20 arm. E53 has since dropped Deep as a practice partner, and E55 cut HOB from 20 games in 120 to 10 in 140; its net then scored 0.493, 0.487 and 0.470 against its start on HOB after rounds 1 to 3, the only old set to fall every time. Driver ml/mlp_selfplay/remote/oneset.py. Not to be started before the user says so.",
+  "HOB is where the released six-set net (MagicLP-8, E53's no-Deep arm at update 17,680) clearly loses to Deep v100 raw: 0.479 +- 0.006. HOB has risen with training as the other weak sets have (0.402 in E49 to 0.479 in E53), and E43's HOB-only net of the same size scored 0.494 against v100 in a 400-pair pilot. Both point to practice, not size.",
+  "One new run, from E55's start: MagicLP-8 with its optimizer and last 20 snapshots. The same engine, recipe, seed, learning code and games per update as E55, self-play and past snapshots only, but all 140 games of an update on HOB. FRA is listed only because the weight files are built on its tables; it gets no games.",
+  "The equal mark is the update (to the nearest snapshot) at which the new run has played as many HOB games as E55's last net. The run goes on to 1,500 updates (210,000 HOB games) for the long mark.",
+  "Rule fixed before training. Start, E55's last net (wide), equal and long play Deep v100 raw on HOB on the same 4,000 fresh pairs. 'compete' if equal beats wide by more than 2 paired SE: the other sets' games cost the net HOB play, and a wider net is worth a test. 'practice' if long beats start by more than 2 paired SE: the net can still learn HOB at this size, and the next long run should give HOB a larger share. 'both' if both hold. 'stuck' if neither does: look at HOB's own decks and play next.",
+  "Description only: equal against wide head to head on the tracking deals; the gains of equal and of wide over the start.",
+  "Limits: one training seed and one set. At the equal mark both runs have learned from as many HOB games, but the new run has taken a fourteenth of E55's learning steps, and its net averages four snapshots that span 10,500 HOB games (E55's span 750). Both hold equal back, so 'compete' is hard to reach by accident, and its absence does not show that the sets do not compete. 'compete' does not show that width is the repair."
  ]
 }
