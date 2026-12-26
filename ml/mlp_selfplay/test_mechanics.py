@@ -22,7 +22,7 @@ import mechanics  # noqa: E402
 import train_multi  # noqa: E402
 
 PINNED = "fc8054f"
-LIVE = ["FRA", "HOB", "TRK", "ECL", "MSH", "SOS", "TMT", "TLA", "OM1", "FDN", "DSK"]
+LIVE = ["FRA", "HOB", "TRK", "ECL", "MSH", "SOS", "TMT", "TLA", "OM1", "FDN", "DSK", "TDM", "DFT", "EOE", "FIN"]
 
 
 def checkout() -> Path | None:
