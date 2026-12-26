@@ -66,6 +66,36 @@ def retable(state: dict, table) -> dict:
     return {**state, "emb.table": table}
 
 
+def prepare_start(plan: dict, actor: Path, start: Path, init: Path, names: list[str], pack: dict, decks: dict,
+                  tables: dict) -> None:
+    """The start run's checkpoint and snapshot pool, with the card tables of `names`' packs, as a run folder in `init`.
+    The sets need not be the ones the start was trained on: the net keeps nothing per card."""
+    import torch
+
+    if (init / "state.json").exists():
+        return
+    home, old_state = plan["start"]["home"], json.loads((start / "state.json").read_text())
+    subprocess.run([str(actor), "encoder", "--pack", str(pack[home]), "--decks", str(decks[home]), "--workers", "1",
+                    "--out", str(init / "encoder")], check=True, stdout=subprocess.DEVNULL)
+    report = json.loads((init / "encoder.json").read_text())
+    if report["engine"] != plan["engine"]:
+        raise SystemExit(f"the kit reports {report['engine']}, the plan wants {plan['engine']}")
+    table = torch.as_tensor(np.concatenate([tables[s] for s in names]).astype(np.float32))
+    ckpt = torch.load(start / "ckpt.pt", map_location="cpu")
+    torch.save({**ckpt, "net": retable(ckpt["net"], table), "ref": retable(ckpt["ref"], table),
+                "encoder": {**report["encoder"], "vocab": len(table)}}, init / "ckpt.pt")
+    pool, lo, rows = [], 0, []
+    for snap in map(Path, old_state["pool"]):
+        for s in names:
+            fold([start / "pool" / snap.name], tables[s], home, init / "pool" / f"{snap.name}-{s}.bin")
+        (init / "pool" / f"{snap.name}-w.npz").write_bytes((start / "pool" / f"{snap.name}-w.npz").read_bytes())
+        pool.append(str(init / "pool" / snap.name))
+    for s in names:
+        rows.append({"name": s, "pack": str(pack[s]), "decks": str(decks[s]), "lo": lo, "hi": lo + len(tables[s])})
+        lo += len(tables[s])
+    write_json(init / "state.json", {**old_state, "pool": pool, "sets": rows, "seconds": 0})
+
+
 def late(pools: list[Path], last: int, every: int | None) -> list[Path]:
     """The LATE newest snapshots up to update `last`, `every` updates apart (None: any). The start's pool stands in
     until an arm has enough of its own, and may be given twice."""
@@ -153,7 +183,6 @@ def main() -> int:
         raise SystemExit("Frozen configuration, inputs or source changed; use a new --out")
     write_json(manifest, frozen)
 
-    import torch  # noqa: E402
     import train_multi  # noqa: E402
 
     tables = {}
@@ -163,26 +192,7 @@ def main() -> int:
 
     # The start every arm shares: its checkpoint and pool with the card tables of the plan's packs.
     init = out / "init"
-    if not (init / "state.json").exists():
-        subprocess.run([str(actor), "encoder", "--pack", str(pack[home]), "--decks", str(decks[home]), "--workers", "1",
-                        "--out", str(init / "encoder")], check=True, stdout=subprocess.DEVNULL)
-        report = json.loads((init / "encoder.json").read_text())
-        if report["engine"] != plan["engine"]:
-            raise SystemExit(f"the kit reports {report['engine']}, the plan wants {plan['engine']}")
-        table = torch.as_tensor(np.concatenate([tables[s] for s in names]).astype(np.float32))
-        ckpt = torch.load(start / "ckpt.pt", map_location="cpu")
-        torch.save({**ckpt, "net": retable(ckpt["net"], table), "ref": retable(ckpt["ref"], table),
-                    "encoder": {**report["encoder"], "vocab": len(table)}}, init / "ckpt.pt")
-        pool, lo, rows = [], 0, []
-        for snap in map(Path, old_state["pool"]):
-            for s in names:
-                fold([start / "pool" / snap.name], tables[s], home, init / "pool" / f"{snap.name}-{s}.bin")
-            (init / "pool" / f"{snap.name}-w.npz").write_bytes((start / "pool" / f"{snap.name}-w.npz").read_bytes())
-            pool.append(str(init / "pool" / snap.name))
-        for s in names:
-            rows.append({"name": s, "pack": str(pack[s]), "decks": str(decks[s]), "lo": lo, "hi": lo + len(tables[s])})
-            lo += len(tables[s])
-        write_json(init / "state.json", {**old_state, "pool": pool, "sets": rows, "seconds": 0})
+    prepare_start(plan, actor, start, init, names, pack, decks, tables)
 
     summary_path = out / "summary.json"
     summary = json.loads(summary_path.read_text()) if summary_path.exists() else {"rounds": {}, "reports": {}}

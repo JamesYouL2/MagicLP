@@ -486,7 +486,8 @@ fn play(
                 let t = Instant::now();
                 let applied = game.apply(action);
                 result.time.engine_ns += ns(t);
-                if applied.is_err() {
+                if let Err(error) = applied {
+                    eprintln!("FAULT refused move, game seed {seed}, decision {}: {error:?}", result.decisions);
                     result.invalid += 1;
                     break Outcome::Draw;
                 }
@@ -496,7 +497,10 @@ fn play(
     for probes in &mut result.probes {
         probes.close();
     }
-    result.internal = game.internal_error().is_some();
+    if let Some(error) = game.internal_error() {
+        eprintln!("FAULT internal error, game seed {seed}, turn {}: {error}", game.turn());
+        result.internal = true;
+    }
     result.turns = game.turn();
     result.time.total_ns = ns(started);
     match outcome {

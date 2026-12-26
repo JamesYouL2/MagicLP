@@ -8,7 +8,8 @@
     "destroy",
     "destroyed",
     "condemn",
-    "regeneration"
+    "regeneration",
+    "deathtouch"
    ]
   },
   "exile": {
@@ -19,7 +20,10 @@
     "exiles",
     "departed",
     "chapter",
-    "airbend"
+    "airbend",
+    "warp",
+    "warped",
+    "hideaway"
    ]
   },
   "damage": {
@@ -36,7 +40,11 @@
     "noncombat",
     "recipient",
     "primary",
-    "reflect"
+    "reflect",
+    "undamaged",
+    "flare",
+    "marked",
+    "recipients"
    ]
   },
   "fight": {
@@ -55,7 +63,8 @@
     "owners",
     "airbend",
     "sneak",
-    "sneaked"
+    "sneaked",
+    "ninjutsu"
    ]
   },
   "counterspell": {
@@ -69,7 +78,11 @@
     "tapped",
     "stun",
     "waterbend",
-    "station"
+    "station",
+    "saddle",
+    "saddled",
+    "saddles",
+    "harmonize"
    ]
   },
   "untap": {
@@ -90,7 +103,8 @@
     "negative",
     "blight",
     "blighted",
-    "blights"
+    "blights",
+    "weaken"
    ]
   },
   "edict": {
@@ -105,7 +119,8 @@
     "sacrifice",
     "sacrificed",
     "casualty",
-    "devour"
+    "devour",
+    "decayed"
    ]
   },
   "draw": {
@@ -129,7 +144,8 @@
     "searches",
     "wish",
     "intercept",
-    "recruit"
+    "recruit",
+    "tutors"
    ]
   },
   "impulse": {
@@ -145,7 +161,9 @@
     "budget",
     "produced",
     "discover",
-    "outside"
+    "outside",
+    "nonhand",
+    "hideaway"
    ]
   },
   "selection": {
@@ -165,7 +183,8 @@
     "select",
     "piles",
     "behold",
-    "beheld"
+    "beheld",
+    "alternate"
    ]
   },
   "mill": {
@@ -190,7 +209,8 @@
     "returned",
     "unearth",
     "reanimate",
-    "rebound"
+    "rebound",
+    "returns"
    ]
   },
   "graveyard_cast": {
@@ -199,7 +219,9 @@
     "escape",
     "flashback",
     "mayhem",
-    "finality"
+    "finality",
+    "embalm",
+    "harmonize"
    ]
   },
   "token": {
@@ -215,14 +237,18 @@
     "goblins",
     "army",
     "fractal",
-    "incubation"
+    "incubation",
+    "embalm",
+    "endure"
    ]
   },
   "artifact_token": {
    "doc": "Treasure, Food and other artifact tokens",
    "words": [
     "treasure",
-    "food"
+    "food",
+    "foods",
+    "treasures"
    ]
   },
   "copy": {
@@ -231,7 +257,8 @@
     "copy",
     "copies",
     "mutant",
-    "conspire"
+    "conspire",
+    "embalm"
    ]
   },
   "steal": {
@@ -239,7 +266,8 @@
    "words": [
     "steal",
     "exchange",
-    "give"
+    "give",
+    "borrow"
    ]
   },
   "blink": {
@@ -256,7 +284,8 @@
     "double",
     "twice",
     "triple",
-    "hone"
+    "hone",
+    "multiply"
    ]
   },
   "counters": {
@@ -275,7 +304,9 @@
     "blight",
     "blighted",
     "blights",
-    "earthbend"
+    "earthbend",
+    "pass",
+    "endure"
    ]
   },
   "counter_kind": {
@@ -304,7 +335,13 @@
     "revival",
     "conqueror",
     "storied",
-    "station"
+    "station",
+    "engines",
+    "luck",
+    "lore",
+    "point",
+    "bait",
+    "stash"
    ]
   },
   "anthem": {
@@ -346,7 +383,11 @@
     "submersible",
     "crew",
     "station",
-    "earthbend"
+    "earthbend",
+    "crews",
+    "crewed",
+    "vehicle",
+    "vehicles"
    ]
   },
   "transform": {
@@ -362,7 +403,9 @@
     "level",
     "harness",
     "harnessed",
-    "reform"
+    "reform",
+    "meld",
+    "transformed"
    ]
   },
   "lifegain": {
@@ -410,7 +453,8 @@
     "bonus",
     "symbols",
     "spent",
-    "unspent"
+    "unspent",
+    "spend"
    ]
   },
   "land": {
@@ -428,7 +472,9 @@
     "planet",
     "drop",
     "drops",
-    "earthbend"
+    "earthbend",
+    "planets",
+    "islands"
    ]
   },
   "cost_reduction": {
@@ -441,7 +487,8 @@
     "convoke",
     "improvise",
     "waterbend",
-    "delve"
+    "delve",
+    "harmonize"
    ]
   },
   "payment": {
@@ -452,7 +499,10 @@
     "payment",
     "paid",
     "increase",
-    "generic"
+    "generic",
+    "exhaust",
+    "tax",
+    "taxed"
    ]
   },
   "alt_cost": {
@@ -464,7 +514,10 @@
     "sling",
     "evoked",
     "alternative",
-    "miracle"
+    "miracle",
+    "warp",
+    "warped",
+    "ninjutsu"
    ]
   },
   "kicker": {
@@ -483,7 +536,8 @@
     "extra",
     "additional",
     "take",
-    "time"
+    "time",
+    "takes"
    ]
   },
   "protection": {
@@ -503,7 +557,8 @@
     "everything",
     "survive",
     "uncounterable",
-    "countered"
+    "countered",
+    "protective"
    ]
   },
   "restrict": {
@@ -519,14 +574,18 @@
     "only",
     "max",
     "size",
-    "suspect"
+    "suspect",
+    "exhaust",
+    "limit",
+    "decayed"
    ]
   },
   "evasion": {
    "doc": "flying and other evasion",
    "words": [
     "nonflying",
-    "trample"
+    "trample",
+    "flying"
    ]
   },
   "combat": {
@@ -557,7 +616,15 @@
     "vigilance",
     "lifelink",
     "sneak",
-    "sneaked"
+    "sneaked",
+    "combats",
+    "saddle",
+    "saddled",
+    "saddles",
+    "ninjutsu",
+    "deathtouch",
+    "decayed",
+    "reach"
    ]
   },
   "etb": {
@@ -589,7 +656,9 @@
     "leaves",
     "leave",
     "left",
-    "watch"
+    "watch",
+    "void",
+    "revolt"
    ]
   },
   "cast": {
@@ -604,7 +673,8 @@
     "third",
     "storm",
     "printed",
-    "paradigm"
+    "paradigm",
+    "casting"
    ]
   },
   "timing": {
@@ -631,7 +701,11 @@
     "indefinitely",
     "speed",
     "suspend",
-    "haste"
+    "haste",
+    "temporary",
+    "after",
+    "begins",
+    "earlier"
    ]
   },
   "instant_sorcery": {
@@ -645,7 +719,8 @@
     "noncreature",
     "flash",
     "split",
-    "shrine"
+    "shrine",
+    "omen"
    ]
   },
   "creature": {
@@ -654,7 +729,9 @@
     "creature",
     "creatures",
     "summoning",
-    "sickness"
+    "sickness",
+    "mount",
+    "mounts"
    ]
   },
   "tribal": {
@@ -684,7 +761,15 @@
     "federation",
     "behold",
     "beheld",
-    "bear"
+    "bear",
+    "eldrazi",
+    "robot",
+    "bird",
+    "dog",
+    "wolf",
+    "human",
+    "spirit",
+    "nightmare"
    ]
   },
   "artifact": {
@@ -695,7 +780,9 @@
     "nonartifact",
     "equipment",
     "equip",
-    "spacecraft"
+    "spacecraft",
+    "vehicle",
+    "vehicles"
    ]
   },
   "attach": {
@@ -707,13 +794,17 @@
     "unattach",
     "equipped",
     "enchanted",
-    "aura"
+    "aura",
+    "borrow",
+    "host"
    ]
   },
   "enchantment": {
    "doc": "enchantments",
    "words": [
-    "enchantment"
+    "enchantment",
+    "saga",
+    "sagas"
    ]
   },
   "planeswalker": {
@@ -732,7 +823,8 @@
    "doc": "the graveyard zone",
    "words": [
     "graveyard",
-    "graveyards"
+    "graveyards",
+    "bury"
    ]
   },
   "hand": {
@@ -749,7 +841,9 @@
     "bottom",
     "top",
     "tops",
-    "shuffle"
+    "shuffle",
+    "position",
+    "restock"
    ]
   },
   "stack": {
@@ -859,7 +953,12 @@
     "literal",
     "enduring",
     "story",
-    "group"
+    "group",
+    "faster",
+    "slow",
+    "seven",
+    "kinds",
+    "counting"
    ]
   },
   "power": {
@@ -874,7 +973,8 @@
     "positive",
     "record",
     "greater",
-    "assigns"
+    "assigns",
+    "switch"
    ]
   },
   "threshold": {
@@ -921,7 +1021,13 @@
     "incarnation",
     "elements",
     "bend",
-    "bent"
+    "bent",
+    "choices",
+    "option",
+    "d20",
+    "flip",
+    "roll",
+    "clan"
    ]
   },
   "optional": {
@@ -966,7 +1072,8 @@
     "legendary",
     "legend",
     "legends",
-    "rule"
+    "rule",
+    "commander"
    ]
   },
   "color": {
@@ -979,7 +1086,10 @@
     "red",
     "green",
     "devotion",
-    "multicolored"
+    "multicolored",
+    "black",
+    "blue",
+    "monocolored"
    ]
   },
   "condition": {
@@ -1006,7 +1116,12 @@
     "known",
     "always",
     "unrestricted",
-    "assimilate"
+    "assimilate",
+    "abilityless",
+    "undamaged",
+    "void",
+    "else",
+    "revolt"
    ]
   },
   "hidden": {
@@ -1263,7 +1378,23 @@
   "shared",
   "scoped",
   "fixed",
-  "communicator"
+  "communicator",
+  "nonmana",
+  "start",
+  "their",
+  "they",
+  "unused",
+  "an",
+  "its",
+  "keeping",
+  "met",
+  "including",
+  "mega",
+  "normal",
+  "retain",
+  "still",
+  "assign",
+  "causes"
  ],
  "keywords": {
   "flying": {
@@ -1491,6 +1622,14 @@
   "partner": {
    "bit": 34,
    "concepts": []
+  },
+  "decayed": {
+   "bit": 35,
+   "concepts": [
+    "restrict",
+    "sacrifice",
+    "combat"
+   ]
   }
  },
  "card_fields": {
@@ -1756,6 +1895,68 @@
    ],
    "ward_mana_alternative": [
     "protection",
+    "payment"
+   ],
+   "castable_from_graveyard_at_max_speed": [
+    "graveyard_cast",
+    "threshold"
+   ],
+   "begin_with_luck": [
+    "counter_kind",
+    "mana"
+   ],
+   "enchant_player": [
+    "attach",
+    "player"
+   ],
+   "enters_with_plus_per_mana_spent": [
+    "counters",
+    "etb",
+    "mana",
+    "scale"
+   ],
+   "enters_with_plus_per_other_creature_or_artifact": [
+    "counters",
+    "etb",
+    "scale"
+   ],
+   "warp": [
+    "alt_cost",
+    "exile"
+   ],
+   "warp_from_graveyard": [
+    "alt_cost",
+    "exile",
+    "graveyard_cast"
+   ],
+   "alternative_cost_opponent_lost_life": [
+    "alt_cost",
+    "opponent",
+    "lifeloss"
+   ],
+   "dash": [
+    "alt_cost",
+    "combat",
+    "bounce"
+   ],
+   "harmonize": [
+    "graveyard_cast",
+    "cost_reduction",
+    "tap"
+   ],
+   "target_subtype_cost_increase": [
+    "payment",
+    "tribal"
+   ],
+   "unlimited_deck_copies": [],
+   "alternative_cost_min_creatures": [
+    "alt_cost",
+    "creature",
+    "threshold"
+   ],
+   "flash_additional_cost_choice": [
+    "instant_sorcery",
+    "timing",
     "payment"
    ]
   }
@@ -2120,6 +2321,119 @@
   "power-up": [
    "counters",
    "payment"
+  ],
+  "imprint": [
+   "exile"
+  ],
+  "max speed": [
+   "threshold",
+   "condition"
+  ],
+  "metalcraft": [
+   "artifact",
+   "threshold"
+  ],
+  "saddle": [
+   "tap",
+   "combat"
+  ],
+  "start your engines!": [
+   "counter_kind",
+   "lifeloss"
+  ],
+  "devour land": [
+   "sacrifice",
+   "counters",
+   "etb",
+   "land"
+  ],
+  "exalted": [
+   "pump",
+   "combat"
+  ],
+  "void": [
+   "condition",
+   "dies"
+  ],
+  "warp": [
+   "alt_cost",
+   "exile"
+  ],
+  "commander ninjutsu": [
+   "alt_cost",
+   "combat",
+   "bounce"
+  ],
+  "dash": [
+   "alt_cost",
+   "combat",
+   "bounce"
+  ],
+  "eminence": [
+   "static"
+  ],
+  "hideaway": [
+   "exile",
+   "impulse"
+  ],
+  "job select": [
+   "token",
+   "attach",
+   "etb"
+  ],
+  "protection from humans": [
+   "protection"
+  ],
+  "revolt": [
+   "dies",
+   "condition"
+  ],
+  "spectacle": [
+   "alt_cost",
+   "opponent",
+   "lifeloss"
+  ],
+  "tiered": [
+   "kicker",
+   "choice"
+  ],
+  "flurry": [
+   "cast",
+   "triggered"
+  ],
+  "harmonize": [
+   "graveyard_cast",
+   "cost_reduction",
+   "tap"
+  ],
+  "mobilize": [
+   "token",
+   "combat"
+  ],
+  "renew": [
+   "graveyard",
+   "exile",
+   "counters"
+  ],
+  "formidable": [
+   "power",
+   "threshold"
+  ],
+  "hexproof from black": [
+   "protection"
+  ],
+  "hexproof from instants": [
+   "protection"
+  ],
+  "hexproof from white": [
+   "protection"
+  ],
+  "morbid": [
+   "dies",
+   "condition"
+  ],
+  "protection from everything": [
+   "protection"
   ]
  },
  "flavor": [
@@ -2172,6 +2486,40 @@
   "venom blast",
   "vibro-shock gauntlets",
   "wasp's sting",
-  "web support"
+  "web support",
+  "astral projection",
+  "chef's knife",
+  "hero's sundering",
+  "lightbringer and hero's shield",
+  "perseus's bow",
+  "the minstrel's ballad",
+  "abraxas",
+  "angelo cannon",
+  "bad breath",
+  "blow up",
+  "blue magic",
+  "chaosbringer",
+  "darkness",
+  "diana",
+  "dragonfire dive",
+  "fire cross",
+  "gae bolg",
+  "hagneia",
+  "immune",
+  "jump",
+  "machina",
+  "murasame",
+  "mutsunokami",
+  "particle beam",
+  "rat tail",
+  "rough divide",
+  "selfie shot",
+  "stagger",
+  "starscourge",
+  "summon",
+  "the allagan eye",
+  "trance",
+  "two-headed coin",
+  "wave cannon"
  ]
 }

@@ -1,0 +1,510 @@
+{
+  "rounds": {
+    "1": {
+      "round": 1,
+      "updates": 1080,
+      "hours": 1.500947787033187,
+      "net_update": 18750,
+      "act_s": 2.2580172810289594,
+      "learn_s": 2.478351837396622,
+      "decisions": 16492459,
+      "hung": 1,
+      "faults": 0,
+      "alarms": [
+        "kl_spike"
+      ],
+      "track": {
+        "FRA": {
+          "score": 0.50425,
+          "paired_se": 0.00797546522439567,
+          "pairs": 1000,
+          "capped": 5,
+          "faulted": 0
+        },
+        "HOB": {
+          "score": 0.4935,
+          "paired_se": 0.00769850745385214,
+          "pairs": 1000,
+          "capped": 26,
+          "faulted": 0
+        },
+        "ECL": {
+          "score": 0.48725,
+          "paired_se": 0.007404712504025261,
+          "pairs": 1000,
+          "capped": 3,
+          "faulted": 0
+        },
+        "TMT": {
+          "score": 0.49,
+          "paired_se": 0.0074552384657086265,
+          "pairs": 1000,
+          "capped": 10,
+          "faulted": 0
+        },
+        "MSH": {
+          "score": 0.49475,
+          "paired_se": 0.00805293656297427,
+          "pairs": 1000,
+          "capped": 1,
+          "faulted": 0
+        },
+        "TLA": {
+          "score": 0.48875,
+          "paired_se": 0.00801562147856845,
+          "pairs": 1000,
+          "capped": 1,
+          "faulted": 0
+        }
+      }
+    },
+    "2": {
+      "round": 2,
+      "updates": 2106,
+      "hours": 3.0013390239079794,
+      "net_update": 19775,
+      "act_s": 2.2560068419855885,
+      "learn_s": 2.6026376072610997,
+      "decisions": 32218103,
+      "hung": 1,
+      "faults": 0,
+      "alarms": [
+        "kl_spike"
+      ],
+      "track": {
+        "FRA": {
+          "score": 0.4885,
+          "paired_se": 0.008096808526098929,
+          "pairs": 1000,
+          "capped": 6,
+          "faulted": 0
+        },
+        "HOB": {
+          "score": 0.4875,
+          "paired_se": 0.007875962213011314,
+          "pairs": 1000,
+          "capped": 28,
+          "faulted": 0
+        },
+        "ECL": {
+          "score": 0.48625,
+          "paired_se": 0.007611265917629477,
+          "pairs": 1000,
+          "capped": 1,
+          "faulted": 0
+        },
+        "TMT": {
+          "score": 0.49925,
+          "paired_se": 0.008124219374219283,
+          "pairs": 1000,
+          "capped": 7,
+          "faulted": 0
+        },
+        "MSH": {
+          "score": 0.491,
+          "paired_se": 0.00808451355118911,
+          "pairs": 1000,
+          "capped": 2,
+          "faulted": 0
+        },
+        "TLA": {
+          "score": 0.50225,
+          "paired_se": 0.007944844747259611,
+          "pairs": 1000,
+          "capped": 1,
+          "faulted": 0
+        }
+      }
+    },
+    "3": {
+      "round": 3,
+      "updates": 3075,
+      "hours": 4.500654560724894,
+      "net_update": 20750,
+      "act_s": 2.295185034992249,
+      "learn_s": 2.690403859983615,
+      "decisions": 46743883,
+      "hung": 2,
+      "faults": 0,
+      "alarms": [
+        "kl_spike"
+      ],
+      "track": {
+        "FRA": {
+          "score": 0.4905,
+          "paired_se": 0.008060690089857337,
+          "pairs": 1000,
+          "capped": 4,
+          "faulted": 0
+        },
+        "HOB": {
+          "score": 0.4705,
+          "paired_se": 0.007949398904504785,
+          "pairs": 1000,
+          "capped": 22,
+          "faulted": 0
+        },
+        "ECL": {
+          "score": 0.511,
+          "paired_se": 0.007470596349007878,
+          "pairs": 1000,
+          "capped": 1,
+          "faulted": 0
+        },
+        "TMT": {
+          "score": 0.4975,
+          "paired_se": 0.008104593415738623,
+          "pairs": 1000,
+          "capped": 6,
+          "faulted": 0
+        },
+        "MSH": {
+          "score": 0.4885,
+          "paired_se": 0.008173711492312379,
+          "pairs": 1000,
+          "capped": 2,
+          "faulted": 0
+        },
+        "TLA": {
+          "score": 0.497,
+          "paired_se": 0.00799561942127869,
+          "pairs": 1000,
+          "capped": 2,
+          "faulted": 0
+        }
+      }
+    },
+    "4": {
+      "round": 4,
+      "updates": 3989,
+      "hours": 6.000057637360361,
+      "net_update": 21650,
+      "act_s": 2.366886654901875,
+      "learn_s": 2.7524914435498786,
+      "decisions": 60614374,
+      "hung": 2,
+      "faults": 0,
+      "alarms": [
+        "kl_spike"
+      ],
+      "track": {
+        "FRA": {
+          "score": 0.49575,
+          "paired_se": 0.007928259253757643,
+          "pairs": 1000,
+          "capped": 5,
+          "faulted": 0
+        },
+        "HOB": {
+          "score": 0.485,
+          "paired_se": 0.007903319711517608,
+          "pairs": 1000,
+          "capped": 32,
+          "faulted": 0
+        },
+        "ECL": {
+          "score": 0.49975,
+          "paired_se": 0.007818155860627295,
+          "pairs": 1000,
+          "capped": 1,
+          "faulted": 0
+        },
+        "TMT": {
+          "score": 0.48625,
+          "paired_se": 0.007676742139076256,
+          "pairs": 1000,
+          "capped": 13,
+          "faulted": 0
+        },
+        "MSH": {
+          "score": 0.487,
+          "paired_se": 0.00802467416132239,
+          "pairs": 1000,
+          "capped": 0,
+          "faulted": 0
+        },
+        "TLA": {
+          "score": 0.49625,
+          "paired_se": 0.008115682460631504,
+          "pairs": 1000,
+          "capped": 1,
+          "faulted": 0
+        }
+      }
+    }
+  },
+  "reports": {
+    "start:FRA": {
+      "score": 0.630625,
+      "paired_se": 0.006638427076086747,
+      "pairs": 2000,
+      "capped": 35,
+      "faulted": 0
+    },
+    "wide:FRA": {
+      "score": 0.6135,
+      "paired_se": 0.006582593734246016,
+      "pairs": 2000,
+      "capped": 28,
+      "faulted": 0
+    },
+    "start:HOB": {
+      "score": 0.473875,
+      "paired_se": 0.006550921650785969,
+      "pairs": 2000,
+      "capped": 23,
+      "faulted": 0
+    },
+    "wide:HOB": {
+      "score": 0.4565,
+      "paired_se": 0.00660118647149248,
+      "pairs": 2000,
+      "capped": 36,
+      "faulted": 0
+    },
+    "start:ECL": {
+      "score": 0.499125,
+      "paired_se": 0.0063199258634069645,
+      "pairs": 2000,
+      "capped": 23,
+      "faulted": 0
+    },
+    "wide:ECL": {
+      "score": 0.491375,
+      "paired_se": 0.006378579216715293,
+      "pairs": 2000,
+      "capped": 13,
+      "faulted": 0
+    },
+    "start:TMT": {
+      "score": 0.521125,
+      "paired_se": 0.006668656362142044,
+      "pairs": 2000,
+      "capped": 41,
+      "faulted": 0
+    },
+    "wide:TMT": {
+      "score": 0.530625,
+      "paired_se": 0.006569780109931126,
+      "pairs": 2000,
+      "capped": 30,
+      "faulted": 0
+    },
+    "start:MSH": {
+      "score": 0.48775,
+      "paired_se": 0.006486216482058453,
+      "pairs": 2000,
+      "capped": 12,
+      "faulted": 0
+    },
+    "wide:MSH": {
+      "score": 0.482,
+      "paired_se": 0.006293473119188853,
+      "pairs": 2000,
+      "capped": 8,
+      "faulted": 0
+    },
+    "start:TLA": {
+      "score": 0.7245,
+      "paired_se": 0.0061037695730998985,
+      "pairs": 2000,
+      "capped": 4,
+      "faulted": 0
+    },
+    "wide:TLA": {
+      "score": 0.72175,
+      "paired_se": 0.006239626208164182,
+      "pairs": 2000,
+      "capped": 8,
+      "faulted": 0
+    },
+    "start:SOS": {
+      "score": 0.42125,
+      "paired_se": 0.00941804847816877,
+      "pairs": 1000,
+      "capped": 49,
+      "faulted": 0
+    },
+    "wide:SOS": {
+      "score": 0.5005,
+      "paired_se": 0.009251234260104694,
+      "pairs": 1000,
+      "capped": 74,
+      "faulted": 0
+    },
+    "start:TRK": {
+      "score": 0.406,
+      "paired_se": 0.009013614438461734,
+      "pairs": 1000,
+      "capped": 4,
+      "faulted": 0
+    },
+    "wide:TRK": {
+      "score": 0.49325,
+      "paired_se": 0.009326248785895493,
+      "pairs": 1000,
+      "capped": 3,
+      "faulted": 0
+    },
+    "start:TDM": {
+      "score": 0.34375,
+      "paired_se": 0.009459805781591155,
+      "pairs": 1000,
+      "capped": 13,
+      "faulted": 0
+    },
+    "wide:TDM": {
+      "score": 0.46175,
+      "paired_se": 0.009377492995191965,
+      "pairs": 1000,
+      "capped": 17,
+      "faulted": 0
+    },
+    "start:FDN": {
+      "score": 0.393,
+      "paired_se": 0.008881434562044533,
+      "pairs": 1000,
+      "capped": 12,
+      "faulted": 0
+    },
+    "wide:FDN": {
+      "score": 0.449,
+      "paired_se": 0.008644288503036132,
+      "pairs": 1000,
+      "capped": 12,
+      "faulted": 0
+    },
+    "start:DFT": {
+      "score": 0.448,
+      "paired_se": 0.009427878069050565,
+      "pairs": 1000,
+      "capped": 8,
+      "faulted": 0
+    },
+    "wide:DFT": {
+      "score": 0.513,
+      "paired_se": 0.00922176995164382,
+      "pairs": 1000,
+      "capped": 6,
+      "faulted": 0
+    },
+    "start:EOE": {
+      "score": 0.29225,
+      "paired_se": 0.009313386960535722,
+      "pairs": 1000,
+      "capped": 15,
+      "faulted": 0
+    },
+    "wide:EOE": {
+      "score": 0.441,
+      "paired_se": 0.009452955006682166,
+      "pairs": 1000,
+      "capped": 12,
+      "faulted": 0
+    },
+    "start:FIN": {
+      "score": 0.3725,
+      "paired_se": 0.00921703334613167,
+      "pairs": 1000,
+      "capped": 2,
+      "faulted": 0
+    },
+    "wide:FIN": {
+      "score": 0.45525,
+      "paired_se": 0.008966065348179687,
+      "pairs": 1000,
+      "capped": 1,
+      "faulted": 0
+    },
+    "start:OM1": {
+      "score": 0.41975,
+      "paired_se": 0.00945181327969793,
+      "pairs": 1000,
+      "capped": 11,
+      "faulted": 0
+    },
+    "wide:OM1": {
+      "score": 0.485,
+      "paired_se": 0.009386858532710152,
+      "pairs": 1000,
+      "capped": 12,
+      "faulted": 0
+    }
+  },
+  "gain": {
+    "FRA": {
+      "gain": -0.017125,
+      "paired_se": 0.007413431841821754
+    },
+    "HOB": {
+      "gain": -0.017375,
+      "paired_se": 0.007722985299640887
+    },
+    "ECL": {
+      "gain": -0.00775,
+      "paired_se": 0.007689247753552213
+    },
+    "TMT": {
+      "gain": 0.0095,
+      "paired_se": 0.007575606900437415
+    },
+    "MSH": {
+      "gain": -0.00575,
+      "paired_se": 0.007500773263455901
+    },
+    "TLA": {
+      "gain": -0.00275,
+      "paired_se": 0.007072568795330474
+    },
+    "SOS": {
+      "gain": 0.07925,
+      "paired_se": 0.010631084491125892
+    },
+    "TRK": {
+      "gain": 0.08725,
+      "paired_se": 0.011322682572634484
+    },
+    "TDM": {
+      "gain": 0.118,
+      "paired_se": 0.011211677024500023
+    },
+    "FDN": {
+      "gain": 0.056,
+      "paired_se": 0.010257641991180002
+    },
+    "DFT": {
+      "gain": 0.065,
+      "paired_se": 0.011012323609087741
+    },
+    "EOE": {
+      "gain": 0.14875,
+      "paired_se": 0.011745164383114712
+    },
+    "FIN": {
+      "gain": 0.08275,
+      "paired_se": 0.01110014192029321
+    },
+    "OM1": {
+      "gain": 0.06525,
+      "paired_se": 0.011166002736750386
+    }
+  },
+  "mean": {
+    "old": {
+      "gain": -0.006875,
+      "paired_se": 0.003061411500216698,
+      "start": 0.5561666666666666,
+      "wide": 0.5492916666666666
+    },
+    "new": {
+      "gain": 0.08778125,
+      "paired_se": 0.003911635176872256,
+      "start": 0.38706250000000003,
+      "wide": 0.47484375
+    }
+  },
+  "why": [
+    "mean -0.0069 \u00b1 0.0031"
+  ],
+  "call": "go back to the old sets"
+}

@@ -310,6 +310,8 @@ def main() -> int:
                "invalid": sum(t["invalid"] + t["errors"] + t["internal"] for t in totals),
                "per_set": {s["name"]: {"games": t["games"], "first_wins": t["first_wins"], "capped": t["capped"]}
                            for s, t in zip([s for s, n in zip(sets, counts) if n], totals)},
+               "faults": {s["name"]: {k: t[k] for k in ("invalid", "errors", "internal") if t[k]} for s, t in
+                          zip([s for s, n in zip(sets, counts) if n], totals) if t["invalid"] + t["errors"] + t["internal"]},
                "hung": {k: v for k, v in hung.items() if v},
                "pool": len(state["pool"]), "gauntlet": standing, "gauntlet_changes": changes}
         learn_started = time.time()
