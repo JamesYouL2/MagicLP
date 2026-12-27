@@ -1,4 +1,4 @@
-"""Which learning rate should training go on with? (E59)
+"""Which learning rate (E59), and which weight on a zero-avoiding term (E60), should training go on with?
 
 The rate in use comes from an adaptive rule that aims for a KL of 0.01 per update, but the net only moves about 0.003, so
 the rule always pushes up and the rate has sat at its cap, 1e-4. Here only the rate changes. Every arm goes on from E58's
@@ -10,6 +10,9 @@ run), with E58's seeds and decks:
 
 `base`, 1e-4, is E58's winning arm, already trained and scored on the deals the arms play here. The arms take turns by
 the round. Whatever the rule says, the average of the last nets of base, low and decay then plays Deep on the same deals.
+
+E60 (plans/e60.json) keeps all of this and the learning rate E59 chose, whose arm is its base. Its arms add
+`uniform_coef` x KL(uniform || pi) to the loss, which grows as the net gives any legal move a chance near zero.
 Rerun to resume.
 
     python rates.py --plan plans/e59.json --kit KIT --decklogic CHECKOUT --runs RUNS --out OUT [--smoke]
@@ -46,6 +49,28 @@ BASE = "base"
 def cap(arm: dict, r: int) -> float:
     """The arm's highest learning rate in round r. The rule holds the rate there unless the net moves far enough."""
     return arm["lr_max"][min(r, len(arm["lr_max"])) - 1]
+
+
+def baseline(plan: dict, runs: Path, smoke: bool) -> dict:
+    """The arm the new ones are measured against: E58's winner, or with `rates_run`, the winner of that run of E59.
+    Both drivers lay out nets/, evals/ and summary.json alike, so `run` and `arm` find its nets, matches and scores."""
+    def called(run: Path) -> tuple[dict, str | None]:
+        summary = json.loads((run / "summary.json").read_text()) if (run / "summary.json").exists() or not smoke else {}
+        if "call" not in summary and not smoke:
+            raise SystemExit(f"{run.name} has not finished: its winner is the baseline")
+        return summary, summary.get("call")
+
+    run = runs / plan["base_run"]
+    summary, won = called(run)
+    won = won or "soup"
+    out = {"format": won, "run": run, "arm": won, "summary": summary, "lr_max": [1e-4], "name": f"E58's {won} arm at 1e-4"}
+    if "rates_run" in plan:
+        run = runs / plan["rates_run"]
+        summary, rate = called(run)
+        if rate and rate != BASE:
+            lr_max = json.loads((run / "manifest.json").read_text())["plan"]["arms"][rate]["lr_max"]
+            out |= {"run": run, "arm": rate, "summary": summary, "lr_max": lr_max, "name": f"E59's {rate} arm"}
+    return out
 
 
 def hold(run: Path, most: float) -> None:
@@ -152,11 +177,13 @@ def write_result(out: Path, plan: dict, summary: dict) -> None:
     names, arms = list(plan["train"]), [BASE, *plan["arms"]]
     head, line = " | ".join(names), "---|" * len(names)
     lines = [f"# {plan['name']}: {plan['title']} ({plan['engine']})", "",
-             f"Format: {summary['format']}. {BASE} is E58's {summary['base']} arm at 1e-4.", "", "## Training", "",
-             "| round | run | updates | hours | learning rate, first to last | mean rate | median KL | calls played again after a stall | "
-             "engine faults | alarms |", "|---|---|---|---|---|---|---|---|---|---|"]
+             f"Format: {summary['format']}. {BASE} is {summary['base']}.", "", "## Training", "",
+             "| round | run | updates | hours | learning rate, first to last | mean rate | median KL | entropy | "
+             "KL from uniform | calls played again after a stall | engine faults | alarms |",
+             "|" + "---|" * 12]
     lines += [f"| {k.replace(':', ' | ')} | {x['updates']:,} | {x['hours']:.2f} | {x['lr'][0]:.1e} to {x['lr'][1]:.1e} | "
-              f"{x['lr_mean']:.1e} | {x['kl']:.4f} | {x['hung']} | {x['faults']} | {', '.join(x['alarms'])} |"
+              f"{x['lr_mean']:.1e} | {x['kl']:.4f} | {x['entropy']:.3f} | {x['kl_uniform']:.2f} | {x['hung']} | "
+              f"{x['faults']} | {', '.join(x['alarms'])} |"
               for k, x in summary["runs"].items()]
     lines += ["", f"## Against the start ({plan['track_pairs']:,} pairs a set, tracking seed)", "", f"| round | net | {head} | mean |",
               "|---|---|" + line + "---|"]
@@ -204,13 +231,12 @@ def main() -> int:
     for s in names:
         if digest(decks[s]) != plan["train"][s]["pool_sha256"] or digest(pod[s]) != plan["train"][s]["pod_sha256"]:
             raise SystemExit(f"{s}: the decks are not the plan's")
-    before = json.loads((e58 / "summary.json").read_text())
-    if "call" not in before and not args.smoke:
-        raise SystemExit("E58 has not finished: its winner sets the format and is the baseline")
-    won = before.get("call", "soup")
-    form = plan["formats"][won]
+    ref = baseline(plan, runs, args.smoke)
+    before, base_arm, form = ref["summary"], ref["arm"], plan["formats"][ref["format"]]
+    arms = {a: {"lr_max": ref["lr_max"], **spec} for a, spec in plan["arms"].items()}
     out.mkdir(parents=True, exist_ok=True)
-    frozen = {"plan": plan, "smoke": args.smoke, "base": won, "kit": json.loads((kit / "manifest.json").read_text()), "recipe": RECIPE,
+    frozen = {"plan": plan, "smoke": args.smoke, "base": ref["name"], "recipe": RECIPE,
+              "kit": json.loads((kit / "manifest.json").read_text()),
               "input_sha256": {str(p): digest(p) for p in (*pack.values(), *decks.values(), *pod.values(), e58 / "merged-r0/ckpt.pt")},
               "source_sha256": {p.name: digest(p) for p in (*(HERE / f for f in ("rates.py", "soup.py", "mix.py", "opponents.py",
                                 "confirm_budget.py", "beat_deep.py", "sixset.py")), HERE.parent / "mechanics.json",
@@ -232,21 +258,23 @@ def main() -> int:
 
     summary_path = out / "summary.json"
     summary = json.loads(summary_path.read_text()) if summary_path.exists() else {
-        "format": f"{copies} runs averaged after every round" if copies > 1 else "one long run", "base": won, "done": [], "runs": {},
+        "format": f"{copies} runs averaged after every round" if copies > 1 else "one long run", "base": ref["name"],
+        "done": [], "runs": {}, "reports": {}, "total": {}, "gain": {},
         "track": {f"{r}:{BASE}": t for r in range(1, plan["rounds"] + 1) if r % plan["track_every"] == 0
-                  for t in [before["track"].get(f"{r}:{won}")] if t and len(t) == len(names)}, "reports": {}, "total": {}, "gain": {}}
+                  for t in [before.get("track", {}).get(f"{r}:{base_arm}")] if t and len(t) == len(names)}}
 
     def save() -> None:
         write_json(summary_path, summary)
         write_result(out, plan, summary)
 
-    def command(work: Path, seconds: float, seed: int, mine: range, most: float) -> list[str]:
+    def command(work: Path, seconds: float, seed: int, mine: range, spec: dict, r: int) -> list[str]:
         cmd = ["taskset", "-c", ",".join(map(str, mine)), sys.executable, "-u", str(HERE.parent / "train_multi.py"),
                "--actor", str(actor), "--work", str(work), "--init", "unused", "--eval-decks", str(kit / POD),
                "--features", plan["features"], "--iters", "1000000", "--max-seconds", str(seconds), "--games", str(plan["games"]),
                "--seed", str(seed), "--workers", str(plan["workers_per_set"]), "--threads", str(threads), "--snapshot-every", str(every),
                "--pool-max", str(plan["pool_max"]), "--actor-timeout", str(plan["actor_timeout_s"]), "--parallel-sets", *RECIPE,
-               "--lr-max", str(most)]  # after RECIPE's own cap, so this one counts
+               "--lr-max", str(cap(spec, r)),  # after RECIPE's own cap, so this one counts
+               "--uniform-coef", str(spec.get("uniform_coef", 0.0))]
         for s in names:
             cmd += ["--set", f"{s}={pack[s]}:{decks[s]}"]
         return cmd
@@ -259,7 +287,7 @@ def main() -> int:
     save()
     hour = plan["round_hours"] * 3600
     for r in range(1, plan["rounds"] + 1):
-        for arm, spec in plan["arms"].items():
+        for arm, spec in arms.items():
             if f"{r}:{arm}" in summary["done"]:
                 continue
             print(json.dumps({"state": "training", "round": r, "arm": arm}), flush=True)
@@ -269,7 +297,7 @@ def main() -> int:
                 begin(start if r == 1 or copies == 1 else out / f"{arm}-merged-r{r - 1}", work)
                 hold(work, cap(spec, r))
                 slot = (i + r) % copies * n
-                cmd = command(work, hour if copies > 1 else r * hour, plan["seeds"][i], range(slot, slot + n), cap(spec, r))
+                cmd = command(work, hour if copies > 1 else r * hour, plan["seeds"][i], range(slot, slot + n), spec, r)
                 with (out / f"{arm}-{i + 1}.log").open("ab") as log:
                     running.append(subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT,
                                                     env={**os.environ, "OMP_WAIT_POLICY": "PASSIVE" if copies > 1 else "ACTIVE"}))
@@ -281,6 +309,7 @@ def main() -> int:
                     "updates": len(rows), "hours": json.loads((work / "state.json").read_text())["seconds"] / 3600,
                     "decisions": sum(x["recorded"] for x in rows), "lr": [rows[0]["lr"], rows[-1]["lr"]],
                     "lr_mean": statistics.mean(x["lr"] for x in rows), "kl": statistics.median(x["kl"] for x in rows),
+                    "entropy": statistics.mean(x["entropy"] for x in rows), "kl_uniform": statistics.mean(x["kl_uniform"] for x in rows),
                     "hung": sum(sum(x["hung"].values()) for x in rows), "faults": sum(x["invalid"] for x in rows),
                     "alarms": sorted({a for x in rows for a in x["alarms"]})}
             snaps = [p for work in works for p in last_snaps(work, every, args.smoke)]
@@ -297,13 +326,13 @@ def main() -> int:
 
     for s in names:
         if not args.smoke:
-            summary["reports"][f"{BASE}:{s}"] = before["reports"][f"{won}:{s}"]
+            summary["reports"][f"{BASE}:{s}"] = before["reports"][f"{base_arm}:{s}"]
         for arm in plan["arms"]:
             net = out / "nets" / f"{plan['rounds']}-{arm}" / f"{s}.bin"
             summary["reports"][f"{arm}:{s}"] = deep_match(games, f"{arm}-vs-deep", s, net, plan["pairs"], plan["match_seed"])
             save()
     if not args.smoke:
-        base = {s: played(e58 / "evals" / f"{won}-vs-deep-{s}.json") for s in names}
+        base = {s: played(ref["run"] / "evals" / f"{base_arm}-vs-deep-{s}.json") for s in names}
         theirs = {BASE: base, **{a: {s: played(games.path(f"{a}-vs-deep", s)) for s in names} for a in plan["arms"]}}
         summary["total"] = {a: total({s: summary["reports"][f"{a}:{s}"] for s in names}) for a in theirs}
         summary["gain"] = {a: mean_gain([common_gain(theirs[a][s], base[s]) for s in names]) for a in plan["arms"]}
@@ -315,7 +344,7 @@ def main() -> int:
     mean = summary.setdefault("average", {"reports": {}})
     for s in names:
         nets = [out / "nets" / f"{plan['rounds']}-{a}" / f"{s}.bin" for a in plan["arms"]]
-        nets.append(start_net[s] if args.smoke else e58 / "nets" / f"{plan['rounds']}-{won}" / f"{s}.bin")
+        nets.append(start_net[s] if args.smoke else ref["run"] / "nets" / f"{plan['rounds']}-{base_arm}" / f"{s}.bin")
         net = average_nets(nets, out / "nets/average" / f"{s}.bin")
         mean["reports"][s] = deep_match(games, "average-vs-deep", s, net, plan["pairs"], plan["match_seed"])
         save()
