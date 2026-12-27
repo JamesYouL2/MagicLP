@@ -1,0 +1,3247 @@
+{
+"seed": 1641000000,
+"nets": {
+"magiclp-2": [
+"magiclp/magiclp-2.bin"
+],
+"e20.n1.0": [
+"e20/nets/lr2-s31-k06.bin"
+],
+"e20.n1.1": [
+"e20/nets/lam80-s31-k06.bin"
+],
+"e20.n1.2": [
+"e20/nets/control-s47-k06.bin"
+],
+"e20.n1.3": [
+"e20/nets/lr4-s31-k06.bin"
+],
+"e20.n1.4": [
+"e20/nets/lam80-s47-k06.bin"
+],
+"e20.n1.5": [
+"e20/nets/lam60-s31-k06.bin"
+],
+"e20.n1.6": [
+"e20/nets/lam70-s31-k06.bin"
+],
+"e20.n1.7": [
+"e20/nets/lam60-s47-k06.bin"
+],
+"e20.n1.8": [
+"e20/nets/lr4-s47-k06.bin"
+],
+"e20.n1.9": [
+"e20/nets/lr2-s47-k06.bin"
+],
+"e20.n1.10": [
+"e20/nets/lam70-s47-k06.bin"
+],
+"e20.n1.11": [
+"e20/nets/control-s31-k06.bin"
+],
+"e20.n2.0": [
+"e20/nets/lr2-s31-k06.bin",
+"e20/nets/lam80-s31-k06.bin"
+],
+"e20.n2.1": [
+"e20/nets/control-s47-k06.bin",
+"e20/nets/lr4-s31-k06.bin"
+],
+"e20.n2.2": [
+"e20/nets/lam80-s47-k06.bin",
+"e20/nets/lam60-s31-k06.bin"
+],
+"e20.n2.3": [
+"e20/nets/lam70-s31-k06.bin",
+"e20/nets/lam60-s47-k06.bin"
+],
+"e20.n2.4": [
+"e20/nets/lr4-s47-k06.bin",
+"e20/nets/lr2-s47-k06.bin"
+],
+"e20.n2.5": [
+"e20/nets/lam70-s47-k06.bin",
+"e20/nets/control-s31-k06.bin"
+],
+"e20.n3.0": [
+"e20/nets/lr2-s31-k06.bin",
+"e20/nets/lam80-s31-k06.bin",
+"e20/nets/control-s47-k06.bin"
+],
+"e20.n3.1": [
+"e20/nets/lr4-s31-k06.bin",
+"e20/nets/lam80-s47-k06.bin",
+"e20/nets/lam60-s31-k06.bin"
+],
+"e20.n3.2": [
+"e20/nets/lam70-s31-k06.bin",
+"e20/nets/lam60-s47-k06.bin",
+"e20/nets/lr4-s47-k06.bin"
+],
+"e20.n3.3": [
+"e20/nets/lr2-s47-k06.bin",
+"e20/nets/lam70-s47-k06.bin",
+"e20/nets/control-s31-k06.bin"
+],
+"e20.n4.0": [
+"e20/nets/lr2-s31-k06.bin",
+"e20/nets/lam80-s31-k06.bin",
+"e20/nets/control-s47-k06.bin",
+"e20/nets/lr4-s31-k06.bin"
+],
+"e20.n4.1": [
+"e20/nets/lam80-s47-k06.bin",
+"e20/nets/lam60-s31-k06.bin",
+"e20/nets/lam70-s31-k06.bin",
+"e20/nets/lam60-s47-k06.bin"
+],
+"e20.n4.2": [
+"e20/nets/lr4-s47-k06.bin",
+"e20/nets/lr2-s47-k06.bin",
+"e20/nets/lam70-s47-k06.bin",
+"e20/nets/control-s31-k06.bin"
+],
+"e20.n6.0": [
+"e20/nets/lr2-s31-k06.bin",
+"e20/nets/lam80-s31-k06.bin",
+"e20/nets/control-s47-k06.bin",
+"e20/nets/lr4-s31-k06.bin",
+"e20/nets/lam80-s47-k06.bin",
+"e20/nets/lam60-s31-k06.bin"
+],
+"e20.n6.1": [
+"e20/nets/lam70-s31-k06.bin",
+"e20/nets/lam60-s47-k06.bin",
+"e20/nets/lr4-s47-k06.bin",
+"e20/nets/lr2-s47-k06.bin",
+"e20/nets/lam70-s47-k06.bin",
+"e20/nets/control-s31-k06.bin"
+],
+"e20.n12.0": [
+"e20/nets/lr2-s31-k06.bin",
+"e20/nets/lam80-s31-k06.bin",
+"e20/nets/control-s47-k06.bin",
+"e20/nets/lr4-s31-k06.bin",
+"e20/nets/lam80-s47-k06.bin",
+"e20/nets/lam60-s31-k06.bin",
+"e20/nets/lam70-s31-k06.bin",
+"e20/nets/lam60-s47-k06.bin",
+"e20/nets/lr4-s47-k06.bin",
+"e20/nets/lr2-s47-k06.bin",
+"e20/nets/lam70-s47-k06.bin",
+"e20/nets/control-s31-k06.bin"
+],
+"e20.short3.0": [
+"e20/nets/lr2-s31-k02.bin",
+"e20/nets/lam80-s31-k02.bin",
+"e20/nets/control-s47-k02.bin"
+],
+"e20.lr2-s31.k6": [
+"e20/nets/lr2-s31-k06.bin"
+],
+"e20.lam80-s31.k6": [
+"e20/nets/lam80-s31-k06.bin"
+],
+"e20.control-s47.k6": [
+"e20/nets/control-s47-k06.bin"
+],
+"e20.short3.1": [
+"e20/nets/lr4-s31-k02.bin",
+"e20/nets/lam80-s47-k02.bin",
+"e20/nets/lam60-s31-k02.bin"
+],
+"e20.lr4-s31.k6": [
+"e20/nets/lr4-s31-k06.bin"
+],
+"e20.lam80-s47.k6": [
+"e20/nets/lam80-s47-k06.bin"
+],
+"e20.lam60-s31.k6": [
+"e20/nets/lam60-s31-k06.bin"
+],
+"e20.short3.2": [
+"e20/nets/lam70-s31-k02.bin",
+"e20/nets/lam60-s47-k02.bin",
+"e20/nets/lr4-s47-k02.bin"
+],
+"e20.lam70-s31.k6": [
+"e20/nets/lam70-s31-k06.bin"
+],
+"e20.lam60-s47.k6": [
+"e20/nets/lam60-s47-k06.bin"
+],
+"e20.lr4-s47.k6": [
+"e20/nets/lr4-s47-k06.bin"
+],
+"e20.short3.3": [
+"e20/nets/lr2-s47-k02.bin",
+"e20/nets/lam70-s47-k02.bin",
+"e20/nets/control-s31-k02.bin"
+],
+"e20.lr2-s47.k6": [
+"e20/nets/lr2-s47-k06.bin"
+],
+"e20.lam70-s47.k6": [
+"e20/nets/lam70-s47-k06.bin"
+],
+"e20.control-s31.k6": [
+"e20/nets/control-s31-k06.bin"
+],
+"e20.short6.0": [
+"e20/nets/lr2-s31-k01.bin",
+"e20/nets/lam80-s31-k01.bin",
+"e20/nets/control-s47-k01.bin",
+"e20/nets/lr4-s31-k01.bin",
+"e20/nets/lam80-s47-k01.bin",
+"e20/nets/lam60-s31-k01.bin"
+],
+"e20.short6.1": [
+"e20/nets/lam70-s31-k01.bin",
+"e20/nets/lam60-s47-k01.bin",
+"e20/nets/lr4-s47-k01.bin",
+"e20/nets/lr2-s47-k01.bin",
+"e20/nets/lam70-s47-k01.bin",
+"e20/nets/control-s31-k01.bin"
+],
+"e19.n1.0": [
+"e19/nets/lam95-s31-k06.bin"
+],
+"e19.n1.1": [
+"e19/nets/control-s47-k06.bin"
+],
+"e19.n1.2": [
+"e19/nets/lam90-s47-k06.bin"
+],
+"e19.n1.3": [
+"e19/nets/lam95-s47-k06.bin"
+],
+"e19.n1.4": [
+"e19/nets/lam90-s31-k06.bin"
+],
+"e19.n1.5": [
+"e19/nets/control-s31-k06.bin"
+],
+"e19.n2.0": [
+"e19/nets/lam95-s31-k06.bin",
+"e19/nets/control-s47-k06.bin"
+],
+"e19.n2.1": [
+"e19/nets/lam90-s47-k06.bin",
+"e19/nets/lam95-s47-k06.bin"
+],
+"e19.n2.2": [
+"e19/nets/lam90-s31-k06.bin",
+"e19/nets/control-s31-k06.bin"
+],
+"e19.n3.0": [
+"e19/nets/lam95-s31-k06.bin",
+"e19/nets/control-s47-k06.bin",
+"e19/nets/lam90-s47-k06.bin"
+],
+"e19.n3.1": [
+"e19/nets/lam95-s47-k06.bin",
+"e19/nets/lam90-s31-k06.bin",
+"e19/nets/control-s31-k06.bin"
+],
+"e19.n6.0": [
+"e19/nets/lam95-s31-k06.bin",
+"e19/nets/control-s47-k06.bin",
+"e19/nets/lam90-s47-k06.bin",
+"e19/nets/lam95-s47-k06.bin",
+"e19/nets/lam90-s31-k06.bin",
+"e19/nets/control-s31-k06.bin"
+],
+"e19.short3.0": [
+"e19/nets/lam95-s31-k02.bin",
+"e19/nets/control-s47-k02.bin",
+"e19/nets/lam90-s47-k02.bin"
+],
+"e19.lam95-s31.k6": [
+"e19/nets/lam95-s31-k06.bin"
+],
+"e19.control-s47.k6": [
+"e19/nets/control-s47-k06.bin"
+],
+"e19.lam90-s47.k6": [
+"e19/nets/lam90-s47-k06.bin"
+],
+"e19.short3.1": [
+"e19/nets/lam95-s47-k02.bin",
+"e19/nets/lam90-s31-k02.bin",
+"e19/nets/control-s31-k02.bin"
+],
+"e19.lam95-s47.k6": [
+"e19/nets/lam95-s47-k06.bin"
+],
+"e19.lam90-s31.k6": [
+"e19/nets/lam90-s31-k06.bin"
+],
+"e19.control-s31.k6": [
+"e19/nets/control-s31-k06.bin"
+],
+"e19.short6.0": [
+"e19/nets/lam95-s31-k01.bin",
+"e19/nets/control-s47-k01.bin",
+"e19/nets/lam90-s47-k01.bin",
+"e19/nets/lam95-s47-k01.bin",
+"e19/nets/lam90-s31-k01.bin",
+"e19/nets/control-s31-k01.bin"
+],
+"e11.long-half": [
+"e11/nets/long-s31-k04.bin",
+"e11/nets/long-s47-k04.bin"
+],
+"e11.long-s31.k8": [
+"e11/nets/long-s31-k08.bin"
+],
+"e11.long-s47.k8": [
+"e11/nets/long-s47-k08.bin"
+],
+"e12.exploit-half": [
+"e12/nets/exploit-s31-k02.bin",
+"e12/nets/exploit-s47-k02.bin"
+],
+"e12.exploit-s31.k4": [
+"e12/nets/exploit-s31-k04.bin"
+],
+"e12.exploit-s47.k4": [
+"e12/nets/exploit-s47-k04.bin"
+],
+"e12.teacher-half": [
+"e12/nets/teacher-s31-k02.bin",
+"e12/nets/teacher-s47-k02.bin"
+],
+"e12.teacher-s31.k4": [
+"e12/nets/teacher-s31-k04.bin"
+],
+"e12.teacher-s47.k4": [
+"e12/nets/teacher-s47-k04.bin"
+],
+"e16.control-half": [
+"e16/nets/control-s31-k02.bin",
+"e16/nets/control-s47-k02.bin"
+],
+"e16.control-s31.k4": [
+"e16/nets/control-s31-k04.bin"
+],
+"e16.control-s47.k4": [
+"e16/nets/control-s47-k04.bin"
+],
+"e16.v21-half": [
+"e16/nets/v21-s31-k02.bin",
+"e16/nets/v21-s47-k02.bin"
+],
+"e16.v21-s31.k4": [
+"e16/nets/v21-s31-k04.bin"
+],
+"e16.v21-s47.k4": [
+"e16/nets/v21-s47-k04.bin"
+],
+"e17.control-half": [
+"e17/nets/control-s31-k03.bin",
+"e17/nets/control-s47-k03.bin"
+],
+"e17.control-s31.k6": [
+"e17/nets/control-s31-k06.bin"
+],
+"e17.control-s47.k6": [
+"e17/nets/control-s47-k06.bin"
+],
+"e17.deep-half": [
+"e17/nets/deep-s31-k03.bin",
+"e17/nets/deep-s47-k03.bin"
+],
+"e17.deep-s31.k6": [
+"e17/nets/deep-s31-k06.bin"
+],
+"e17.deep-s47.k6": [
+"e17/nets/deep-s47-k06.bin"
+],
+"e17.wide-half": [
+"e17/nets/wide-s31-k03.bin",
+"e17/nets/wide-s47-k03.bin"
+],
+"e17.wide-s31.k6": [
+"e17/nets/wide-s31-k06.bin"
+],
+"e17.wide-s47.k6": [
+"e17/nets/wide-s47-k06.bin"
+],
+"e18.control-half": [
+"e18/nets/control-s31-k03.bin",
+"e18/nets/control-s47-k03.bin"
+],
+"e18.control-s31.k6": [
+"e18/nets/control-s31-k06.bin"
+],
+"e18.control-s47.k6": [
+"e18/nets/control-s47-k06.bin"
+],
+"e18.aux-half": [
+"e18/nets/aux-s31-k03.bin",
+"e18/nets/aux-s47-k03.bin"
+],
+"e18.aux-s31.k6": [
+"e18/nets/aux-s31-k06.bin"
+],
+"e18.aux-s47.k6": [
+"e18/nets/aux-s47-k06.bin"
+],
+"e19.lam95-half": [
+"e19/nets/lam95-s31-k03.bin",
+"e19/nets/lam95-s47-k03.bin"
+],
+"e20.control-half": [
+"e20/nets/control-s31-k03.bin",
+"e20/nets/control-s47-k03.bin"
+],
+"e20.lam60-half": [
+"e20/nets/lam60-s31-k03.bin",
+"e20/nets/lam60-s47-k03.bin"
+],
+"e20.lam70-half": [
+"e20/nets/lam70-s31-k03.bin",
+"e20/nets/lam70-s47-k03.bin"
+],
+"e20.lam80-half": [
+"e20/nets/lam80-s31-k03.bin",
+"e20/nets/lam80-s47-k03.bin"
+],
+"e20.lr2-half": [
+"e20/nets/lr2-s31-k03.bin",
+"e20/nets/lr2-s47-k03.bin"
+],
+"e20.lr4-half": [
+"e20/nets/lr4-s31-k03.bin",
+"e20/nets/lr4-s47-k03.bin"
+],
+"e21.half": [
+"e21/nets/s31-k06.bin",
+"e21/nets/s47-k06.bin"
+],
+"e21.s31.k12": [
+"e21/nets/s31-k12.bin"
+],
+"e21.s47.k12": [
+"e21/nets/s47-k12.bin"
+],
+"e22.half": [
+"e22/nets/s31-k20.bin",
+"e22/nets/s47-k20.bin"
+],
+"e22.s31.k28": [
+"e22/nets/s31-k28.bin"
+],
+"e22.s47.k28": [
+"e22/nets/s47-k28.bin"
+],
+"e23.half": [
+"e23/nets/s31-k36.bin",
+"e23/nets/s47-k36.bin"
+],
+"e23.s31.k44": [
+"e23/nets/s31-k44.bin"
+],
+"e23.s47.k44": [
+"e23/nets/s47-k44.bin"
+],
+"e24.half": [
+"e24/nets/s31-k08.bin",
+"e24/nets/s47-k08.bin"
+],
+"e24.s31.k16": [
+"e24/nets/s31-k16.bin"
+],
+"e24.s47.k16": [
+"e24/nets/s47-k16.bin"
+],
+"e25.exploit-half": [
+"e25/nets/exploit-s31-k04.bin",
+"e25/nets/exploit-s47-k04.bin"
+],
+"e25.exploit-s31.k8": [
+"e25/nets/exploit-s31-k08.bin"
+],
+"e25.exploit-s47.k8": [
+"e25/nets/exploit-s47-k08.bin"
+],
+"e26.control-half": [
+"e26/nets/control-s31-k04.bin",
+"e26/nets/control-s47-k04.bin"
+],
+"e26.control-s31.k8": [
+"e26/nets/control-s31-k08.bin"
+],
+"e26.control-s47.k8": [
+"e26/nets/control-s47-k08.bin"
+],
+"e26.league-half": [
+"e26/nets/league-s31-k04.bin",
+"e26/nets/league-s47-k04.bin"
+],
+"e26.league-s31.k8": [
+"e26/nets/league-s31-k08.bin"
+],
+"e26.league-s47.k8": [
+"e26/nets/league-s47-k08.bin"
+],
+"e27.control-half": [
+"e27/nets/control-s31-k04.bin",
+"e27/nets/control-s47-k04.bin"
+],
+"e27.control-s31.k8": [
+"e27/nets/control-s31-k08.bin"
+],
+"e27.control-s47.k8": [
+"e27/nets/control-s47-k08.bin"
+],
+"e27.depth3-half": [
+"e27/nets/depth3-s31-k04.bin",
+"e27/nets/depth3-s47-k04.bin"
+],
+"e27.depth3-s31.k8": [
+"e27/nets/depth3-s31-k08.bin"
+],
+"e27.depth3-s47.k8": [
+"e27/nets/depth3-s47-k08.bin"
+],
+"e27.wide-half": [
+"e27/nets/wide-s31-k04.bin",
+"e27/nets/wide-s47-k04.bin"
+],
+"e27.wide-s31.k8": [
+"e27/nets/wide-s31-k08.bin"
+],
+"e27.wide-s47.k8": [
+"e27/nets/wide-s47-k08.bin"
+],
+"e31.control-half": [
+"e31/nets/control-s31-k03.bin",
+"e31/nets/control-s47-k03.bin"
+],
+"e31.control-s31.k6": [
+"e31/nets/control-s31-k06.bin"
+],
+"e31.control-s47.k6": [
+"e31/nets/control-s47-k06.bin"
+],
+"e31.search-half": [
+"e31/nets/search-s31-k03.bin",
+"e31/nets/search-s47-k03.bin"
+],
+"e31.search-s31.k6": [
+"e31/nets/search-s31-k06.bin"
+],
+"e31.search-s47.k6": [
+"e31/nets/search-s47-k06.bin"
+],
+"e36.half": [
+"e36/nets/s31-k08.bin",
+"e36/nets/s47-k08.bin"
+],
+"e36.s31.k16": [
+"e36/nets/s31-k16.bin"
+],
+"e36.s47.k16": [
+"e36/nets/s47-k16.bin"
+],
+"e11.long-end": [
+"e11/nets/long-s31-k08.bin",
+"e11/nets/long-s47-k08.bin"
+],
+"e12.exploit-end": [
+"e12/nets/exploit-s31-k04.bin",
+"e12/nets/exploit-s47-k04.bin"
+],
+"e12.teacher-end": [
+"e12/nets/teacher-s31-k04.bin",
+"e12/nets/teacher-s47-k04.bin"
+],
+"e13.control-end": [
+"e13/nets/control-s31-k10.bin",
+"e13/nets/control-s47-k10.bin"
+],
+"e13.control-s31.k10": [
+"e13/nets/control-s31-k10.bin"
+],
+"e13.control-s47.k10": [
+"e13/nets/control-s47-k10.bin"
+],
+"e13.fullbatch-end": [
+"e13/nets/fullbatch-s31-k10.bin",
+"e13/nets/fullbatch-s47-k10.bin"
+],
+"e13.fullbatch-s31.k10": [
+"e13/nets/fullbatch-s31-k10.bin"
+],
+"e13.fullbatch-s47.k10": [
+"e13/nets/fullbatch-s47-k10.bin"
+],
+"e13.gap-end": [
+"e13/nets/gap-s31-k10.bin",
+"e13/nets/gap-s47-k10.bin"
+],
+"e13.gap-s31.k10": [
+"e13/nets/gap-s31-k10.bin"
+],
+"e13.gap-s47.k10": [
+"e13/nets/gap-s47-k10.bin"
+],
+"e13.lrdown-end": [
+"e13/nets/lrdown-s31-k10.bin",
+"e13/nets/lrdown-s47-k10.bin"
+],
+"e13.lrdown-s31.k10": [
+"e13/nets/lrdown-s31-k10.bin"
+],
+"e13.lrdown-s47.k10": [
+"e13/nets/lrdown-s47-k10.bin"
+],
+"e14.control-end": [
+"e14/nets/control-s31-k10.bin",
+"e14/nets/control-s47-k10.bin"
+],
+"e14.control-s31.k10": [
+"e14/nets/control-s31-k10.bin"
+],
+"e14.control-s47.k10": [
+"e14/nets/control-s47-k10.bin"
+],
+"e14.both-end": [
+"e14/nets/both-s31-k10.bin",
+"e14/nets/both-s47-k10.bin"
+],
+"e14.both-s31.k10": [
+"e14/nets/both-s31-k10.bin"
+],
+"e14.both-s47.k10": [
+"e14/nets/both-s47-k10.bin"
+],
+"e14.lrdown2-end": [
+"e14/nets/lrdown2-s31-k10.bin",
+"e14/nets/lrdown2-s47-k10.bin"
+],
+"e14.lrdown2-s31.k10": [
+"e14/nets/lrdown2-s31-k10.bin"
+],
+"e14.lrdown2-s47.k10": [
+"e14/nets/lrdown2-s47-k10.bin"
+],
+"e16.control-end": [
+"e16/nets/control-s31-k04.bin",
+"e16/nets/control-s47-k04.bin"
+],
+"e16.v21-end": [
+"e16/nets/v21-s31-k04.bin",
+"e16/nets/v21-s47-k04.bin"
+],
+"e17.control-end": [
+"e17/nets/control-s31-k06.bin",
+"e17/nets/control-s47-k06.bin"
+],
+"e17.deep-end": [
+"e17/nets/deep-s31-k06.bin",
+"e17/nets/deep-s47-k06.bin"
+],
+"e17.wide-end": [
+"e17/nets/wide-s31-k06.bin",
+"e17/nets/wide-s47-k06.bin"
+],
+"e18.control-end": [
+"e18/nets/control-s31-k06.bin",
+"e18/nets/control-s47-k06.bin"
+],
+"e18.aux-end": [
+"e18/nets/aux-s31-k06.bin",
+"e18/nets/aux-s47-k06.bin"
+],
+"e19.lam95-end": [
+"e19/nets/lam95-s31-k06.bin",
+"e19/nets/lam95-s47-k06.bin"
+],
+"e20.control-end": [
+"e20/nets/control-s31-k06.bin",
+"e20/nets/control-s47-k06.bin"
+],
+"e20.lam60-end": [
+"e20/nets/lam60-s31-k06.bin",
+"e20/nets/lam60-s47-k06.bin"
+],
+"e20.lam70-end": [
+"e20/nets/lam70-s31-k06.bin",
+"e20/nets/lam70-s47-k06.bin"
+],
+"e20.lam80-end": [
+"e20/nets/lam80-s31-k06.bin",
+"e20/nets/lam80-s47-k06.bin"
+],
+"e20.lr2-end": [
+"e20/nets/lr2-s31-k06.bin",
+"e20/nets/lr2-s47-k06.bin"
+],
+"e20.lr4-end": [
+"e20/nets/lr4-s31-k06.bin",
+"e20/nets/lr4-s47-k06.bin"
+],
+"e21.end": [
+"e21/nets/s31-k12.bin",
+"e21/nets/s47-k12.bin"
+],
+"e22.end": [
+"e22/nets/s31-k28.bin",
+"e22/nets/s47-k28.bin"
+],
+"e23.end": [
+"e23/nets/s31-k44.bin",
+"e23/nets/s47-k44.bin"
+],
+"e24.end": [
+"e24/nets/s31-k16.bin",
+"e24/nets/s47-k16.bin"
+],
+"e25.exploit-end": [
+"e25/nets/exploit-s31-k08.bin",
+"e25/nets/exploit-s47-k08.bin"
+],
+"e26.control-end": [
+"e26/nets/control-s31-k08.bin",
+"e26/nets/control-s47-k08.bin"
+],
+"e26.league-end": [
+"e26/nets/league-s31-k08.bin",
+"e26/nets/league-s47-k08.bin"
+],
+"e27.control-end": [
+"e27/nets/control-s31-k08.bin",
+"e27/nets/control-s47-k08.bin"
+],
+"e27.depth3-end": [
+"e27/nets/depth3-s31-k08.bin",
+"e27/nets/depth3-s47-k08.bin"
+],
+"e27.wide-end": [
+"e27/nets/wide-s31-k08.bin",
+"e27/nets/wide-s47-k08.bin"
+],
+"e31.control-end": [
+"e31/nets/control-s31-k06.bin",
+"e31/nets/control-s47-k06.bin"
+],
+"e31.search-end": [
+"e31/nets/search-s31-k06.bin",
+"e31/nets/search-s47-k06.bin"
+],
+"e33.control-end": [
+"e33/nets/control-s31-k01.bin",
+"e33/nets/control-s47-k01.bin"
+],
+"e33.control-s31.k1": [
+"e33/nets/control-s31-k01.bin"
+],
+"e33.control-s47.k1": [
+"e33/nets/control-s47-k01.bin"
+],
+"e33.teach-end": [
+"e33/nets/teach-s31-k01.bin",
+"e33/nets/teach-s47-k01.bin"
+],
+"e33.teach-s31.k1": [
+"e33/nets/teach-s31-k01.bin"
+],
+"e33.teach-s47.k1": [
+"e33/nets/teach-s47-k01.bin"
+],
+"e36.end": [
+"e36/nets/s31-k16.bin",
+"e36/nets/s47-k16.bin"
+],
+"e53soup4": [
+"e53/nets/deep10-r8/{SET}.bin",
+"e53/nets/deep20-r8/{SET}.bin",
+"e53/nets/deep30-r8/{SET}.bin",
+"e53/nets/nodeep-r8/{SET}.bin"
+],
+"e53soupA": [
+"e53/nets/deep10-r8/{SET}.bin",
+"e53/nets/deep20-r8/{SET}.bin"
+],
+"e53soupB": [
+"e53/nets/deep30-r8/{SET}.bin",
+"e53/nets/nodeep-r8/{SET}.bin"
+],
+"e50soup3": [
+"e50/nets/deep20-r6/{SET}.bin",
+"e50/nets/deep67-r6/{SET}.bin",
+"e50/nets/nodeep-r6/{SET}.bin"
+],
+"line2": [
+"e53/nets/nodeep-r8/{SET}.bin",
+"e55/nets/wide-r4/{SET}.bin"
+],
+"line3": [
+"e52/nets/u13600/{SET}.bin",
+"e53/nets/nodeep-r8/{SET}.bin",
+"e55/nets/wide-r4/{SET}.bin"
+],
+"line4": [
+"e51/nets/u6800/{SET}.bin",
+"e52/nets/u13600/{SET}.bin",
+"e53/nets/nodeep-r8/{SET}.bin",
+"e55/nets/wide-r4/{SET}.bin"
+],
+"e53deep10": [
+"e53/nets/deep10-r8/{SET}.bin"
+],
+"e53deep20": [
+"e53/nets/deep20-r8/{SET}.bin"
+],
+"e53deep30": [
+"e53/nets/deep30-r8/{SET}.bin"
+],
+"e53nodeep": [
+"e53/nets/nodeep-r8/{SET}.bin"
+],
+"e50deep20": [
+"e50/nets/deep20-r6/{SET}.bin"
+],
+"e50deep67": [
+"e50/nets/deep67-r6/{SET}.bin"
+],
+"e50nodeep": [
+"e50/nets/nodeep-r6/{SET}.bin"
+],
+"e55": [
+"e55/nets/wide-r4/{SET}.bin"
+],
+"mlp-last2": [
+"magiclp/magiclp-6.bin",
+"magiclp/magiclp-7.bin"
+],
+"magiclp-7": [
+"magiclp/magiclp-7.bin"
+],
+"mlp-last3": [
+"magiclp/magiclp-5.bin",
+"magiclp/magiclp-6.bin",
+"magiclp/magiclp-7.bin"
+],
+"mlp-last5": [
+"magiclp/magiclp-3.bin",
+"magiclp/magiclp-4.bin",
+"magiclp/magiclp-5.bin",
+"magiclp/magiclp-6.bin",
+"magiclp/magiclp-7.bin"
+]
+},
+"matches": [
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.1",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.2",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.3",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.4",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.5",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.6",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.7",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.8",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.9",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.10",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n1",
+"a": "e20.n1.11",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "B",
+"group": "e20.n2",
+"a": "e20.n2.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e20.n2",
+"a": "e20.n2.1",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e20.n2",
+"a": "e20.n2.2",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e20.n2",
+"a": "e20.n2.3",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e20.n2",
+"a": "e20.n2.4",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e20.n2",
+"a": "e20.n2.5",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e20.n3",
+"a": "e20.n3.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1500
+},
+{
+"part": "B",
+"group": "e20.n3",
+"a": "e20.n3.1",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1500
+},
+{
+"part": "B",
+"group": "e20.n3",
+"a": "e20.n3.2",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1500
+},
+{
+"part": "B",
+"group": "e20.n3",
+"a": "e20.n3.3",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1500
+},
+{
+"part": "B",
+"group": "e20.n4",
+"a": "e20.n4.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 2000
+},
+{
+"part": "B",
+"group": "e20.n4",
+"a": "e20.n4.1",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 2000
+},
+{
+"part": "B",
+"group": "e20.n4",
+"a": "e20.n4.2",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 2000
+},
+{
+"part": "B",
+"group": "e20.n6",
+"a": "e20.n6.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 3000
+},
+{
+"part": "B",
+"group": "e20.n6",
+"a": "e20.n6.1",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 3000
+},
+{
+"part": "B",
+"group": "e20.n12",
+"a": "e20.n12.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 6000
+},
+{
+"part": "C2",
+"group": "e11.long-",
+"a": "e11.long-half",
+"b": "e11.long-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e11.long-",
+"a": "e11.long-half",
+"b": "e11.long-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e12.exploit-",
+"a": "e12.exploit-half",
+"b": "e12.exploit-s31.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e12.exploit-",
+"a": "e12.exploit-half",
+"b": "e12.exploit-s47.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e12.teacher-",
+"a": "e12.teacher-half",
+"b": "e12.teacher-s31.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e12.teacher-",
+"a": "e12.teacher-half",
+"b": "e12.teacher-s47.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e16.control-",
+"a": "e16.control-half",
+"b": "e16.control-s31.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e16.control-",
+"a": "e16.control-half",
+"b": "e16.control-s47.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e16.v21-",
+"a": "e16.v21-half",
+"b": "e16.v21-s31.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e16.v21-",
+"a": "e16.v21-half",
+"b": "e16.v21-s47.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e17.control-",
+"a": "e17.control-half",
+"b": "e17.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e17.control-",
+"a": "e17.control-half",
+"b": "e17.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e17.deep-",
+"a": "e17.deep-half",
+"b": "e17.deep-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e17.deep-",
+"a": "e17.deep-half",
+"b": "e17.deep-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e17.wide-",
+"a": "e17.wide-half",
+"b": "e17.wide-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e17.wide-",
+"a": "e17.wide-half",
+"b": "e17.wide-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e18.control-",
+"a": "e18.control-half",
+"b": "e18.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e18.control-",
+"a": "e18.control-half",
+"b": "e18.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e18.aux-",
+"a": "e18.aux-half",
+"b": "e18.aux-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e18.aux-",
+"a": "e18.aux-half",
+"b": "e18.aux-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e19.lam95-",
+"a": "e19.lam95-half",
+"b": "e19.lam95-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e19.lam95-",
+"a": "e19.lam95-half",
+"b": "e19.lam95-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.control-",
+"a": "e20.control-half",
+"b": "e20.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.control-",
+"a": "e20.control-half",
+"b": "e20.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lam60-",
+"a": "e20.lam60-half",
+"b": "e20.lam60-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lam60-",
+"a": "e20.lam60-half",
+"b": "e20.lam60-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lam70-",
+"a": "e20.lam70-half",
+"b": "e20.lam70-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lam70-",
+"a": "e20.lam70-half",
+"b": "e20.lam70-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lam80-",
+"a": "e20.lam80-half",
+"b": "e20.lam80-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lam80-",
+"a": "e20.lam80-half",
+"b": "e20.lam80-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lr2-",
+"a": "e20.lr2-half",
+"b": "e20.lr2-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lr2-",
+"a": "e20.lr2-half",
+"b": "e20.lr2-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lr4-",
+"a": "e20.lr4-half",
+"b": "e20.lr4-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e20.lr4-",
+"a": "e20.lr4-half",
+"b": "e20.lr4-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e21.",
+"a": "e21.half",
+"b": "e21.s31.k12",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e21.",
+"a": "e21.half",
+"b": "e21.s47.k12",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e22.",
+"a": "e22.half",
+"b": "e22.s31.k28",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e22.",
+"a": "e22.half",
+"b": "e22.s47.k28",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e23.",
+"a": "e23.half",
+"b": "e23.s31.k44",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e23.",
+"a": "e23.half",
+"b": "e23.s47.k44",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e24.",
+"a": "e24.half",
+"b": "e24.s31.k16",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e24.",
+"a": "e24.half",
+"b": "e24.s47.k16",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e25.exploit-",
+"a": "e25.exploit-half",
+"b": "e25.exploit-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e25.exploit-",
+"a": "e25.exploit-half",
+"b": "e25.exploit-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e26.control-",
+"a": "e26.control-half",
+"b": "e26.control-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e26.control-",
+"a": "e26.control-half",
+"b": "e26.control-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e26.league-",
+"a": "e26.league-half",
+"b": "e26.league-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e26.league-",
+"a": "e26.league-half",
+"b": "e26.league-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e27.control-",
+"a": "e27.control-half",
+"b": "e27.control-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e27.control-",
+"a": "e27.control-half",
+"b": "e27.control-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e27.depth3-",
+"a": "e27.depth3-half",
+"b": "e27.depth3-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e27.depth3-",
+"a": "e27.depth3-half",
+"b": "e27.depth3-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e27.wide-",
+"a": "e27.wide-half",
+"b": "e27.wide-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e27.wide-",
+"a": "e27.wide-half",
+"b": "e27.wide-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e31.control-",
+"a": "e31.control-half",
+"b": "e31.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e31.control-",
+"a": "e31.control-half",
+"b": "e31.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e31.search-",
+"a": "e31.search-half",
+"b": "e31.search-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e31.search-",
+"a": "e31.search-half",
+"b": "e31.search-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e36.",
+"a": "e36.half",
+"b": "e36.s31.k16",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C2",
+"group": "e36.",
+"a": "e36.half",
+"b": "e36.s47.k16",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.0",
+"b": "e20.lr2-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.0",
+"b": "e20.lam80-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.0",
+"b": "e20.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.1",
+"b": "e20.lr4-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.1",
+"b": "e20.lam80-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.1",
+"b": "e20.lam60-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.2",
+"b": "e20.lam70-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.2",
+"b": "e20.lam60-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.2",
+"b": "e20.lr4-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.3",
+"b": "e20.lr2-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.3",
+"b": "e20.lam70-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.3runs",
+"a": "e20.short3.3",
+"b": "e20.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.0",
+"b": "e20.lr2-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.0",
+"b": "e20.lam80-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.0",
+"b": "e20.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.0",
+"b": "e20.lr4-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.0",
+"b": "e20.lam80-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.0",
+"b": "e20.lam60-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.1",
+"b": "e20.lam70-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.1",
+"b": "e20.lam60-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.1",
+"b": "e20.lr4-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.1",
+"b": "e20.lr2-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.1",
+"b": "e20.lam70-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e20.6runs",
+"a": "e20.short6.1",
+"b": "e20.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.3runs",
+"a": "e19.short3.0",
+"b": "e19.lam95-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.3runs",
+"a": "e19.short3.0",
+"b": "e19.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.3runs",
+"a": "e19.short3.0",
+"b": "e19.lam90-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.3runs",
+"a": "e19.short3.1",
+"b": "e19.lam95-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.3runs",
+"a": "e19.short3.1",
+"b": "e19.lam90-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.3runs",
+"a": "e19.short3.1",
+"b": "e19.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.6runs",
+"a": "e19.short6.0",
+"b": "e19.lam95-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.6runs",
+"a": "e19.short6.0",
+"b": "e19.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.6runs",
+"a": "e19.short6.0",
+"b": "e19.lam90-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.6runs",
+"a": "e19.short6.0",
+"b": "e19.lam95-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.6runs",
+"a": "e19.short6.0",
+"b": "e19.lam90-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "C3",
+"group": "e19.6runs",
+"a": "e19.short6.0",
+"b": "e19.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e11.long-",
+"a": "e11.long-end",
+"b": "e11.long-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e11.long-",
+"a": "e11.long-end",
+"b": "e11.long-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e12.exploit-",
+"a": "e12.exploit-end",
+"b": "e12.exploit-s31.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e12.exploit-",
+"a": "e12.exploit-end",
+"b": "e12.exploit-s47.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e12.teacher-",
+"a": "e12.teacher-end",
+"b": "e12.teacher-s31.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e12.teacher-",
+"a": "e12.teacher-end",
+"b": "e12.teacher-s47.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e13.control-",
+"a": "e13.control-end",
+"b": "e13.control-s31.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e13.control-",
+"a": "e13.control-end",
+"b": "e13.control-s47.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e13.fullbatch-",
+"a": "e13.fullbatch-end",
+"b": "e13.fullbatch-s31.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e13.fullbatch-",
+"a": "e13.fullbatch-end",
+"b": "e13.fullbatch-s47.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e13.gap-",
+"a": "e13.gap-end",
+"b": "e13.gap-s31.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e13.gap-",
+"a": "e13.gap-end",
+"b": "e13.gap-s47.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e13.lrdown-",
+"a": "e13.lrdown-end",
+"b": "e13.lrdown-s31.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e13.lrdown-",
+"a": "e13.lrdown-end",
+"b": "e13.lrdown-s47.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e14.control-",
+"a": "e14.control-end",
+"b": "e14.control-s31.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e14.control-",
+"a": "e14.control-end",
+"b": "e14.control-s47.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e14.both-",
+"a": "e14.both-end",
+"b": "e14.both-s31.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e14.both-",
+"a": "e14.both-end",
+"b": "e14.both-s47.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e14.lrdown2-",
+"a": "e14.lrdown2-end",
+"b": "e14.lrdown2-s31.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e14.lrdown2-",
+"a": "e14.lrdown2-end",
+"b": "e14.lrdown2-s47.k10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e16.control-",
+"a": "e16.control-end",
+"b": "e16.control-s31.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e16.control-",
+"a": "e16.control-end",
+"b": "e16.control-s47.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e16.v21-",
+"a": "e16.v21-end",
+"b": "e16.v21-s31.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e16.v21-",
+"a": "e16.v21-end",
+"b": "e16.v21-s47.k4",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e17.control-",
+"a": "e17.control-end",
+"b": "e17.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e17.control-",
+"a": "e17.control-end",
+"b": "e17.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e17.deep-",
+"a": "e17.deep-end",
+"b": "e17.deep-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e17.deep-",
+"a": "e17.deep-end",
+"b": "e17.deep-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e17.wide-",
+"a": "e17.wide-end",
+"b": "e17.wide-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e17.wide-",
+"a": "e17.wide-end",
+"b": "e17.wide-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e18.control-",
+"a": "e18.control-end",
+"b": "e18.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e18.control-",
+"a": "e18.control-end",
+"b": "e18.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e18.aux-",
+"a": "e18.aux-end",
+"b": "e18.aux-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e18.aux-",
+"a": "e18.aux-end",
+"b": "e18.aux-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e19.lam95-",
+"a": "e19.lam95-end",
+"b": "e19.lam95-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e19.lam95-",
+"a": "e19.lam95-end",
+"b": "e19.lam95-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.control-",
+"a": "e20.control-end",
+"b": "e20.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.control-",
+"a": "e20.control-end",
+"b": "e20.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lam60-",
+"a": "e20.lam60-end",
+"b": "e20.lam60-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lam60-",
+"a": "e20.lam60-end",
+"b": "e20.lam60-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lam70-",
+"a": "e20.lam70-end",
+"b": "e20.lam70-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lam70-",
+"a": "e20.lam70-end",
+"b": "e20.lam70-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lam80-",
+"a": "e20.lam80-end",
+"b": "e20.lam80-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lam80-",
+"a": "e20.lam80-end",
+"b": "e20.lam80-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lr2-",
+"a": "e20.lr2-end",
+"b": "e20.lr2-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lr2-",
+"a": "e20.lr2-end",
+"b": "e20.lr2-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lr4-",
+"a": "e20.lr4-end",
+"b": "e20.lr4-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e20.lr4-",
+"a": "e20.lr4-end",
+"b": "e20.lr4-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e21.",
+"a": "e21.end",
+"b": "e21.s31.k12",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e21.",
+"a": "e21.end",
+"b": "e21.s47.k12",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e22.",
+"a": "e22.end",
+"b": "e22.s31.k28",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e22.",
+"a": "e22.end",
+"b": "e22.s47.k28",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e23.",
+"a": "e23.end",
+"b": "e23.s31.k44",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e23.",
+"a": "e23.end",
+"b": "e23.s47.k44",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e24.",
+"a": "e24.end",
+"b": "e24.s31.k16",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e24.",
+"a": "e24.end",
+"b": "e24.s47.k16",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e25.exploit-",
+"a": "e25.exploit-end",
+"b": "e25.exploit-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e25.exploit-",
+"a": "e25.exploit-end",
+"b": "e25.exploit-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e26.control-",
+"a": "e26.control-end",
+"b": "e26.control-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e26.control-",
+"a": "e26.control-end",
+"b": "e26.control-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e26.league-",
+"a": "e26.league-end",
+"b": "e26.league-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e26.league-",
+"a": "e26.league-end",
+"b": "e26.league-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e27.control-",
+"a": "e27.control-end",
+"b": "e27.control-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e27.control-",
+"a": "e27.control-end",
+"b": "e27.control-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e27.depth3-",
+"a": "e27.depth3-end",
+"b": "e27.depth3-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e27.depth3-",
+"a": "e27.depth3-end",
+"b": "e27.depth3-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e27.wide-",
+"a": "e27.wide-end",
+"b": "e27.wide-s31.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e27.wide-",
+"a": "e27.wide-end",
+"b": "e27.wide-s47.k8",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e31.control-",
+"a": "e31.control-end",
+"b": "e31.control-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e31.control-",
+"a": "e31.control-end",
+"b": "e31.control-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e31.search-",
+"a": "e31.search-end",
+"b": "e31.search-s31.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e31.search-",
+"a": "e31.search-end",
+"b": "e31.search-s47.k6",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e33.control-",
+"a": "e33.control-end",
+"b": "e33.control-s31.k1",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e33.control-",
+"a": "e33.control-end",
+"b": "e33.control-s47.k1",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e33.teach-",
+"a": "e33.teach-end",
+"b": "e33.teach-s31.k1",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e33.teach-",
+"a": "e33.teach-end",
+"b": "e33.teach-s47.k1",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e36.",
+"a": "e36.end",
+"b": "e36.s31.k16",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "A",
+"group": "e36.",
+"a": "e36.end",
+"b": "e36.s47.k16",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep10",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep10",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep10",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep10",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep10",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep20",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep20",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep20",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep20",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep20",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep20",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep30",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep30",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep30",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep30",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep30",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53deep30",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53nodeep",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53nodeep",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53nodeep",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53nodeep",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53nodeep",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.4runs",
+"a": "e53soup4",
+"b": "e53nodeep",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep10",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep10",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep10",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep10",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep10",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep10",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep20",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep20",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep20",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep20",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep20",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupA",
+"b": "e53deep20",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53deep30",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53deep30",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53deep30",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53deep30",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53deep30",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53deep30",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53nodeep",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53nodeep",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53nodeep",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53nodeep",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53nodeep",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e53.2runs",
+"a": "e53soupB",
+"b": "e53nodeep",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep20",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep20",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep20",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep20",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep20",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep20",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep67",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep67",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep67",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep67",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep67",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50deep67",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50nodeep",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50nodeep",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50nodeep",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50nodeep",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50nodeep",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "e50.3runs",
+"a": "e50soup3",
+"b": "e50nodeep",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.2",
+"a": "line2",
+"b": "e55",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.2",
+"a": "line2",
+"b": "e55",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.2",
+"a": "line2",
+"b": "e55",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.2",
+"a": "line2",
+"b": "e55",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.2",
+"a": "line2",
+"b": "e55",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.2",
+"a": "line2",
+"b": "e55",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.3",
+"a": "line3",
+"b": "e55",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.3",
+"a": "line3",
+"b": "e55",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.3",
+"a": "line3",
+"b": "e55",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.3",
+"a": "line3",
+"b": "e55",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.3",
+"a": "line3",
+"b": "e55",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.3",
+"a": "line3",
+"b": "e55",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.4",
+"a": "line4",
+"b": "e55",
+"set": "FRA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.4",
+"a": "line4",
+"b": "e55",
+"set": "HOB",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.4",
+"a": "line4",
+"b": "e55",
+"set": "ECL",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.4",
+"a": "line4",
+"b": "e55",
+"set": "TMT",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.4",
+"a": "line4",
+"b": "e55",
+"set": "MSH",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "line.4",
+"a": "line4",
+"b": "e55",
+"set": "TLA",
+"pairs": 500
+},
+{
+"part": "D",
+"group": "magiclp.2",
+"a": "mlp-last2",
+"b": "magiclp-7",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "D",
+"group": "magiclp.3",
+"a": "mlp-last3",
+"b": "magiclp-7",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "D",
+"group": "magiclp.5",
+"a": "mlp-last5",
+"b": "magiclp-7",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e19.n1",
+"a": "e19.n1.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e19.n1",
+"a": "e19.n1.1",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e19.n1",
+"a": "e19.n1.2",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e19.n1",
+"a": "e19.n1.3",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e19.n1",
+"a": "e19.n1.4",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e19.n1",
+"a": "e19.n1.5",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 1000
+},
+{
+"part": "B",
+"group": "e19.n2",
+"a": "e19.n2.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 2000
+},
+{
+"part": "B",
+"group": "e19.n2",
+"a": "e19.n2.1",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 2000
+},
+{
+"part": "B",
+"group": "e19.n2",
+"a": "e19.n2.2",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 2000
+},
+{
+"part": "B",
+"group": "e19.n3",
+"a": "e19.n3.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 3000
+},
+{
+"part": "B",
+"group": "e19.n3",
+"a": "e19.n3.1",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 3000
+},
+{
+"part": "B",
+"group": "e19.n6",
+"a": "e19.n6.0",
+"b": "magiclp-2",
+"set": "FRA",
+"pairs": 6000
+}
+]
+}
