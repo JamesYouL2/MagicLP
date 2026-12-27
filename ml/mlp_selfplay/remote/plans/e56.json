@@ -1,0 +1,168 @@
+{
+ "name": "E56",
+ "driver": "manual",
+ "kind": "mix",
+ "title": "Fourteen sets with an even split of the games, or more for the weak or the fast-improving sets",
+ "simulator": "f4a706780814c5496bd877d51d07de327bb9783a",
+ "engine": "sim-engine-v491",
+ "deep": "deep-format-v100",
+ "start": {
+  "run": "e55/wide",
+  "iteration": 21669,
+  "features": "v2",
+  "home": "FRA",
+  "scores": {
+   "run": "e55",
+   "net": "wide"
+  }
+ },
+ "train": {
+  "FRA": {
+   "pool": "e44-decks/fra-pool-all.json",
+   "pool_sha256": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+   "pod": "e44-decks/fra-heldout-64.json",
+   "pod_sha256": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+   "decks": 2139
+  },
+  "HOB": {
+   "pool": "e44-decks/hob-pool-all.json",
+   "pool_sha256": "fb1d5c2680d6a91eb3147b38af2c21fec3b4f46c3908877d1e887b87b830a335",
+   "pod": "e44-decks/hob-heldout-v1.decks.json",
+   "pod_sha256": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+   "decks": 2719
+  },
+  "ECL": {
+   "pool": "e44-decks/ecl-pool-all.json",
+   "pool_sha256": "cb018d2b2c45c6c51dc694a3ec86c4eebd77520a4b88d87a768a4404836ad5fd",
+   "pod": "e44-decks/ecl-heldout-64.json",
+   "pod_sha256": "55622b4164eb1bd10c3fb3fea2c5f03c3e7a3984c8b42ba71bb402d839d50983",
+   "decks": 3807
+  },
+  "TMT": {
+   "pool": "e44-decks/tmt-pool-all.json",
+   "pool_sha256": "1e775a59484139f331e963faadb42e09214d949e0126617d9b4b1d526c39fccc",
+   "pod": "e44-decks/tmt-heldout-64.json",
+   "pod_sha256": "17633627a8284a212e30e041fe8c7cb9281f9d7a02e4211456bdf927269ace40",
+   "decks": 1315
+  },
+  "MSH": {
+   "pool": "e44-decks/msh-pool-all.json",
+   "pool_sha256": "82920f830d6b7f20888305bf4a313abd614578bd769624170123dbdfbedf773d",
+   "pod": "e44-decks/msh-heldout-64.json",
+   "pod_sha256": "3f7cabb7e0baeea1ca597dd475b25116d0e3f8db55bafb2795472f6168c69f24",
+   "decks": 3015
+  },
+  "TLA": {
+   "pool": "e44-decks/tla-pool-all.json",
+   "pool_sha256": "5b8bc79c1b089a362ae0c65d6ff9034018da96f8f187fa0727621e42706e16a3",
+   "pod": "e44-decks/tla-heldout-64.json",
+   "pod_sha256": "cc7a967e7a8d15499e8102f06e44bb3aad0af629671365366bed137eb399767e",
+   "decks": 4377
+  },
+  "SOS": {
+   "pool": "e44-decks/sos-pool-all.json",
+   "pool_sha256": "5a5ecb5e01d41e72380ab2467d334b5717119aa0e1f06debf9dd74bf242636bc",
+   "pod": "e44-decks/sos-heldout-64.json",
+   "pod_sha256": "8a179e9f12e10288f333cbbd3301ac66df5512089ea38533fd64b0650f20039a",
+   "decks": 4219
+  },
+  "TRK": {
+   "pool": "e45-decks/trk-pool-all.json",
+   "pool_sha256": "9a2e2a6dda777bf892dfd337cf731ecdc35df7816b13921e38a33b5ce4ec2a56",
+   "pod": "e45-decks/trk-heldout-64.json",
+   "pod_sha256": "8e2ec330758bd6972d780ab1c1344bc43a64e0c6c4f8eaced3bc5fa308baa2f5",
+   "decks": 1342
+  },
+  "TDM": {
+   "pool": "e48-decks/tdm-pool-all.json",
+   "pool_sha256": "63f861e2dd50eea1a012d73533c7b1abfe8e493c334fe6dbeb9baec82c92108a",
+   "pod": "e48-decks/tdm-heldout-64.json",
+   "pod_sha256": "1b85991dcf8269be64cb0b601d73dbcc20f2dcb26660cbc3ccc1fbf14729b6a1",
+   "decks": 4146
+  },
+  "FDN": {
+   "pool": "e55-decks/fdn-pool-all.json",
+   "pool_sha256": "5977e14a04b816456272dcaaae4b1cfedf817ea1a3166a2a3c74cb007e6a757d",
+   "pod": "e55-decks/fdn-heldout-64.json",
+   "pod_sha256": "9e6045be6e7a866ee0aea7aaf863479fb73a1aa774f596c9df69ea3b32186b86",
+   "decks": 8176
+  },
+  "DFT": {
+   "pool": "e55-decks/dft-pool-all.json",
+   "pool_sha256": "f530aa33a303d332982f004d952c0ee7589295c95cb9c86ee233e0dc764d5588",
+   "pod": "e55-decks/dft-heldout-64.json",
+   "pod_sha256": "bd020ed25d7e96dd889b546434de41dad0bdbfa29ea2426354b14d4b5e2bea49",
+   "decks": 9030
+  },
+  "EOE": {
+   "pool": "e55-decks/eoe-pool-all.json",
+   "pool_sha256": "27ccfb9cfdc92710d12ed83f99acbaba5bf2af9757ffc8250cf41d333a3d16fb",
+   "pod": "e55-decks/eoe-heldout-64.json",
+   "pod_sha256": "13e487fae3571b8ef9a4b62239b02018092815adc641278738dfa7bbe756520d",
+   "decks": 4131
+  },
+  "FIN": {
+   "pool": "e55-decks/fin-pool-all.json",
+   "pool_sha256": "26161ae6d28534234dd251b47af4712ceb36db16869cec4f445c7c871b5bc502",
+   "pod": "e55-decks/fin-heldout-64.json",
+   "pod_sha256": "9c6f1b80049387c5c96b7675371cde4f6c9e9fcbae59d651b7ba3df7806bc5b8",
+   "decks": 6005
+  },
+  "OM1": {
+   "pool": "e55-decks/om1-pool-all.json",
+   "pool_sha256": "3aa443cb768ed2867a331132098aafe793706db487733bf9942433ac045375cc",
+   "pod": "e55-decks/om1-heldout-64.json",
+   "pod_sha256": "2a523c66adea46ac30b3bf12c57edfe4a5435643ea6e6acc23db2681721ed46e",
+   "decks": 5712
+  }
+ },
+ "arms": {
+  "even": {
+   "mix": "even",
+   "track_pairs": 1000
+  },
+  "weak": {
+   "mix": "weak",
+   "track_pairs": 1000
+  },
+  "improving": {
+   "mix": "improving",
+   "track_pairs": 4000
+  }
+ },
+ "baseline": "even",
+ "window": 2,
+ "games": 140,
+ "games_range": [
+  4,
+  30
+ ],
+ "rounds": 6,
+ "round_hours": 2,
+ "cpus_per_arm": 5,
+ "workers_per_set": 2,
+ "omp_wait_policy": "PASSIVE",
+ "seed": 44,
+ "snapshot_every": 25,
+ "actor_timeout_s": 60,
+ "eval_timeout_s": 10800,
+ "pairs": 2000,
+ "max_faulted_games": 3,
+ "track": [
+  770000000
+ ],
+ "fresh": [
+  1621000000
+ ],
+ "next_free_seed": 1631000000,
+ "notes": [
+  "Asked 2026-12-25: does changing the mix of games by a set's weakness or its improvement beat an even split? The goal since that day: one net that beats Deep v100 raw on the plain mean of every set we have decks for (14 now), each set counted once. Driver ml/mlp_selfplay/remote/mix.py. Not to be started before the user says so.",
+  "Three arms go on from E55's last net (update 21,669) with its optimizer and last 20 snapshots, on E55's engine, decks, recipe and seed, self-play and past snapshots only, 140 games an update. They train at the same time for twelve hours each, held to 5 of the machine's 16 logical CPUs, and the blocks rotate every round. Only the games per set differ. They are set again before each of the 6 rounds, in whole games, from 4 to 30 a set.",
+  "even: 10 games a set throughout.",
+  "weak: a set gets double the games for each standard deviation its score against Deep v100 lies below the mean of the sets, and half for each above. The score is E55's match of the start against Deep v100, moved by the arm's own score against the start after each round.",
+  "improving: even in round 1. Then the same doubling for each standard deviation a set's gain per game lies above the mean of the sets. The gain is over the last two rounds, on the same 4,000 pairs against the start. One round's differences between sets are mostly noise (E55: HOB 0.487, 0.470, 0.485), so only the spread beyond what the standard errors explain counts, and each set's lead is shrunk by its own error. If noise explains it all, the split stays even.",
+  "Rule fixed before training. An arm's score is the mean over all 14 sets of its raw win rate against Deep v100 on the same fresh deals, 2,000 pairs a set. weak or improving replaces the even split if its score is higher by more than 2 paired SE; if both are, the higher one is taken. Otherwise training stays even.",
+  "Also reported: whether each arm meets the goal (mean minus 2 SE above 0.5), the games each round gave each set, and every arm against the start after each round (tracking deals).",
+  "Limits: one training seed per arm; the paired SE covers the deals, not how much a training run varies. All sets share one net, so a set can gain from another set's games, and the gain per game of a set is not only its own games' doing. A call for a mix that wins by little should be confirmed with a second seed."
+ ]
+}
