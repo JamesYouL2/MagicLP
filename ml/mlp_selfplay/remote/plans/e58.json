@@ -1,5 +1,5 @@
 {
- "name": "E57",
+ "name": "E58",
  "driver": "manual",
  "kind": "soup",
  "title": "Three short runs averaged every hour, or one long run",
@@ -157,7 +157,7 @@
  "next_free_seed": 1641000000,
  "notes": [
   "Asked 2026-12-26: test soups. Averaging two runs gained 0.02 to 0.03 on FRA in E11 and E12 at a larger step size, but every run since E44 trained one seed, so nothing was averaged across runs. The average of E56's three nets after round 4 scored about 0.53 against their common start, the nets themselves 0.508 to 0.511.",
-  "Before it: the average of E56's three last nets plays Deep v100 raw on the deals its arms played (seed 1,621,000,000, 2,000 pairs a set). E57 starts from that average if it scores higher than the arm E56's rule chose, else from that arm.",
+  "Before it: the average of E56's three last nets plays Deep v100 raw on the deals its arms played (seed 1,621,000,000, 2,000 pairs a set). E58 starts from that average if it scores higher than the arm E56's rule chose, else from that arm.",
   "Both arms get six hours of the whole machine, in turn, an hour at a time, with E55's decks, recipe and 140 games an update, 10 a set, self-play and past snapshots only. soup: three runs at once on 5 logical CPUs each, seeds 45, 46 and 47; after every hour their nets, optimizer states and newest opponents are combined and all three go on from that. long: one run on all 16 logical CPUs with E55's thread settings, seed 45.",
   "long12, the long run averaged over its last twelve snapshots, shows whether the soup gains from its separate runs or only from averaging more snapshots. It is not a choice in the rule.",
   "Rule fixed before training. An arm's score is the mean over all 14 sets of its raw win rate against Deep v100 on the same fresh deals, 2,000 pairs a set. Later runs train as soups if the soup scores higher by more than 2 paired SE. Otherwise they stay one long run."

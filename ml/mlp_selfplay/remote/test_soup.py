@@ -13,7 +13,7 @@ import average  # noqa: E402
 import seeds  # noqa: E402
 import soup  # noqa: E402
 
-PLAN = json.loads((seeds.PLANS / "e57.json").read_text())
+PLAN = json.loads((seeds.PLANS / "e58.json").read_text())
 E56 = json.loads((seeds.PLANS / "e56.json").read_text())
 
 

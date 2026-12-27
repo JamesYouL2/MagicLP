@@ -1,4 +1,4 @@
-"""Do several short runs, averaged and started again from the average, beat one long run? (E57)
+"""Do several short runs, averaged and started again from the average, beat one long run? (E58)
 
 Two arms go on from the same net with train_multi.py on all of the plan's sets, for the same hours of the whole machine:
 
@@ -8,9 +8,9 @@ Two arms go on from the same net with train_multi.py on all of the plan's sets, 
 
 A run's net is the mean of its last four snapshots; the soup's is the mean of its three runs' nets. At the end both arms
 play Deep raw on every set. `e56_soup` is the match that comes first: the average of E56's three last nets against Deep on
-the deals its arms played. The better of that average and the arm E56's rule chose is where E57 starts. Rerun to resume.
+the deals its arms played. The better of that average and the arm E56's rule chose is where E58 starts. Rerun to resume.
 
-    python soup.py --plan plans/e57.json --kit KIT --decklogic CHECKOUT --runs RUNS --out OUT [--smoke]
+    python soup.py --plan plans/e58.json --kit KIT --decklogic CHECKOUT --runs RUNS --out OUT [--smoke]
     python soup.py --e56-soup ... --out RUNS/e56-soup-deep
 """
 from __future__ import annotations
