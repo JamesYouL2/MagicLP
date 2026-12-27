@@ -126,7 +126,7 @@ Other findings:
 |---|---|
 | `ml/mlp_selfplay/` | The Python learner: shard reader, network, PPO update, cloning, weight averaging, tests. Its [README](ml/mlp_selfplay/README.md) describes each file. |
 | `ml/mlp_selfplay/remote/` | Drivers for the long runs: `engine_cycle.py`, `retrain.py` and the experiment plans for the Linux box, plus the older Windows GPU scripts |
-| `src-tauri/sim/examples/mlp_actor/` | The Rust actor: plays games with the current network and writes training shards; `search.rs` is msearch |
+| `src-tauri/sim/examples/mlp_actor/` | The Rust actor: plays games with the current network and writes training shards; `search.rs` is msearch, `loop_guard.rs` stops a net repeating a move forever |
 | `lib_actor/` | The actor on DeckLogic's public simulator library: evaluation, msearch, self-play and imitation shards, no DeckLogic source needed |
 | `ml/xmage_spike/` | Bridges to XMage and Forge: the decision server, the Java players, the match drivers and XMage patches |
 | `ml/phase_spike/` | The adapter that seats MagicLP in the phase engine |
