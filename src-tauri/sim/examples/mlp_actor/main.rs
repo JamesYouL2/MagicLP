@@ -26,6 +26,9 @@
 //! bot's answer depends only on the position, so labelling positions it
 //! never reached on its own is sound.
 //!
+//! In `selfplay` and `eval` a net does not repeat a move that led back to the position it
+//! was made in (`loop_guard.rs`); `--loop-guard off` plays without that rule.
+//!
 //! All three write `<out>.json`: counts, outcomes, the forced share and the tier 2
 //! probes of the MLP seats. Research only: an example, outside the engine
 //! stamp; it ships nothing.
@@ -34,6 +37,7 @@ mod belief;
 mod encode;
 mod encode_core;
 mod encode_v2;
+mod loop_guard;
 mod luck;
 mod net;
 mod noise;
@@ -162,6 +166,45 @@ struct MlpSeat<'a> {
     record: bool,
 }
 
+type Guard = loop_guard::LoopGuard<
+    (SeatView, [decklogic_sim::rules::mana::ManaPool; 2]),
+    decklogic_sim::view::StackView,
+    Action,
+>;
+
+/// `seat`'s position for its loop guard.
+fn guard_position(
+    game: &Game<'_>,
+    seat: Seat,
+) -> loop_guard::Position<
+    (SeatView, [decklogic_sim::rules::mana::ManaPool; 2]),
+    decklogic_sim::view::StackView,
+> {
+    let mut view = game.policy_value_view(seat).base;
+    let stack = std::mem::take(&mut view.stack)
+        .into_iter()
+        .map(|item| (item.controller == seat, item))
+        .collect();
+    loop_guard::Position {
+        rest: (view, game.state().mana_pool.clone()),
+        stack,
+    }
+}
+
+/// `--loop-guard` (default on): whose net seats play with it, in the order the command
+/// names the sides (`eval`), or both (`selfplay`). `off` plays as before 2026-12-27.
+fn loop_guard_flag(args: &[String], both_only: bool) -> Result<[bool; 2], String> {
+    match (flag(args, "--loop-guard").unwrap_or("on"), both_only) {
+        ("off", _) => Ok([false; 2]),
+        ("on", _) => Ok([true; 2]),
+        ("a", false) => Ok([true, false]),
+        ("b", false) => Ok([false, true]),
+        (other, _) => Err(format!(
+            "--loop-guard {other}: want on or off, or a or b in eval"
+        )),
+    }
+}
+
 enum Seated<'a> {
     Mlp(MlpSeat<'a>),
     /// A bot seat; `true` records its choices (`imitate`).
@@ -187,6 +230,8 @@ struct GameResult {
     internal: bool,
     forced: u64,
     chosen: [u64; 2],
+    /// Decisions at which the loop guard withheld a move.
+    withheld: u64,
     probes: [Probes; 2],
     decisions: u64,
     time: Timing,
@@ -313,6 +358,7 @@ fn play(
     decks: [&[GrpId]; 2],
     on_play: Seat,
     rng: &mut Rng,
+    guarded: [bool; 2],
 ) -> Result<GameResult, String> {
     let started = Instant::now();
     let mut game = Game::with_lookup(
@@ -328,15 +374,27 @@ fn play(
     .map_err(|e| e.to_string())?;
     let mut result = GameResult::default();
     result.time.engine_ns = ns(started);
+    let mut guards = [Guard::default(), Guard::default()];
     let outcome = loop {
         let t = Instant::now();
         let decision = game.next_decision();
         result.time.engine_ns += ns(t);
         match decision {
             Decision::Over(outcome) => break outcome,
-            Decision::Choose(actions) => {
+            Decision::Choose(mut actions) => {
                 let seat = actions.seat();
                 result.decisions += 1;
+                let guarded = guarded[seat.index()]
+                    && !matches!(seats[seat.index()], Seated::Other(..))
+                    && matches!(actions.question, Question::Priority { .. });
+                if guarded && guards[seat.index()].suspects(game.turn(), &actions.actions) {
+                    let now = guard_position(&game, seat);
+                    let before = actions.actions.len();
+                    actions
+                        .actions
+                        .retain(|a| !guards[seat.index()].withholds(game.turn(), &now, a));
+                    result.withheld += u64::from(actions.actions.len() < before);
+                }
                 let action = match &mut seats[seat.index()] {
                     Seated::Other(bot, record) => {
                         let t = Instant::now();
@@ -483,6 +541,9 @@ fn play(
                 if !actions.actions.contains(&action) {
                     result.invalid += 1;
                 }
+                if guarded && !matches!(action, Action::Pass) {
+                    guards[seat.index()].note(game.turn(), &action, || guard_position(&game, seat));
+                }
                 let t = Instant::now();
                 let applied = game.apply(action);
                 result.time.engine_ns += ns(t);
@@ -547,12 +608,19 @@ fn load_decks(paths: &str) -> Result<Vec<Vec<GrpId>>, String> {
     Ok(decks)
 }
 
+fn is_zero(n: &u64) -> bool {
+    *n == 0
+}
+
 #[derive(Default, serde::Serialize)]
 struct Totals {
     games: u64,
     decisions: u64,
     forced: u64,
     chosen: u64,
+    /// Decisions at which `--loop-guard` withheld a move; absent when there were none.
+    #[serde(skip_serializing_if = "is_zero")]
+    withheld: u64,
     recorded: u64,
     recorded_objects: u64,
     recorded_actions: u64,
@@ -573,6 +641,7 @@ impl Totals {
         self.games += 1;
         self.decisions += r.decisions;
         self.forced += r.forced;
+        self.withheld += r.withheld;
         self.chosen += r.chosen[0] + r.chosen[1];
         self.recorded += u64::from(r.rows.n_dec);
         self.recorded_objects += u64::from(r.rows.n_obj);
@@ -740,6 +809,7 @@ fn selfplay(
         }
         None => None,
     };
+    let loop_guard = loop_guard_flag(args, true)?;
     let n = decks.len() as u64;
     let errors = run_workers(number(args, "--workers", 3)? as usize, games, |t| {
         let id = first_id + t;
@@ -812,7 +882,9 @@ fn selfplay(
                 }
             }
         }
-        let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
+        let result = play(
+            shared, &mut seats, seed, seated, on_play, &mut rng, loop_guard,
+        )?;
         write_block(&shard, id as u32, &result, opponent, mask)?;
         if let Some(log) = &log {
             let mut log = log.lock().map_err(|_| "log lock")?;
@@ -1050,7 +1122,9 @@ fn imitate(
             })
         };
         let mut seats = [bot(Seat::FIRST)?, bot(Seat::SECOND)?];
-        let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
+        let result = play(
+            shared, &mut seats, seed, seated, on_play, &mut rng, [false; 2],
+        )?;
         write_block(&shard, id as u32, &result, -1, 3)?;
         totals
             .lock()
@@ -1130,7 +1204,9 @@ fn searchplay(
             })
         };
         let mut seats = [seat_for(Seat::FIRST), seat_for(Seat::SECOND)];
-        let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
+        let result = play(
+            shared, &mut seats, seed, seated, on_play, &mut rng, [false; 2],
+        )?;
         write_block(&shard, id as u32, &result, -1, 3)?;
         {
             let mut log = log.lock().map_err(|_| "log lock")?;
@@ -1187,6 +1263,7 @@ fn eval(
     let scores = Mutex::new(Vec::<(u64, f64, serde_json::Value)>::new());
     let totals = Mutex::new(Totals::default());
     let mlp = [a.is_net(), b.is_net()];
+    let loop_guard = loop_guard_flag(args, false)?;
     let errors = run_workers(number(args, "--workers", 3)? as usize, tasks, |task| {
         let t = task * total / tasks;
         let (i, j) = deck_pairs[(t / per) as usize];
@@ -1208,8 +1285,16 @@ fn eval(
             } else {
                 [second, first]
             };
+            // The flag names sides; play wants seats.
+            let side_guard = if a_seat == Seat::FIRST {
+                loop_guard
+            } else {
+                [loop_guard[1], loop_guard[0]]
+            };
             let mut rng = Rng(seed);
-            let result = play(shared, &mut seats, seed, seated, on_play, &mut rng)?;
+            let result = play(
+                shared, &mut seats, seed, seated, on_play, &mut rng, side_guard,
+            )?;
             let a_score = match result.winner {
                 Some(w) if w == a_seat => 1.0,
                 Some(_) => 0.0,
@@ -1258,6 +1343,7 @@ fn eval(
     Ok(serde_json::json!({
         "mode": "eval",
         "a": required("--a")?, "b": required("--b")?,
+        "loop_guard": flag(args, "--loop-guard").unwrap_or("on"),
         "pairs": scores.len(), "score": mean, "paired_se": (var / n).sqrt(),
         "pair_scores": scores.iter().map(|s| s.1).collect::<Vec<_>>(),
         "pair_games": scores.iter().map(|s| s.2.clone()).collect::<Vec<_>>(),

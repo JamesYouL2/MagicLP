@@ -1,0 +1,140 @@
+{
+  "reports": {
+    "FRA": {
+      "score": 0.627625,
+      "paired_se": 0.006665209463782574,
+      "pairs": 2000,
+      "capped": 21,
+      "faulted": 0
+    },
+    "HOB": {
+      "score": 0.494875,
+      "paired_se": 0.006216656303455837,
+      "pairs": 2000,
+      "capped": 33,
+      "faulted": 0
+    },
+    "ECL": {
+      "score": 0.520125,
+      "paired_se": 0.006412092064983636,
+      "pairs": 2000,
+      "capped": 19,
+      "faulted": 0
+    },
+    "TMT": {
+      "score": 0.549625,
+      "paired_se": 0.006604438961372647,
+      "pairs": 2000,
+      "capped": 33,
+      "faulted": 0
+    },
+    "MSH": {
+      "score": 0.504,
+      "paired_se": 0.006345244760096519,
+      "pairs": 2000,
+      "capped": 4,
+      "faulted": 0
+    },
+    "TLA": {
+      "score": 0.74725,
+      "paired_se": 0.006137695365705394,
+      "pairs": 2000,
+      "capped": 8,
+      "faulted": 0
+    },
+    "SOS": {
+      "score": 0.55225,
+      "paired_se": 0.00639328990644996,
+      "pairs": 2000,
+      "capped": 104,
+      "faulted": 0
+    },
+    "TRK": {
+      "score": 0.500375,
+      "paired_se": 0.006692379895211468,
+      "pairs": 2000,
+      "capped": 5,
+      "faulted": 0
+    },
+    "TDM": {
+      "score": 0.498625,
+      "paired_se": 0.006456916878455762,
+      "pairs": 2000,
+      "capped": 71,
+      "faulted": 0
+    },
+    "FDN": {
+      "score": 0.486,
+      "paired_se": 0.006238706655258379,
+      "pairs": 2000,
+      "capped": 30,
+      "faulted": 0
+    },
+    "DFT": {
+      "score": 0.5515,
+      "paired_se": 0.0065413316312318915,
+      "pairs": 2000,
+      "capped": 18,
+      "faulted": 0
+    },
+    "EOE": {
+      "score": 0.487625,
+      "paired_se": 0.006578236183289679,
+      "pairs": 2000,
+      "capped": 37,
+      "faulted": 0
+    },
+    "FIN": {
+      "score": 0.469375,
+      "paired_se": 0.006488372613921656,
+      "pairs": 2000,
+      "capped": 3,
+      "faulted": 0
+    },
+    "OM1": {
+      "score": 0.52125,
+      "paired_se": 0.0065513875697858675,
+      "pairs": 2000,
+      "capped": 44,
+      "faulted": 0
+    }
+  },
+  "chosen_by_e56": "even",
+  "total": {
+    "soup": {
+      "score": 0.5364642857142857,
+      "paired_se": 0.0017248129398107683,
+      "goal": true
+    },
+    "even": {
+      "score": 0.5162053571428571,
+      "paired_se": 0.0017446342184988999,
+      "goal": true
+    },
+    "weak": {
+      "score": 0.5169642857142857,
+      "paired_se": 0.0017332396619276803,
+      "goal": true
+    },
+    "improving": {
+      "score": 0.5118303571428572,
+      "paired_se": 0.0017404600494751222,
+      "goal": true
+    }
+  },
+  "gain": {
+    "even": {
+      "gain": 0.020258928571428574,
+      "paired_se": 0.0018585939411154655
+    },
+    "weak": {
+      "gain": 0.0195,
+      "paired_se": 0.0018672080892908353
+    },
+    "improving": {
+      "gain": 0.02463392857142857,
+      "paired_se": 0.0018740209705746806
+    }
+  },
+  "better": "soup"
+}

@@ -234,6 +234,11 @@ growing the net deeper and wider in E27.
  MagicLP-2 … MagicLP-6 (E13 … E28)          MagicLP-6: 0.729 vs Deep v26 (0.680 vs v67)
 ```
 
+MagicLP-7 is one more step of the same loop (E36). MagicLP-8 is a different kind of step (E46, E50 to E53): it goes on
+from MagicLP-7 with a card table computed from each card's features instead of learned card by card, and
+`train_multi.py` trains it on six sets at once. One network serves all six; only the card table differs, so it is
+published as one weights file per set. It comes from one training run: the average of its last four snapshots.
+
 ### One PPO iteration
 
 `train.py` repeats this loop, one iteration at a time:

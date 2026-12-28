@@ -1,0 +1,109 @@
+{
+ "schema": "magiclp-weights/2",
+ "name": "MagicLP-8",
+ "format": "MLPW3",
+ "encoding": "mlp-enc-v3",
+ "released": "2026-12-25",
+ "made": "MagicLP-7 with its card table computed from card features (features v2), then about 219M decisions of self-play training on six sets (E46, E50-E53); average of the run's last four snapshots, updates 17,600 to 17,675",
+ "trained_on": "sim-engine-v460 to sim-engine-v487",
+ "scored_on": {
+  "engine": "sim-engine-v487",
+  "simulator": "3fb118f54de7d09fc98630c5993a1aa402281d2b",
+  "opponent": "deep-format-v100",
+  "search": false,
+  "seed": 1591000000
+ },
+ "fra_vs_magiclp_7": "0.446 ± 0.006",
+ "weights": [
+  {
+   "set": "TLA",
+   "file": "magiclp-8-tla.bin",
+   "bytes": 7062330,
+   "sha256": "ff085b21378ea097012b9ff3f4b842d0f136d7797497ab72a23efd61b05e4b87",
+   "vocab": 361,
+   "vs_deep_v100": "0.712 ± 0.009",
+   "pairs": 1000,
+   "reading": "wins",
+   "pack": {
+    "corpus_version": "tla-v1",
+    "checksum": "b23e831c0dfedeadfcc4c056c6619387bf5d72f0e6270b6b9d6e6d6925b0144b",
+    "sha256": "f442738766e721d508400271dc7c4b4914cc3c452ae0981d71de1d23321c95e0"
+   }
+  },
+  {
+   "set": "FRA",
+   "file": "magiclp-8-fra.bin",
+   "bytes": 7048506,
+   "sha256": "f2f813481c4876c9b7c0238daed2db6f0df90ab63af79486574883ee29833c5f",
+   "vocab": 307,
+   "vs_deep_v100": "0.609 ± 0.009",
+   "pairs": 1000,
+   "reading": "wins",
+   "pack": {
+    "corpus_version": "fra-v51",
+    "checksum": "f32ac2656c9d010d0babbd82b66f8e97d9d59409f882df555da5ebcf6c1cac3e",
+    "sha256": "67db7afc82672dfe3f650b253e5a1faa52a5c2881dea32b1f50e9a736d5e01d2"
+   }
+  },
+  {
+   "set": "TMT",
+   "file": "magiclp-8-tmt.bin",
+   "bytes": 7027002,
+   "sha256": "217b2e1d61df3fec14260d83900316ba768ba794d91e930abca8380d75f4a954",
+   "vocab": 223,
+   "vs_deep_v100": "0.519 ± 0.007",
+   "pairs": 2000,
+   "reading": "wins narrowly",
+   "pack": {
+    "corpus_version": "tmt-v3",
+    "checksum": "5d60cb60ceacb21c5f563f76ad5673813edc1efbe060d0eb5b37c914c15b7f09",
+    "sha256": "864a13192366d57461d68cd12f3557e3abc3d7482b28894fe6047554d716b153"
+   }
+  },
+  {
+   "set": "ECL",
+   "file": "magiclp-8-ecl.bin",
+   "bytes": 7047482,
+   "sha256": "53f180adaa69aab15106e8ec7d25afe1f295b15c4cb815999c1a14ee5c19217f",
+   "vocab": 303,
+   "vs_deep_v100": "0.505 ± 0.006",
+   "pairs": 2000,
+   "reading": "too close to call",
+   "pack": {
+    "corpus_version": "ecl-v1",
+    "checksum": "4a27a93f14a66fa0a4c3ffb5e0dbcd512d7ead70ee8018109f51462e6617602a",
+    "sha256": "cb4fd50f6a6af15d109d8edbe1f28dc555d8f57b4296418eb63a270376fe56f5"
+   }
+  },
+  {
+   "set": "MSH",
+   "file": "magiclp-8-msh.bin",
+   "bytes": 7062330,
+   "sha256": "c69df4d2c37eeae9a39e721e5b188f22000ad5cf44c764fed45e4dfd0b8e1984",
+   "vocab": 361,
+   "vs_deep_v100": "0.489 ± 0.007",
+   "pairs": 2000,
+   "reading": "too close to call",
+   "pack": {
+    "corpus_version": "msh-v48",
+    "checksum": "4392bc8da13f9bf340568a96a2b31b86fd9b647b6b86a21c35f1f70304c666a4",
+    "sha256": "591d1d0e33eac1f8a1cd51ab6f6021e75d1707d829c393f0800d7c1c3ea4c6a9"
+   }
+  },
+  {
+   "set": "HOB",
+   "file": "magiclp-8-hob.bin",
+   "bytes": 7034682,
+   "sha256": "9216b49fbe9f457228bf317e974d64c328657b75cea27085f51d2556a6b99252",
+   "vocab": 253,
+   "vs_deep_v100": "0.479 ± 0.006",
+   "pairs": 2000,
+   "reading": "loses",
+   "pack": {
+    "corpus_version": "hob-v92",
+    "checksum": "33041be15e1b97319578604a823ea15d28342ced8b369077c037f0eb040c732c",
+    "sha256": "ec92957f4df85e2b4333d4152e751a837a2b41cdffa66daaa8ada2dda9ec1d48"
+   }
+  }
+ ]
+}
