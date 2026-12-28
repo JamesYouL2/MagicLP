@@ -82,6 +82,25 @@ def test_a_pair_that_cannot_be_played_is_left_out(tmp_path):
         rates.deep_match(games, "again", "FRA", tmp_path / "net.bin", 3, 100)
 
 
+def test_a_short_match_spreads_over_the_deck_pairs_as_the_actor_does(tmp_path):
+    actor, pod = tmp_path / "actor", tmp_path / "pod.json"
+    actor.write_text(ACTOR.replace("// 3", "// 6").replace("if k == 1:", "if k == 9:"))
+    actor.chmod(0o755)
+    pod.write_text(json.dumps(["x", "y", "z", "w"]))
+    plan = {"deep": "d", "engine": "e", "pair_timeout_s": 60, "pair_memory": 1 << 33, "max_unplayed_pairs": 0, "max_faulted_games": 0}
+    games = soup.Games(plan, actor, {"FRA": tmp_path}, {"FRA": pod}, tmp_path / "out", 2)
+    rates.deep_match(games, "low-vs-deep", "FRA", tmp_path / "net.bin", 3, 100)
+    path = games.path("low-vs-deep", "FRA")
+    report = json.loads(path.read_text())
+    assert [g["decks"] for g in report["pair_games"]] == [[0, 1], [0, 3], [1, 3]]  # deck pairs 0, 2 and 4 of 6
+    assert [g["names"] for g in report["pair_games"]] == [["x", "y"], ["x", "w"], ["y", "w"]]
+    rates.same_deals(path, path)
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps({"pair_games": [{"decks": [0, 1]}, {"decks": [0, 2]}, {"decks": [0, 3]}]}))
+    with pytest.raises(SystemExit):
+        rates.same_deals(path, other)
+
+
 def test_the_gain_is_over_the_pairs_both_played():
     g = rates.common_gain([1.0, None, 0.5, 0.0], [0.5, 1.0, 0.5, None])
     assert g["gain"] == 0.25

@@ -84,7 +84,8 @@ def deep_match(games: Games, tag: str, s: str, net: Path, pairs: int, seed: int)
         print(json.dumps({"state": "match", "tag": tag, "set": s, "pairs": pairs}), flush=True)
         pod = json.loads(games.pod[s].read_text())
         pod = pod if isinstance(pod, list) else pod["decks"]
-        deals = [(i, h) for i in range(len(pod)) for h in range(i + 1, len(pod))]
+        every = [(i, h) for i in range(len(pod)) for h in range(i + 1, len(pod))]
+        deals = [every[k * len(every) // pairs] for k in range(pairs)]  # a short match spreads its pairs over all deck pairs
         work = path.with_suffix("")
         work.mkdir(exist_ok=True)
 
@@ -99,7 +100,7 @@ def deep_match(games: Games, tag: str, s: str, net: Path, pairs: int, seed: int)
                     # A match of n pairs deals its pair k with seed + k * the number of deck pairs.
                     subprocess.run([str(games.actor), "eval", "--pack", str(games.pack[s]), "--decks", str(decks), "--a", f"mlp:{net}",
                                     "--b", plan["deep"], "--knowledge", KNOWLEDGE, "--workers", "1", "--pairs", "1", "--limit", "1",
-                                    "--seed", str(seed + k * len(deals)), "--out", str(out)], check=True, stdout=subprocess.DEVNULL,
+                                    "--seed", str(seed + k * len(every)), "--out", str(out)], check=True, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.DEVNULL, timeout=plan["pair_timeout_s"],
                                    preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_AS, (plan["pair_memory"],) * 2))
                 except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
@@ -114,7 +115,7 @@ def deep_match(games: Games, tag: str, s: str, net: Path, pairs: int, seed: int)
         lost = sum(p is None for p in parts)
         if lost > plan["max_unplayed_pairs"]:
             raise SystemExit(f"{tag} {s}: {lost} pairs could not be played; see {work}")
-        write_json(path, join(parts, deals[:pairs]))
+        write_json(path, join(parts, deals))
         for p in work.iterdir():
             if p.suffix != ".failed":
                 p.unlink()
@@ -138,6 +139,13 @@ def played(path: Path) -> list[float | None]:
     r = json.loads(path.read_text())
     out = set(r.get("unplayed", []))
     return [None if k in out else x for k, x in enumerate(r["pair_scores"])]
+
+
+def same_deals(a: Path, b: Path) -> None:
+    """Two matches can be compared pair by pair only if each pair had the same decks in both."""
+    x, y = ([tuple(g["decks"]) for g in json.loads(p.read_text())["pair_games"]] for p in (a, b))
+    if x != y:
+        raise SystemExit(f"{a.name} and {b.name} were not played with the same decks")
 
 
 def common_gain(a: list, b: list) -> dict:
@@ -303,6 +311,9 @@ def main() -> int:
             summary["reports"][f"{arm}:{s}"] = deep_match(games, f"{arm}-vs-deep", s, net, plan["pairs"], plan["match_seed"])
             save()
     if not args.smoke:
+        for s in names:
+            for a in plan["arms"]:
+                same_deals(games.path(f"{a}-vs-deep", s), e58 / "evals" / f"{won}-vs-deep-{s}.json")
         base = {s: played(e58 / "evals" / f"{won}-vs-deep-{s}.json") for s in names}
         theirs = {BASE: base, **{a: {s: played(games.path(f"{a}-vs-deep", s)) for s in names} for a in plan["arms"]}}
         summary["total"] = {a: total({s: summary["reports"][f"{a}:{s}"] for s in names}) for a in theirs}
