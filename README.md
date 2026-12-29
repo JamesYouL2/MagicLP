@@ -9,7 +9,7 @@ MagicLP is a small neural network (1.8M parameters) that plays Magic: The Gather
 inside a rules simulator. By default it picks each move with one forward pass and no
 lookahead. It was trained by cloning a search bot called Deep, then by PPO self-play.
 MagicLP-1 to MagicLP-7 play one set, Reality Fracture (FRA), and each is an average of two training
-runs. MagicLP-8 plays six sets and comes from one run.
+runs. MagicLP-8 plays six sets and comes from one run. MagicLP-9 plays 14 sets and averages several runs.
 
 **Start with [How MagicLP works](docs/HOW-IT-WORKS.md)**, which covers the whole system in box
 diagrams: one decision, the network, training, the machines, measurement, search, and play in
@@ -24,10 +24,40 @@ notes. It does not hold the simulator, the card data or the trained weights (see
 
 Win rates over mirrored deals on 64 held-out decks, ± one standard error. 0.5 is even.
 
+### MagicLP-9: 14 sets
+
+One network for 14 Limited sets, playing without search on simulator v491. Deep v119 is the strongest Deep
+measured so far. The v100 scores are 2,000 pairs of games a set
+([E59](docs/research/magiclp-e59-2026-12-28/RESULT.md)); the v119 scores are 100 pairs a set, so a single set
+there says little ([match](docs/research/magiclp-9-2026-12-28/RESULT.md)).
+
+| Set | vs Deep v100 | | vs Deep v119 | |
+|---|---|---|---|---|
+| TLA | 0.734 ± 0.006 | wins | 0.530 ± 0.028 | too close to call |
+| FRA | 0.647 ± 0.007 | wins | 0.610 ± 0.028 | wins |
+| DFT | 0.574 ± 0.007 | wins | 0.480 ± 0.029 | too close to call |
+| TMT | 0.559 ± 0.007 | wins | 0.537 ± 0.027 | too close to call |
+| SOS | 0.558 ± 0.006 | wins | 0.583 ± 0.028 | wins |
+| OM1 | 0.539 ± 0.007 | wins | 0.520 ± 0.027 | too close to call |
+| ECL | 0.522 ± 0.006 | wins | 0.485 ± 0.025 | too close to call |
+| TRK | 0.516 ± 0.007 | wins | 0.495 ± 0.029 | too close to call |
+| MSH | 0.513 ± 0.006 | too close to call | 0.465 ± 0.028 | too close to call |
+| TDM | 0.512 ± 0.007 | too close to call | 0.475 ± 0.030 | too close to call |
+| EOE | 0.505 ± 0.006 | too close to call | 0.480 ± 0.029 | too close to call |
+| HOB | 0.497 ± 0.006 | too close to call | 0.525 ± 0.030 | too close to call |
+| FDN | 0.496 ± 0.006 | too close to call | 0.485 ± 0.032 | too close to call |
+| FIN | 0.495 ± 0.006 | too close to call | 0.470 ± 0.030 | too close to call |
+| **mean of all 14** | **0.548 ± 0.002** | **wins** | **0.510 ± 0.008** | **too close to call** |
+
+- **On FRA, use MagicLP-7.** It is still the stronger net there: MagicLP-9 scores 0.468 ± 0.006 against it.
+- **The v100 mean leans on TLA,** where v100 is unusually weak. Without TLA it is 0.533.
+- **In argentum-engine** it is level with that engine's strongest AI: 0.480 ± 0.033 over 200 FRA games.
+- **Search was not measured with MagicLP-9.** The net before it (E58) scored 0.632 ± 0.008 against Deep v119 with it.
+
 ### MagicLP-8: six sets
 
 One network for six Limited sets, playing without search against Deep v100, the strongest Deep
-measured so far ([E53](docs/research/magiclp-e53-2026-12-24/RESULT.md), simulator v487):
+measured at the time ([E53](docs/research/magiclp-e53-2026-12-24/RESULT.md), simulator v487):
 
 | Set | MagicLP-8 vs Deep v100 | |
 |---|---|---|
@@ -57,7 +87,8 @@ The two columns use different deals. On E36's tracking deals MagicLP-6 scores 0.
 Deep v67, so MagicLP-7 is as strong against Deep as MagicLP-6, not stronger.
 
 Each of these is the previous one trained further, and each was promoted only after beating the
-previous one on fresh seeds. MagicLP-8 did not go through that rule: it was released for covering six sets.
+previous one on fresh seeds. MagicLP-8 and MagicLP-9 did not go through that rule: they were released for
+covering more sets.
 
 | | promoted | how it was made | vs the previous MagicLP | vs Deep (version) |
 |---|---|---|---|---|
@@ -69,6 +100,7 @@ previous one on fresh seeds. MagicLP-8 did not go through that rule: it was rele
 | MagicLP-6 | 2026-11-30 | ~22M more on simulator v277 with Deep v26 as partner ([E27](docs/research/magiclp-e27-2026-11-28/RESULT.md), confirmed in [E28](docs/research/magiclp-e28-2026-11-30/RESULT.md)) | 0.511 ± 0.003 | 0.729 ± 0.003 (v26) |
 | MagicLP-7 | 2026-12-07 | ~37M more decisions per seed on simulator v431 with Deep v67 as partner ([E36](docs/research/magiclp-e36-2026-12-04/RESULT.md)) | 0.506 ± 0.003 | 0.672 ± 0.006 (v67) |
 | MagicLP-8 | 2026-12-25 (released) | MagicLP-7 with its card table computed from card features, then ~219M more decisions on six sets ([E46](docs/research/magiclp-e46-2026-12-17/RESULT.md), [E50](docs/research/magiclp-e50-2026-12-20/RESULT.md)–[E53](docs/research/magiclp-e53-2026-12-24/RESULT.md)) | 0.446 ± 0.006 (FRA) | 0.609 ± 0.009 (v100) |
+| MagicLP-9 | 2026-12-28 (released) | ~450M more decisions on 14 sets, with parallel runs averaged ([E55](docs/research/magiclp-e55-2026-12-25/RESULT.md), [E56](docs/research/magiclp-e56-2026-12-26/RESULT.md), [E58](docs/research/magiclp-e58-2026-12-27/RESULT.md), [E59](docs/research/magiclp-e59-2026-12-28/RESULT.md)) | 0.468 ± 0.006 against MagicLP-7 (FRA) | 0.548 ± 0.002 (v100, 14 sets) |
 
 Scores against different Deep versions or simulator versions don't compare. MagicLP-5 scored
 0.727 ± 0.003 against Deep v26 on the same deals as MagicLP-6's 0.729, so the last step shows
@@ -143,7 +175,8 @@ by git revision. DeckLogic is a private repository, so the build needs read acce
 to it. The card packs (`etl/sim/sim_*.json.gz`) and sample decks also come from
 DeckLogic at the same commit.
 
-Trained weights are not in the repository tree. They are attached to two releases, with their hashes:
+Trained weights are not in the repository tree. They are attached to three releases, with their hashes:
+[MagicLP-9](https://github.com/JamesYouL2/MagicLP/releases/tag/weights-v9), one file per set,
 [MagicLP-8](https://github.com/JamesYouL2/MagicLP/releases/tag/weights-v8), one file per set, and
 [MagicLP-1 to MagicLP-7](https://github.com/JamesYouL2/MagicLP/releases/tag/weights-v7).
 

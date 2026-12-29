@@ -20,7 +20,10 @@ use crate::encode::{
     Encoded, ARG_SCALE, F_ARG, F_GLOBAL, F_OBJ, GLOBAL_SCALE, MAX_REFS, N_GROUPS, N_KINDS,
     OBJ_SCALE, ROLE_SOURCE,
 };
+use std::cell::RefCell;
 use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Object columns of `mlp-enc-v2` (the example's `encode_v2::OBJ_COLS_V2`); kept here
 /// because the library seat includes this file without the example's `encode_v2`.
@@ -59,7 +62,11 @@ impl Linear {
     fn apply_batch(&self, xs: &[f32], n: usize) -> Vec<f32> {
         debug_assert_eq!(xs.len(), n * self.n_in);
         let mut out = vec![0.0; n * self.n_out];
-        matmat_add(&self.w, self.n_in, xs, &mut out);
+        if n == 1 {
+            matvec_add(&self.w, self.n_in, xs, &mut out);
+        } else {
+            matmat_add(&self.w, self.n_in, xs, &mut out);
+        }
         if let Some(b) = &self.b {
             for item in out.chunks_exact_mut(self.n_out) {
                 for (o, b) in item.iter_mut().zip(b) {
@@ -181,18 +188,32 @@ mod avx2 {
         finish(acc, a, b, end)
     }
 
+    /// Eight rows at a time against the 8-lane steps of `x` that are not all zero. A step of
+    /// zeros adds nothing to an accumulator (which is never -0.0), so skipping it changes no
+    /// bit for finite weights; the first trunk layer's input is mostly empty groups.
     #[target_feature(enable = "avx2")]
     pub(super) unsafe fn matvec_add(w: &[f32], n_in: usize, x: &[f32], out: &mut [f32]) {
+        const ROWS: usize = 8;
         let n_out = out.len();
+        assert!(x.len() == n_in && w.len() >= n_out * n_in);
+        let end = n_in - n_in % 8;
+        let steps: Vec<usize> =
+            (0..end).step_by(8).filter(|&i| x[i..i + 8].iter().any(|v| *v != 0.0)).collect();
+        let px = x.as_ptr();
         let mut i = 0;
-        while i + 4 <= n_out {
-            let r = |k: usize| &w[(i + k) * n_in..(i + k + 1) * n_in];
-            // Multiplication commutes exactly, so dot(x, row) == dot(row, x).
-            let d = dot4(x, [r(0), r(1), r(2), r(3)]);
-            for k in 0..4 {
-                out[i + k] += d[k];
+        while i + ROWS <= n_out {
+            let pw = w.as_ptr().add(i * n_in);
+            let mut acc = [_mm256_setzero_ps(); ROWS];
+            for &s in &steps {
+                let v = _mm256_loadu_ps(px.add(s));
+                for (k, a) in acc.iter_mut().enumerate() {
+                    *a = _mm256_add_ps(*a, _mm256_mul_ps(v, _mm256_loadu_ps(pw.add(k * n_in + s))));
+                }
             }
-            i += 4;
+            for (k, a) in acc.into_iter().enumerate() {
+                out[i + k] += finish(a, x, &w[(i + k) * n_in..(i + k + 1) * n_in], end);
+            }
+            i += ROWS;
         }
         for i in i..n_out {
             out[i] += dot1(&w[i * n_in..(i + 1) * n_in], x);
@@ -391,7 +412,64 @@ impl AttentionBlock {
     }
 }
 
+/// Rows [`Net::object_rows`] has already computed, one table per net. Most objects a
+/// decision shows were there, unchanged, at the last one.
+#[derive(Default)]
+struct RowCache {
+    /// (card, features) -> its row in `rows`.
+    index: HashMap<ObjectKey, usize, BuildHasherDefault<ObjectHasher>>,
+    rows: Vec<f32>,
+}
+
+type ObjectKey = (i32, [i8; F_OBJ]);
+
+/// Eight bytes a step, multiply and fold: the default hash costs more than it saves here.
+#[derive(Default)]
+struct ObjectHasher(u64);
+
+impl Hasher for ObjectHasher {
+    fn write(&mut self, bytes: &[u8]) {
+        let (words, tail) = bytes.as_chunks::<8>();
+        for word in words {
+            self.write_u64(u64::from_le_bytes(*word));
+        }
+        let mut last = [0u8; 8];
+        last[..tail.len()].copy_from_slice(tail);
+        self.write_u64(u64::from_le_bytes(last));
+    }
+
+    fn write_u64(&mut self, word: u64) {
+        let m = u128::from(self.0 ^ word ^ 0x9E37_79B9_7F4A_7C15) * 0xD6E8_FEB8_6659_FD93;
+        self.0 = (m as u64) ^ ((m >> 64) as u64);
+    }
+
+    fn write_i32(&mut self, value: i32) {
+        self.write_u64(u64::from(value as u32));
+    }
+
+    fn write_usize(&mut self, value: usize) {
+        self.write_u64(value as u64);
+    }
+
+    fn finish(&self) -> u64 {
+        self.0
+    }
+}
+
+/// Rows one thread keeps for one net (8 MB at 128 wide), and nets it keeps rows for; past
+/// either, it starts over.
+const CACHED_ROWS: usize = 1 << 14;
+const CACHED_NETS: usize = 4;
+
+thread_local! {
+    static OBJECT_ROWS: RefCell<HashMap<u64, RowCache>> = RefCell::default();
+}
+
+static NET_IDS: AtomicU64 = AtomicU64::new(0);
+
 pub struct Net {
+    /// Distinct for every loaded net: whose rows a thread's cache holds.
+    id: u64,
     vocab: usize,
     /// 3 for `mlp-enc-v3` weights, 2 for pre-SIM-312 weights read through `encode_v2`.
     encoder_version: u32,
@@ -550,6 +628,7 @@ impl Net {
             F_OBJ
         };
         let mut net = Net {
+            id: NET_IDS.fetch_add(1, Ordering::Relaxed),
             vocab,
             encoder_version,
             obj_cols,
@@ -660,24 +739,62 @@ impl Net {
 
     /// Each object's row after the object MLP (and any attention blocks).
     fn objects(&self, enc: &Encoded) -> Vec<f32> {
-        let (emb, obj) = (self.emb_width, self.obj_width);
-        let n_obj = enc.n_obj();
-        let cols = emb + self.obj_cols;
-        let mut x = vec![0.0f32; n_obj * cols];
-        for (o, x) in x.chunks_exact_mut(cols).enumerate() {
-            x[..emb].copy_from_slice(self.embedding(enc.obj_vocab[o]));
-            for (c, scale) in OBJ_SCALE.iter().take(self.obj_cols).enumerate() {
-                x[emb + c] = f32::from(enc.obj_feat[o * F_OBJ + c]) * scale;
+        let mut objects = OBJECT_ROWS.with_borrow_mut(|nets| {
+            if nets.len() >= CACHED_NETS && !nets.contains_key(&self.id) {
+                nets.clear();
             }
-        }
-        let mut h1 = self.obj1.apply_batch(&x, n_obj);
-        relu(&mut h1);
-        let mut objects = self.obj2.apply_batch(&h1, n_obj);
-        relu(&mut objects);
+            self.cached_rows(enc, nets.entry(self.id).or_default())
+        });
         for block in &self.attention {
-            block.apply(&mut objects, obj);
+            block.apply(&mut objects, self.obj_width);
         }
         objects
+    }
+
+    /// [`Net::object_rows`] for every object, computing only the rows `cache` lacks. A row
+    /// depends on its own object alone, so where it was computed changes no bit of it.
+    fn cached_rows(&self, enc: &Encoded, cache: &mut RowCache) -> Vec<f32> {
+        let obj = self.obj_width;
+        if cache.index.len() + enc.n_obj() > CACHED_ROWS {
+            *cache = RowCache::default();
+        }
+        let known = cache.index.len();
+        let mut missing = Vec::new();
+        let places: Vec<usize> = (enc.obj_vocab.iter().zip(enc.obj_feat.as_chunks::<F_OBJ>().0))
+            .map(|(card, feat)| {
+                let next = known + missing.len();
+                *cache.index.entry((*card, *feat)).or_insert_with(|| {
+                    missing.push((*card, *feat));
+                    next
+                })
+            })
+            .collect();
+        if !missing.is_empty() {
+            cache.rows.extend(self.object_rows(&missing));
+        }
+        let mut out = Vec::with_capacity(places.len() * obj);
+        for at in places {
+            out.extend_from_slice(&cache.rows[at * obj..(at + 1) * obj]);
+        }
+        out
+    }
+
+    /// The object MLP's row for each object.
+    fn object_rows(&self, objects: &[ObjectKey]) -> Vec<f32> {
+        let emb = self.emb_width;
+        let cols = emb + self.obj_cols;
+        let mut x = vec![0.0f32; objects.len() * cols];
+        for ((card, feat), x) in objects.iter().zip(x.chunks_exact_mut(cols)) {
+            x[..emb].copy_from_slice(self.embedding(*card));
+            for ((x, f), scale) in x[emb..].iter_mut().zip(feat).zip(OBJ_SCALE) {
+                *x = f32::from(*f) * scale;
+            }
+        }
+        let mut h1 = self.obj1.apply_batch(&x, objects.len());
+        relu(&mut h1);
+        let mut rows = self.obj2.apply_batch(&h1, objects.len());
+        relu(&mut rows);
+        rows
     }
 
     /// Appends the trunk's input (group pools, then scaled globals) to `out`.
