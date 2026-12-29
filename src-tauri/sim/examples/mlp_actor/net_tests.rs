@@ -149,6 +149,13 @@ fn matvec_dispatch_is_bit_identical() {
         // Against the one-row-at-a-time definition.
         let reference: Vec<f32> = w.chunks_exact(n_in).map(|row| 0.25 + dot(row, &x)).collect();
         assert_eq!(bits(&fast), bits(&reference), "{n_out}x{n_in} vs dot");
+        // Stretches of zeros (of both signs) are skipped; the sums stay the same.
+        let sparse: Vec<f32> =
+            x.iter().enumerate().map(|(i, v)| if i / 20 % 3 == 0 { *v } else { [0.0, -0.0][i % 2] }).collect();
+        let (mut fast, mut plain) = (vec![0.0f32; n_out], vec![0.0f32; n_out]);
+        matvec_add(&w, n_in, &sparse, &mut fast);
+        matvec_add_plain(&w, n_in, &sparse, &mut plain);
+        assert_eq!(bits(&fast), bits(&plain), "{n_out}x{n_in} sparse");
         // A batch of 7 inputs (one block of four and three left over) matches each alone.
         let xs: Vec<f32> = (0..7 * n_in).map(|_| next()).collect();
         let mut batch = vec![0.0f32; 7 * n_out];
@@ -158,6 +165,29 @@ fn matvec_dispatch_is_bit_identical() {
             assert_eq!(bits(&batch[b * n_out..(b + 1) * n_out]), bits(&alone), "{n_out}x{n_in} item {b}");
         }
     }
+}
+
+#[test]
+fn cached_object_rows_are_the_computed_ones() {
+    let fixture = fixture();
+    let vocab = fixture["vocab"].as_u64().unwrap() as usize;
+    let net = load(&weights(&fixture), vocab).unwrap();
+    let key = |k: usize| -> ObjectKey {
+        ((k % vocab) as i32, std::array::from_fn(|c| ((k * 31 + c * 7) % 11) as i8 - 5))
+    };
+    let bits = |v: &[f32]| v.iter().map(|f| f.to_bits()).collect::<Vec<_>>();
+    let mut cache = RowCache::default();
+    // Repeats inside one decision, repeats across decisions, an empty one, and new objects.
+    for seen in [vec![0, 1, 0, 2], vec![], vec![2, 3, 3, 0, 40], vec![1], vec![41, 40, 1]] {
+        let keys: Vec<ObjectKey> = seen.into_iter().map(key).collect();
+        let enc = Encoded {
+            obj_vocab: keys.iter().map(|k| k.0).collect(),
+            obj_feat: keys.iter().flat_map(|k| k.1).collect(),
+            ..Default::default()
+        };
+        assert_eq!(bits(&net.cached_rows(&enc, &mut cache)), bits(&net.object_rows(&keys)));
+    }
+    assert_eq!(cache.index.len(), 6);
 }
 
 /// `cargo test --release bench_matmul -- --ignored --nocapture`: per-position cost of
