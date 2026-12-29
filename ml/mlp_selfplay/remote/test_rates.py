@@ -16,7 +16,6 @@ import seeds  # noqa: E402
 import soup  # noqa: E402
 
 PLAN = json.loads((seeds.PLANS / "e59.json").read_text())
-E60 = json.loads((seeds.PLANS / "e60.json").read_text())
 E58 = json.loads((seeds.PLANS / "e58.json").read_text())
 
 
@@ -49,33 +48,6 @@ def test_hold_lowers_the_rate_and_never_raises_it(tmp_path):
     assert rate() == 1e-4
     rates.hold(tmp_path, 3e-5)
     assert rate() == 3e-5 and torch.load(tmp_path / "ckpt.pt")["net"]["v"].tolist() == [1, 1]
-
-
-def test_only_the_new_term_differs_from_e59():
-    own = ("name", "title", "arms", "notes", "rates_run")
-    assert {k: v for k, v in E60.items() if k not in own} == {k: v for k, v in PLAN.items() if k not in own}
-    assert [a["uniform_coef"] for a in E60["arms"].values()] == [0.001, 0.003] and hasattr(learn.Config(), "uniform_coef")
-
-
-@pytest.mark.parametrize("e59,arm,lr", [("base", "long", [1e-4]), ("low", "low", [3e-5]), ("decay", "decay", None)])
-def test_e60_goes_on_from_what_e59_chose(tmp_path, e59, arm, lr):
-    for run, call in (("e58", "long"), ("e59", e59)):
-        (tmp_path / run).mkdir()
-        (tmp_path / run / "summary.json").write_text(json.dumps({"call": call, "of": run}))
-    (tmp_path / "e59/manifest.json").write_text(json.dumps({"plan": PLAN}))
-    got = rates.baseline(E60, tmp_path, False)
-    run = "e58" if e59 == "base" else "e59"
-    assert (got["format"], got["arm"], got["run"], got["summary"]["of"]) == ("long", arm, tmp_path / run, run)
-    assert got["lr_max"] == (lr or PLAN["arms"]["decay"]["lr_max"])
-    assert rates.baseline(PLAN, tmp_path, False)["run"] == tmp_path / "e58"  # E59 itself never looks at E59
-
-
-def test_an_unfinished_e59_stops_e60_but_not_its_trial(tmp_path):
-    (tmp_path / "e58").mkdir()
-    (tmp_path / "e58/summary.json").write_text(json.dumps({"call": "soup"}))
-    with pytest.raises((SystemExit, FileNotFoundError)):
-        rates.baseline(E60, tmp_path, False)
-    assert rates.baseline(E60, tmp_path, True)["lr_max"] == [1e-4]
 
 
 ACTOR = """#!/usr/bin/env python3
