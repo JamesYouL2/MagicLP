@@ -239,6 +239,10 @@ from MagicLP-7 with a card table computed from each card's features instead of l
 `train_multi.py` trains it on six sets at once. One network serves all six; only the card table differs, so it is
 published as one weights file per set. It comes from one training run: the average of its last four snapshots.
 
+MagicLP-9 goes on from MagicLP-8 on 14 sets (E55 to E59). Averaging returned as part of training: in E58 and E59, three
+runs train side by side and are averaged every hour, and all three go on from the average. MagicLP-9 is the average of
+three nets trained that way at different learning rates.
+
 ### One PPO iteration
 
 `train.py` repeats this loop, one iteration at a time:
