@@ -1,0 +1,247 @@
+{
+ "schema": "magiclp-weights/2",
+ "name": "MagicLP-9",
+ "format": "MLPW3",
+ "encoding": "mlp-enc-v3",
+ "released": "2026-12-28",
+ "made": "MagicLP-8 trained by self-play on 14 sets for about 450M more decisions (E55, E56, E58, E59), averaging parallel runs along the way; the average of E59's three final nets (learning rates 1e-4, 3e-5, and falling from 1e-4 to 1e-5)",
+ "trained_on": "sim-engine-v491",
+ "scored_on": {
+  "engine": "sim-engine-v491",
+  "simulator": "f4a706780814c5496bd877d51d07de327bb9783a",
+  "search": false,
+  "seed": 1631000000,
+  "deep_v119_work_clock": 12.8
+ },
+ "mean_of_14_sets": {
+  "vs_deep_v100": "0.5477 \u00b1 0.0017",
+  "vs_deep_v119": "0.5100 \u00b1 0.0077"
+ },
+ "fra_vs_magiclp_7": "0.468 \u00b1 0.006",
+ "weights": [
+  {
+   "set": "FRA",
+   "file": "magiclp-9-fra.bin",
+   "bytes": 7048506,
+   "sha256": "a14faaa84ec0a869eea09d4d1e034dea54613fc848ebd0f26cd229750e36cf65",
+   "vocab": 307,
+   "vs_deep_v100": "0.647 \u00b1 0.007",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.610 \u00b1 0.028",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "fra-v52",
+    "checksum": "95c2ce79813ff334929aa84d565bc3a5d9c72bf777af4660c9fdfd2247c3b4c0",
+    "sha256": "cc23df32c8962cca0adc6a7943eccb8f1cc299c74922a44de7130501f43e049d"
+   }
+  },
+  {
+   "set": "HOB",
+   "file": "magiclp-9-hob.bin",
+   "bytes": 7034682,
+   "sha256": "cf379425d332db01fb0e3f7abcfdbe8d65a0587755f71aff08b4fb6b2bc8cf9a",
+   "vocab": 253,
+   "vs_deep_v100": "0.497 \u00b1 0.006",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.525 \u00b1 0.030",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "hob-v93",
+    "checksum": "e9090bf21d37d61823e250620a6c4877a842d854755e59cdeb5d79285db0eee4",
+    "sha256": "66027d5bfbef3effec78ef1e5dbedcad6424e0a9d85d9bed0321df7ffb3495af"
+   }
+  },
+  {
+   "set": "ECL",
+   "file": "magiclp-9-ecl.bin",
+   "bytes": 7047482,
+   "sha256": "bed52bcc8f6ee351bb0466a1dd40dc770899f83a23e3047e2eb2df68bca008e8",
+   "vocab": 303,
+   "vs_deep_v100": "0.522 \u00b1 0.006",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.485 \u00b1 0.025",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "ecl-v1",
+    "checksum": "4a27a93f14a66fa0a4c3ffb5e0dbcd512d7ead70ee8018109f51462e6617602a",
+    "sha256": "cb4fd50f6a6af15d109d8edbe1f28dc555d8f57b4296418eb63a270376fe56f5"
+   }
+  },
+  {
+   "set": "TMT",
+   "file": "magiclp-9-tmt.bin",
+   "bytes": 7027002,
+   "sha256": "35519bbb62f650a508c5f207e3356a2a5d32030ea8e5fc637cfd17fc6ee7388c",
+   "vocab": 223,
+   "vs_deep_v100": "0.559 \u00b1 0.007",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.537 \u00b1 0.027",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "tmt-v3",
+    "checksum": "5d60cb60ceacb21c5f563f76ad5673813edc1efbe060d0eb5b37c914c15b7f09",
+    "sha256": "864a13192366d57461d68cd12f3557e3abc3d7482b28894fe6047554d716b153"
+   }
+  },
+  {
+   "set": "MSH",
+   "file": "magiclp-9-msh.bin",
+   "bytes": 7062330,
+   "sha256": "9d3c6303173dbc3a03f5c7cfdafabedf6ac3a02e25f4620176d85149cde557f7",
+   "vocab": 361,
+   "vs_deep_v100": "0.513 \u00b1 0.006",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.465 \u00b1 0.028",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "msh-v48",
+    "checksum": "4392bc8da13f9bf340568a96a2b31b86fd9b647b6b86a21c35f1f70304c666a4",
+    "sha256": "591d1d0e33eac1f8a1cd51ab6f6021e75d1707d829c393f0800d7c1c3ea4c6a9"
+   }
+  },
+  {
+   "set": "TLA",
+   "file": "magiclp-9-tla.bin",
+   "bytes": 7062330,
+   "sha256": "339c7c31d4aae8f30c24047109dc42c6e9ffedaf707d40fc4b20f786c44be56a",
+   "vocab": 361,
+   "vs_deep_v100": "0.734 \u00b1 0.006",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.530 \u00b1 0.028",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "tla-v1",
+    "checksum": "b23e831c0dfedeadfcc4c056c6619387bf5d72f0e6270b6b9d6e6d6925b0144b",
+    "sha256": "f442738766e721d508400271dc7c4b4914cc3c452ae0981d71de1d23321c95e0"
+   }
+  },
+  {
+   "set": "SOS",
+   "file": "magiclp-9-sos.bin",
+   "bytes": 7061562,
+   "sha256": "d8851fd4865dfd1f4a7b05a711d3e73d74d24aa71ab5eab4e1dfee060ae4149e",
+   "vocab": 358,
+   "vs_deep_v100": "0.558 \u00b1 0.006",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.583 \u00b1 0.028",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "sos-v4",
+    "checksum": "1e835644535648ba9eabb191b9f62223c54dc0c0825a840cb38edacf53a778f2",
+    "sha256": "14bb21d9cb61e37c5f66e97fbde6c7e28a286e9f47ab1fe19787e01ee7bca676"
+   }
+  },
+  {
+   "set": "TRK",
+   "file": "magiclp-9-trk.bin",
+   "bytes": 7060538,
+   "sha256": "2c503640cec7e8d2d26c580fc5a37c845bbcb0ba6a555aa2b70f6b7b76ed0f09",
+   "vocab": 354,
+   "vs_deep_v100": "0.516 \u00b1 0.007",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.495 \u00b1 0.029",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "trk-v53",
+    "checksum": "96df5d651876a124e0df2cd6675a86cc5fc4520aee17a30ef3dbbaf3e0d2cf5b",
+    "sha256": "5b01a0cf95e893050dc7798e8d11666da85e089780723986386b50fa2aace6a0"
+   }
+  },
+  {
+   "set": "TDM",
+   "file": "magiclp-9-tdm.bin",
+   "bytes": 7045434,
+   "sha256": "81663ec8f11aed732759e043dc7209e41bf38082f2f9c17c7035872edd254a22",
+   "vocab": 295,
+   "vs_deep_v100": "0.512 \u00b1 0.007",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.475 \u00b1 0.030",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "tdm-v2",
+    "checksum": "3cfd2b8eb260186f7811632ea86d935bab230f7e60e8788283457e71c29cd718",
+    "sha256": "f482053cfac8d74d905996da00291bb3500b3fb1ce23947d692938df04d1acac"
+   }
+  },
+  {
+   "set": "FDN",
+   "file": "magiclp-9-fdn.bin",
+   "bytes": 7111482,
+   "sha256": "165dec699e0841707f0ab4c8572e1869482d31bbc0f984e5319b5015b6349a91",
+   "vocab": 553,
+   "vs_deep_v100": "0.496 \u00b1 0.006",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.485 \u00b1 0.032",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "fdn-v4x",
+    "checksum": "ad14defe6d342fc0dcfcee75ad1795da7152b647c8189b10f398c56c1a20e552",
+    "sha256": "666b9042831891ca3c3423dc41b72a6ff4f59366a8c925f2dc9fd5503b57d17c"
+   }
+  },
+  {
+   "set": "DFT",
+   "file": "magiclp-9-dft.bin",
+   "bytes": 7045178,
+   "sha256": "f2f9bbe8b43fefff6a85993d2758250af736ad6c26ba8dab6680378addc38e65",
+   "vocab": 294,
+   "vs_deep_v100": "0.574 \u00b1 0.007",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.480 \u00b1 0.029",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "dft-v4",
+    "checksum": "44229f2a84e691db76d54337cead38042f04ab29c241b1ca49f75366bff051a0",
+    "sha256": "a68f4b0d151a85bd8dfd35d1027c674d7719b6c2f17d412c3e2ff7bdf5b107f8"
+   }
+  },
+  {
+   "set": "EOE",
+   "file": "magiclp-9-eoe.bin",
+   "bytes": 7053370,
+   "sha256": "927f23eb98aa608b9d27c24fb93ffea7e852c8c9123da5a4751d8f4bf33fb57d",
+   "vocab": 326,
+   "vs_deep_v100": "0.505 \u00b1 0.006",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.480 \u00b1 0.029",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "eoe-v3",
+    "checksum": "cf9b63aa66e90898d7a4ffaf5f376c43e93008b9d897933f7a6d506e8ee71d72",
+    "sha256": "258367775e4255b75fb280a05aeeb858bb5f06b286b45b674b5fc225564134ec"
+   }
+  },
+  {
+   "set": "FIN",
+   "file": "magiclp-9-fin.bin",
+   "bytes": 7068730,
+   "sha256": "8e92c51f5ca1f9bbe970ffd3f155e26c7f87299d61d92bd54432efd3bf7a7233",
+   "vocab": 386,
+   "vs_deep_v100": "0.495 \u00b1 0.006",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.470 \u00b1 0.030",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "fin-v8",
+    "checksum": "c35552a195b67ddb1fd6ae344282622f4cb85740c20164c7dfa94fca3bf2faee",
+    "sha256": "29ce9fad791849995da47bd773e023ffa4a1fb258618db6b7d9a3c8214263a79"
+   }
+  },
+  {
+   "set": "OM1",
+   "file": "magiclp-9-om1.bin",
+   "bytes": 7030586,
+   "sha256": "d24bb33a65f87f6e193a58d5b0eafcdc130daf531d5321f3a6b8f20c043b0fa1",
+   "vocab": 237,
+   "vs_deep_v100": "0.539 \u00b1 0.007",
+   "vs_deep_v100_pairs": 2000,
+   "vs_deep_v119": "0.520 \u00b1 0.027",
+   "vs_deep_v119_pairs": 100,
+   "pack": {
+    "corpus_version": "om1-v1",
+    "checksum": "6447a2400e15b42fa3b35b11540f0ed55c21aa3b4c0fe59983ad4e426e89ad0e",
+    "sha256": "f8d2aae988d61ce54452f19ca7d88a5a70dfb92d89ec6a78373d432af406b9a9"
+   }
+  }
+ ]
+}
