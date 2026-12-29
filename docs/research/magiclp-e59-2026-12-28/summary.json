@@ -1,0 +1,1921 @@
+{
+  "format": "3 runs averaged after every round",
+  "base": "soup",
+  "done": [
+    "1:low",
+    "1:decay",
+    "2:low",
+    "2:decay",
+    "3:low",
+    "3:decay",
+    "4:low",
+    "4:decay",
+    "5:low",
+    "5:decay",
+    "6:low",
+    "6:decay"
+  ],
+  "runs": {
+    "1:low-1": {
+      "updates": 268,
+      "hours": 1.0021023874812656,
+      "decisions": 4207785,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005595256686822794,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:low-2": {
+      "updates": 277,
+      "hours": 1.0020854008860058,
+      "decisions": 4277453,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005477570704987779,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:low-3": {
+      "updates": 274,
+      "hours": 1.0004922150903277,
+      "decisions": 4268359,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005446516169449239,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:decay-1": {
+      "updates": 303,
+      "hours": 1.0019707361857095,
+      "decisions": 4606292,
+      "lr": [
+        0.0001,
+        0.0001
+      ],
+      "lr_mean": 0.0001,
+      "kl": 0.00297632113194686,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:decay-2": {
+      "updates": 305,
+      "hours": 1.0009524587127898,
+      "decisions": 4664526,
+      "lr": [
+        0.0001,
+        0.0001
+      ],
+      "lr_mean": 0.0001,
+      "kl": 0.003132203824575754,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:decay-3": {
+      "updates": 297,
+      "hours": 1.0019080487224792,
+      "decisions": 4585744,
+      "lr": [
+        0.0001,
+        0.0001
+      ],
+      "lr_mean": 9.988776655443322e-05,
+      "kl": 0.0030691291655399354,
+      "hung": 0,
+      "faults": 0,
+      "alarms": [
+        "kl_spike"
+      ]
+    },
+    "2:low-1": {
+      "updates": 300,
+      "hours": 1.0003242543670867,
+      "decisions": 4638819,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005335653084989859,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:low-2": {
+      "updates": 285,
+      "hours": 1.0033813557359907,
+      "decisions": 4411812,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005321430146851085,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:low-3": {
+      "updates": 300,
+      "hours": 1.0023713660902447,
+      "decisions": 4638606,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005382607987676807,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:decay-1": {
+      "updates": 262,
+      "hours": 1.003436604672008,
+      "decisions": 3987300,
+      "lr": [
+        6.3e-05,
+        6.3e-05
+      ],
+      "lr_mean": 6.3e-05,
+      "kl": 0.0016058621430329446,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:decay-2": {
+      "updates": 255,
+      "hours": 1.0026575442155201,
+      "decisions": 3874715,
+      "lr": [
+        6.3e-05,
+        6.3e-05
+      ],
+      "lr_mean": 6.3e-05,
+      "kl": 0.0015923379067592847,
+      "hung": 1,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:decay-3": {
+      "updates": 256,
+      "hours": 1.001527639693684,
+      "decisions": 3963041,
+      "lr": [
+        6.3e-05,
+        6.3e-05
+      ],
+      "lr_mean": 6.3e-05,
+      "kl": 0.0016392846642700883,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:low-1": {
+      "updates": 175,
+      "hours": 1.002274330324597,
+      "decisions": 2704234,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.000542844936083439,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:low-2": {
+      "updates": 176,
+      "hours": 1.000103388428688,
+      "decisions": 2664950,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005259055294943868,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:low-3": {
+      "updates": 177,
+      "hours": 1.000332819090949,
+      "decisions": 2705960,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005403714399860112,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:decay-1": {
+      "updates": 284,
+      "hours": 1.0014456568161647,
+      "decisions": 4429742,
+      "lr": [
+        4e-05,
+        4e-05
+      ],
+      "lr_mean": 4e-05,
+      "kl": 0.0008354083487095516,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:decay-2": {
+      "updates": 300,
+      "hours": 1.0031817158063252,
+      "decisions": 4603466,
+      "lr": [
+        4e-05,
+        4e-05
+      ],
+      "lr_mean": 4e-05,
+      "kl": 0.0008129449747585986,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:decay-3": {
+      "updates": 308,
+      "hours": 1.0022524627049765,
+      "decisions": 4774388,
+      "lr": [
+        4e-05,
+        4e-05
+      ],
+      "lr_mean": 4e-05,
+      "kl": 0.0008276892215181603,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:low-1": {
+      "updates": 274,
+      "hours": 1.004013204375903,
+      "decisions": 4179435,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005310355050540221,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:low-2": {
+      "updates": 269,
+      "hours": 1.0019104926453697,
+      "decisions": 4150249,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005296431793033263,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:low-3": {
+      "updates": 267,
+      "hours": 1.0013617112239201,
+      "decisions": 4143124,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005578245337269068,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:decay-1": {
+      "updates": 317,
+      "hours": 1.0014859342575073,
+      "decisions": 4934822,
+      "lr": [
+        2.5e-05,
+        2.5e-05
+      ],
+      "lr_mean": 2.5e-05,
+      "kl": 0.00040913932419309147,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:decay-2": {
+      "updates": 319,
+      "hours": 1.0003189008765752,
+      "decisions": 4879728,
+      "lr": [
+        2.5e-05,
+        2.5e-05
+      ],
+      "lr_mean": 2.5e-05,
+      "kl": 0.00039968135978876886,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:decay-3": {
+      "updates": 305,
+      "hours": 1.0015040878454844,
+      "decisions": 4757197,
+      "lr": [
+        2.5e-05,
+        2.5e-05
+      ],
+      "lr_mean": 2.5e-05,
+      "kl": 0.0004116033303577629,
+      "hung": 1,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:low-1": {
+      "updates": 302,
+      "hours": 1.0024950479798846,
+      "decisions": 4650072,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.000530621557368298,
+      "hung": 0,
+      "faults": 1,
+      "alarms": [
+        "invalid_action"
+      ]
+    },
+    "5:low-2": {
+      "updates": 294,
+      "hours": 1.0022782247596318,
+      "decisions": 4509874,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005368157433200105,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:low-3": {
+      "updates": 286,
+      "hours": 1.0023337717851002,
+      "decisions": 4442714,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005569965846706448,
+      "hung": 1,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:decay-1": {
+      "updates": 281,
+      "hours": 1.0009045810169643,
+      "decisions": 4350519,
+      "lr": [
+        1.6e-05,
+        1.6e-05
+      ],
+      "lr_mean": 1.6e-05,
+      "kl": 0.0002066935380734329,
+      "hung": 3,
+      "faults": 1,
+      "alarms": [
+        "invalid_action"
+      ]
+    },
+    "5:decay-2": {
+      "updates": 287,
+      "hours": 1.0014363669024573,
+      "decisions": 4452275,
+      "lr": [
+        1.6e-05,
+        1.6e-05
+      ],
+      "lr_mean": 1.6e-05,
+      "kl": 0.00018710232684916375,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:decay-3": {
+      "updates": 281,
+      "hours": 1.0014132576518588,
+      "decisions": 4376280,
+      "lr": [
+        1.6e-05,
+        1.6e-05
+      ],
+      "lr_mean": 1.6e-05,
+      "kl": 0.00019787000307589192,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:low-1": {
+      "updates": 283,
+      "hours": 1.002441293729676,
+      "decisions": 4405301,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005530712754014568,
+      "hung": 0,
+      "faults": 1,
+      "alarms": [
+        "invalid_action"
+      ]
+    },
+    "6:low-2": {
+      "updates": 267,
+      "hours": 1.003995034760899,
+      "decisions": 4188684,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005476194583420591,
+      "hung": 1,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:low-3": {
+      "updates": 283,
+      "hours": 1.0056118333339692,
+      "decisions": 4386119,
+      "lr": [
+        3e-05,
+        3e-05
+      ],
+      "lr_mean": 3e-05,
+      "kl": 0.0005304521984043816,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:decay-1": {
+      "updates": 272,
+      "hours": 1.002855086459054,
+      "decisions": 4212245,
+      "lr": [
+        1e-05,
+        1e-05
+      ],
+      "lr_mean": 1e-05,
+      "kl": 8.815831306346311e-05,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:decay-2": {
+      "updates": 257,
+      "hours": 1.0011859581867855,
+      "decisions": 4005527,
+      "lr": [
+        1e-05,
+        1e-05
+      ],
+      "lr_mean": 1e-05,
+      "kl": 9.490321428856557e-05,
+      "hung": 1,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:decay-3": {
+      "updates": 263,
+      "hours": 1.002373322447141,
+      "decisions": 4210062,
+      "lr": [
+        1e-05,
+        1e-05
+      ],
+      "lr_mean": 1e-05,
+      "kl": 9.243697269889947e-05,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    }
+  },
+  "track": {
+    "2:base": {
+      "FRA": {
+        "score": 0.50225,
+        "paired_se": 0.007210022324648002,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.50625,
+        "paired_se": 0.006731920695927486,
+        "pairs": 1000,
+        "capped": 29,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.502,
+        "paired_se": 0.006366830964972782,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.50375,
+        "paired_se": 0.0066871634984988736,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.5095,
+        "paired_se": 0.007014909761284073,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.50825,
+        "paired_se": 0.0072402941486764735,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.50775,
+        "paired_se": 0.006357503862000811,
+        "pairs": 1000,
+        "capped": 83,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.5065,
+        "paired_se": 0.006846870060810968,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.503,
+        "paired_se": 0.006701560334049828,
+        "pairs": 1000,
+        "capped": 48,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.495,
+        "paired_se": 0.006587366195483134,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.49225,
+        "paired_se": 0.007021519724335949,
+        "pairs": 1000,
+        "capped": 13,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.5145,
+        "paired_se": 0.0067516912944339865,
+        "pairs": 1000,
+        "capped": 24,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.4835,
+        "paired_se": 0.006893857793374882,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.502,
+        "paired_se": 0.007047742239233074,
+        "pairs": 1000,
+        "capped": 10,
+        "faulted": 0
+      }
+    },
+    "4:base": {
+      "FRA": {
+        "score": 0.50025,
+        "paired_se": 0.007313749273008221,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.494,
+        "paired_se": 0.0070454693696473825,
+        "pairs": 1000,
+        "capped": 24,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.496,
+        "paired_se": 0.006903380089250261,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.501,
+        "paired_se": 0.006877230277974984,
+        "pairs": 1000,
+        "capped": 10,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50675,
+        "paired_se": 0.007336263235343838,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.5145,
+        "paired_se": 0.007103887331258531,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.5135,
+        "paired_se": 0.006651089157949087,
+        "pairs": 1000,
+        "capped": 84,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.50625,
+        "paired_se": 0.007005177371773718,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.4985,
+        "paired_se": 0.006748577131017633,
+        "pairs": 1000,
+        "capped": 52,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.49625,
+        "paired_se": 0.006592943531109941,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.508,
+        "paired_se": 0.00714051727726969,
+        "pairs": 1000,
+        "capped": 10,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.51575,
+        "paired_se": 0.006945334777760882,
+        "pairs": 1000,
+        "capped": 23,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.496,
+        "paired_se": 0.007519344422257897,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.523,
+        "paired_se": 0.006443020449487387,
+        "pairs": 1000,
+        "capped": 10,
+        "faulted": 0
+      }
+    },
+    "6:base": {
+      "FRA": {
+        "score": 0.50275,
+        "paired_se": 0.007304676296441645,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.49675,
+        "paired_se": 0.007313030693079237,
+        "pairs": 1000,
+        "capped": 23,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.5055,
+        "paired_se": 0.006884195097623394,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.499,
+        "paired_se": 0.007021274691841764,
+        "pairs": 1000,
+        "capped": 14,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.5145,
+        "paired_se": 0.0074980644816493285,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.501,
+        "paired_se": 0.007240609534177761,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.51525,
+        "paired_se": 0.006642594490224579,
+        "pairs": 1000,
+        "capped": 89,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.5065,
+        "paired_se": 0.007115713835124578,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.504,
+        "paired_se": 0.007152633092796003,
+        "pairs": 1000,
+        "capped": 50,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.49425,
+        "paired_se": 0.0069518174073594195,
+        "pairs": 1000,
+        "capped": 13,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.51175,
+        "paired_se": 0.007389454752655382,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.51475,
+        "paired_se": 0.0074094424444310645,
+        "pairs": 1000,
+        "capped": 25,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.4955,
+        "paired_se": 0.007443800115543081,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.512,
+        "paired_se": 0.007308174150183383,
+        "pairs": 1000,
+        "capped": 11,
+        "faulted": 0
+      }
+    },
+    "2:low": {
+      "FRA": {
+        "score": 0.50625,
+        "paired_se": 0.006741207709408007,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.50275,
+        "paired_se": 0.006449537505436663,
+        "pairs": 1000,
+        "capped": 19,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.50025,
+        "paired_se": 0.005924317263198763,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.51375,
+        "paired_se": 0.00642570830548871,
+        "pairs": 1000,
+        "capped": 14,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.5105,
+        "paired_se": 0.0061788290094424245,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.51725,
+        "paired_se": 0.00657138650671382,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.49675,
+        "paired_se": 0.006351557272022405,
+        "pairs": 1000,
+        "capped": 83,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.4945,
+        "paired_se": 0.006442923347461232,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.5105,
+        "paired_se": 0.006209130639896583,
+        "pairs": 1000,
+        "capped": 48,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.5035,
+        "paired_se": 0.00586490811071643,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.50075,
+        "paired_se": 0.006593968298219016,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.49775,
+        "paired_se": 0.006555563508418904,
+        "pairs": 1000,
+        "capped": 21,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.507,
+        "paired_se": 0.006900987148489907,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.50425,
+        "paired_se": 0.005922796384902759,
+        "pairs": 1000,
+        "capped": 11,
+        "faulted": 0
+      }
+    },
+    "2:decay": {
+      "FRA": {
+        "score": 0.4925,
+        "paired_se": 0.006972615532737156,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.502,
+        "paired_se": 0.006867908573078674,
+        "pairs": 1000,
+        "capped": 28,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.517,
+        "paired_se": 0.006500250245433117,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.498,
+        "paired_se": 0.0068587931185480865,
+        "pairs": 1000,
+        "capped": 12,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50975,
+        "paired_se": 0.00682928082425795,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.508,
+        "paired_se": 0.006817806280797549,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.51175,
+        "paired_se": 0.006733853449718223,
+        "pairs": 1000,
+        "capped": 99,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.501,
+        "paired_se": 0.006757933831406548,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.48625,
+        "paired_se": 0.006822388326860452,
+        "pairs": 1000,
+        "capped": 55,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.4985,
+        "paired_se": 0.0064256547556680805,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.504,
+        "paired_se": 0.007082313122078084,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.50975,
+        "paired_se": 0.007010105497000722,
+        "pairs": 1000,
+        "capped": 23,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.49925,
+        "paired_se": 0.007114249788280519,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.5085,
+        "paired_se": 0.006131096177710815,
+        "pairs": 1000,
+        "capped": 18,
+        "faulted": 0
+      }
+    },
+    "4:low": {
+      "FRA": {
+        "score": 0.50725,
+        "paired_se": 0.006932387431144914,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.501,
+        "paired_se": 0.006683462326419465,
+        "pairs": 1000,
+        "capped": 22,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.5015,
+        "paired_se": 0.006307736324351094,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.5055,
+        "paired_se": 0.006709304342833527,
+        "pairs": 1000,
+        "capped": 13,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.503,
+        "paired_se": 0.006356603370228914,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.5215,
+        "paired_se": 0.006961408708818293,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.513,
+        "paired_se": 0.006274581290442428,
+        "pairs": 1000,
+        "capped": 86,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.505,
+        "paired_se": 0.006443331166137359,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.50625,
+        "paired_se": 0.006219897477018826,
+        "pairs": 1000,
+        "capped": 49,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.496,
+        "paired_se": 0.006216723224307775,
+        "pairs": 1000,
+        "capped": 6,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.50975,
+        "paired_se": 0.006529553780510065,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.5225,
+        "paired_se": 0.006626663011098668,
+        "pairs": 1000,
+        "capped": 24,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.499,
+        "paired_se": 0.006994492327747764,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.50475,
+        "paired_se": 0.006078806576079656,
+        "pairs": 1000,
+        "capped": 17,
+        "faulted": 0
+      }
+    },
+    "4:decay": {
+      "FRA": {
+        "score": 0.5085,
+        "paired_se": 0.006971466944004811,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.5175,
+        "paired_se": 0.006725993531738614,
+        "pairs": 1000,
+        "capped": 26,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.50725,
+        "paired_se": 0.006561477767278561,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.50575,
+        "paired_se": 0.006897609333277344,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.5025,
+        "paired_se": 0.006840361141090423,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.50575,
+        "paired_se": 0.007320042385158763,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.507,
+        "paired_se": 0.0067079054850225535,
+        "pairs": 1000,
+        "capped": 94,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.506,
+        "paired_se": 0.007080899599566436,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.50725,
+        "paired_se": 0.006740205328316663,
+        "pairs": 1000,
+        "capped": 47,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.5055,
+        "paired_se": 0.006471988615304906,
+        "pairs": 1000,
+        "capped": 6,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.517,
+        "paired_se": 0.006708651578820147,
+        "pairs": 1000,
+        "capped": 10,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.518,
+        "paired_se": 0.0069623612714706205,
+        "pairs": 1000,
+        "capped": 28,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.4865,
+        "paired_se": 0.00707939742265321,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.521,
+        "paired_se": 0.006799281596626996,
+        "pairs": 1000,
+        "capped": 14,
+        "faulted": 0
+      }
+    },
+    "6:low": {
+      "FRA": {
+        "score": 0.51025,
+        "paired_se": 0.007000460266578434,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.5025,
+        "paired_se": 0.006673701243559502,
+        "pairs": 1000,
+        "capped": 22,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.4985,
+        "paired_se": 0.006551004935555042,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.51625,
+        "paired_se": 0.006926139538654245,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50675,
+        "paired_se": 0.007128657324858215,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.51675,
+        "paired_se": 0.007041414560940107,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.50675,
+        "paired_se": 0.006694157844661922,
+        "pairs": 1000,
+        "capped": 93,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.5135,
+        "paired_se": 0.006342947499623805,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.5055,
+        "paired_se": 0.006727927988245328,
+        "pairs": 1000,
+        "capped": 54,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.49925,
+        "paired_se": 0.00627306055994903,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.5085,
+        "paired_se": 0.006971466944004802,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.51725,
+        "paired_se": 0.006768363779248892,
+        "pairs": 1000,
+        "capped": 25,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.4945,
+        "paired_se": 0.00665312062223538,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.51475,
+        "paired_se": 0.0064039791105568325,
+        "pairs": 1000,
+        "capped": 17,
+        "faulted": 0
+      }
+    },
+    "6:decay": {
+      "FRA": {
+        "score": 0.50575,
+        "paired_se": 0.0073796271177070175,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.51125,
+        "paired_se": 0.006854408830848991,
+        "pairs": 1000,
+        "capped": 23,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.50325,
+        "paired_se": 0.006468676934372465,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.50625,
+        "paired_se": 0.0066571581966523696,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50725,
+        "paired_se": 0.0070576020890418525,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.5155,
+        "paired_se": 0.007180620538039235,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.5125,
+        "paired_se": 0.00661532406708191,
+        "pairs": 1000,
+        "capped": 88,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.503,
+        "paired_se": 0.006903887576117008,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.51,
+        "paired_se": 0.006657275667968089,
+        "pairs": 1000,
+        "capped": 52,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.49925,
+        "paired_se": 0.00645008070035099,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.50975,
+        "paired_se": 0.006718450347742087,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.514,
+        "paired_se": 0.006715586281114957,
+        "pairs": 1000,
+        "capped": 26,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.489,
+        "paired_se": 0.007275433453199334,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.53275,
+        "paired_se": 0.006626375053250889,
+        "pairs": 1000,
+        "capped": 13,
+        "faulted": 0
+      }
+    }
+  },
+  "reports": {
+    "base:FRA": {
+      "score": 0.638125,
+      "paired_se": 0.0064877702463084375,
+      "pairs": 2000,
+      "capped": 19,
+      "faulted": 0
+    },
+    "low:FRA": {
+      "score": 0.635125,
+      "paired_se": 0.006516899352919918,
+      "pairs": 2000,
+      "capped": 29,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:FRA": {
+      "score": 0.6415,
+      "paired_se": 0.006551074972219889,
+      "pairs": 2000,
+      "capped": 18,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:HOB": {
+      "score": 0.489,
+      "paired_se": 0.006365709790004971,
+      "pairs": 2000,
+      "capped": 24,
+      "faulted": 0
+    },
+    "low:HOB": {
+      "score": 0.500875,
+      "paired_se": 0.006427841843331356,
+      "pairs": 2000,
+      "capped": 11,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:HOB": {
+      "score": 0.499875,
+      "paired_se": 0.00647391481052902,
+      "pairs": 2000,
+      "capped": 9,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:ECL": {
+      "score": 0.53,
+      "paired_se": 0.006339960374385235,
+      "pairs": 2000,
+      "capped": 20,
+      "faulted": 0
+    },
+    "low:ECL": {
+      "score": 0.528125,
+      "paired_se": 0.006305949546844128,
+      "pairs": 2000,
+      "capped": 13,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:ECL": {
+      "score": 0.524125,
+      "paired_se": 0.0063929689670455,
+      "pairs": 2000,
+      "capped": 16,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:TMT": {
+      "score": 0.55725,
+      "paired_se": 0.006636225470419684,
+      "pairs": 2000,
+      "capped": 34,
+      "faulted": 0
+    },
+    "low:TMT": {
+      "score": 0.563875,
+      "paired_se": 0.0065117638717832,
+      "pairs": 2000,
+      "capped": 38,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:TMT": {
+      "score": 0.560375,
+      "paired_se": 0.006559502132144695,
+      "pairs": 2000,
+      "capped": 35,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:MSH": {
+      "score": 0.503875,
+      "paired_se": 0.006566843145831197,
+      "pairs": 2000,
+      "capped": 11,
+      "faulted": 0
+    },
+    "low:MSH": {
+      "score": 0.50825,
+      "paired_se": 0.006549325582286423,
+      "pairs": 2000,
+      "capped": 10,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:MSH": {
+      "score": 0.50975,
+      "paired_se": 0.006624247812358756,
+      "pairs": 2000,
+      "capped": 10,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:TLA": {
+      "score": 0.734,
+      "paired_se": 0.00606344643675075,
+      "pairs": 2000,
+      "capped": 8,
+      "faulted": 0
+    },
+    "low:TLA": {
+      "score": 0.734625,
+      "paired_se": 0.006134736928841615,
+      "pairs": 2000,
+      "capped": 5,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:TLA": {
+      "score": 0.73,
+      "paired_se": 0.006103779817787665,
+      "pairs": 2000,
+      "capped": 8,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:SOS": {
+      "score": 0.537875,
+      "paired_se": 0.006325019377247805,
+      "pairs": 2000,
+      "capped": 101,
+      "faulted": 0
+    },
+    "low:SOS": {
+      "score": 0.547,
+      "paired_se": 0.006362251104723845,
+      "pairs": 2000,
+      "capped": 104,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:SOS": {
+      "score": 0.559,
+      "paired_se": 0.006287230283067113,
+      "pairs": 2000,
+      "capped": 100,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:TRK": {
+      "score": 0.50525,
+      "paired_se": 0.006626796055635135,
+      "pairs": 2000,
+      "capped": 6,
+      "faulted": 0
+    },
+    "low:TRK": {
+      "score": 0.51275,
+      "paired_se": 0.00654810335736917,
+      "pairs": 2000,
+      "capped": 8,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:TRK": {
+      "score": 0.499375,
+      "paired_se": 0.006505216261340079,
+      "pairs": 2000,
+      "capped": 11,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:TDM": {
+      "score": 0.512,
+      "paired_se": 0.006681154010308136,
+      "pairs": 2000,
+      "capped": 62,
+      "faulted": 0
+    },
+    "low:TDM": {
+      "score": 0.5077538769384692,
+      "paired_se": 0.006666546765312736,
+      "pairs": 2000,
+      "capped": 64,
+      "faulted": 0,
+      "unplayed": 1
+    },
+    "decay:TDM": {
+      "score": 0.50925,
+      "paired_se": 0.006776258376773601,
+      "pairs": 2000,
+      "capped": 66,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:FDN": {
+      "score": 0.488375,
+      "paired_se": 0.006344243800659084,
+      "pairs": 2000,
+      "capped": 27,
+      "faulted": 0
+    },
+    "low:FDN": {
+      "score": 0.499375,
+      "paired_se": 0.006437577252969006,
+      "pairs": 2000,
+      "capped": 19,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:FDN": {
+      "score": 0.4965,
+      "paired_se": 0.0063207080833825625,
+      "pairs": 2000,
+      "capped": 20,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:DFT": {
+      "score": 0.566625,
+      "paired_se": 0.00659349427624577,
+      "pairs": 2000,
+      "capped": 18,
+      "faulted": 0
+    },
+    "low:DFT": {
+      "score": 0.566,
+      "paired_se": 0.006724552758726966,
+      "pairs": 2000,
+      "capped": 20,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:DFT": {
+      "score": 0.573375,
+      "paired_se": 0.0066310380047176634,
+      "pairs": 2000,
+      "capped": 21,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:EOE": {
+      "score": 0.498375,
+      "paired_se": 0.00645930847850688,
+      "pairs": 2000,
+      "capped": 43,
+      "faulted": 0
+    },
+    "low:EOE": {
+      "score": 0.491,
+      "paired_se": 0.006486469543871441,
+      "pairs": 2000,
+      "capped": 34,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:EOE": {
+      "score": 0.488875,
+      "paired_se": 0.006548391627258711,
+      "pairs": 2000,
+      "capped": 35,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:FIN": {
+      "score": 0.483625,
+      "paired_se": 0.006331595315330777,
+      "pairs": 2000,
+      "capped": 5,
+      "faulted": 0
+    },
+    "low:FIN": {
+      "score": 0.496,
+      "paired_se": 0.0064551595288010605,
+      "pairs": 2000,
+      "capped": 5,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:FIN": {
+      "score": 0.496125,
+      "paired_se": 0.006407799710982549,
+      "pairs": 2000,
+      "capped": 6,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "base:OM1": {
+      "score": 0.53975,
+      "paired_se": 0.006500949924815842,
+      "pairs": 2000,
+      "capped": 28,
+      "faulted": 0
+    },
+    "low:OM1": {
+      "score": 0.5345,
+      "paired_se": 0.006518329487656698,
+      "pairs": 2000,
+      "capped": 32,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "decay:OM1": {
+      "score": 0.540375,
+      "paired_se": 0.006538591689204875,
+      "pairs": 2000,
+      "capped": 37,
+      "faulted": 0,
+      "unplayed": 0
+    }
+  },
+  "total": {
+    "base": {
+      "score": 0.5417232142857143,
+      "paired_se": 0.0017248079571988754,
+      "goal": true
+    },
+    "low": {
+      "score": 0.5446609912098906,
+      "paired_se": 0.0017308376574120346,
+      "goal": true
+    },
+    "decay": {
+      "score": 0.5448928571428572,
+      "paired_se": 0.0017324092161711414,
+      "goal": true
+    }
+  },
+  "gain": {
+    "low": {
+      "gain": 0.0029284151004073463,
+      "paired_se": 0.0017441715126326046
+    },
+    "decay": {
+      "gain": 0.0031696428571428574,
+      "paired_se": 0.0017568215611352658
+    }
+  },
+  "call": "base",
+  "average": {
+    "reports": {
+      "FRA": {
+        "score": 0.64725,
+        "paired_se": 0.006602027122866547,
+        "pairs": 2000,
+        "capped": 22,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "HOB": {
+        "score": 0.497125,
+        "paired_se": 0.006249981865906659,
+        "pairs": 2000,
+        "capped": 15,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "ECL": {
+        "score": 0.522,
+        "paired_se": 0.006331709506336841,
+        "pairs": 2000,
+        "capped": 16,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "TMT": {
+        "score": 0.55925,
+        "paired_se": 0.006534796900843027,
+        "pairs": 2000,
+        "capped": 35,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "MSH": {
+        "score": 0.51275,
+        "paired_se": 0.006456745583633127,
+        "pairs": 2000,
+        "capped": 12,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "TLA": {
+        "score": 0.733625,
+        "paired_se": 0.006115574773879186,
+        "pairs": 2000,
+        "capped": 11,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "SOS": {
+        "score": 0.558,
+        "paired_se": 0.00644408745530085,
+        "pairs": 2000,
+        "capped": 92,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "TRK": {
+        "score": 0.516,
+        "paired_se": 0.006639393102564812,
+        "pairs": 2000,
+        "capped": 4,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "TDM": {
+        "score": 0.512125,
+        "paired_se": 0.006661122462748441,
+        "pairs": 2000,
+        "capped": 65,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "FDN": {
+        "score": 0.4965,
+        "paired_se": 0.006460146418299893,
+        "pairs": 2000,
+        "capped": 29,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "DFT": {
+        "score": 0.573875,
+        "paired_se": 0.00666823438868425,
+        "pairs": 2000,
+        "capped": 23,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "EOE": {
+        "score": 0.50475,
+        "paired_se": 0.006435501269387967,
+        "pairs": 2000,
+        "capped": 42,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "FIN": {
+        "score": 0.49475,
+        "paired_se": 0.00639632122493909,
+        "pairs": 2000,
+        "capped": 2,
+        "faulted": 0,
+        "unplayed": 0
+      },
+      "OM1": {
+        "score": 0.53925,
+        "paired_se": 0.006552761867643828,
+        "pairs": 2000,
+        "capped": 28,
+        "faulted": 0,
+        "unplayed": 0
+      }
+    },
+    "total": {
+      "score": 0.5476607142857143,
+      "paired_se": 0.0017290693755612502,
+      "goal": true
+    },
+    "gain": {
+      "base": {
+        "gain": 0.0059375,
+        "paired_se": 0.0015825879194565698
+      },
+      "low": {
+        "gain": 0.003009089366111627,
+        "paired_se": 0.0014622900673442404
+      },
+      "decay": {
+        "gain": 0.0027678571428571427,
+        "paired_se": 0.0015018759347278717
+      }
+    }
+  }
+}
