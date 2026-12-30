@@ -1,0 +1,316 @@
+{
+  "plan": {
+    "name": "E60",
+    "driver": "manual",
+    "simulator": "75479850b207c4b189d3d8a5ccb42c2812199760",
+    "engine": "sim-engine-v494",
+    "deep": "deep-format-v100",
+    "games": 140,
+    "round_hours": 1,
+    "workers_per_set": 2,
+    "seeds": [
+      45,
+      46,
+      47
+    ],
+    "snapshot_every": 25,
+    "pool_max": 20,
+    "actor_timeout_s": 60,
+    "eval_timeout_s": 10800,
+    "pairs": 2000,
+    "track_pairs": 1000,
+    "max_faulted_games": 3,
+    "track": [
+      770000000
+    ],
+    "features": "v2",
+    "home": "FRA",
+    "baseline": "base",
+    "match_seed": 1651000000,
+    "next_free_seed": 1661000000,
+    "pair_timeout_s": 1800,
+    "pair_memory": 2147483648,
+    "max_unplayed_pairs": 5,
+    "kind": "zero",
+    "title": "A long run from MagicLP-9, with and without a zero-avoiding term",
+    "rounds": 12,
+    "track_every": 3,
+    "cpus_each": 4,
+    "min_free_gb": 12,
+    "lr_max": 0.0001,
+    "fresh": [
+      1651000000
+    ],
+    "start": {
+      "name": "MagicLP-9",
+      "nets": "e59/nets/average",
+      "parts": [
+        "e58/merged-r6",
+        "e59/low-merged-r6",
+        "e59/decay-merged-r6"
+      ]
+    },
+    "arms": {
+      "base": {},
+      "z001": {
+        "uniform_coef": 0.001
+      },
+      "z003": {
+        "uniform_coef": 0.003
+      }
+    },
+    "train": {
+      "FRA": {
+        "pool": "e44-decks/fra-pool-all.json",
+        "pool_sha256": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+        "pod": "e44-decks/fra-heldout-64.json",
+        "pod_sha256": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+        "decks": 2139
+      },
+      "HOB": {
+        "pool": "e44-decks/hob-pool-all.json",
+        "pool_sha256": "fb1d5c2680d6a91eb3147b38af2c21fec3b4f46c3908877d1e887b87b830a335",
+        "pod": "e44-decks/hob-heldout-v1.decks.json",
+        "pod_sha256": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+        "decks": 2719
+      },
+      "ECL": {
+        "pool": "e44-decks/ecl-pool-all.json",
+        "pool_sha256": "cb018d2b2c45c6c51dc694a3ec86c4eebd77520a4b88d87a768a4404836ad5fd",
+        "pod": "e44-decks/ecl-heldout-64.json",
+        "pod_sha256": "55622b4164eb1bd10c3fb3fea2c5f03c3e7a3984c8b42ba71bb402d839d50983",
+        "decks": 3807
+      },
+      "TMT": {
+        "pool": "e44-decks/tmt-pool-all.json",
+        "pool_sha256": "1e775a59484139f331e963faadb42e09214d949e0126617d9b4b1d526c39fccc",
+        "pod": "e44-decks/tmt-heldout-64.json",
+        "pod_sha256": "17633627a8284a212e30e041fe8c7cb9281f9d7a02e4211456bdf927269ace40",
+        "decks": 1315
+      },
+      "MSH": {
+        "pool": "e44-decks/msh-pool-all.json",
+        "pool_sha256": "82920f830d6b7f20888305bf4a313abd614578bd769624170123dbdfbedf773d",
+        "pod": "e44-decks/msh-heldout-64.json",
+        "pod_sha256": "3f7cabb7e0baeea1ca597dd475b25116d0e3f8db55bafb2795472f6168c69f24",
+        "decks": 3015
+      },
+      "TLA": {
+        "pool": "e44-decks/tla-pool-all.json",
+        "pool_sha256": "5b8bc79c1b089a362ae0c65d6ff9034018da96f8f187fa0727621e42706e16a3",
+        "pod": "e44-decks/tla-heldout-64.json",
+        "pod_sha256": "cc7a967e7a8d15499e8102f06e44bb3aad0af629671365366bed137eb399767e",
+        "decks": 4377
+      },
+      "SOS": {
+        "pool": "e44-decks/sos-pool-all.json",
+        "pool_sha256": "5a5ecb5e01d41e72380ab2467d334b5717119aa0e1f06debf9dd74bf242636bc",
+        "pod": "e44-decks/sos-heldout-64.json",
+        "pod_sha256": "8a179e9f12e10288f333cbbd3301ac66df5512089ea38533fd64b0650f20039a",
+        "decks": 4219
+      },
+      "TRK": {
+        "pool": "e45-decks/trk-pool-all.json",
+        "pool_sha256": "9a2e2a6dda777bf892dfd337cf731ecdc35df7816b13921e38a33b5ce4ec2a56",
+        "pod": "e45-decks/trk-heldout-64.json",
+        "pod_sha256": "8e2ec330758bd6972d780ab1c1344bc43a64e0c6c4f8eaced3bc5fa308baa2f5",
+        "decks": 1342
+      },
+      "TDM": {
+        "pool": "e48-decks/tdm-pool-all.json",
+        "pool_sha256": "63f861e2dd50eea1a012d73533c7b1abfe8e493c334fe6dbeb9baec82c92108a",
+        "pod": "e48-decks/tdm-heldout-64.json",
+        "pod_sha256": "1b85991dcf8269be64cb0b601d73dbcc20f2dcb26660cbc3ccc1fbf14729b6a1",
+        "decks": 4146
+      },
+      "FDN": {
+        "pool": "e55-decks/fdn-pool-all.json",
+        "pool_sha256": "5977e14a04b816456272dcaaae4b1cfedf817ea1a3166a2a3c74cb007e6a757d",
+        "pod": "e55-decks/fdn-heldout-64.json",
+        "pod_sha256": "9e6045be6e7a866ee0aea7aaf863479fb73a1aa774f596c9df69ea3b32186b86",
+        "decks": 8176
+      },
+      "DFT": {
+        "pool": "e55-decks/dft-pool-all.json",
+        "pool_sha256": "f530aa33a303d332982f004d952c0ee7589295c95cb9c86ee233e0dc764d5588",
+        "pod": "e55-decks/dft-heldout-64.json",
+        "pod_sha256": "bd020ed25d7e96dd889b546434de41dad0bdbfa29ea2426354b14d4b5e2bea49",
+        "decks": 9030
+      },
+      "EOE": {
+        "pool": "e55-decks/eoe-pool-all.json",
+        "pool_sha256": "27ccfb9cfdc92710d12ed83f99acbaba5bf2af9757ffc8250cf41d333a3d16fb",
+        "pod": "e55-decks/eoe-heldout-64.json",
+        "pod_sha256": "13e487fae3571b8ef9a4b62239b02018092815adc641278738dfa7bbe756520d",
+        "decks": 4131
+      },
+      "FIN": {
+        "pool": "e55-decks/fin-pool-all.json",
+        "pool_sha256": "26161ae6d28534234dd251b47af4712ceb36db16869cec4f445c7c871b5bc502",
+        "pod": "e55-decks/fin-heldout-64.json",
+        "pod_sha256": "9c6f1b80049387c5c96b7675371cde4f6c9e9fcbae59d651b7ba3df7806bc5b8",
+        "decks": 6005
+      },
+      "OM1": {
+        "pool": "e55-decks/om1-pool-all.json",
+        "pool_sha256": "3aa443cb768ed2867a331132098aafe793706db487733bf9942433ac045375cc",
+        "pod": "e55-decks/om1-heldout-64.json",
+        "pod_sha256": "2a523c66adea46ac30b3bf12c57edfe4a5435643ea6e6acc23db2681721ed46e",
+        "decks": 5712
+      }
+    },
+    "notes": [
+      "Asked 2026-12-28: run E60 from MagicLP-9 as a long training run at low priority, with room for a Docker GPU test on the same PC, a checkpoint every hour, and space kept on the box. This replaces the first plan, which went back to E58's start and took its baseline from E59.",
+      "Asked 2026-12-27: is a zero-avoiding regularisation term worth an experiment? It adds a weight times KL(uniform || policy) to the loss, which grows without limit as any legal move's probability goes to zero. The trainer has had it since E7 (--uniform-coef); every recipe since has left it at 0.",
+      "What was tried: in E7 (FRA, two seeds, 5M decisions each), weight 0.01 on top of the refreshed reference scored 0.563 against the control where the reference alone scored 0.585. E13's penalty on moves more than 7 logits below the best scored 0.504, no gain. Hence smaller weights here: 0.001 and 0.003.",
+      "Why it may still help: the KL from uniform rises slowly within long runs (E52 8.0 to 8.6, E58's long run 9.2 to 9.4), so ignored moves are ignored ever more. In E32, 30% of search's gain came from moves the net gave under 2%. It is not a cure for a collapse, because there is none: entropy stayed at 0.27 to 0.28 through E55, E56 and E58.",
+      "Three arms so that all of the training counts: base is trained here on equal terms, 12 hours an arm in turns of an hour, and the three last nets are averaged at the end. In E59 such an average beat each net in it.",
+      "Low priority: the lowest CPU and disk priority inside the box, and 12 of its 16 logical CPUs. The container runs outside the box, where that priority does not count, so leaving CPUs idle is what makes room for it.",
+      "New here against E58 and E59: sim-engine-v494 and the faster self-play of PR 64, 4 CPUs a run instead of 5, and fresh deals for the matches.",
+      "The average also plays Deep v119 on the 100 pairs a set that MagicLP-9 played, outside this driver.",
+      "A pair that cannot be played (Deep's look-ahead can run out of memory on an endless trigger loop) is left out of the comparison; more than five in a match stop the run.",
+      "Rule fixed before training. An arm's score is the mean over all 14 sets of its raw win rate against Deep v100, 2,000 pairs a set. z001 or z003 replaces today's loss if its score is higher than base's by more than 2 paired SE; if both are, the higher one is taken. Otherwise the term stays off. The average is reported and is not part of the rule."
+    ]
+  },
+  "smoke": false,
+  "recipe": [
+    "--lam",
+    "0.9",
+    "--lr-max",
+    "0.0001",
+    "--eta",
+    "0.1",
+    "--kl-target",
+    "0.01",
+    "--kl-stop",
+    "0",
+    "--ref-refresh",
+    "25"
+  ],
+  "kit": {
+    "magiclp": "91a39dd79eb1c42d23deb6053a85a23865e312a8",
+    "simulator": "75479850b207c4b189d3d8a5ccb42c2812199760",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "linux",
+    "files": {
+      "target/release/examples/mlp_actor.exe": "fadc46975093c078401e8434ef5009aff286a365155dce39cffddd9d9030c4f0",
+      "etl/sim/sim_FRA.json.gz": "cc23df32c8962cca0adc6a7943eccb8f1cc299c74922a44de7130501f43e049d",
+      "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json": "eb0142105ac922797bba4b39cf191f2f677369d20246662610e927d541dd7b86",
+      "docs/research/bot-fast-loop-2026-10-27/bot174-expired-pump/evidence/fra-curated10.json": "522a0936386b26fabd0aff487da4f6808424982d0661a3efbcb2eeee6f349347"
+    },
+    "fingerprint_job": {
+      "teacher": "deep-format-v20",
+      "knowledge": "format-pool-v1",
+      "games": 4,
+      "seed": 1,
+      "pack": "etl/sim/sim_FRA.json.gz",
+      "decks": "docs/research/rsch37-fra-human-pod-2026-10-21/fra-pod-96.json"
+    },
+    "fingerprint": "c1b88b38ae9329a0fec62b4c2ee71e6fd6f7d484941f0ef7484f5107a1b0371e"
+  },
+  "input_sha256": {
+    "/home/james/work/pins/75479850b/etl/sim/sim_FRA.json.gz": "cc23df32c8962cca0adc6a7943eccb8f1cc299c74922a44de7130501f43e049d",
+    "/home/james/work/pins/75479850b/etl/sim/sim_HOB.json.gz": "66027d5bfbef3effec78ef1e5dbedcad6424e0a9d85d9bed0321df7ffb3495af",
+    "/home/james/work/pins/75479850b/etl/sim/sim_ECL.json.gz": "cb4fd50f6a6af15d109d8edbe1f28dc555d8f57b4296418eb63a270376fe56f5",
+    "/home/james/work/pins/75479850b/etl/sim/sim_TMT.json.gz": "864a13192366d57461d68cd12f3557e3abc3d7482b28894fe6047554d716b153",
+    "/home/james/work/pins/75479850b/etl/sim/sim_MSH.json.gz": "591d1d0e33eac1f8a1cd51ab6f6021e75d1707d829c393f0800d7c1c3ea4c6a9",
+    "/home/james/work/pins/75479850b/etl/sim/sim_TLA.json.gz": "f442738766e721d508400271dc7c4b4914cc3c452ae0981d71de1d23321c95e0",
+    "/home/james/work/pins/75479850b/etl/sim/sim_SOS.json.gz": "b8209711f37279754fb95c16ee960d00964b9c2e768fdaa801028edd8ac10f2f",
+    "/home/james/work/pins/75479850b/etl/sim/sim_TRK.json.gz": "5b01a0cf95e893050dc7798e8d11666da85e089780723986386b50fa2aace6a0",
+    "/home/james/work/pins/75479850b/etl/sim/sim_TDM.json.gz": "f482053cfac8d74d905996da00291bb3500b3fb1ce23947d692938df04d1acac",
+    "/home/james/work/pins/75479850b/etl/sim/sim_FDN.json.gz": "666b9042831891ca3c3423dc41b72a6ff4f59366a8c925f2dc9fd5503b57d17c",
+    "/home/james/work/pins/75479850b/etl/sim/sim_DFT.json.gz": "a68f4b0d151a85bd8dfd35d1027c674d7719b6c2f17d412c3e2ff7bdf5b107f8",
+    "/home/james/work/pins/75479850b/etl/sim/sim_EOE.json.gz": "258367775e4255b75fb280a05aeeb858bb5f06b286b45b674b5fc225564134ec",
+    "/home/james/work/pins/75479850b/etl/sim/sim_FIN.json.gz": "29ce9fad791849995da47bd773e023ffa4a1fb258618db6b7d9a3c8214263a79",
+    "/home/james/work/pins/75479850b/etl/sim/sim_OM1.json.gz": "f8d2aae988d61ce54452f19ca7d88a5a70dfb92d89ec6a78373d432af406b9a9",
+    "/home/james/work/runs/e44-decks/fra-pool-all.json": "bf8e78f634670478a9e97ef7bd3fd95eb7dc2bb92de2b24b39db5d70763fa0b4",
+    "/home/james/work/runs/e44-decks/hob-pool-all.json": "fb1d5c2680d6a91eb3147b38af2c21fec3b4f46c3908877d1e887b87b830a335",
+    "/home/james/work/runs/e44-decks/ecl-pool-all.json": "cb018d2b2c45c6c51dc694a3ec86c4eebd77520a4b88d87a768a4404836ad5fd",
+    "/home/james/work/runs/e44-decks/tmt-pool-all.json": "1e775a59484139f331e963faadb42e09214d949e0126617d9b4b1d526c39fccc",
+    "/home/james/work/runs/e44-decks/msh-pool-all.json": "82920f830d6b7f20888305bf4a313abd614578bd769624170123dbdfbedf773d",
+    "/home/james/work/runs/e44-decks/tla-pool-all.json": "5b8bc79c1b089a362ae0c65d6ff9034018da96f8f187fa0727621e42706e16a3",
+    "/home/james/work/runs/e44-decks/sos-pool-all.json": "5a5ecb5e01d41e72380ab2467d334b5717119aa0e1f06debf9dd74bf242636bc",
+    "/home/james/work/runs/e45-decks/trk-pool-all.json": "9a2e2a6dda777bf892dfd337cf731ecdc35df7816b13921e38a33b5ce4ec2a56",
+    "/home/james/work/runs/e48-decks/tdm-pool-all.json": "63f861e2dd50eea1a012d73533c7b1abfe8e493c334fe6dbeb9baec82c92108a",
+    "/home/james/work/runs/e55-decks/fdn-pool-all.json": "5977e14a04b816456272dcaaae4b1cfedf817ea1a3166a2a3c74cb007e6a757d",
+    "/home/james/work/runs/e55-decks/dft-pool-all.json": "f530aa33a303d332982f004d952c0ee7589295c95cb9c86ee233e0dc764d5588",
+    "/home/james/work/runs/e55-decks/eoe-pool-all.json": "27ccfb9cfdc92710d12ed83f99acbaba5bf2af9757ffc8250cf41d333a3d16fb",
+    "/home/james/work/runs/e55-decks/fin-pool-all.json": "26161ae6d28534234dd251b47af4712ceb36db16869cec4f445c7c871b5bc502",
+    "/home/james/work/runs/e55-decks/om1-pool-all.json": "3aa443cb768ed2867a331132098aafe793706db487733bf9942433ac045375cc",
+    "/home/james/work/runs/e44-decks/fra-heldout-64.json": "8354652a5ecb92cc6a09320af5f37cd2973cc6d30579f7e37844c0ec10c5fae8",
+    "/home/james/work/runs/e44-decks/hob-heldout-v1.decks.json": "34cb2e78bb5347c4f0c8dcdb3991e838b912d131c5ea540445b86e7895ac3e03",
+    "/home/james/work/runs/e44-decks/ecl-heldout-64.json": "55622b4164eb1bd10c3fb3fea2c5f03c3e7a3984c8b42ba71bb402d839d50983",
+    "/home/james/work/runs/e44-decks/tmt-heldout-64.json": "17633627a8284a212e30e041fe8c7cb9281f9d7a02e4211456bdf927269ace40",
+    "/home/james/work/runs/e44-decks/msh-heldout-64.json": "3f7cabb7e0baeea1ca597dd475b25116d0e3f8db55bafb2795472f6168c69f24",
+    "/home/james/work/runs/e44-decks/tla-heldout-64.json": "cc7a967e7a8d15499e8102f06e44bb3aad0af629671365366bed137eb399767e",
+    "/home/james/work/runs/e44-decks/sos-heldout-64.json": "8a179e9f12e10288f333cbbd3301ac66df5512089ea38533fd64b0650f20039a",
+    "/home/james/work/runs/e45-decks/trk-heldout-64.json": "8e2ec330758bd6972d780ab1c1344bc43a64e0c6c4f8eaced3bc5fa308baa2f5",
+    "/home/james/work/runs/e48-decks/tdm-heldout-64.json": "1b85991dcf8269be64cb0b601d73dbcc20f2dcb26660cbc3ccc1fbf14729b6a1",
+    "/home/james/work/runs/e55-decks/fdn-heldout-64.json": "9e6045be6e7a866ee0aea7aaf863479fb73a1aa774f596c9df69ea3b32186b86",
+    "/home/james/work/runs/e55-decks/dft-heldout-64.json": "bd020ed25d7e96dd889b546434de41dad0bdbfa29ea2426354b14d4b5e2bea49",
+    "/home/james/work/runs/e55-decks/eoe-heldout-64.json": "13e487fae3571b8ef9a4b62239b02018092815adc641278738dfa7bbe756520d",
+    "/home/james/work/runs/e55-decks/fin-heldout-64.json": "9c6f1b80049387c5c96b7675371cde4f6c9e9fcbae59d651b7ba3df7806bc5b8",
+    "/home/james/work/runs/e55-decks/om1-heldout-64.json": "2a523c66adea46ac30b3bf12c57edfe4a5435643ea6e6acc23db2681721ed46e",
+    "/home/james/work/runs/e59/nets/average/FRA.bin": "a14faaa84ec0a869eea09d4d1e034dea54613fc848ebd0f26cd229750e36cf65",
+    "/home/james/work/runs/e59/nets/average/HOB.bin": "cf379425d332db01fb0e3f7abcfdbe8d65a0587755f71aff08b4fb6b2bc8cf9a",
+    "/home/james/work/runs/e59/nets/average/ECL.bin": "bed52bcc8f6ee351bb0466a1dd40dc770899f83a23e3047e2eb2df68bca008e8",
+    "/home/james/work/runs/e59/nets/average/TMT.bin": "35519bbb62f650a508c5f207e3356a2a5d32030ea8e5fc637cfd17fc6ee7388c",
+    "/home/james/work/runs/e59/nets/average/MSH.bin": "9d3c6303173dbc3a03f5c7cfdafabedf6ac3a02e25f4620176d85149cde557f7",
+    "/home/james/work/runs/e59/nets/average/TLA.bin": "339c7c31d4aae8f30c24047109dc42c6e9ffedaf707d40fc4b20f786c44be56a",
+    "/home/james/work/runs/e59/nets/average/SOS.bin": "d8851fd4865dfd1f4a7b05a711d3e73d74d24aa71ab5eab4e1dfee060ae4149e",
+    "/home/james/work/runs/e59/nets/average/TRK.bin": "2c503640cec7e8d2d26c580fc5a37c845bbcb0ba6a555aa2b70f6b7b76ed0f09",
+    "/home/james/work/runs/e59/nets/average/TDM.bin": "81663ec8f11aed732759e043dc7209e41bf38082f2f9c17c7035872edd254a22",
+    "/home/james/work/runs/e59/nets/average/FDN.bin": "165dec699e0841707f0ab4c8572e1869482d31bbc0f984e5319b5015b6349a91",
+    "/home/james/work/runs/e59/nets/average/DFT.bin": "f2f9bbe8b43fefff6a85993d2758250af736ad6c26ba8dab6680378addc38e65",
+    "/home/james/work/runs/e59/nets/average/EOE.bin": "927f23eb98aa608b9d27c24fb93ffea7e852c8c9123da5a4751d8f4bf33fb57d",
+    "/home/james/work/runs/e59/nets/average/FIN.bin": "8e92c51f5ca1f9bbe970ffd3f155e26c7f87299d61d92bd54432efd3bf7a7233",
+    "/home/james/work/runs/e59/nets/average/OM1.bin": "d24bb33a65f87f6e193a58d5b0eafcdc130daf531d5321f3a6b8f20c043b0fa1"
+  },
+  "source_sha256": {
+    "zero.py": "dc1a4813dcb33e71b20a8bddf8452f32a7f34df7f20d783401252c5ec8ce87ac",
+    "rates.py": "34e6da3dcb7db8e914b7de2b50f799b9109698ffc799b775d5084ac9c1cb7511",
+    "soup.py": "b5d30a0ead9d79f4012b8814d96a5359ace04b3ff9bcd8ad931895fec3df0315",
+    "mix.py": "5b26541a0565d2edc1beb23f22f326f332630701503e8ad3a6ec2adf9a88130b",
+    "opponents.py": "4aa463b32209c2a931c2176c02ade8b57f57a118a7f8be1a0c89e3cb2bdbf65c",
+    "confirm_budget.py": "fff017a0363a7c994d781f454fc42278113aac922ebaa68c262e59fb7d92716a",
+    "beat_deep.py": "1653f8b0e508b35dbef94afeac055bcbab1ba27b1d368faf7ee22476c2c5f49f",
+    "sixset.py": "e9bebf666063f4341593a0a70f7d141f4a6f5e702f7844bdfb4b1e0344d97e4c",
+    "mechanics.json": "6ade58a4b02c237e6b7a392043d104f1d2c2dc00a2c10bf69d9842c7380dbdfb",
+    "attention_fixture.py": "7f8d8180c5c936fdd12178b80f9ef4f601d526b12250014588c492cc1f3b746d",
+    "aux_heads.py": "2031acd7b87610f0fe6652f7f155828b41975b11787e286acc96ef0e1b1aea87",
+    "average.py": "45ec87f2e79f7da231205bf00c61d6ab707e7f1d140c1ad784ef5f96c3723f41",
+    "bc.py": "e00c77d1c365880d180e289adb2f74cc8f25a9ff29f9abe8874603b114d29a13",
+    "belief.py": "32bf45b1f12d3705bcd84a0cefdbf8bd8655293a05b00aa5efd0c26aa2907aa3",
+    "card_features.py": "1ddad9bff277a77043ed94415af3904268f680cd825f5512031fb92637f794e0",
+    "check_actor.py": "a7afcff89209dfe8451969f902bc57306a06c20a76d41b830e1dcf5c4bd11952",
+    "clone_breakdown.py": "374150172a3695ac460e081b0179800490833ce9958731091b207a447f555cab",
+    "compatibility.py": "d616b8748c87191942e33eb26eaa1bc06ad68f34f8334ac168790ffbd01acfff",
+    "diagnose.py": "71206f3fa031ebcbd1b8633e97f6eb45d79b7db1b443c02502441d99b0e147e7",
+    "distill.py": "b6f6752e55e19741b3235d4f7f6be4c6a5de6aa8dbbd861e2b271f1265297948",
+    "grow.py": "2adff162276c921ddaf03084c3d9a24265b3a7a36c66c5fc402ebcef85825975",
+    "health.py": "472a937ffd148b14256b70205ecbf67e21c4968aee7e4341556b5e92e315515c",
+    "learn.py": "b92a427abe35027322ded89aa2e432c3944bf3afbb11ca6a9637a373be7e1bad",
+    "luck_probe.py": "a79dbb75f7f11ed4265451ad5ae6d9c4e02f161ebc21c60fafd70b990f2ecdc7",
+    "mechanics.py": "d09db178ddee9bc685909f252f80c7915ae2b667221f7f5821ff36ca1dcbac07",
+    "net.py": "4853d127ad3b852c867a2864520818a554b408cfefa56e60c13cf26b5640c6e1",
+    "plasticity.py": "765f5a71f4d6c4cfc8e69fa71b096cddd48f49ae2b0ff4ea5aa0fcbf52c3fa6e",
+    "search_probe.py": "1f79d065b19edf3a5fb2909dc966221a1238e85cc503717bc2763dad82b0e6fb",
+    "search_rules.py": "6e743af9e0dff6835e0e21b5961fd985024d6b7e1e16bdec083dc134853d7c69",
+    "shard.py": "7f2ee9b8cc8588cab4a04430f2da6a0c442e6637b9aa763de3277c0858848689",
+    "test_attention.py": "c9b8fca45033cb516f37b0f60083da43bd17194fea23d315530984e8b19b65aa",
+    "test_average_health.py": "d98fffdced364ebdf9eec5f04bca1f25f109de502a8048d8f3a015075d17cdd8",
+    "test_grow.py": "38160986ec983738ae4b94845984125091abcae3da34d75562bb22d9069b7c29",
+    "test_learn_speed.py": "af633f0afe3e5fee6c862dbf3655969e9b654f6cf554887ab98d8c00ed4f0f68",
+    "test_mechanics.py": "ccba54a81841cdfd1549062681fd1c9783fce2d4fc5ef8d48707ff202389bfce",
+    "test_ref_aux.py": "77968be62d2bfb8837c3993ad56fc5e735059d8da4c829060beb2b8d3ed614da",
+    "test_search_targets.py": "41e3c75f5050ea9872eb92651da71a592145eebf66308280a8b143262e131b13",
+    "test_train_multi.py": "052fe0d18fa69db39dd5f3b81aba9ffb3cfc79fb53007fb178fe9a2688fe6186",
+    "test_training_compatibility.py": "ad3b1fe73cdf5f7dd7e604c46f3faebae01807e25c1281dacd16728782b3949e",
+    "test_transfer.py": "da1900be516c179b97c69b6447aec06fc2e35911d790ece9db79e5790c718b0e",
+    "test_widen.py": "ca536582d34c2b6b0b0be238c9ed97313373ade001c9745005fecce031ff253d",
+    "train.py": "ee6562a67542a7e970f45b847be70229680086c1b70e077760110cebcdc1cbf2",
+    "train_multi.py": "9a854e0d13cd15f587ea31b49a17e355bf3d9eb8dc43f2eadcdd6ce0adae0539",
+    "transfer.py": "3a0d3c740ae71462c4916d8613673b8a5a55eb1d10b31b17e4d2e4eb33717c37",
+    "widen.py": "d61d127d464af712dbf73f7b7861e399d3f59a334ba057a71b0538f999c7a9ca"
+  }
+}
