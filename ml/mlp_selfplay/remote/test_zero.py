@@ -27,6 +27,17 @@ def test_the_arms_differ_only_in_the_new_term():
     assert PLAN["round_hours"] == 1 and 3 * PLAN["cpus_each"] == 12
 
 
+def test_e63_changes_only_the_passes_and_the_rate():
+    plan = json.loads((seeds.PLANS / "e63.json").read_text())
+    assert learn.Config().epochs == 2
+    assert {a: zero.knobs(plan, a) for a in plan["arms"]} == {
+        "base": {"lr_max": 1e-4}, "once": {"lr_max": 1e-4, "epochs": 1}, "once2x": {"lr_max": 2e-4, "epochs": 1}}
+    same = set(PLAN) - {"name", "title", "arms", "start", "notes", "fresh"}
+    assert {k: plan[k] for k in same} == {k: PLAN[k] for k in same}
+    with pytest.raises(SystemExit, match="can only set"):
+        zero.knobs({**plan, "arms": {"x": {"epoch": 1}}}, "x")
+
+
 def folder(work: Path, snaps=(100, 125)) -> Path:
     (work / "pool").mkdir(parents=True)
     torch.save({"net": {}}, work / "ckpt.pt")
