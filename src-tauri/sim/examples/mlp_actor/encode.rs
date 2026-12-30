@@ -20,6 +20,10 @@ use std::collections::HashMap;
 
 pub use crate::encode_core::*;
 
+/// E62, research only: one more object group for a net that is shown the opponent's hand.
+/// Such a net's first trunk layer is that much wider, which is how the actor knows it.
+pub const GROUP_OPPONENT_HAND: u8 = N_GROUPS as u8;
+
 /// The vocabulary of a typed pack.
 pub fn vocab_of(pack: &SimPack) -> Vocab {
     let ids: Vec<u32> = pack.cards.iter().map(|card| card.grp_id.0).collect();
@@ -230,6 +234,15 @@ fn push_object(
         .push(vocab.object(object.grp_id.0, object.token_index));
     enc.obj_group.push(group_of(object, seat, extra));
     enc.obj_feat.extend_from_slice(&f);
+}
+
+/// Append the opponent's hand, which `view` (the opponent's own) shows, as a group of its
+/// own. The rows go last, so every row an action names keeps its place.
+pub fn add_opponent_hand(enc: &mut Encoded, vocab: &Vocab, view: &ActorView, seat: Seat) {
+    for object in &view.base.hand {
+        push_object(enc, vocab, object, seat, false, &[]);
+        *enc.obj_group.last_mut().expect("just pushed") = GROUP_OPPONENT_HAND;
+    }
 }
 
 /// Encode one decision. Returns the encoding; `rows` maps ids to object rows.

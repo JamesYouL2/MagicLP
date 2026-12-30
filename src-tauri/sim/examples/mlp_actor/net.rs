@@ -475,6 +475,8 @@ pub struct Net {
     encoder_version: u32,
     /// Object columns the first layer reads: `F_OBJ` (v3) or `encode_v2::OBJ_COLS_V2`.
     obj_cols: usize,
+    /// Object groups the trunk pools: `N_GROUPS`, or one more for the opponent's hand.
+    groups: usize,
     emb_width: usize,
     obj_width: usize,
     head_width: usize,
@@ -513,6 +515,16 @@ fn read_u32(bytes: &[u8], at: &mut usize) -> Result<u32, String> {
 
 impl Net {
     pub fn load(path: &str, vocab: usize) -> Result<Net, String> {
+        let net = Self::load_any(path, vocab)?;
+        if net.sees_opponent_hand() {
+            return Err(format!("{path}: this net is shown the opponent's hand (E62), which only selfplay and mlp: seats do"));
+        }
+        Ok(net)
+    }
+
+    /// [`Net::load`], and also E62's nets that are shown the opponent's hand. The caller
+    /// must give those nets that hand (`encode::add_opponent_hand`).
+    pub fn load_any(path: &str, vocab: usize) -> Result<Net, String> {
         let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
         if !bytes.starts_with(b"MLPW3") {
             return Err("weights lack mlp-enc-v3 identity; legacy MLPW1/2 weights are unqualified for this encoder".into());
@@ -594,6 +606,8 @@ impl Net {
             width("tr1.weight", 0)?,
             width("v1.weight", 0)?,
         );
+        let seeing = (N_GROUPS + 1) * 2 * obj + F_GLOBAL;
+        let groups = N_GROUPS + usize::from(encoder_version == 3 && width("tr1.weight", 1)? == seeing);
         let depth = 2
             + (3..)
                 .take_while(|k| tensors.contains_key(&format!("tr{k}.weight")))
@@ -632,13 +646,14 @@ impl Net {
             vocab,
             encoder_version,
             obj_cols,
+            groups,
             emb_width: emb,
             obj_width: obj,
             head_width: head,
             obj1: linear("obj1", obj, emb + obj_cols, true)?,
             obj2: linear("obj2", obj, obj, true)?,
             attention: Vec::new(),
-            tr1: linear("tr1", trunk, N_GROUPS * 2 * obj + F_GLOBAL, true)?,
+            tr1: linear("tr1", trunk, groups * 2 * obj + F_GLOBAL, true)?,
             trunk: (2..=depth)
                 .map(|k| linear(&format!("tr{k}"), trunk, trunk, true))
                 .collect::<Result<_, _>>()?,
@@ -673,6 +688,11 @@ impl Net {
 
     pub fn encoder_version(&self) -> u32 {
         self.encoder_version
+    }
+
+    /// Whether the net is shown the opponent's hand (E62, research only).
+    pub fn sees_opponent_hand(&self) -> bool {
+        self.groups > N_GROUPS
     }
 
     fn embedding(&self, index: i32) -> &[f32] {
@@ -800,7 +820,7 @@ impl Net {
     /// Appends the trunk's input (group pools, then scaled globals) to `out`.
     fn trunk_input(&self, enc: &Encoded, objects: &[f32], out: &mut Vec<f32>) {
         let obj = self.obj_width;
-        let mut pool = vec![0.0f32; N_GROUPS * 2 * obj];
+        let mut pool = vec![0.0f32; self.groups * 2 * obj];
         for (o, row) in objects.chunks_exact(obj).enumerate() {
             let g = usize::from(enc.obj_group[o]) * 2 * obj;
             for (k, v) in row.iter().enumerate() {

@@ -190,6 +190,53 @@ fn cached_object_rows_are_the_computed_ones() {
     assert_eq!(cache.index.len(), 6);
 }
 
+/// E62: a net given one more group, with zero weights, computes what it did before whatever
+/// is in that group; with other weights it reads the group. Only `load_any` takes such a net.
+#[test]
+fn the_opponents_hand_is_a_group_that_starts_unread() {
+    let fixture = fixture();
+    let (bytes, vocab) = (weights(&fixture), fixture["vocab"].as_u64().unwrap() as usize);
+    // Without the fixture's attention, which mixes every object into every other one.
+    let bare = || Net { attention: Vec::new(), ..load(&bytes, vocab).unwrap() };
+    let plain = bare();
+    let widened = |value: f32| {
+        let mut net = bare();
+        let (obj, old) = (net.obj_width, net.tr1.n_in);
+        let at = N_GROUPS * 2 * obj;
+        net.tr1.w = (net.tr1.w.chunks_exact(old))
+            .flat_map(|row| [&row[..at], &vec![value; 2 * obj], &row[at..]].concat())
+            .collect();
+        net.tr1.n_in = old + 2 * obj;
+        net.groups = N_GROUPS + 1;
+        net
+    };
+    let mut enc = Encoded {
+        obj_vocab: vec![1, 2],
+        obj_group: vec![0, 2],
+        obj_feat: vec![1; 2 * F_OBJ],
+        global: vec![1; F_GLOBAL],
+        act_kind: vec![0],
+        act_card: vec![0],
+        act_refs: vec![-1; MAX_REFS],
+        act_role: vec![0; MAX_REFS],
+        act_args: vec![0; F_ARG],
+    };
+    let before = plain.forward(&enc);
+    let (zero, one) = (widened(0.0), widened(1.0));
+    let same = |a: &Forward, b: &Forward| a.value == b.value && a.logits == b.logits;
+    assert!(same(&before, &zero.forward(&enc)) && same(&before, &one.forward(&enc)));
+    // Cards of several shapes: the fixture's small net maps some of them to a row of zeros.
+    for card in 0..8i8 {
+        enc.obj_vocab.push(i32::from(card) % vocab as i32);
+        enc.obj_group.push(N_GROUPS as u8);
+        enc.obj_feat.extend((0..F_OBJ as i8).map(|c| (card * 5 + c * 7) % 11 - 5));
+    }
+    assert!(one.objects(&enc)[2 * one.obj_width..].iter().any(|v| *v > 0.0));
+    assert!(same(&before, &zero.forward(&enc)), "zero weights must not read the hand");
+    assert!(one.trunk(&enc) != zero.trunk(&enc), "weights of one must read the hand");
+    assert!(!plain.sees_opponent_hand() && zero.sees_opponent_hand());
+}
+
 /// `cargo test --release bench_matmul -- --ignored --nocapture`: per-position cost of
 /// the first trunk layer of MagicLP-6 (512 x 2114), alone and batched.
 #[test]

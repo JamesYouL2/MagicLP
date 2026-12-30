@@ -499,11 +499,15 @@ fn play(
                         }
                         result.time.view_ns += ns(t);
                         let t = Instant::now();
-                        let enc = if v2 {
+                        let mut enc = if v2 {
                             encode_v2::encode(shared.vocab, &view, &actions)
                         } else {
                             encode::encode(shared.vocab, &view, &actions)
                         };
+                        if mlp.net.sees_opponent_hand() {
+                            let theirs = game.policy_value_view(seat.other());
+                            encode::add_opponent_hand(&mut enc, shared.vocab, &theirs, seat);
+                        }
                         result.time.encode_ns += ns(t);
                         let t = Instant::now();
                         let out = mlp.net.forward(&enc);
@@ -716,11 +720,11 @@ fn selfplay(
     decks: &[Vec<GrpId>],
 ) -> Result<serde_json::Value, String> {
     let required = |name: &str| flag(args, name).ok_or(format!("needs {name}"));
-    let learner = Net::load(required("--net")?, shared.vocab.size)?;
+    let learner = Net::load_any(required("--net")?, shared.vocab.size)?;
     let pool: Vec<Net> = match flag(args, "--pool") {
         Some(list) if !list.is_empty() => list
             .split(',')
-            .map(|path| Net::load(path, shared.vocab.size))
+            .map(|path| Net::load_any(path, shared.vocab.size))
             .collect::<Result<_, _>>()?,
         _ => Vec::new(),
     };
@@ -768,6 +772,9 @@ fn selfplay(
     // E33 `--teach K:W:H:Z:G`: each recorded learner seat is, with probability
     // `--teach-frac`, a teaching search seat: it plays as the learner does, and its
     // searches go to `<out>.search.jsonl` as targets. Without it nothing changes.
+    if learner.sees_opponent_hand() && flag(args, "--teach").is_some_and(|t| !t.is_empty()) {
+        return Err("--teach searches, and a net that is shown the opponent's hand cannot search".into());
+    }
     let teach = match flag(args, "--teach") {
         Some(text) if !text.is_empty() => Some(search::SearchSpec::parse(text)?),
         _ => None,
@@ -966,7 +973,7 @@ impl Side {
     fn parse(text: &str, vocabulary: &Vocab) -> Result<Side, String> {
         let (vocab, belief_size) = (vocabulary.size, vocabulary.belief_size());
         if let Some(path) = text.strip_prefix("mlp:") {
-            return Ok(Side::Mlp(Box::new(Net::load(path, vocab)?)));
+            return Ok(Side::Mlp(Box::new(Net::load_any(path, vocab)?)));
         }
         if let Some(rest) = text.strip_prefix("msearch-belief:") {
             let parts: Vec<&str> = rest.splitn(8, ':').collect();
