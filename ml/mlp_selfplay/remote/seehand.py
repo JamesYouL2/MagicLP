@@ -97,8 +97,13 @@ def blind(net: Path, out: Path) -> Path:
     return out
 
 
+def beats(t: dict) -> bool:
+    """Whether a net's mean over the sets is above one half by more than 2 SE."""
+    return t["score"] - 0.5 > 2 * t["paired_se"]
+
+
 def verdict(plan: dict, gain: dict, used: dict) -> str:
-    """`gain`: hand minus base against Deep. `used`: hand minus blind against the start."""
+    """`gain`: hand minus base against Deep (against the start if hand did not earn a match with Deep). `used`: hand minus blind against the start."""
     if gain["gain"] >= plan["worth"] and gain["gain"] > 2 * gain["paired_se"]:
         return "worth it: try giving the net a memory"
     if used["gain"] > 2 * used["paired_se"] and used["gain"] >= plan["uses"]:
@@ -137,7 +142,10 @@ def write_result(out: Path, plan: dict, summary: dict, control: dict) -> None:
     lines += ["", f"## Raw against {plan['deep']} (seed {plan['match_seed']:,}, {plan['pairs']:,} pairs a set)", "",
               "| set | base | hand |", "|---|---|---|"]
     lines += [f"| {s} | {cell(control['reports'].get(f'{base}:{s}'))} | {cell(summary['reports'].get(s))} |" for s in names]
-    if "call" in summary:
+    if "no_deep" in summary:
+        lines += ["", summary["no_deep"] + ".", ""]
+        lines += [f"- {k}: {g['gain']:+.4f} ± {g['paired_se']:.4f}" for k, g in summary["gain"].items()]
+    elif "call" in summary:
         lines += ["| **mean of all sets** | " + " | ".join(f"{t['score']:.4f} ± {t['paired_se']:.4f}" for t in (
                   control["total"][base], summary["total"])) + " |", ""]
         lines += [f"- {k}: {g['gain']:+.4f} ± {g['paired_se']:.4f}" for k, g in summary["gain"].items()]
@@ -247,16 +255,25 @@ def main() -> int:
         save()
         tidy([w for q in summary["done"] for w in folders(q)], set(json.loads((merged(r) / "state.json").read_text())["pool"]))
 
+    of = lambda tag: {s: played(games.path(tag, s)) for s in names}  # noqa: E731
+    over = lambda a, b: mean_gain([common_gain(a[s], b[s]) for s in names])  # noqa: E731
+    used = over(of(f"r{last}-{ARM}-vs-start"), of(f"r{last}-blind-vs-start"))
+    summary["gain"] = {"hand minus blind, against the start": used}
+    if not args.smoke and not beats(total(summary["track"][f"{last}:{ARM}"])):
+        theirs = {s: played(control_dir / "evals" / f"r{last}-{plan['baseline']}-vs-start-{s}.json") for s in names}
+        gain = over(of(f"r{last}-{ARM}-vs-start"), theirs)
+        summary["gain"]["hand minus base, against the start"] = gain
+        summary["no_deep"] = f"hand does not beat {plan['start']['name']} by more than 2 SE, so it does not play Deep"
+        summary["call"] = verdict(plan, gain, used)
+        save()
+        print(json.dumps({"state": "done", **{k: summary[k] for k in ("call", "gain", "no_deep")}}), flush=True)
+        return 0
     for s in names:
         games.workers = 3 * room(plan, out)
         summary["reports"][s] = deep_match(games, "hand-vs-deep", s, out / "nets" / f"{last}-{ARM}" / f"{s}.bin", plan["pairs"],
                                            plan["match_seed"])
         save()
-    of = lambda tag: {s: played(games.path(tag, s)) for s in names}  # noqa: E731
-    over = lambda a, b: mean_gain([common_gain(a[s], b[s]) for s in names])  # noqa: E731
     summary["total"] = total(summary["reports"])
-    used = over(of(f"r{last}-{ARM}-vs-start"), of(f"r{last}-blind-vs-start"))
-    summary["gain"] = {"hand minus blind, against the start": used}
     if args.smoke:
         summary["call"] = "trial"
         write_json(summary_path, summary)

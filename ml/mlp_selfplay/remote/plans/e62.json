@@ -181,6 +181,7 @@
   "In training the opponent sees the net's hand too, whether it is the current net or a newer snapshot. Only the oldest opponents, the ones the start came with, do not. Deep never does.",
   "The ceiling is for knowing the hand. A memory could also help by showing how the opponent plays, which this does not measure.",
   "E61 (an adaptive learning rate) is on hold, so this is E62.",
+  "Asked 2026-12-30, before any result: nothing plays Deep unless it beats MagicLP-9 first. If hand does not beat it by more than 2 SE in the last hour's match (1,000 pairs a set), it does not play Deep, and hand minus base is taken from their matches with MagicLP-9 on the same deals instead.",
   "Rule fixed before training. The score is the mean over all 14 sets of the raw win rate against Deep v100, 2,000 pairs a set, on E60's deals. If hand beats E60's base by at least 0.02 (and more than 2 paired SE), the next experiment gives the net a memory made of history facts. If it does not, and hiding the hand from the finished net costs it at least 0.01 (and more than 2 paired SE) against MagicLP-9, memory is dropped. If hiding the hand costs less than that, the net has not learned to use it and the test says nothing either way."
  ]
 }

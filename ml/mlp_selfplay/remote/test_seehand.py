@@ -113,3 +113,7 @@ def test_an_unfinished_control_is_refused(tmp_path):
     seehand.check_control(PLAN, tmp_path)
     with pytest.raises(SystemExit, match="not run as"):
         seehand.check_control({**PLAN, "lr_max": 1}, tmp_path)
+
+
+def test_only_a_clear_win_over_the_start_goes_on_to_deep():
+    assert seehand.beats({"score": 0.505, "paired_se": 0.002}) and not seehand.beats({"score": 0.503, "paired_se": 0.002})
