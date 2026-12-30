@@ -26,7 +26,7 @@
  "home": "FRA",
  "baseline": "base",
  "match_seed": 1651000000,
- "next_free_seed": 1661000000,
+ "next_free_seed": 1671000000,
  "pair_timeout_s": 1800,
  "pair_memory": 2147483648,
  "max_unplayed_pairs": 5,
@@ -37,7 +37,9 @@
  "cpus_each": 4,
  "min_free_gb": 12,
  "lr_max": 0.0001,
- "fresh": [],
+ "fresh": [
+  1661000000
+ ],
  "start": {
   "name": "E60's average",
   "nets": "e60/nets/average",
@@ -165,11 +167,18 @@
   "Why it may help: the advantages are mostly noise (the noise probe of 2026-11-16), and what has helped lately removes noise: a lower lambda and averaging runs. New games remove noise; a second pass over the same games mostly does not.",
   "Why it may not: one pass moves the net about half as far for each batch. once2x is there for that: one pass with twice the learning-rate cap, so that a batch moves the net about as far as in base. On FRA alone 2e-4 tied 1e-4 (E20). A rate of 3e-5 was no worse than 1e-4 (E59), so once may do well without it.",
   "Three arms, 12 hours each in turns of an hour, each three runs averaged hourly, as in E60: all use the same network, so the average of the three is the next start.",
-  "The matches use E60's deals, so that every arm and the average are also compared pair by pair with the start, which played them. Training never sees those deals or decks.",
   "The same time for each arm, not the same games: the point is what an hour buys.",
-  "Low priority and 12 of 16 logical CPUs, as in E60. The average also plays Deep v119 on the 100 pairs a set that MagicLP-9 and E60's average played, outside this driver.",
+  "Low priority and 12 of 16 logical CPUs, as in E60. The match with Deep v119 is outside this driver.",
   "E62 (seeing the opponent's hand) waits for this run. Its control is E60's base, so nothing in it changes.",
   "A pair that cannot be played (Deep's look-ahead can run out of memory on an endless trigger loop) is left out of the comparison; more than five in a match stop the run.",
-  "Rule fixed before training. An arm's score is the mean over all 14 sets of its raw win rate against Deep v100, 2,000 pairs a set. once or once2x replaces two passes if its score is higher than base's by more than 2 paired SE; if both are, the higher one is taken. Otherwise training stays at two passes. The average is reported and is not part of the rule."
- ]
+  "Asked 2026-12-30, before any result: nothing plays Deep unless it beats MagicLP-9 first. So the arms are judged by their matches with MagicLP-9, all on the same fresh deals. Net against net takes minutes where Deep takes hours, so it is 4,000 pairs a set.",
+  "Only the average of the three arms, the next net if it is good enough, goes on to Deep v100, on E60's deals so that it is compared pair by pair with the start, and then to v119, 400 pairs a set, the first 100 being those MagicLP-9 and E60's average played.",
+  "Rule fixed before training. An arm's score is the mean over all 14 sets of its win rate against MagicLP-9, 4,000 pairs a set. once or once2x replaces two passes if its score is higher than base's by more than 2 paired SE; if both are, the higher one is taken. Otherwise training stays at two passes. The average plays Deep only if it beats MagicLP-9 by more than 2 SE."
+ ],
+ "gate": {
+  "name": "MagicLP-9",
+  "nets": "e59/nets/average",
+  "pairs": 4000,
+  "seed": 1661000000
+ }
 }
