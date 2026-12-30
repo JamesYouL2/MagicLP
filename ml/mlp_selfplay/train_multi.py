@@ -179,6 +179,8 @@ def main() -> int:
     parser.add_argument("--gauntlet-floor", type=float, default=0.2)
     parser.add_argument("--gauntlet-min", type=int, default=300)
     parser.add_argument("--gauntlet-window", type=int, default=1000)
+    parser.add_argument("--see-hand", action="store_true",
+                        help="research only (E62): the net is shown the opponent's hand, as one more object group")
     parser.add_argument("--parallel-sets", action="store_true",
                         help="run the sets' self-play calls at the same time (same games, less waiting on slow ones)")
     parser.add_argument("--actor-timeout", type=float, default=0,
@@ -220,6 +222,7 @@ def main() -> int:
     for s in sets:
         enc_report = run_actor(args, "encoder", s["pack"], s["decks"], "--out", path(f"encoder-{s['name']}"))
         s["enc"] = enc_report["encoder"]
+        s["enc"]["n_groups"] += args.see_hand
         table = feature_table(packs[s["name"]], ops, v2=args.features == "v2")
         if table.shape[0] != s["enc"]["vocab"]:
             raise SystemExit(f"{s['name']}: {table.shape[0]} feature rows, encoder vocab {s['enc']['vocab']}")
