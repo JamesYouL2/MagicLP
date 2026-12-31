@@ -155,3 +155,16 @@ def test_e64_changes_only_how_the_win_predictor_is_taught():
     same = set(e63) - {"name", "title", "arms", "start", "notes", "fresh", "next_free_seed", "simulator", "engine", "gate"}
     assert {k: plan[k] for k in same} == {k: e63[k] for k in same}
     assert plan["gate"] == {**e63["gate"], "seed": plan["fresh"][0]} and plan["fresh"][0] == e63["next_free_seed"]
+
+
+def test_the_report_shows_the_win_predictors_error(tmp_path):
+    plan = json.loads((seeds.PLANS / "e64.json").read_text())
+    row = {"updates": 200, "hours": 1.0, "cpus": 4, "decisions": 9, "kl": 0.003, "entropy": 0.27, "kl_uniform": 2.0, "hung": 0,
+           "faults": 0, "alarms": [], "brier": 0.155}
+    runs = {f"1:{a}-{i}": {**row, "refreshes": n, "value_error": [0.142, 0.1407] if n else []}
+            for a, n in (("base", 0), ("refresh", 2)) for i in (1, 2, 3)}
+    summary = {"done": ["1:base", "1:refresh"], "runs": runs, "track": {}, "reports": {}, "total": {}, "gain": {}}
+    zero.write_result(tmp_path, plan, summary)
+    text = (tmp_path / "RESULT.md").read_text()
+    assert "| 1 | refresh | 0.1550 | 6 | 0.1420 | 0.1407 |" in text and "| 1 | base | 0.1550 | 0 |  |  |" in text
+    zero.write_result(tmp_path, plan, {**summary, "runs": {}, "done": []})  # as at the start of the run
