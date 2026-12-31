@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from shard import Batch
-from train_multi import concat, shifted
+from train_multi import HANG_SHIFT, REFRESH_IDS, concat, refresh_first, shifted
 
 OBJ = np.dtype([("vocab", "<i4")])
 ACT = np.dtype([("card", "<i4")])
@@ -35,6 +35,15 @@ class MultiTest(unittest.TestCase):
         self.assertEqual(c.obj_offset.tolist(), [0, 2, 3])
         self.assertEqual(c.obj["vocab"].tolist(), [1, 2, 3, 9, 8])
         self.assertEqual(len(c.games), 3)
+
+    def test_a_refresh_plays_deals_no_other_game_uses(self):
+        spans = [refresh_first(it, 100, 14000) for it in (36_100, 36_200, 60_000)]  # E64 starts past update 36,000
+        self.assertEqual(spans[1] - spans[0], 14000)
+        self.assertGreater(spans[0], 60_000 * 140)  # an update's games are numbered from update x games
+        self.assertLessEqual(spans[2] + 14000, HANG_SHIFT)
+        self.assertGreaterEqual(spans[0], REFRESH_IDS)
+        with self.assertRaises(SystemExit):
+            refresh_first(4_000_000, 100, 14000)
 
 
 if __name__ == "__main__":
