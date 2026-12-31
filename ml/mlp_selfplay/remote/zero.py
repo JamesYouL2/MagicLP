@@ -9,6 +9,9 @@ E63 uses it too, from E60's average, with arms that change how the net learns fr
 Its plan has a `gate`: the arms are judged by their matches with an older net (MagicLP-9), not with Deep, and only their
 average plays Deep, if it beats that net first.
 
+E64 uses it from E63's average, with arms that retrain the win predictor on fresh games every so often (refresh.py). Its plan
+has an `adopt`: every arm trains with the settings of the arm E63's rule chose.
+
 Made to run in the background for days:
 - it uses only 3 x `cpus_each` logical CPUs. Write another number (1 to 5) to OUT/cpus_each to change that from the next hour.
 - it stops before an hour of training if the disk has less than `min_free_gb` left, and drops what each finished hour leaves
@@ -43,15 +46,25 @@ from sixset import POD, RECIPE  # noqa: E402
 from soup import Games, begin, last_snaps, mean_optimizer, merge  # noqa: E402
 
 
-KNOBS = ("uniform_coef", "epochs", "lr_max")  # what an arm may change in the trainer
+KNOBS = ("uniform_coef", "epochs", "lr_max", "value_coef", "refresh_every", "refresh_games")  # what an arm may change in the trainer
 
 
 def knobs(plan: dict, arm: str) -> dict:
-    """The arm's own settings, over the plan's learning-rate cap."""
+    """The arm's own settings, over those an earlier run chose (`adopt`), over the plan's learning-rate cap."""
     own = plan["arms"][arm]
     if set(own) - set(KNOBS):
         raise SystemExit(f"{arm}: an arm can only set {', '.join(KNOBS)}")
-    return {"lr_max": plan["lr_max"], **own}
+    return {"lr_max": plan["lr_max"], **plan.get("adopted", {}), **own}
+
+
+def adopt(plan: dict, runs: Path) -> dict:
+    """The plan with the settings of the arm an earlier run's rule chose, for every arm of this one."""
+    if "adopt" not in plan:
+        return plan
+    earlier = json.loads((runs / plan["adopt"]["run"] / "summary.json").read_text())
+    if "call" not in earlier:
+        raise SystemExit(f"{plan['adopt']['run']} has not made its call yet")
+    return {**plan, "adopted": plan["adopt"]["arms"][earlier["call"]]}
 
 
 def beats(t: dict) -> bool:
@@ -151,6 +164,16 @@ def write_result(out: Path, plan: dict, summary: dict) -> None:
              "engine faults | alarms |", "|" + "---|" * 10]
     lines += [f"| {k.replace(':', ' | ')} | {x['updates']:,} | {x['hours']:.2f} | {x['kl']:.4f} | {x['entropy']:.3f} | "
               f"{x['kl_uniform']:.2f} | {x['hung']} | {x['faults']} | {', '.join(x['alarms'])} |" for k, x in summary["runs"].items()]
+    if any(x.get("refreshes") for x in summary["runs"].values()):
+        mean = lambda xs: f"{statistics.mean(xs):.4f}" if xs else ""  # noqa: E731
+        lines += ["", "## The win predictor", "", "Mean squared error between the predicted chance to win and the result. On the updates' own "
+                  "games, played by the net before it learns from them, and on the held-out games of the refreshes.", "",
+                  "| hour | arm | updates' games | refreshes | before a refresh | after it |", "|" + "---|" * 6]
+        for k in summary["done"]:
+            xs = [summary["runs"][f"{k}-{i}"] for i in (1, 2, 3)]
+            ref = [x["value_error"] for x in xs if x["value_error"]]
+            lines.append(f"| {k.replace(':', ' | ')} | {mean([x['brier'] for x in xs])} | {sum(x['refreshes'] for x in xs)} | "
+                         f"{mean([v[0] for v in ref])} | {mean([v[1] for v in ref])} |")
     lines += ["", f"## Against {plan['start']['name']} ({plan['track_pairs']:,} pairs a set, tracking seed)", "",
               f"| hour | net | {head} | mean |", "|---|---|" + line + "---|"]
     for k, t in sorted(summary["track"].items(), key=lambda kt: (int(kt[0].split(":")[0]), arms.index(kt[0].split(":")[1]))):
@@ -193,9 +216,11 @@ def main() -> int:
     parser.add_argument("--smoke", action="store_true", help="two one-minute rounds, a snapshot per update, 4-pair matches")
     args = parser.parse_args()
     plan = json.loads(Path(args.plan).read_text())
-    if args.smoke:
-        plan = {**plan, "rounds": 2, "round_hours": 1 / 60, "track_every": 2, "snapshot_every": 1, "pairs": 4, "track_pairs": 4}
     kit, decklogic, runs, out = (Path(p).resolve() for p in (args.kit, args.decklogic, args.runs, args.out))
+    plan = adopt(plan, runs)
+    if args.smoke:
+        small = {a: {**own, **({"refresh_every": 2, "refresh_games": 280} if "refresh_every" in own else {})} for a, own in plan["arms"].items()}
+        plan = {**plan, "rounds": 2, "round_hours": 1 / 60, "track_every": 2, "snapshot_every": 1, "pairs": 4, "track_pairs": 4, "arms": small}
     names, arms, home, every = list(plan["train"]), plan["arms"], plan["home"], plan["snapshot_every"]
     actor = kit / ACTOR
     pack = {s: decklogic / f"etl/sim/sim_{s}.json.gz" for s in names}
@@ -280,6 +305,10 @@ def main() -> int:
                     "updates": len(rows), "hours": json.loads((work / "state.json").read_text())["seconds"] / 3600, "cpus": n,
                     "decisions": sum(x["recorded"] for x in rows), "kl": statistics.median(x["kl"] for x in rows),
                     "entropy": statistics.mean(x["entropy"] for x in rows), "kl_uniform": statistics.mean(x["kl_uniform"] for x in rows),
+                    "refreshes": sum("refresh" in x for x in rows),
+                    "value_error": [round(statistics.mean(x["refresh"][k] for x in rows if "refresh" in x), 5) for k in
+                                    ("error_before", "error_after")] if any("refresh" in x for x in rows) else [],
+                    "brier": statistics.mean(x["brier"] for x in rows),
                     "hung": sum(sum(x["hung"].values()) for x in rows), "faults": sum(x["invalid"] for x in rows),
                     "alarms": sorted({a for x in rows for a in x["alarms"]})}
             if r % plan["track_every"] == 0:

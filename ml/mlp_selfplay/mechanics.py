@@ -199,6 +199,10 @@ def rows_of(pack: dict) -> list[tuple[dict, str | None]]:
 
 def build(pack: dict, reg: Registry | None = None) -> tuple[np.ndarray, list[str], set]:
     reg = reg or Registry()
+    if not any(o.get("oracle") for o in pack.get("oracle", [])):
+        # DeckLogic publishes its packs without the printed text since sim-engine-v495. Built from one of those, every
+        # keyword and ability-word column would be 0, and a net trained with them would play worse without a word.
+        raise SystemExit(f"{pack.get('set_code')}: the pack has no printed text, which these columns need: use a pack that has it")
     names = columns(reg)
     index = {n: i for i, n in enumerate(names)}
     missing: set = set()

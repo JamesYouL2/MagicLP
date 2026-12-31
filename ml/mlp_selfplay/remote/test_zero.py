@@ -130,3 +130,28 @@ def test_the_start_is_the_released_net_with_everyones_opponents(tmp_path):
 def test_parts_that_are_not_the_released_net_are_refused(tmp_path):
     with pytest.raises(SystemExit, match="do not average"):
         zero.prepare_start(parts(tmp_path, 1.1), tmp_path, tmp_path / "out/start", np.ones((3, 2), "f4"), {"FRA": "new"})
+
+
+def test_every_arm_trains_with_what_the_earlier_run_chose(tmp_path):
+    plan = {**PLAN, "arms": {"base": {}, "x": {"refresh_every": 100}},
+            "adopt": {"run": "e63", "arms": {"base": {}, "once2x": {"epochs": 1, "lr_max": 2e-4}}}}
+    (tmp_path / "e63").mkdir()
+    (tmp_path / "e63/summary.json").write_text("{}")
+    with pytest.raises(SystemExit, match="not made its call"):
+        zero.adopt(plan, tmp_path)
+    for chosen, want in (("base", {"lr_max": 1e-4}), ("once2x", {"lr_max": 2e-4, "epochs": 1})):
+        (tmp_path / "e63/summary.json").write_text(json.dumps({"call": chosen}))
+        p = zero.adopt(plan, tmp_path)
+        assert zero.knobs(p, "base") == want and zero.knobs(p, "x") == {**want, "refresh_every": 100}
+    assert zero.adopt(PLAN, tmp_path) is PLAN
+
+
+def test_e64_changes_only_how_the_win_predictor_is_taught():
+    e63, plan = (json.loads((seeds.PLANS / f"{n}.json").read_text()) for n in ("e63", "e64"))
+    often = {"refresh_every": 200, "refresh_games": 5600}
+    assert plan["arms"] == {"base": {}, "refresh": often, "refresh_low": {**often, "value_coef": 0.05}}
+    assert learn.Config().value_coef == 0.5
+    assert plan["adopt"]["arms"] == e63["arms"] and plan["start"]["parts"] == [f"e63/{a}-r{e63['rounds']}" for a in e63["arms"]]
+    same = set(e63) - {"name", "title", "arms", "start", "notes", "fresh", "next_free_seed", "simulator", "engine", "gate"}
+    assert {k: plan[k] for k in same} == {k: e63[k] for k in same}
+    assert plan["gate"] == {**e63["gate"], "seed": plan["fresh"][0]} and plan["fresh"][0] == e63["next_free_seed"]

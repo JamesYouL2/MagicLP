@@ -1,7 +1,7 @@
 """Features v2 (mechanics.py): the registry, name reading, printed mechanics, and coverage of the pinned packs.
 
-The pack tests read a DeckLogic checkout: $MAGICLP_DECKLOGIC, else the cargo checkout of the pinned simulator
-(fc8054f); they are skipped when neither is there.
+The pack tests read a DeckLogic checkout: $MAGICLP_DECKLOGIC, else cargo's checkout of sim-engine-v494
+(7547985), the last pin whose packs have the printed text; they are skipped when neither is there.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ import card_features  # noqa: E402
 import mechanics  # noqa: E402
 import train_multi  # noqa: E402
 
-PINNED = "fc8054f"
+PINNED = "7547985"
 LIVE = ["FRA", "HOB", "TRK", "ECL", "MSH", "SOS", "TMT", "TLA", "OM1", "FDN", "DSK", "TDM", "DFT", "EOE", "FIN"]
 
 
@@ -149,19 +149,30 @@ class TableTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             train_multi.feature_table(self.pack("frobnicate"), [], v2=True)
 
+    def test_v2_refuses_a_pack_without_printed_text(self):
+        for oracle in ([], [{"name": "Test"}], [{"name": "Test", "oracle": ""}]):
+            with self.assertRaisesRegex(SystemExit, "no printed text"):
+                train_multi.feature_table({**self.pack(), "oracle": oracle}, [], v2=True)
+
 
 @unittest.skipUnless(DL, "no DeckLogic checkout")
 class LivePacksTest(unittest.TestCase):
     def test_every_live_pack_is_mapped(self):
+        seen = []
         for s in LIVE:
             with gzip.open(DL / f"etl/sim/sim_{s}.json.gz") as handle:
                 pack = json.load(handle)
+            if not any(o.get("oracle") for o in pack.get("oracle", [])):
+                continue  # DSK never had the text; since sim-engine-v495 no pack has
+            seen.append(s)
             table, names, missing = mechanics.build(pack, REG)
             self.assertEqual(missing, set(), s)
             self.assertEqual(table.shape[0], len(pack["cards"]) + len(pack["tokens"]) + 1)
             for (c, _), row in zip(mechanics.rows_of(pack), table[1:]):
                 if c["abilities"] or c["keywords"]:  # vanilla creatures and plain tokens have none
                     self.assertTrue(row.any(), f"{s}: {c['name']} has abilities but no concept")
+        if not seen:
+            self.skipTest("this checkout's packs have no printed text (sim-engine-v495 and later)")
 
 
 if __name__ == "__main__":

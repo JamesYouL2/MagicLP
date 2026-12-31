@@ -43,6 +43,7 @@ import train  # noqa: E402
 from compatibility import require_checkpoint  # noqa: E402
 from learn import Config, adapt_lr, describe, keep_freed_memory, update  # noqa: E402
 from net import MlpNet, save_weights  # noqa: E402
+from refresh import refit, thin  # noqa: E402
 from shard import Batch, read  # noqa: E402
 
 
@@ -119,6 +120,18 @@ def shifted(batch: Batch, offset: int) -> Batch:
     return Batch(batch.games, batch.game, batch.dec, obj, act, batch.obj_dec, batch.act_dec, batch.obj_offset)
 
 
+HANG_SHIFT, HANG_TRIES = 1_000_000_000, 3
+REFRESH_IDS = 500_000_000  # a refresh's game ids start here, above any update's and below the replayed ones
+
+
+def refresh_first(it: int, every: int, games: int) -> int:
+    """The first game id of the refresh before update `it`: counted in refreshes, as update numbers run to tens of thousands."""
+    first = REFRESH_IDS + it // every * games
+    if first + games > HANG_SHIFT:
+        raise SystemExit("the refresh's game ids would run into the replayed games'")
+    return first
+
+
 def fold(net: MlpNet, enc: dict, lo: int, hi: int, path: str) -> None:
     """Write the plain net one pack plays with: its rows lo..hi of the global table as the embedding."""
     out = MlpNet(enc, **net.sizes)
@@ -127,9 +140,6 @@ def fold(net: MlpNet, enc: dict, lo: int, hi: int, path: str) -> None:
         state["emb.weight"] = net.emb(torch.arange(lo, hi, device=net.emb.table.device)).cpu()
     out.load_state_dict({k: v.cpu() for k, v in state.items()})
     save_weights(out, path)
-
-
-HANG_SHIFT, HANG_TRIES = 1_000_000_000, 3
 
 
 def run_actor(args, mode: str, pack: str, decks: str, *rest: str, timeout: float | None = None) -> dict:
@@ -183,6 +193,12 @@ def main() -> int:
                         help="run the sets' self-play calls at the same time (same games, less waiting on slow ones)")
     parser.add_argument("--actor-timeout", type=float, default=0,
                         help="seconds before a self-play call counts as hung and is replayed on other deals (0: never)")
+    parser.add_argument("--refresh-every", type=int, default=0,
+                        help="retrain the value on fresh games before every this many updates (refresh.py; 0: never)")
+    parser.add_argument("--refresh-games", type=int, default=14000, help="games of a refresh, over all the sets")
+    parser.add_argument("--refresh-keep", type=int, default=8, help="decisions it keeps of each seat in each game")
+    parser.add_argument("--refresh-epochs", type=int, default=1)
+    parser.add_argument("--refresh-lr", type=float, default=1e-4)
     for field, default in vars(Config()).items():
         parser.add_argument(f"--{field.replace('_', '-')}", type=type(default), default=default)
     args = parser.parse_args()
@@ -271,10 +287,37 @@ def main() -> int:
     def save_w() -> None:
         np.savez(path("w.npz"), w=net.emb.proj.weight.detach().cpu().numpy().T, columns=np.array(columns))
 
+    def refresh(it: int) -> dict:
+        """Play `refresh_games` games of the current net against itself and retrain its value on them."""
+        started, rng, kept, faults = time.time(), np.random.default_rng((args.seed, it)), [], 0
+        rounds = -(-args.refresh_games // args.games)
+        base = refresh_first(it, args.refresh_every, rounds * args.games)
+        for s in sets:
+            fold(net, s["enc"], s["lo"], s["hi"], path(f"latest-{s['name']}.bin"))
+        for k in range(rounds):  # an update's worth at a time, so that whole games are never all in memory
+            jobs, first = [], base + k * args.games
+            for s, n in zip(sets, counts):
+                if n:
+                    shard = path(f"shard-refresh-{s['name']}")
+                    jobs.append((s, shard, first, ["--net", path(f"latest-{s['name']}.bin"), "--pool", "", "--pool-frac", "0",
+                                                   "--games", str(n), "--seed", str(args.seed), "--out", shard]))
+                    first += n
+            with ThreadPoolExecutor(max_workers=len(jobs) if args.parallel_sets else 1) as pool:
+                played = [r["totals"] for r, _ in pool.map(lambda j: selfplay(args, j[0]["pack"], j[0]["decks"], j[2], j[3]), jobs)]
+            faults += sum(t["invalid"] + t["errors"] + t["internal"] for t in played)
+            for s, shard, _, _ in jobs:
+                kept.append(thin(shifted(read([shard + ".bin"], s["enc"]), s["lo"]), args.refresh_keep, rng))
+                os.remove(shard + ".bin")
+        act_s = time.time() - started
+        report = refit(net, concat(kept), lr=args.refresh_lr, epochs=args.refresh_epochs, minibatch=cfg.minibatch,
+                       seed=args.seed * 100_003 + it)
+        return {**report, "invalid": faults, "act_s": act_s, "learn_s": time.time() - started - act_s}
+
     while state["iteration"] < args.iters and not (args.max_seconds and state.get("seconds", 0) >= args.max_seconds):
         it = state["iteration"]
         started = time.time()
         standing = train.gauntlet_scores(gauntlet, partners, args)
+        refreshed = refresh(it) if args.refresh_every and it % args.refresh_every == 0 else None
         batches, totals, hung = [], [], {}
         jobs, first = [], it * args.games
         for s, n in zip(sets, counts):
@@ -314,6 +357,9 @@ def main() -> int:
                           zip([s for s, n in zip(sets, counts) if n], totals) if t["invalid"] + t["errors"] + t["internal"]},
                "hung": {k: v for k, v in hung.items() if v},
                "pool": len(state["pool"]), "gauntlet": standing, "gauntlet_changes": changes}
+        if refreshed:
+            row["refresh"] = refreshed
+            row["invalid"] += refreshed["invalid"]
         learn_started = time.time()
         row["lr"] = opt.param_groups[0]["lr"]
         row.update(update(net, opt, batch, cfg, ref, seed=args.seed * 100_003 + it))
@@ -325,7 +371,7 @@ def main() -> int:
         alarms = []
         if row["invalid"]:
             alarms.append("invalid_action")
-        if row["skipped"]:
+        if row["skipped"] or (refreshed and refreshed["skipped"]):
             alarms.append("nonfinite_step")
         if len(state["kl"]) >= 5 and row["kl"] >= 10 * max(float(np.median(state["kl"])), train.KL_FLOOR):
             alarms.append("kl_spike")
