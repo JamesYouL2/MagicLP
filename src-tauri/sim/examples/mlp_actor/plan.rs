@@ -214,7 +214,7 @@ fn advance(
 ) -> Next {
     let value_at = |game: &Game<'_>, actions: &ActionSet, stats: &mut SearchStats| {
         let view = game.policy_value_view(actions.seat());
-        let enc = super::encode::encode(shared.vocab, &view, actions);
+        let enc = super::encode::encode(shared.vocab, &view, actions, &game.state().declared_blocks);
         stats.plan_forwards += 1;
         net.forward(&enc)
     };

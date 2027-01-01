@@ -69,7 +69,7 @@ fn finish(
                 } else {
                     let seat = actions.seat();
                     let view = game.policy_value_view(seat);
-                    let enc = encode::encode(shared.vocab, &view, &actions);
+                    let enc = encode::encode(shared.vocab, &view, &actions, &game.state().declared_blocks);
                     let out = p.net.forward(&enc);
                     let own = if seat == acting {
                         out.value
@@ -251,7 +251,7 @@ pub(super) fn noise(
                         } else {
                             let seat = actions.seat();
                             let view = game.policy_value_view(seat);
-                            let enc = encode::encode(shared.vocab, &view, &actions);
+                            let enc = encode::encode(shared.vocab, &view, &actions, &game.state().declared_blocks);
                             let fwd = params.net.forward(&enc);
                             let (index, _) =
                                 choose(&fwd.logits, false, params.temperature, &mut policy);

@@ -374,7 +374,7 @@ fn rollouts<'g>(
                         }
                         let t1 = std::time::Instant::now();
                         let view = r.game.policy_value_view(actions.seat());
-                        encs.push(super::encode::encode(shared.vocab, &view, &actions));
+                        encs.push(super::encode::encode(shared.vocab, &view, &actions, &r.game.state().declared_blocks));
                         stats.encode_ns += t1.elapsed().as_nanos() as u64;
                         waiting.push(i);
                         offers.push(actions);
@@ -627,7 +627,7 @@ fn search(
                 })
                 .collect();
             let view = game.policy_value_view(seat);
-            let enc = super::encode::encode(shared.vocab, &view, actions);
+            let enc = super::encode::encode(shared.vocab, &view, actions, &game.state().declared_blocks);
             let query = b.query(&s.net.trunk(&enc));
             let known = belief::identities(m.state());
             let scores: Vec<f64> = drawn

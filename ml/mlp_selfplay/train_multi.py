@@ -40,7 +40,7 @@ import card_features  # noqa: E402
 import mechanics  # noqa: E402
 import health  # noqa: E402
 import train  # noqa: E402
-from compatibility import require_checkpoint  # noqa: E402
+from compatibility import require_checkpoint, widen_start  # noqa: E402
 from learn import Config, adapt_lr, describe, keep_freed_memory, update  # noqa: E402
 from net import MlpNet, save_weights  # noqa: E402
 from refresh import refit, thin  # noqa: E402
@@ -253,7 +253,7 @@ def main() -> int:
         arch = ckpt["sizes"]
     else:
         ckpt = None
-        init = require_checkpoint(torch.load(args.init, map_location="cpu"), home["enc"])
+        init = widen_start(torch.load(args.init, map_location="cpu"), home["enc"])
         arch = init.get("sizes", {})
     net = MlpNet(enc, **arch)
     net.emb = FeatureEmbedding(table, arch["emb"])

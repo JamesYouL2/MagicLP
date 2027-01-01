@@ -15,6 +15,7 @@ import numpy as np
 MAGIC = 0x4D4C5047
 MAGIC_V2 = 0x4D4C5048
 MAGIC_V3 = 0x4D4C5049
+MAGIC_V4 = 0x4D4C504A  # mlp-enc-v4: block results among the action arguments
 
 HEADER = np.dtype(
     [
@@ -84,9 +85,9 @@ class Batch:
 def blocks(data: bytes, enc: dict):
     """Yield (header, dec, obj, act) for each game block."""
     encoding = enc.get("encoding", "mlp-enc-v1")
-    if encoding not in ("mlp-enc-v1", "mlp-enc-v2", "mlp-enc-v3"):
+    if encoding not in ("mlp-enc-v1", "mlp-enc-v2", "mlp-enc-v3", "mlp-enc-v4"):
         raise ValueError("unsupported shard encoder identity")
-    expected_magic = {"mlp-enc-v3": MAGIC_V3, "mlp-enc-v2": MAGIC_V2}.get(encoding, MAGIC)
+    expected_magic = {"mlp-enc-v4": MAGIC_V4, "mlp-enc-v3": MAGIC_V3, "mlp-enc-v2": MAGIC_V2}.get(encoding, MAGIC)
     dec_t, obj_t, act_t = dtypes(enc)
     at = 0
     while at < len(data):

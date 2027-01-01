@@ -259,9 +259,9 @@ def tensors(batch: Batch, device: str = "cpu") -> dict:
 def save_weights(net: MlpNet, path: str) -> None:
     state = net.state_dict()
     with open(path, "wb") as out:
-        if net.enc.get("encoding") in ("mlp-enc-v2", "mlp-enc-v3"):
+        if net.enc.get("encoding") in ("mlp-enc-v2", "mlp-enc-v3", "mlp-enc-v4"):
             out.write(b"MLPW3")
-            encoder_version = 3 if net.enc["encoding"] == "mlp-enc-v3" else 2
+            encoder_version = int(net.enc["encoding"][-1])
             out.write(struct.pack("<III", encoder_version, len(net.blocks), net.sizes["heads"] if len(net.blocks) else 0))
         elif net.enc.get("encoding") not in (None, "mlp-enc-v1"):
             raise ValueError("unsupported weight encoder identity")
