@@ -1,0 +1,3087 @@
+{
+  "done": [
+    "1:base",
+    "1:once",
+    "1:once2x",
+    "2:once",
+    "2:once2x",
+    "2:base",
+    "3:once2x",
+    "3:base",
+    "3:once",
+    "4:base",
+    "4:once",
+    "4:once2x",
+    "5:once",
+    "5:once2x",
+    "5:base",
+    "6:once2x",
+    "6:base",
+    "6:once",
+    "7:base",
+    "7:once",
+    "7:once2x",
+    "8:once",
+    "8:once2x",
+    "8:base",
+    "9:once2x",
+    "9:base",
+    "9:once",
+    "10:base",
+    "10:once",
+    "10:once2x",
+    "11:once",
+    "11:once2x",
+    "11:base",
+    "12:once2x",
+    "12:base",
+    "12:once"
+  ],
+  "runs": {
+    "1:base-1": {
+      "updates": 355,
+      "hours": 1.001838560766644,
+      "cpus": 4,
+      "decisions": 5211956,
+      "kl": 0.0023915863948178405,
+      "entropy": 0.320376939594818,
+      "kl_uniform": 5.330865294642826,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:base-2": {
+      "updates": 360,
+      "hours": 1.0014440199401644,
+      "cpus": 4,
+      "decisions": 5219574,
+      "kl": 0.002387280626187715,
+      "entropy": 0.32337920244832224,
+      "kl_uniform": 5.267248902359411,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:base-3": {
+      "updates": 357,
+      "hours": 1.0021355409754646,
+      "cpus": 4,
+      "decisions": 5231549,
+      "kl": 0.0024258750351801956,
+      "entropy": 0.320448863581587,
+      "kl_uniform": 5.364127114029842,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:once-1": {
+      "updates": 439,
+      "hours": 1.0019013993607626,
+      "cpus": 4,
+      "decisions": 6560786,
+      "kl": 0.0008670705108502859,
+      "entropy": 0.319501976203302,
+      "kl_uniform": 5.307933815558389,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:once-2": {
+      "updates": 442,
+      "hours": 1.0019105537070168,
+      "cpus": 4,
+      "decisions": 6577590,
+      "kl": 0.0008258391683163333,
+      "entropy": 0.3116295093945002,
+      "kl_uniform": 5.470815171746266,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:once-3": {
+      "updates": 448,
+      "hours": 1.0015333110094071,
+      "cpus": 4,
+      "decisions": 6573352,
+      "kl": 0.0008380960724420846,
+      "entropy": 0.3176789001952385,
+      "kl_uniform": 5.4210210643609775,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:once2x-1": {
+      "updates": 439,
+      "hours": 1.0015461624330944,
+      "cpus": 4,
+      "decisions": 6539837,
+      "kl": 0.0025057786869821064,
+      "entropy": 0.3027867067800329,
+      "kl_uniform": 5.904833326535131,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:once2x-2": {
+      "updates": 438,
+      "hours": 1.001368556552463,
+      "cpus": 4,
+      "decisions": 6504812,
+      "kl": 0.002513675086671425,
+      "entropy": 0.3065488265563887,
+      "kl_uniform": 5.955305043998801,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "1:once2x-3": {
+      "updates": 441,
+      "hours": 1.0007066611448925,
+      "cpus": 4,
+      "decisions": 6689722,
+      "kl": 0.0025249972112439648,
+      "entropy": 0.3036689588069578,
+      "kl_uniform": 5.9114571922056705,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:once-1": {
+      "updates": 409,
+      "hours": 1.0015507944424946,
+      "cpus": 4,
+      "decisions": 6046911,
+      "kl": 0.0008275219644447502,
+      "entropy": 0.3051442028853076,
+      "kl_uniform": 5.94331348255339,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:once-2": {
+      "updates": 401,
+      "hours": 1.0000909242365095,
+      "cpus": 4,
+      "decisions": 5992938,
+      "kl": 0.0008356386269363899,
+      "entropy": 0.30084770729275484,
+      "kl_uniform": 6.144776487511641,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:once-3": {
+      "updates": 403,
+      "hours": 1.001290685335795,
+      "cpus": 4,
+      "decisions": 6017155,
+      "kl": 0.0008064170984924914,
+      "entropy": 0.30119233210208146,
+      "kl_uniform": 5.982466070007069,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:once2x-1": {
+      "updates": 358,
+      "hours": 1.0004024402300518,
+      "cpus": 4,
+      "decisions": 5349131,
+      "kl": 0.00243022650725084,
+      "entropy": 0.28727400960359506,
+      "kl_uniform": 6.667587243506297,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:once2x-2": {
+      "updates": 350,
+      "hours": 1.0006710747215484,
+      "cpus": 4,
+      "decisions": 5249830,
+      "kl": 0.002385258346753222,
+      "entropy": 0.28420521215937583,
+      "kl_uniform": 6.668244400558513,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:once2x-3": {
+      "updates": 342,
+      "hours": 1.0004645748933156,
+      "cpus": 4,
+      "decisions": 5354736,
+      "kl": 0.0025742381455317355,
+      "entropy": 0.28375680136569686,
+      "kl_uniform": 6.841404135894769,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:base-1": {
+      "updates": 294,
+      "hours": 1.0019945344660017,
+      "cpus": 4,
+      "decisions": 4360181,
+      "kl": 0.002533361381474886,
+      "entropy": 0.3103827545633719,
+      "kl_uniform": 5.860402340337202,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:base-2": {
+      "updates": 289,
+      "hours": 1.001827922993236,
+      "cpus": 4,
+      "decisions": 4250176,
+      "kl": 0.002550755896665484,
+      "entropy": 0.30989684769882764,
+      "kl_uniform": 5.906393612638323,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "2:base-3": {
+      "updates": 288,
+      "hours": 1.000664279659589,
+      "cpus": 4,
+      "decisions": 4311453,
+      "kl": 0.002583376534631222,
+      "entropy": 0.31092562377717,
+      "kl_uniform": 5.840813206944817,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:once2x-1": {
+      "updates": 376,
+      "hours": 1.002266480591562,
+      "cpus": 4,
+      "decisions": 5688011,
+      "kl": 0.0024254544376352176,
+      "entropy": 0.27332436073968325,
+      "kl_uniform": 7.184708319812859,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:once2x-2": {
+      "updates": 368,
+      "hours": 1.0020038727256986,
+      "cpus": 4,
+      "decisions": 5568206,
+      "kl": 0.0025410962046191303,
+      "entropy": 0.2779265299343186,
+      "kl_uniform": 7.325155152786182,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:once2x-3": {
+      "updates": 382,
+      "hours": 1.002561885052257,
+      "cpus": 4,
+      "decisions": 5709503,
+      "kl": 0.002488555624061161,
+      "entropy": 0.276165692309611,
+      "kl_uniform": 7.332255458571303,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:base-1": {
+      "updates": 297,
+      "hours": 1.0016038152244355,
+      "cpus": 4,
+      "decisions": 4447549,
+      "kl": 0.0026259354435253057,
+      "entropy": 0.30513051253482004,
+      "kl_uniform": 6.123107038964136,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:base-2": {
+      "updates": 297,
+      "hours": 1.0006200342708165,
+      "cpus": 4,
+      "decisions": 4407206,
+      "kl": 0.002591972670673084,
+      "entropy": 0.3048921871637108,
+      "kl_uniform": 6.103124869665012,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:base-3": {
+      "updates": 296,
+      "hours": 1.0003210953209136,
+      "cpus": 4,
+      "decisions": 4434843,
+      "kl": 0.0026287055305687663,
+      "entropy": 0.30566554916669025,
+      "kl_uniform": 6.181197710254034,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:once-1": {
+      "updates": 375,
+      "hours": 1.00169866502285,
+      "cpus": 4,
+      "decisions": 5577741,
+      "kl": 0.000837597619955838,
+      "entropy": 0.2962913930461798,
+      "kl_uniform": 6.345613483371435,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:once-2": {
+      "updates": 374,
+      "hours": 1.0014593328369987,
+      "cpus": 4,
+      "decisions": 5585994,
+      "kl": 0.0008233142546589297,
+      "entropy": 0.2937080710738194,
+      "kl_uniform": 6.383225924266453,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "3:once-3": {
+      "updates": 384,
+      "hours": 1.0006218394968245,
+      "cpus": 4,
+      "decisions": 5598875,
+      "kl": 0.0007914804127010962,
+      "entropy": 0.29433147755063443,
+      "kl_uniform": 6.310420966323561,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:base-1": {
+      "updates": 305,
+      "hours": 1.0019442425171534,
+      "cpus": 4,
+      "decisions": 4546167,
+      "kl": 0.0026622506339531588,
+      "entropy": 0.3051863179760058,
+      "kl_uniform": 6.297517739519274,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:base-2": {
+      "updates": 308,
+      "hours": 1.0015278763241238,
+      "cpus": 4,
+      "decisions": 4556274,
+      "kl": 0.002626806996788311,
+      "entropy": 0.30524924343090776,
+      "kl_uniform": 6.352999031624894,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:base-3": {
+      "updates": 302,
+      "hours": 1.0027566398514642,
+      "cpus": 4,
+      "decisions": 4571625,
+      "kl": 0.0026520732130783475,
+      "entropy": 0.3037847383149286,
+      "kl_uniform": 6.192431568303515,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:once-1": {
+      "updates": 409,
+      "hours": 1.0021219735013114,
+      "cpus": 4,
+      "decisions": 6078241,
+      "kl": 0.000818902905846343,
+      "entropy": 0.2940448548896701,
+      "kl_uniform": 6.43450238381667,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:once-2": {
+      "updates": 403,
+      "hours": 1.0007511062754526,
+      "cpus": 4,
+      "decisions": 6113429,
+      "kl": 0.0008765383769193017,
+      "entropy": 0.2852128005084959,
+      "kl_uniform": 6.66834302754877,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:once-3": {
+      "updates": 409,
+      "hours": 1.0015956741571426,
+      "cpus": 4,
+      "decisions": 6095965,
+      "kl": 0.0008675903211765506,
+      "entropy": 0.2882098520754158,
+      "kl_uniform": 6.635653168451855,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:once2x-1": {
+      "updates": 390,
+      "hours": 1.0014708534876506,
+      "cpus": 4,
+      "decisions": 5881770,
+      "kl": 0.002382230198236353,
+      "entropy": 0.27453275499185786,
+      "kl_uniform": 7.405167807492539,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:once2x-2": {
+      "updates": 383,
+      "hours": 1.000957512391938,
+      "cpus": 4,
+      "decisions": 5856270,
+      "kl": 0.002512433360986074,
+      "entropy": 0.2682131701351137,
+      "kl_uniform": 7.559774589503618,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "4:once2x-3": {
+      "updates": 389,
+      "hours": 1.0006798705127504,
+      "cpus": 4,
+      "decisions": 5867209,
+      "kl": 0.0025143959117186862,
+      "entropy": 0.27071722147864635,
+      "kl_uniform": 7.521239871483532,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:once-1": {
+      "updates": 391,
+      "hours": 1.0010317995813158,
+      "cpus": 4,
+      "decisions": 5916393,
+      "kl": 0.0008720348150052632,
+      "entropy": 0.28836437487023636,
+      "kl_uniform": 6.664639138955882,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:once-2": {
+      "updates": 388,
+      "hours": 1.0019147789478302,
+      "cpus": 4,
+      "decisions": 5898438,
+      "kl": 0.0008796628537801087,
+      "entropy": 0.28441216654230833,
+      "kl_uniform": 6.701575383464502,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:once-3": {
+      "updates": 388,
+      "hours": 1.0015945221980413,
+      "cpus": 4,
+      "decisions": 5858968,
+      "kl": 0.0009113264962309858,
+      "entropy": 0.2889178186265099,
+      "kl_uniform": 6.796230749168432,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:once2x-1": {
+      "updates": 357,
+      "hours": 1.002253328959147,
+      "cpus": 4,
+      "decisions": 5509386,
+      "kl": 0.00259557609257294,
+      "entropy": 0.2709986294752,
+      "kl_uniform": 7.7354979042410585,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:once2x-2": {
+      "updates": 373,
+      "hours": 1.00209390938282,
+      "cpus": 4,
+      "decisions": 5608621,
+      "kl": 0.0024934138925502333,
+      "entropy": 0.26909374341896686,
+      "kl_uniform": 7.680268569908173,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:once2x-3": {
+      "updates": 359,
+      "hours": 1.0004884866873422,
+      "cpus": 4,
+      "decisions": 5510416,
+      "kl": 0.002496774161810626,
+      "entropy": 0.2675339572013539,
+      "kl_uniform": 7.818741293372422,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:base-1": {
+      "updates": 277,
+      "hours": 1.0016494433747398,
+      "cpus": 4,
+      "decisions": 4103263,
+      "kl": 0.0027509797310750145,
+      "entropy": 0.30041799952226733,
+      "kl_uniform": 6.583164520595824,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:base-2": {
+      "updates": 276,
+      "hours": 1.0016730984714297,
+      "cpus": 4,
+      "decisions": 4130892,
+      "kl": 0.0027335599961919622,
+      "entropy": 0.30223630823264347,
+      "kl_uniform": 6.429410893182004,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "5:base-3": {
+      "updates": 279,
+      "hours": 1.0015518779887094,
+      "cpus": 4,
+      "decisions": 4129302,
+      "kl": 0.0026623970193755367,
+      "entropy": 0.30059211348426307,
+      "kl_uniform": 6.410087672680626,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:once2x-1": {
+      "updates": 360,
+      "hours": 1.0011319444576898,
+      "cpus": 4,
+      "decisions": 5630033,
+      "kl": 0.0025753497919751194,
+      "entropy": 0.27014877766038514,
+      "kl_uniform": 7.923115222358673,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:once2x-2": {
+      "updates": 375,
+      "hours": 1.0011246137486565,
+      "cpus": 4,
+      "decisions": 5629612,
+      "kl": 0.002547206500476077,
+      "entropy": 0.26674646674099406,
+      "kl_uniform": 7.8385560790889555,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:once2x-3": {
+      "updates": 367,
+      "hours": 1.000935679409239,
+      "cpus": 4,
+      "decisions": 5648558,
+      "kl": 0.0025189356683365223,
+      "entropy": 0.2780489819387887,
+      "kl_uniform": 7.8273989635068295,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:base-1": {
+      "updates": 278,
+      "hours": 1.0011129046148723,
+      "cpus": 4,
+      "decisions": 4137181,
+      "kl": 0.002732996692002323,
+      "entropy": 0.2988882977013716,
+      "kl_uniform": 6.571480583417263,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:base-2": {
+      "updates": 270,
+      "hours": 1.0025618013408448,
+      "cpus": 4,
+      "decisions": 4030504,
+      "kl": 0.002738743647196354,
+      "entropy": 0.30369828768717916,
+      "kl_uniform": 6.5062151122869265,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:base-3": {
+      "updates": 281,
+      "hours": 1.0009924230972926,
+      "cpus": 4,
+      "decisions": 4109646,
+      "kl": 0.00265981419182054,
+      "entropy": 0.307131043103098,
+      "kl_uniform": 6.352350337434802,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:once-1": {
+      "updates": 366,
+      "hours": 1.0020881003141404,
+      "cpus": 4,
+      "decisions": 5479639,
+      "kl": 0.0008689843252416403,
+      "entropy": 0.2868259013568582,
+      "kl_uniform": 6.742326277789882,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:once-2": {
+      "updates": 346,
+      "hours": 1.0028972652223376,
+      "cpus": 4,
+      "decisions": 5267784,
+      "kl": 0.0008903972449085915,
+      "entropy": 0.29024802132471067,
+      "kl_uniform": 6.794920373500289,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "6:once-3": {
+      "updates": 360,
+      "hours": 1.001206621196535,
+      "cpus": 4,
+      "decisions": 5465231,
+      "kl": 0.0009203899854771417,
+      "entropy": 0.29011788167411223,
+      "kl_uniform": 6.752289297708723,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:base-1": {
+      "updates": 200,
+      "hours": 1.0011824113792844,
+      "cpus": 4,
+      "decisions": 2950099,
+      "kl": 0.0027828548179501186,
+      "entropy": 0.3013334447076996,
+      "kl_uniform": 6.527897031768517,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:base-2": {
+      "updates": 205,
+      "hours": 1.003044928378529,
+      "cpus": 4,
+      "decisions": 3067990,
+      "kl": 0.002825504075745781,
+      "entropy": 0.30061823172890456,
+      "kl_uniform": 6.410305689446396,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:base-3": {
+      "updates": 210,
+      "hours": 1.0033221594492594,
+      "cpus": 4,
+      "decisions": 3092704,
+      "kl": 0.0027734943855650183,
+      "entropy": 0.3019202837667736,
+      "kl_uniform": 6.472379835236765,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:once-1": {
+      "updates": 347,
+      "hours": 1.0016595119900173,
+      "cpus": 4,
+      "decisions": 5360596,
+      "kl": 0.0008975085539581452,
+      "entropy": 0.28369613720294734,
+      "kl_uniform": 6.932142977578207,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:once-2": {
+      "updates": 364,
+      "hours": 1.0004237851169375,
+      "cpus": 4,
+      "decisions": 5507555,
+      "kl": 0.0008986818252325748,
+      "entropy": 0.28454218524866143,
+      "kl_uniform": 7.091826668650464,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:once-3": {
+      "updates": 366,
+      "hours": 1.0000888072119818,
+      "cpus": 4,
+      "decisions": 5560441,
+      "kl": 0.0008733510741425587,
+      "entropy": 0.2814801113487864,
+      "kl_uniform": 6.875457636930553,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:once2x-1": {
+      "updates": 450,
+      "hours": 1.0003041896555158,
+      "cpus": 4,
+      "decisions": 6843243,
+      "kl": 0.0025122488505621545,
+      "entropy": 0.27444704224059313,
+      "kl_uniform": 7.945361172611501,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:once2x-2": {
+      "updates": 452,
+      "hours": 1.0015957954857084,
+      "cpus": 4,
+      "decisions": 6877674,
+      "kl": 0.0024979628042786166,
+      "entropy": 0.27475891223508897,
+      "kl_uniform": 7.934352540276568,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "7:once2x-3": {
+      "updates": 451,
+      "hours": 1.0002050397793452,
+      "cpus": 4,
+      "decisions": 6910017,
+      "kl": 0.0025432857182745316,
+      "entropy": 0.2675061554348108,
+      "kl_uniform": 8.182980892617566,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:once-1": {
+      "updates": 377,
+      "hours": 1.0014919798903996,
+      "cpus": 4,
+      "decisions": 5816477,
+      "kl": 0.000915850890186712,
+      "entropy": 0.2836223074898586,
+      "kl_uniform": 7.175133033641656,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:once-2": {
+      "updates": 383,
+      "hours": 1.00134636759758,
+      "cpus": 4,
+      "decisions": 5786328,
+      "kl": 0.0008925475072742981,
+      "entropy": 0.2844709777163474,
+      "kl_uniform": 7.002782897800741,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:once-3": {
+      "updates": 370,
+      "hours": 1.0006002314885458,
+      "cpus": 4,
+      "decisions": 5774908,
+      "kl": 0.0009236285677954848,
+      "entropy": 0.28268144959009867,
+      "kl_uniform": 7.1392415642124885,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:once2x-1": {
+      "updates": 315,
+      "hours": 1.0017775603135426,
+      "cpus": 4,
+      "decisions": 4817600,
+      "kl": 0.0024310377568678675,
+      "entropy": 0.27430474625856194,
+      "kl_uniform": 7.876158044662164,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:once2x-2": {
+      "updates": 320,
+      "hours": 1.000148918363783,
+      "cpus": 4,
+      "decisions": 4892094,
+      "kl": 0.002562899784024167,
+      "entropy": 0.2744922259114099,
+      "kl_uniform": 8.169974221264514,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:once2x-3": {
+      "updates": 315,
+      "hours": 1.000979477233357,
+      "cpus": 4,
+      "decisions": 4889814,
+      "kl": 0.0025311358110015948,
+      "entropy": 0.2632206555124762,
+      "kl_uniform": 8.139676712918876,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:base-1": {
+      "updates": 271,
+      "hours": 1.0026290465063519,
+      "cpus": 4,
+      "decisions": 4039492,
+      "kl": 0.0027675207545449594,
+      "entropy": 0.3050463435048125,
+      "kl_uniform": 6.41475596934675,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:base-2": {
+      "updates": 270,
+      "hours": 1.0025663916932213,
+      "cpus": 4,
+      "decisions": 4058104,
+      "kl": 0.002812053364415275,
+      "entropy": 0.30451308330033755,
+      "kl_uniform": 6.594052369769914,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "8:base-3": {
+      "updates": 274,
+      "hours": 1.0033564710617064,
+      "cpus": 4,
+      "decisions": 4070268,
+      "kl": 0.0028205788969374937,
+      "entropy": 0.3084801594319587,
+      "kl_uniform": 6.502690645563199,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:once2x-1": {
+      "updates": 407,
+      "hours": 1.0009688025050694,
+      "cpus": 4,
+      "decisions": 6472058,
+      "kl": 0.002638823543658405,
+      "entropy": 0.26352570405830383,
+      "kl_uniform": 8.341833557684492,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:once2x-2": {
+      "updates": 414,
+      "hours": 1.000373231238789,
+      "cpus": 4,
+      "decisions": 6448267,
+      "kl": 0.0026963198623500165,
+      "entropy": 0.2651279725508783,
+      "kl_uniform": 8.309966359860743,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:once2x-3": {
+      "updates": 416,
+      "hours": 1.0011359671089384,
+      "cpus": 4,
+      "decisions": 6407583,
+      "kl": 0.0025860972446987516,
+      "entropy": 0.27592745110724143,
+      "kl_uniform": 8.12284766142666,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:base-1": {
+      "updates": 347,
+      "hours": 1.0001511433389452,
+      "cpus": 4,
+      "decisions": 5196530,
+      "kl": 0.0027787718381299216,
+      "entropy": 0.30463156474162906,
+      "kl_uniform": 6.539028451507617,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:base-2": {
+      "updates": 347,
+      "hours": 1.0017007100582123,
+      "cpus": 4,
+      "decisions": 5183646,
+      "kl": 0.0027514944259263603,
+      "entropy": 0.3094694530039095,
+      "kl_uniform": 6.528199304212098,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:base-3": {
+      "updates": 351,
+      "hours": 1.0010591582457224,
+      "cpus": 4,
+      "decisions": 5177780,
+      "kl": 0.00282596917630833,
+      "entropy": 0.2996139710862267,
+      "kl_uniform": 6.837148702203516,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:once-1": {
+      "updates": 394,
+      "hours": 1.001235573887825,
+      "cpus": 4,
+      "decisions": 6046034,
+      "kl": 0.0008980672704708586,
+      "entropy": 0.27830842472689005,
+      "kl_uniform": 7.190741867710444,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:once-2": {
+      "updates": 397,
+      "hours": 1.000599934326278,
+      "cpus": 4,
+      "decisions": 6113031,
+      "kl": 0.0008718517891134882,
+      "entropy": 0.2778524626233395,
+      "kl_uniform": 7.232394316087132,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "9:once-3": {
+      "updates": 397,
+      "hours": 1.0005749726295472,
+      "cpus": 4,
+      "decisions": 6073236,
+      "kl": 0.0009175770616663409,
+      "entropy": 0.2790947793604709,
+      "kl_uniform": 7.33939610422044,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:base-1": {
+      "updates": 310,
+      "hours": 1.002341905368699,
+      "cpus": 4,
+      "decisions": 4646838,
+      "kl": 0.0028444942836790338,
+      "entropy": 0.3008930266741809,
+      "kl_uniform": 6.763279285576655,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:base-2": {
+      "updates": 311,
+      "hours": 1.0013879314396117,
+      "cpus": 4,
+      "decisions": 4638868,
+      "kl": 0.0027882907910164643,
+      "entropy": 0.30040619359597887,
+      "kl_uniform": 6.665795177881474,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:base-3": {
+      "updates": 311,
+      "hours": 1.001205093132125,
+      "cpus": 4,
+      "decisions": 4618101,
+      "kl": 0.002765049387989429,
+      "entropy": 0.30611936945946205,
+      "kl_uniform": 6.501666941397318,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:once-1": {
+      "updates": 394,
+      "hours": 1.0001962115367253,
+      "cpus": 4,
+      "decisions": 6071442,
+      "kl": 0.0009395497138321319,
+      "entropy": 0.27929644980466356,
+      "kl_uniform": 7.257261917916906,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:once-2": {
+      "updates": 403,
+      "hours": 1.0010160789224836,
+      "cpus": 4,
+      "decisions": 6120350,
+      "kl": 0.0009009062479241336,
+      "entropy": 0.2806623238184209,
+      "kl_uniform": 7.288179858532516,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:once-3": {
+      "updates": 400,
+      "hours": 1.0016723811626433,
+      "cpus": 4,
+      "decisions": 6079203,
+      "kl": 0.000903621172766089,
+      "entropy": 0.27895608868014027,
+      "kl_uniform": 7.312763431028443,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:once2x-1": {
+      "updates": 385,
+      "hours": 1.001550421251191,
+      "cpus": 4,
+      "decisions": 6007510,
+      "kl": 0.002587147295069819,
+      "entropy": 0.2672849363677785,
+      "kl_uniform": 8.47918473241937,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:once2x-2": {
+      "updates": 390,
+      "hours": 1.001212098201116,
+      "cpus": 4,
+      "decisions": 6045368,
+      "kl": 0.002675634160750828,
+      "entropy": 0.2649682255807446,
+      "kl_uniform": 8.577582646860426,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "10:once2x-3": {
+      "updates": 394,
+      "hours": 1.0004458233382967,
+      "cpus": 4,
+      "decisions": 6047079,
+      "kl": 0.0026279127773502623,
+      "entropy": 0.2607786637511822,
+      "kl_uniform": 8.519019176506655,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "11:once-1": {
+      "updates": 406,
+      "hours": 1.0023089096281264,
+      "cpus": 4,
+      "decisions": 6235391,
+      "kl": 0.0009355555999881561,
+      "entropy": 0.27965662694607457,
+      "kl_uniform": 7.438374004622033,
+      "hung": 0,
+      "faults": 1,
+      "alarms": [
+        "invalid_action"
+      ]
+    },
+    "11:once-2": {
+      "updates": 413,
+      "hours": 1.0016844413015578,
+      "cpus": 4,
+      "decisions": 6316703,
+      "kl": 0.0009252001898507825,
+      "entropy": 0.2744030490204992,
+      "kl_uniform": 7.45183709466948,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "11:once-3": {
+      "updates": 418,
+      "hours": 1.001204441057311,
+      "cpus": 4,
+      "decisions": 6269075,
+      "kl": 0.0009048440807360313,
+      "entropy": 0.2750715513124423,
+      "kl_uniform": 7.345753440813774,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "11:once2x-1": {
+      "updates": 418,
+      "hours": 1.0006192424562241,
+      "cpus": 4,
+      "decisions": 6486064,
+      "kl": 0.002529454297140097,
+      "entropy": 0.2673695283887351,
+      "kl_uniform": 8.601528184684831,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "11:once2x-2": {
+      "updates": 419,
+      "hours": 1.0029172905948427,
+      "cpus": 4,
+      "decisions": 6515842,
+      "kl": 0.002718701982429558,
+      "entropy": 0.26900455200375,
+      "kl_uniform": 8.55624423920959,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "11:once2x-3": {
+      "updates": 421,
+      "hours": 1.0011015042331484,
+      "cpus": 4,
+      "decisions": 6513495,
+      "kl": 0.00253986537897801,
+      "entropy": 0.2735502562353876,
+      "kl_uniform": 8.548629866488726,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "11:base-1": {
+      "updates": 284,
+      "hours": 1.0009250029590395,
+      "cpus": 4,
+      "decisions": 4343516,
+      "kl": 0.002877875631338884,
+      "entropy": 0.30233061622183854,
+      "kl_uniform": 6.687199902886015,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "11:base-2": {
+      "updates": 288,
+      "hours": 1.0001874825689527,
+      "cpus": 4,
+      "decisions": 4331360,
+      "kl": 0.0028373175494711706,
+      "entropy": 0.29976614300648585,
+      "kl_uniform": 6.791076619239774,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "11:base-3": {
+      "updates": 291,
+      "hours": 1.0009944183296628,
+      "cpus": 4,
+      "decisions": 4339827,
+      "kl": 0.0028625368326356156,
+      "entropy": 0.2999612180994185,
+      "kl_uniform": 6.625178995257785,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:once2x-1": {
+      "updates": 362,
+      "hours": 1.0011285042762756,
+      "cpus": 4,
+      "decisions": 5667720,
+      "kl": 0.0026171293802474257,
+      "entropy": 0.2745663390245289,
+      "kl_uniform": 8.737670346242396,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:once2x-2": {
+      "updates": 373,
+      "hours": 1.0006514406204223,
+      "cpus": 4,
+      "decisions": 5741593,
+      "kl": 0.002639311871068754,
+      "entropy": 0.267880974447787,
+      "kl_uniform": 8.584736012063628,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:once2x-3": {
+      "updates": 373,
+      "hours": 1.0013491546445423,
+      "cpus": 4,
+      "decisions": 5767357,
+      "kl": 0.002665949381032467,
+      "entropy": 0.27193931278902317,
+      "kl_uniform": 8.455478476590363,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:base-1": {
+      "updates": 352,
+      "hours": 1.0015669782956442,
+      "cpus": 4,
+      "decisions": 5284546,
+      "kl": 0.0028879994405080047,
+      "entropy": 0.29747417669084436,
+      "kl_uniform": 6.954498387940454,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:base-2": {
+      "updates": 350,
+      "hours": 1.0018544020917681,
+      "cpus": 4,
+      "decisions": 5264870,
+      "kl": 0.002967788884278364,
+      "entropy": 0.2981192814074306,
+      "kl_uniform": 6.882562714011873,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:base-3": {
+      "updates": 355,
+      "hours": 1.0018944380018446,
+      "cpus": 4,
+      "decisions": 5301835,
+      "kl": 0.0028667711687159806,
+      "entropy": 0.29553342436603924,
+      "kl_uniform": 6.9332281237339926,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:once-1": {
+      "updates": 438,
+      "hours": 1.0005515018436644,
+      "cpus": 4,
+      "decisions": 6655360,
+      "kl": 0.0009566921997994542,
+      "entropy": 0.27633512997531795,
+      "kl_uniform": 7.548596867358296,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:once-2": {
+      "updates": 428,
+      "hours": 1.0012777940432231,
+      "cpus": 4,
+      "decisions": 6632610,
+      "kl": 0.0009600485859697493,
+      "entropy": 0.27460168703544924,
+      "kl_uniform": 7.590205544466064,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    },
+    "12:once-3": {
+      "updates": 442,
+      "hours": 1.0001944409476387,
+      "cpus": 4,
+      "decisions": 6636967,
+      "kl": 0.0008982037420488551,
+      "entropy": 0.282357629589774,
+      "kl_uniform": 7.421868742003416,
+      "hung": 0,
+      "faults": 0,
+      "alarms": []
+    }
+  },
+  "track": {
+    "3:once2x": {
+      "FRA": {
+        "score": 0.509,
+        "paired_se": 0.007372133229150791,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.49875,
+        "paired_se": 0.007184187501036618,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.4915,
+        "paired_se": 0.006944492492326302,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.5105,
+        "paired_se": 0.007538008461893016,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.49625,
+        "paired_se": 0.007440012855586428,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.49975,
+        "paired_se": 0.007279452446985816,
+        "pairs": 1000,
+        "capped": 27,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.5085,
+        "paired_se": 0.007192320868779418,
+        "pairs": 1000,
+        "capped": 14,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.4985,
+        "paired_se": 0.0074281846993682725,
+        "pairs": 1000,
+        "capped": 12,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.4995,
+        "paired_se": 0.0071624752042188985,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.511,
+        "paired_se": 0.007136520856126601,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.4975,
+        "paired_se": 0.0072919079754150285,
+        "pairs": 1000,
+        "capped": 36,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.502,
+        "paired_se": 0.007717224601860096,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.515,
+        "paired_se": 0.007637626158259753,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.49675,
+        "paired_se": 0.0068537516304147195,
+        "pairs": 1000,
+        "capped": 25,
+        "faulted": 0
+      }
+    },
+    "3:base": {
+      "FRA": {
+        "score": 0.50425,
+        "paired_se": 0.00756483074259849,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.511,
+        "paired_se": 0.00740329715794313,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.49775,
+        "paired_se": 0.006989727733881659,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.50325,
+        "paired_se": 0.006862873781189453,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.5105,
+        "paired_se": 0.007146034971633922,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.487,
+        "paired_se": 0.007391592226011622,
+        "pairs": 1000,
+        "capped": 34,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.50675,
+        "paired_se": 0.007066956868368363,
+        "pairs": 1000,
+        "capped": 13,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.521,
+        "paired_se": 0.006980883377677429,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.51,
+        "paired_se": 0.007164239410176582,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.50625,
+        "paired_se": 0.006888097225169221,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.50325,
+        "paired_se": 0.007192264328163091,
+        "pairs": 1000,
+        "capped": 33,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.501,
+        "paired_se": 0.00707453525321971,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.509,
+        "paired_se": 0.006970838729492559,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.5035,
+        "paired_se": 0.007100222754474872,
+        "pairs": 1000,
+        "capped": 42,
+        "faulted": 0
+      }
+    },
+    "3:once": {
+      "FRA": {
+        "score": 0.50575,
+        "paired_se": 0.007285775183192277,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.514,
+        "paired_se": 0.0073046120607023176,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.50775,
+        "paired_se": 0.006551363053430765,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.50275,
+        "paired_se": 0.007278936764419713,
+        "pairs": 1000,
+        "capped": 17,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.49675,
+        "paired_se": 0.007183560471036776,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.49375,
+        "paired_se": 0.0075385852630164155,
+        "pairs": 1000,
+        "capped": 23,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.50575,
+        "paired_se": 0.00640862762282283,
+        "pairs": 1000,
+        "capped": 13,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.5015,
+        "paired_se": 0.006840653809727945,
+        "pairs": 1000,
+        "capped": 6,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.5005,
+        "paired_se": 0.006739448803141817,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.50425,
+        "paired_se": 0.006742766672694659,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.5025,
+        "paired_se": 0.007444741377252376,
+        "pairs": 1000,
+        "capped": 22,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.515,
+        "paired_se": 0.007370843189848066,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.508,
+        "paired_se": 0.007034592062478509,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.49975,
+        "paired_se": 0.00638186224120088,
+        "pairs": 1000,
+        "capped": 31,
+        "faulted": 0
+      }
+    },
+    "6:once2x": {
+      "FRA": {
+        "score": 0.50575,
+        "paired_se": 0.0074555363671920385,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.514,
+        "paired_se": 0.007338791307692176,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.49225,
+        "paired_se": 0.006913771600055745,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.4995,
+        "paired_se": 0.007232015766855844,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50825,
+        "paired_se": 0.007436379309666552,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.4965,
+        "paired_se": 0.007676045314592076,
+        "pairs": 1000,
+        "capped": 32,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.5025,
+        "paired_se": 0.007162055923060388,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.49525,
+        "paired_se": 0.007354864480840651,
+        "pairs": 1000,
+        "capped": 15,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.4965,
+        "paired_se": 0.007765181778171557,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.50925,
+        "paired_se": 0.006820810872686661,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.512,
+        "paired_se": 0.0074522839812057465,
+        "pairs": 1000,
+        "capped": 36,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.5055,
+        "paired_se": 0.0074933904810106505,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.4995,
+        "paired_se": 0.007266536489453006,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.498,
+        "paired_se": 0.007511819182290443,
+        "pairs": 1000,
+        "capped": 23,
+        "faulted": 0
+      }
+    },
+    "6:base": {
+      "FRA": {
+        "score": 0.50275,
+        "paired_se": 0.007482374183601367,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.49525,
+        "paired_se": 0.007320760276844947,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.50625,
+        "paired_se": 0.007129113672944368,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.49575,
+        "paired_se": 0.0070600482846635915,
+        "pairs": 1000,
+        "capped": 18,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50075,
+        "paired_se": 0.007219006271748974,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.49225,
+        "paired_se": 0.007782223364855307,
+        "pairs": 1000,
+        "capped": 37,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.498,
+        "paired_se": 0.0070477422392330805,
+        "pairs": 1000,
+        "capped": 12,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.49975,
+        "paired_se": 0.007244993266209935,
+        "pairs": 1000,
+        "capped": 11,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.50275,
+        "paired_se": 0.007183769487117789,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.50825,
+        "paired_se": 0.006922236261126476,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.5085,
+        "paired_se": 0.007548823400685384,
+        "pairs": 1000,
+        "capped": 36,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.5085,
+        "paired_se": 0.0074654861518513305,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.51375,
+        "paired_se": 0.007377524338513879,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.50125,
+        "paired_se": 0.006734708144663305,
+        "pairs": 1000,
+        "capped": 35,
+        "faulted": 0
+      }
+    },
+    "6:once": {
+      "FRA": {
+        "score": 0.502,
+        "paired_se": 0.007003216764105228,
+        "pairs": 1000,
+        "capped": 6,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.50925,
+        "paired_se": 0.007350576063715534,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.4875,
+        "paired_se": 0.006605860079307468,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.51425,
+        "paired_se": 0.007099989249805026,
+        "pairs": 1000,
+        "capped": 10,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.5135,
+        "paired_se": 0.007219409246598426,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.51125,
+        "paired_se": 0.007491131727219511,
+        "pairs": 1000,
+        "capped": 35,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.5135,
+        "paired_se": 0.0071058597821266,
+        "pairs": 1000,
+        "capped": 6,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.50775,
+        "paired_se": 0.006868377691428427,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.51225,
+        "paired_se": 0.007646627257059672,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.51075,
+        "paired_se": 0.007288694160311729,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.50075,
+        "paired_se": 0.007407212991692875,
+        "pairs": 1000,
+        "capped": 33,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.5035,
+        "paired_se": 0.007126607786214849,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.5045,
+        "paired_se": 0.0072651588098631165,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.49525,
+        "paired_se": 0.006535108655955541,
+        "pairs": 1000,
+        "capped": 37,
+        "faulted": 0
+      }
+    },
+    "9:once2x": {
+      "FRA": {
+        "score": 0.50025,
+        "paired_se": 0.007664605905308083,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.4915,
+        "paired_se": 0.007087169955488465,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.49675,
+        "paired_se": 0.0072528988716266535,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.507,
+        "paired_se": 0.007508820305639328,
+        "pairs": 1000,
+        "capped": 16,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50575,
+        "paired_se": 0.007572105009459037,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.51275,
+        "paired_se": 0.007775628456780753,
+        "pairs": 1000,
+        "capped": 31,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.50675,
+        "paired_se": 0.007395717283275065,
+        "pairs": 1000,
+        "capped": 13,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.5085,
+        "paired_se": 0.007227031200982897,
+        "pairs": 1000,
+        "capped": 16,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.521,
+        "paired_se": 0.007356161574701424,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.509,
+        "paired_se": 0.007183007419987574,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.50475,
+        "paired_se": 0.007277905289669914,
+        "pairs": 1000,
+        "capped": 31,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.51075,
+        "paired_se": 0.007730245416168489,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.5005,
+        "paired_se": 0.007403009830775186,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.5065,
+        "paired_se": 0.0069105358334578815,
+        "pairs": 1000,
+        "capped": 38,
+        "faulted": 0
+      }
+    },
+    "9:base": {
+      "FRA": {
+        "score": 0.49825,
+        "paired_se": 0.00749937851946265,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.499,
+        "paired_se": 0.0074450943197134035,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.50025,
+        "paired_se": 0.007201687427388226,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.49425,
+        "paired_se": 0.007396563164514109,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50275,
+        "paired_se": 0.00763139408467919,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.48725,
+        "paired_se": 0.0074719989472877306,
+        "pairs": 1000,
+        "capped": 37,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.50075,
+        "paired_se": 0.0069989944580220054,
+        "pairs": 1000,
+        "capped": 15,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.49475,
+        "paired_se": 0.007522734145842833,
+        "pairs": 1000,
+        "capped": 13,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.519,
+        "paired_se": 0.00742927952053185,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.50425,
+        "paired_se": 0.007086582897077851,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.49775,
+        "paired_se": 0.007389996586572292,
+        "pairs": 1000,
+        "capped": 35,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.51,
+        "paired_se": 0.007546983301754285,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.5125,
+        "paired_se": 0.007617530884530627,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.506,
+        "paired_se": 0.007036583937786458,
+        "pairs": 1000,
+        "capped": 36,
+        "faulted": 0
+      }
+    },
+    "9:once": {
+      "FRA": {
+        "score": 0.49025,
+        "paired_se": 0.007666564661810029,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.51475,
+        "paired_se": 0.007358606293761466,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.4905,
+        "paired_se": 0.006553831146947742,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.51275,
+        "paired_se": 0.006591159297186018,
+        "pairs": 1000,
+        "capped": 11,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.50575,
+        "paired_se": 0.007181992656534731,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.512,
+        "paired_se": 0.007510819689781646,
+        "pairs": 1000,
+        "capped": 24,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.507,
+        "paired_se": 0.007062285456980296,
+        "pairs": 1000,
+        "capped": 12,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.50975,
+        "paired_se": 0.006992233464983094,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.512,
+        "paired_se": 0.00716989591328958,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.50725,
+        "paired_se": 0.0068598100917222965,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.50075,
+        "paired_se": 0.007648230706047797,
+        "pairs": 1000,
+        "capped": 31,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.51125,
+        "paired_se": 0.007466035037366178,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.514,
+        "paired_se": 0.007647711258114296,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.50125,
+        "paired_se": 0.006725412156044356,
+        "pairs": 1000,
+        "capped": 35,
+        "faulted": 0
+      }
+    },
+    "12:once2x": {
+      "FRA": {
+        "score": 0.51275,
+        "paired_se": 0.007887467885807867,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.50925,
+        "paired_se": 0.007247721501752561,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.50275,
+        "paired_se": 0.007278936764419721,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.50225,
+        "paired_se": 0.007565690793125093,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.5,
+        "paired_se": 0.007520409334375128,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.519,
+        "paired_se": 0.007612289205419522,
+        "pairs": 1000,
+        "capped": 46,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.509,
+        "paired_se": 0.007286775493803689,
+        "pairs": 1000,
+        "capped": 12,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.509,
+        "paired_se": 0.007564801796889806,
+        "pairs": 1000,
+        "capped": 14,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.501,
+        "paired_se": 0.007586603756395607,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.529,
+        "paired_se": 0.0072860886000025785,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.505,
+        "paired_se": 0.007812556306103441,
+        "pairs": 1000,
+        "capped": 38,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.5015,
+        "paired_se": 0.0077011075214580655,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.51925,
+        "paired_se": 0.007365200858339464,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.506,
+        "paired_se": 0.007220882296585515,
+        "pairs": 1000,
+        "capped": 34,
+        "faulted": 0
+      }
+    },
+    "12:base": {
+      "FRA": {
+        "score": 0.5065,
+        "paired_se": 0.00721177923675979,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.50775,
+        "paired_se": 0.007453723599349175,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.49675,
+        "paired_se": 0.007364181466304981,
+        "pairs": 1000,
+        "capped": 3,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.4975,
+        "paired_se": 0.00721427721922267,
+        "pairs": 1000,
+        "capped": 12,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.4975,
+        "paired_se": 0.007503335928108876,
+        "pairs": 1000,
+        "capped": 4,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.493,
+        "paired_se": 0.007706191367036282,
+        "pairs": 1000,
+        "capped": 18,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.51125,
+        "paired_se": 0.007305087391797719,
+        "pairs": 1000,
+        "capped": 9,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.51525,
+        "paired_se": 0.007509082755158885,
+        "pairs": 1000,
+        "capped": 11,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.51225,
+        "paired_se": 0.007464459501910047,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.50475,
+        "paired_se": 0.007121492340314146,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.5205,
+        "paired_se": 0.007416856460776308,
+        "pairs": 1000,
+        "capped": 26,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.5165,
+        "paired_se": 0.007552137762566657,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.50925,
+        "paired_se": 0.007316451870132631,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.4975,
+        "paired_se": 0.006895019310436389,
+        "pairs": 1000,
+        "capped": 31,
+        "faulted": 0
+      }
+    },
+    "12:once": {
+      "FRA": {
+        "score": 0.49625,
+        "paired_se": 0.007183316611255385,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "HOB": {
+        "score": 0.5195,
+        "paired_se": 0.007586323371851586,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "ECL": {
+        "score": 0.50275,
+        "paired_se": 0.006953653053668356,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "TMT": {
+        "score": 0.5125,
+        "paired_se": 0.007273008087899237,
+        "pairs": 1000,
+        "capped": 14,
+        "faulted": 0
+      },
+      "MSH": {
+        "score": 0.5045,
+        "paired_se": 0.007221973892704544,
+        "pairs": 1000,
+        "capped": 2,
+        "faulted": 0
+      },
+      "TLA": {
+        "score": 0.5185,
+        "paired_se": 0.007743882599685912,
+        "pairs": 1000,
+        "capped": 28,
+        "faulted": 0
+      },
+      "SOS": {
+        "score": 0.50625,
+        "paired_se": 0.007198976508001909,
+        "pairs": 1000,
+        "capped": 7,
+        "faulted": 0
+      },
+      "TRK": {
+        "score": 0.5055,
+        "paired_se": 0.007358593540813267,
+        "pairs": 1000,
+        "capped": 8,
+        "faulted": 0
+      },
+      "TDM": {
+        "score": 0.51375,
+        "paired_se": 0.0075948086624099895,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "FDN": {
+        "score": 0.51125,
+        "paired_se": 0.006771764488986198,
+        "pairs": 1000,
+        "capped": 5,
+        "faulted": 0
+      },
+      "DFT": {
+        "score": 0.519,
+        "paired_se": 0.007742670659982168,
+        "pairs": 1000,
+        "capped": 28,
+        "faulted": 0
+      },
+      "EOE": {
+        "score": 0.51525,
+        "paired_se": 0.007492401055307597,
+        "pairs": 1000,
+        "capped": 1,
+        "faulted": 0
+      },
+      "FIN": {
+        "score": 0.528,
+        "paired_se": 0.007501484671201635,
+        "pairs": 1000,
+        "capped": 0,
+        "faulted": 0
+      },
+      "OM1": {
+        "score": 0.50575,
+        "paired_se": 0.007120754359100078,
+        "pairs": 1000,
+        "capped": 29,
+        "faulted": 0
+      }
+    }
+  },
+  "reports": {
+    "average:FRA": {
+      "score": 0.64625,
+      "paired_se": 0.0065585422151568104,
+      "pairs": 2000,
+      "capped": 22,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:HOB": {
+      "score": 0.52125,
+      "paired_se": 0.006416369974668381,
+      "pairs": 2000,
+      "capped": 4,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:ECL": {
+      "score": 0.54025,
+      "paired_se": 0.00628667080933402,
+      "pairs": 2000,
+      "capped": 16,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:TMT": {
+      "score": 0.572375,
+      "paired_se": 0.006445333649271015,
+      "pairs": 2000,
+      "capped": 29,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:MSH": {
+      "score": 0.530875,
+      "paired_se": 0.0064757207836142585,
+      "pairs": 2000,
+      "capped": 9,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:TLA": {
+      "score": 0.7775,
+      "paired_se": 0.0059698990650951305,
+      "pairs": 2000,
+      "capped": 32,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:SOS": {
+      "score": 0.58925,
+      "paired_se": 0.0062704168772025805,
+      "pairs": 2000,
+      "capped": 18,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:TRK": {
+      "score": 0.559125,
+      "paired_se": 0.0064764932386157026,
+      "pairs": 2000,
+      "capped": 29,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:TDM": {
+      "score": 0.525875,
+      "paired_se": 0.006608438008633885,
+      "pairs": 2000,
+      "capped": 18,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:FDN": {
+      "score": 0.51375,
+      "paired_se": 0.006397337861631033,
+      "pairs": 2000,
+      "capped": 28,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:DFT": {
+      "score": 0.595,
+      "paired_se": 0.006381740617312281,
+      "pairs": 2000,
+      "capped": 68,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:EOE": {
+      "score": 0.5425,
+      "paired_se": 0.006639854579312503,
+      "pairs": 2000,
+      "capped": 14,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:FIN": {
+      "score": 0.521,
+      "paired_se": 0.0062389071143102055,
+      "pairs": 2000,
+      "capped": 3,
+      "faulted": 0,
+      "unplayed": 0
+    },
+    "average:OM1": {
+      "score": 0.556875,
+      "paired_se": 0.006598864651956989,
+      "pairs": 2000,
+      "capped": 62,
+      "faulted": 0,
+      "unplayed": 0
+    }
+  },
+  "total": {
+    "average": {
+      "score": 0.5708482142857143,
+      "paired_se": 0.0017142369424615728,
+      "goal": true
+    }
+  },
+  "gain": {
+    "average minus the start": {
+      "gain": 0.013866071428571427,
+      "paired_se": 0.0017153932974546607
+    }
+  },
+  "gate": {
+    "base:FRA": {
+      "score": 0.5050625,
+      "paired_se": 0.003757421466572126,
+      "pairs": 4000,
+      "capped": 11,
+      "faulted": 0
+    },
+    "base:HOB": {
+      "score": 0.515,
+      "paired_se": 0.0037188734860171546,
+      "pairs": 4000,
+      "capped": 2,
+      "faulted": 0
+    },
+    "base:ECL": {
+      "score": 0.519625,
+      "paired_se": 0.003581731012096203,
+      "pairs": 4000,
+      "capped": 8,
+      "faulted": 0
+    },
+    "base:TMT": {
+      "score": 0.5076875,
+      "paired_se": 0.003715519224376823,
+      "pairs": 4000,
+      "capped": 44,
+      "faulted": 0
+    },
+    "base:MSH": {
+      "score": 0.51575,
+      "paired_se": 0.003756778902454852,
+      "pairs": 4000,
+      "capped": 4,
+      "faulted": 0
+    },
+    "base:TLA": {
+      "score": 0.519875,
+      "paired_se": 0.003757088303710825,
+      "pairs": 4000,
+      "capped": 62,
+      "faulted": 0
+    },
+    "base:SOS": {
+      "score": 0.520625,
+      "paired_se": 0.0035562359380757304,
+      "pairs": 4000,
+      "capped": 46,
+      "faulted": 0
+    },
+    "base:TRK": {
+      "score": 0.51775,
+      "paired_se": 0.0037420395628615976,
+      "pairs": 4000,
+      "capped": 36,
+      "faulted": 0
+    },
+    "base:TDM": {
+      "score": 0.519,
+      "paired_se": 0.003841508726701533,
+      "pairs": 4000,
+      "capped": 6,
+      "faulted": 0
+    },
+    "base:FDN": {
+      "score": 0.510875,
+      "paired_se": 0.0035834105683796268,
+      "pairs": 4000,
+      "capped": 21,
+      "faulted": 0
+    },
+    "base:DFT": {
+      "score": 0.5200625,
+      "paired_se": 0.003708162333341241,
+      "pairs": 4000,
+      "capped": 91,
+      "faulted": 0
+    },
+    "base:EOE": {
+      "score": 0.521875,
+      "paired_se": 0.0039172879495857175,
+      "pairs": 4000,
+      "capped": 2,
+      "faulted": 0
+    },
+    "base:FIN": {
+      "score": 0.518125,
+      "paired_se": 0.0037727880375319376,
+      "pairs": 4000,
+      "capped": 3,
+      "faulted": 0
+    },
+    "base:OM1": {
+      "score": 0.517625,
+      "paired_se": 0.0036352037109707385,
+      "pairs": 4000,
+      "capped": 100,
+      "faulted": 0
+    },
+    "once:FRA": {
+      "score": 0.5265625,
+      "paired_se": 0.0038164814988672024,
+      "pairs": 4000,
+      "capped": 9,
+      "faulted": 0
+    },
+    "once:HOB": {
+      "score": 0.5155625,
+      "paired_se": 0.003699860556895621,
+      "pairs": 4000,
+      "capped": 3,
+      "faulted": 0
+    },
+    "once:ECL": {
+      "score": 0.5134375,
+      "paired_se": 0.0035378780778540357,
+      "pairs": 4000,
+      "capped": 6,
+      "faulted": 0
+    },
+    "once:TMT": {
+      "score": 0.513625,
+      "paired_se": 0.003585420638368538,
+      "pairs": 4000,
+      "capped": 58,
+      "faulted": 0
+    },
+    "once:MSH": {
+      "score": 0.5215625,
+      "paired_se": 0.003718686334641762,
+      "pairs": 4000,
+      "capped": 5,
+      "faulted": 0
+    },
+    "once:TLA": {
+      "score": 0.5101875,
+      "paired_se": 0.003703479971852677,
+      "pairs": 4000,
+      "capped": 95,
+      "faulted": 0
+    },
+    "once:SOS": {
+      "score": 0.523125,
+      "paired_se": 0.003563370314147642,
+      "pairs": 4000,
+      "capped": 38,
+      "faulted": 0
+    },
+    "once:TRK": {
+      "score": 0.52425,
+      "paired_se": 0.003716121871715223,
+      "pairs": 4000,
+      "capped": 36,
+      "faulted": 0
+    },
+    "once:TDM": {
+      "score": 0.5244375,
+      "paired_se": 0.0037352170432290287,
+      "pairs": 4000,
+      "capped": 9,
+      "faulted": 0
+    },
+    "once:FDN": {
+      "score": 0.522625,
+      "paired_se": 0.0035597851566269035,
+      "pairs": 4000,
+      "capped": 25,
+      "faulted": 0
+    },
+    "once:DFT": {
+      "score": 0.5239375,
+      "paired_se": 0.0037961998178049064,
+      "pairs": 4000,
+      "capped": 113,
+      "faulted": 0
+    },
+    "once:EOE": {
+      "score": 0.538875,
+      "paired_se": 0.0038710857546662126,
+      "pairs": 4000,
+      "capped": 0,
+      "faulted": 0
+    },
+    "once:FIN": {
+      "score": 0.52375,
+      "paired_se": 0.003687378277942276,
+      "pairs": 4000,
+      "capped": 3,
+      "faulted": 0
+    },
+    "once:OM1": {
+      "score": 0.52075,
+      "paired_se": 0.0037014148636699924,
+      "pairs": 4000,
+      "capped": 104,
+      "faulted": 0
+    },
+    "once2x:FRA": {
+      "score": 0.50725,
+      "paired_se": 0.0038505199000752727,
+      "pairs": 4000,
+      "capped": 6,
+      "faulted": 0
+    },
+    "once2x:HOB": {
+      "score": 0.503125,
+      "paired_se": 0.0037281994261963557,
+      "pairs": 4000,
+      "capped": 6,
+      "faulted": 0
+    },
+    "once2x:ECL": {
+      "score": 0.50525,
+      "paired_se": 0.0037296983172080632,
+      "pairs": 4000,
+      "capped": 6,
+      "faulted": 0
+    },
+    "once2x:TMT": {
+      "score": 0.5161875,
+      "paired_se": 0.0037547532547344783,
+      "pairs": 4000,
+      "capped": 38,
+      "faulted": 0
+    },
+    "once2x:MSH": {
+      "score": 0.514125,
+      "paired_se": 0.0037853273662351397,
+      "pairs": 4000,
+      "capped": 4,
+      "faulted": 0
+    },
+    "once2x:TLA": {
+      "score": 0.5228125,
+      "paired_se": 0.0037596741878036283,
+      "pairs": 4000,
+      "capped": 147,
+      "faulted": 0
+    },
+    "once2x:SOS": {
+      "score": 0.5184375,
+      "paired_se": 0.003656169483525209,
+      "pairs": 4000,
+      "capped": 37,
+      "faulted": 0
+    },
+    "once2x:TRK": {
+      "score": 0.519375,
+      "paired_se": 0.003814500615740913,
+      "pairs": 4000,
+      "capped": 52,
+      "faulted": 0
+    },
+    "once2x:TDM": {
+      "score": 0.519,
+      "paired_se": 0.0037415487831677315,
+      "pairs": 4000,
+      "capped": 5,
+      "faulted": 0
+    },
+    "once2x:FDN": {
+      "score": 0.5208125,
+      "paired_se": 0.003646557013876537,
+      "pairs": 4000,
+      "capped": 24,
+      "faulted": 0
+    },
+    "once2x:DFT": {
+      "score": 0.527,
+      "paired_se": 0.0038131528993418586,
+      "pairs": 4000,
+      "capped": 132,
+      "faulted": 0
+    },
+    "once2x:EOE": {
+      "score": 0.5254375,
+      "paired_se": 0.0039034054096245187,
+      "pairs": 4000,
+      "capped": 1,
+      "faulted": 0
+    },
+    "once2x:FIN": {
+      "score": 0.5253125,
+      "paired_se": 0.003848163870891033,
+      "pairs": 4000,
+      "capped": 3,
+      "faulted": 0
+    },
+    "once2x:OM1": {
+      "score": 0.5138125,
+      "paired_se": 0.003787163597333381,
+      "pairs": 4000,
+      "capped": 132,
+      "faulted": 0
+    },
+    "average:FRA": {
+      "score": 0.5208125,
+      "paired_se": 0.0037187041965130283,
+      "pairs": 4000,
+      "capped": 9,
+      "faulted": 0
+    },
+    "average:HOB": {
+      "score": 0.5251875,
+      "paired_se": 0.003617036003179791,
+      "pairs": 4000,
+      "capped": 5,
+      "faulted": 0
+    },
+    "average:ECL": {
+      "score": 0.5170625,
+      "paired_se": 0.00358337608540878,
+      "pairs": 4000,
+      "capped": 5,
+      "faulted": 0
+    },
+    "average:TMT": {
+      "score": 0.523125,
+      "paired_se": 0.0035688485907664383,
+      "pairs": 4000,
+      "capped": 41,
+      "faulted": 0
+    },
+    "average:MSH": {
+      "score": 0.521,
+      "paired_se": 0.0036403898293351604,
+      "pairs": 4000,
+      "capped": 4,
+      "faulted": 0
+    },
+    "average:TLA": {
+      "score": 0.5250625,
+      "paired_se": 0.003678307220643732,
+      "pairs": 4000,
+      "capped": 91,
+      "faulted": 0
+    },
+    "average:SOS": {
+      "score": 0.5275,
+      "paired_se": 0.0035555903948237934,
+      "pairs": 4000,
+      "capped": 39,
+      "faulted": 0
+    },
+    "average:TRK": {
+      "score": 0.528875,
+      "paired_se": 0.003662253284322417,
+      "pairs": 4000,
+      "capped": 42,
+      "faulted": 0
+    },
+    "average:TDM": {
+      "score": 0.529875,
+      "paired_se": 0.00370586419760792,
+      "pairs": 4000,
+      "capped": 4,
+      "faulted": 0
+    },
+    "average:FDN": {
+      "score": 0.5189375,
+      "paired_se": 0.003514944911783158,
+      "pairs": 4000,
+      "capped": 29,
+      "faulted": 0
+    },
+    "average:DFT": {
+      "score": 0.532,
+      "paired_se": 0.0036504049589177368,
+      "pairs": 4000,
+      "capped": 130,
+      "faulted": 0
+    },
+    "average:EOE": {
+      "score": 0.5451875,
+      "paired_se": 0.0037972237803487407,
+      "pairs": 4000,
+      "capped": 1,
+      "faulted": 0
+    },
+    "average:FIN": {
+      "score": 0.53075,
+      "paired_se": 0.003652020836337941,
+      "pairs": 4000,
+      "capped": 2,
+      "faulted": 0
+    },
+    "average:OM1": {
+      "score": 0.5288125,
+      "paired_se": 0.0036124269706241173,
+      "pairs": 4000,
+      "capped": 120,
+      "faulted": 0
+    }
+  },
+  "gate_gain": {
+    "once minus base": {
+      "gain": 0.005267857142857143,
+      "paired_se": 0.0012227281325359557
+    },
+    "once2x minus base": {
+      "gain": 0.0006428571428571429,
+      "paired_se": 0.0012674745228070505
+    },
+    "average minus base": {
+      "gain": 0.010374999999999999,
+      "paired_se": 0.0011296455016375467
+    },
+    "average minus once": {
+      "gain": 0.005107142857142857,
+      "paired_se": 0.001087460301374452
+    },
+    "average minus once2x": {
+      "gain": 0.009732142857142858,
+      "paired_se": 0.001135019455124968
+    }
+  },
+  "call": "once",
+  "goes_on": true
+}
