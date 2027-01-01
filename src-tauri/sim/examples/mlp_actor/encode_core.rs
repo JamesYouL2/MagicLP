@@ -11,10 +11,14 @@ use std::collections::HashMap;
 /// moves; v2 weights and shards are refused, never reshaped.
 /// v2 adds semantic counter-replacement action features; tensor dimensions stay fixed.
 /// v1 weights remain shape-loadable, but are not qualified for these new features.
-pub const ENCODING: &str = "mlp-enc-v3";
+/// v4 (E65) appends 11 action arguments that say what a block would do (`combat.rs`),
+/// with the blocks already picked counted in. Nothing else moves, so v3 weights play
+/// unchanged: the loader gives them zero columns.
+pub const ENCODING: &str = "mlp-enc-v4";
+pub const F_ARG_V3: usize = 20;
 pub const F_OBJ: usize = 76;
 pub const F_GLOBAL: usize = 66;
-pub const F_ARG: usize = 20;
+pub const F_ARG: usize = 31;
 pub const N_GROUPS: usize = 8;
 pub const N_KINDS: usize = 47;
 pub const N_QUESTIONS: usize = 24;
@@ -81,7 +85,11 @@ pub const GLOBAL_SCALE: [f32; F_GLOBAL] = {
 /// 8 additional cost chosen, 9 gift, 10 cast from outside the hand,
 /// 11 second face, 12 the action's yes/no flag, 13 amount, 14 cards named,
 /// 15 ability index, 16 attacks a player, 17 replicate copies, 18 granted cast,
-/// 19 counter kind or colour.
+/// 19 counter kind or colour. What adding this block would do: 20 the blocker alone
+/// kills the attacker, 21 the blocker dies, 22 it completes a kill, 23 the attacker
+/// already dies, 24 damage stopped, 25 mana value won, 26 damage is lethal now, 27 still
+/// lethal after, 28 blockers already on it. Done blocking: 29 damage is lethal,
+/// 30 damage as a percentage of my life (at most 200).
 pub const ARG_SCALE: [f32; F_ARG] = {
     let mut s = [1.0; F_ARG];
     s[2] = T;
@@ -93,6 +101,10 @@ pub const ARG_SCALE: [f32; F_ARG] = {
     s[15] = 0.25;
     s[17] = T;
     s[19] = 0.125;
+    s[24] = F;
+    s[25] = T;
+    s[28] = 1.0;
+    s[30] = 0.01;
     s
 };
 
@@ -160,7 +172,7 @@ impl Vocab {
 }
 
 /// One encoded decision. Objects and actions are row-major.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Encoded {
     pub obj_vocab: Vec<i32>,
     pub obj_group: Vec<u8>,

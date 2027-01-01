@@ -15,6 +15,7 @@ use decklogic_sim::cards::pack::SimPack;
 use decklogic_sim::event::Step;
 use decklogic_sim::ids::{InstanceId, Seat, StackItemId, ZoneKind};
 use decklogic_sim::object::AttackState;
+use crate::combat;
 use decklogic_sim::view::{ActorView, SeatSummary, StackKindView, VisibleObject};
 use std::collections::HashMap;
 
@@ -233,7 +234,14 @@ fn push_object(
 }
 
 /// Encode one decision. Returns the encoding; `rows` maps ids to object rows.
-pub fn encode(vocab: &Vocab, view: &ActorView, actions: &ActionSet) -> Encoded {
+/// `declared` is the game's own list of blocks picked so far (`declared_blocks`), which
+/// the seat being asked picked itself.
+pub fn encode(
+    vocab: &Vocab,
+    view: &ActorView,
+    actions: &ActionSet,
+    declared: &[(InstanceId, InstanceId)],
+) -> Encoded {
     let base = &view.base;
     let seat = base.seat;
     let (question_kind, subjects) = question_parts(&actions.question);
@@ -326,6 +334,14 @@ pub fn encode(vocab: &Vocab, view: &ActorView, actions: &ActionSet) -> Encoded {
 
     for action in &actions.actions {
         encode_action(&mut enc, vocab, &rows, seat, action);
+    }
+    if matches!(actions.question, Question::DeclareBlockers { .. }) {
+        let row = |id: &InstanceId| rows.by_object.get(id).map(|r| *r as usize);
+        let declared: Vec<(usize, usize)> = declared
+            .iter()
+            .filter_map(|(blocker, attacker)| Some((row(blocker)?, row(attacker)?)))
+            .collect();
+        combat::fill(&mut enc, &declared);
     }
     enc
 }
@@ -858,7 +874,7 @@ mod counter_replacement_tests {
                 },
             );
         }
-        assert_eq!(ENCODING, "mlp-enc-v3");
+        assert_eq!(ENCODING, "mlp-enc-v4");
         assert_eq!(encoded.n_act(), 4);
         assert_eq!(encoded.act_kind, vec![32; 4]);
         let args: Vec<_> = encoded.act_args.chunks_exact(F_ARG).collect();
@@ -867,7 +883,7 @@ mod counter_replacement_tests {
         assert_ne!(args[1], args[3]);
         assert_eq!(encoded.act_refs[0], 0);
         assert_eq!(encoded.act_refs[MAX_REFS], -1);
-        assert_eq!(F_ARG, 20);
+        assert_eq!(F_ARG, 31);
         assert_eq!(N_KINDS, 47);
     }
 }

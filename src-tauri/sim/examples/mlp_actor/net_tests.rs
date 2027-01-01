@@ -57,7 +57,11 @@ fn attention_matches_torch_on_empty_singleton_and_large_decisions() {
             act_card: integers(&t["act_card"]),
             act_refs: integers(&t["act_refs"]),
             act_role: integers(&t["act_role"]).iter().map(|v| *v as u8).collect(),
-            act_args: integers(&t["act_args"]).iter().map(|v| *v as i16).collect(),
+            // The fixture is a v3 net's; what v4 appends must not reach it.
+            act_args: integers(&t["act_args"])
+                .chunks_exact(F_ARG_V3)
+                .flat_map(|row| row.iter().map(|v| *v as i16).chain([7; F_ARG - F_ARG_V3]))
+                .collect(),
         };
         let actual = net.forward(&enc);
         assert!((actual.value - case["value"].as_f64().unwrap() as f32).abs() < 1e-5);
@@ -117,8 +121,15 @@ fn counter_replacement_weights_require_current_encoder_identity() {
         .err()
         .unwrap()
         .contains("obj1.weight: shape"));
-    // Any other identity is refused outright.
+    // So must a v4 header on v3's narrower action arguments.
     current[5..9].copy_from_slice(&4u32.to_le_bytes());
+    std::fs::write(&path, &current).unwrap();
+    assert!(Net::load(path.to_str().unwrap(), vocab)
+        .err()
+        .unwrap()
+        .contains("a_args.weight: shape"));
+    // Any other identity is refused outright.
+    current[5..9].copy_from_slice(&5u32.to_le_bytes());
     std::fs::write(&path, &current).unwrap();
     assert!(Net::load(path.to_str().unwrap(), vocab)
         .err()

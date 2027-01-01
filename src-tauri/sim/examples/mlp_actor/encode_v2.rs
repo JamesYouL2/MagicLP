@@ -93,7 +93,7 @@ pub fn to_v2(enc: &mut Encoded) {
 
 /// A v2 encoding of `view` (whose `is_creature` [`restore_v2_creature`] has set).
 pub fn encode(vocab: &Vocab, view: &ActorView, actions: &ActionSet) -> Encoded {
-    let mut enc = encode::encode(vocab, view, actions);
+    let mut enc = encode::encode(vocab, view, actions, &[]);
     to_v2(&mut enc);
     enc
 }

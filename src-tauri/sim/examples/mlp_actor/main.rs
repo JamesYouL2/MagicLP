@@ -34,6 +34,7 @@
 //! stamp; it ships nothing.
 
 mod belief;
+mod combat;
 mod encode;
 mod encode_core;
 mod encode_v2;
@@ -403,7 +404,7 @@ fn play(
                         let index = actions.actions.iter().position(|a| *a == action);
                         if let (true, Some(index)) = (*record && actions.actions.len() > 1, index) {
                             let view = game.policy_value_view(seat);
-                            let enc = encode::encode(shared.vocab, &view, &actions);
+                            let enc = encode::encode(shared.vocab, &view, &actions, &game.state().declared_blocks);
                             let n = enc.n_act();
                             let logp = -(n as f32).ln();
                             result
@@ -425,7 +426,7 @@ fn play(
                         let label = teacher.act_seated(&game, &actions);
                         result.time.other_bot_ns += ns(t);
                         let view = game.policy_value_view(seat);
-                        let enc = encode::encode(shared.vocab, &view, &actions);
+                        let enc = encode::encode(shared.vocab, &view, &actions, &game.state().declared_blocks);
                         let out = mlp.net.forward(&enc);
                         result.time.net_calls += 1;
                         let (index, _) = choose(&out.logits, mlp.greedy, mlp.temperature, rng);
@@ -454,7 +455,7 @@ fn play(
                     }
                     Seated::Search(s) => {
                         let view = game.policy_value_view(seat);
-                        let enc = encode::encode(shared.vocab, &view, &actions);
+                        let enc = encode::encode(shared.vocab, &view, &actions, &game.state().declared_blocks);
                         let out = s.net.forward(&enc);
                         result.time.net_calls += 1;
                         let pick = search::decide(
@@ -502,7 +503,7 @@ fn play(
                         let enc = if v2 {
                             encode_v2::encode(shared.vocab, &view, &actions)
                         } else {
-                            encode::encode(shared.vocab, &view, &actions)
+                            encode::encode(shared.vocab, &view, &actions, &game.state().declared_blocks)
                         };
                         result.time.encode_ns += ns(t);
                         let t = Instant::now();

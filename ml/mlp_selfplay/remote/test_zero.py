@@ -168,3 +168,14 @@ def test_the_report_shows_the_win_predictors_error(tmp_path):
     text = (tmp_path / "RESULT.md").read_text()
     assert "| 1 | refresh | 0.1550 | 6 | 0.1420 | 0.1407 |" in text and "| 1 | base | 0.1550 | 0 |  |  |" in text
     zero.write_result(tmp_path, plan, {**summary, "runs": {}, "done": []})  # as at the start of the run
+
+
+def test_e65_changes_only_the_block_inputs():
+    e64, plan = (json.loads((seeds.PLANS / f"{n}.json").read_text()) for n in ("e64", "e65"))
+    assert plan["arms"] == {"base": {"hide_blocks": 1}, "blocks": {}}
+    same = set(e64) - {"name", "title", "arms", "start", "notes", "fresh", "next_free_seed", "gate"}
+    assert {k: plan[k] for k in same} == {k: e64[k] for k in same}
+    assert {k: v for k, v in plan["start"].items() if k != "columns"} == e64["start"]
+    assert plan["gate"] == {**e64["gate"], "seed": plan["fresh"][0]} and plan["fresh"][0] == e64["next_free_seed"]
+    columns = np.array(json.loads((zero.HERE / plan["start"]["columns"]).read_text())["weights"])
+    assert columns.shape[1] == 11 and np.isfinite(columns).all() and (abs(columns).max(axis=0) > 0.01).all()

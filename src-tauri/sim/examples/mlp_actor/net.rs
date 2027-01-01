@@ -17,7 +17,7 @@
 //! `obj2`, before both pooling and the per-action source/target readout.
 
 use crate::encode::{
-    Encoded, ARG_SCALE, F_ARG, F_GLOBAL, F_OBJ, GLOBAL_SCALE, MAX_REFS, N_GROUPS, N_KINDS,
+    Encoded, ARG_SCALE, F_ARG, F_ARG_V3, F_GLOBAL, F_OBJ, GLOBAL_SCALE, MAX_REFS, N_GROUPS, N_KINDS,
     OBJ_SCALE, ROLE_SOURCE,
 };
 use std::cell::RefCell;
@@ -471,7 +471,8 @@ pub struct Net {
     /// Distinct for every loaded net: whose rows a thread's cache holds.
     id: u64,
     vocab: usize,
-    /// 3 for `mlp-enc-v3` weights, 2 for pre-SIM-312 weights read through `encode_v2`.
+    /// 4 for `mlp-enc-v4` weights, 3 for `mlp-enc-v3` (played as they were: the new
+    /// action arguments get zero columns), 2 for pre-SIM-312 weights read through `encode_v2`.
     encoder_version: u32,
     /// Object columns the first layer reads: `F_OBJ` (v3) or `encode_v2::OBJ_COLS_V2`.
     obj_cols: usize,
@@ -531,9 +532,9 @@ impl Net {
         let mut encoder_version = 3;
         let (blocks, heads) = if bytes.starts_with(b"MLPW3") {
             encoder_version = read_u32(bytes, &mut at)?;
-            if encoder_version != 3 && encoder_version != 2 {
+            if !(2..=4).contains(&encoder_version) {
                 return Err(
-                    "weights encoder identity mismatch (expected mlp-enc-v3 or mlp-enc-v2)".into(),
+                    "weights encoder identity mismatch (expected mlp-enc-v4, v3 or v2)".into(),
                 );
             }
             let blocks = read_u32(bytes, &mut at)? as usize;
@@ -610,6 +611,11 @@ impl Net {
             }
             Ok(data)
         };
+        let old_args = if encoder_version < 4 {
+            Some(take("a_args.weight", &[head, F_ARG_V3])?)
+        } else {
+            None
+        };
         let mut linear = |name: &str, n_out: usize, n_in: usize, bias: bool| {
             Ok::<Linear, String>(Linear {
                 w: take(&format!("{name}.weight"), &[n_out, n_in])?,
@@ -647,7 +653,18 @@ impl Net {
             a_h: linear("a_h", head, trunk, true)?,
             a_src: linear("a_src", head, obj, false)?,
             a_tgt: linear("a_tgt", head, obj, false)?,
-            a_args: linear("a_args", head, F_ARG, false)?,
+            a_args: match old_args {
+                Some(old) => Linear {
+                    w: old
+                        .chunks_exact(F_ARG_V3)
+                        .flat_map(|row| row.iter().copied().chain([0.0; F_ARG - F_ARG_V3]))
+                        .collect(),
+                    b: None,
+                    n_in: F_ARG,
+                    n_out: head,
+                },
+                None => linear("a_args", head, F_ARG, false)?,
+            },
             a_card: linear("a_card", head, emb, false)?,
             a_out: linear("a_out", 1, head, true)?,
             emb: take("emb.weight", &[vocab, emb])?,

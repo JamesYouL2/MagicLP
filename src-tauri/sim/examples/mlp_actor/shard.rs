@@ -7,7 +7,7 @@ use crate::encode::{Encoded, F_ARG, F_OBJ, MAX_REFS};
 use std::io::Write;
 use std::sync::Mutex;
 
-pub const BLOCK_MAGIC: u32 = 0x4D4C_5049; // mlp-enc-v3; v2 shards use 0x4D4C_5048, v1 0x4D4C_5047
+pub const BLOCK_MAGIC: u32 = 0x4D4C_504A; // mlp-enc-v4; v3 shards use 0x4D4C_5049, v2 shards use 0x4D4C_5048, v1 0x4D4C_5047
 
 /// splitmix64: the actor's only randomness, seeded per game.
 pub struct Rng(pub u64);

@@ -94,7 +94,7 @@ fn values_after(
                 } else {
                     let seat = actions.seat();
                     let view = game.policy_value_view(seat);
-                    let enc = encode::encode(shared.vocab, &view, &actions);
+                    let enc = encode::encode(shared.vocab, &view, &actions, &game.state().declared_blocks);
                     let out = net.forward(&enc);
                     got[seat.index()].get_or_insert(out.value);
                     if got.iter().all(Option::is_some) {
@@ -308,7 +308,7 @@ pub(super) fn luck(
                         actions.actions[0].clone()
                     } else {
                         let view = game.policy_value_view(seat);
-                        let enc = encode::encode(shared.vocab, &view, &actions);
+                        let enc = encode::encode(shared.vocab, &view, &actions, &game.state().declared_blocks);
                         let fwd = net.forward(&enc);
                         let (k, _) = choose(&fwd.logits, false, temperature, &mut policy);
                         values[seat.index()].push((index, fwd.value));
