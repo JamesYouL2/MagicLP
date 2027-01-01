@@ -166,3 +166,80 @@ pub fn fill(enc: &mut Encoded, declared: &[(usize, usize)]) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::encode::F_GLOBAL;
+
+    /// One creature row: group (0 mine, 1 theirs), power, toughness, mana value, keyword columns.
+    fn creature(enc: &mut Encoded, group: u8, pt: (i8, i8), mana: i8, keywords: &[usize]) {
+        let mut f = [0i8; F_OBJ];
+        (f[8], f[9], f[24], f[25]) = (pt.0, pt.1, mana, 1);
+        f[19] = i8::from(group == 1);
+        for k in keywords {
+            f[*k] = 1;
+        }
+        enc.obj_vocab.push(0);
+        enc.obj_group.push(group);
+        enc.obj_feat.extend_from_slice(&f);
+    }
+
+    fn action(enc: &mut Encoded, kind: u8, refs: [i32; 2]) {
+        let mut row = [-1; MAX_REFS];
+        row[..2].copy_from_slice(&refs);
+        enc.act_kind.push(kind);
+        enc.act_card.push(0);
+        enc.act_refs.extend_from_slice(&row);
+        enc.act_role.extend_from_slice(&[0; MAX_REFS]);
+        enc.act_args.extend_from_slice(&[0; F_ARG]);
+    }
+
+    fn results(enc: &Encoded, a: usize) -> Vec<i16> {
+        enc.act_args[a * F_ARG + FIRST..(a + 1) * F_ARG].to_vec()
+    }
+
+    #[test]
+    fn a_second_blocker_completes_the_kill_and_a_third_is_wasted() {
+        let mut enc = Encoded::default();
+        for _ in 0..3 {
+            creature(&mut enc, 0, (2, 2), 2, &[]);
+        }
+        creature(&mut enc, 1, (4, 4), 5, &[]);
+        enc.global = vec![0; F_GLOBAL];
+        enc.global[MY_LIFE] = 4;
+        action(&mut enc, KIND_ADD_BLOCK, [0, 3]);
+        action(&mut enc, KIND_DONE_BLOCKING, [-1, -1]);
+        let mut first = enc.clone();
+        fill(&mut first, &[]);
+        // No kill alone, the 2/2 dies, all 4 damage stopped, lethal unless blocked.
+        assert_eq!(results(&first, 0), [0, 1, 0, 0, 4, -2, 1, 0, 0, 0, 0]);
+        assert_eq!(results(&first, 1), [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 100]);
+        let mut second = enc.clone();
+        fill(&mut second, &[(1, 3)]);
+        assert_eq!(results(&second, 0), [0, 1, 1, 0, 0, 3, 0, 0, 1, 0, 0]);
+        let mut third = enc.clone();
+        fill(&mut third, &[(1, 3), (2, 3)]);
+        assert_eq!(results(&third, 0), [0, 1, 0, 1, 0, -2, 0, 0, 2, 0, 0]);
+    }
+
+    #[test]
+    fn first_strike_deathtouch_trample_and_indestructible_count() {
+        let (small, big) = (creature as fn(&mut Encoded, u8, (i8, i8), i8, &[usize]), (5, 5));
+        let one = |mine: &[usize], theirs: &[usize]| {
+            let mut enc = Encoded::default();
+            small(&mut enc, 0, (1, 1), 1, mine);
+            small(&mut enc, 1, big, 5, theirs);
+            enc.global = vec![0; F_GLOBAL];
+            enc.global[MY_LIFE] = 20;
+            action(&mut enc, KIND_ADD_BLOCK, [0, 1]);
+            fill(&mut enc, &[]);
+            results(&enc, 0)[..5].to_vec()
+        };
+        assert_eq!(one(&[DEATHTOUCH], &[]), [1, 1, 1, 0, 5]);
+        assert_eq!(one(&[DEATHTOUCH, FIRST_STRIKE], &[]), [1, 0, 1, 0, 5]);
+        assert_eq!(one(&[DEATHTOUCH], &[FIRST_STRIKE]), [0, 1, 0, 0, 5]);
+        assert_eq!(one(&[DEATHTOUCH], &[INDESTRUCTIBLE]), [0, 1, 0, 0, 5]);
+        assert_eq!(one(&[INDESTRUCTIBLE], &[TRAMPLE]), [0, 0, 0, 0, 1]);
+    }
+}

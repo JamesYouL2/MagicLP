@@ -12,6 +12,9 @@ average plays Deep, if it beats that net first.
 E64 uses it from E63's average, with arms that retrain the win predictor on fresh games every so often (refresh.py). Its plan
 has an `adopt`: every arm trains with the settings of the arm E63's rule chose.
 
+E65 uses it from E63's average too, widened to mlp-enc-v4: its start names a file of weights for the new action arguments
+(`columns`), and its control arm hides them (`hide_blocks`).
+
 Made to run in the background for days:
 - it uses only 3 x `cpus_each` logical CPUs. Write another number (1 to 5) to OUT/cpus_each to change that from the next hour.
 - it stops before an hour of training if the disk has less than `min_free_gb` left, and drops what each finished hour leaves
@@ -37,6 +40,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 
 import average  # noqa: E402
+from compatibility import V3_ARGS, widen_start  # noqa: E402
 from confirm_budget import fold  # noqa: E402
 from mix import total  # noqa: E402
 from opponents import call, mean_gain, retable  # noqa: E402
@@ -44,9 +48,10 @@ from race import ACTOR, digest  # noqa: E402
 from rates import average_nets, common_gain, deep_match, hold, played, same_deals  # noqa: E402
 from sixset import POD, RECIPE  # noqa: E402
 from soup import Games, begin, last_snaps, mean_optimizer, merge  # noqa: E402
+from widen import widen_v4  # noqa: E402
 
 
-KNOBS = ("uniform_coef", "epochs", "lr_max", "value_coef", "refresh_every", "refresh_games")  # what an arm may change in the trainer
+KNOBS = ("uniform_coef", "epochs", "lr_max", "value_coef", "refresh_every", "refresh_games", "hide_blocks")  # what an arm may change in the trainer
 
 
 def knobs(plan: dict, arm: str) -> dict:
@@ -95,9 +100,10 @@ def check_disk(out: Path, least: float) -> None:
         raise SystemExit(f"only {free:.1f} GB free, and the plan keeps {least}: stopped before training. Free some, then rerun")
 
 
-def prepare_start(plan: dict, runs: Path, start: Path, table, packs: dict) -> None:
+def prepare_start(plan: dict, runs: Path, start: Path, table, packs: dict, encoder: dict | None = None) -> None:
     """MagicLP-9 as a run folder: the mean of the three averages it is made of, with the plan's packs' card features. The
-    opponents are the newest of each, hard-linked here so that the old runs' folders can be cleared."""
+    opponents are the newest of each, hard-linked here so that the old runs' folders can be cleared. If the actor's `encoder` has
+    more action arguments than the parts had, they get the weights in the plan's `columns` file."""
     import numpy as np
     import torch
 
@@ -124,7 +130,18 @@ def prepare_start(plan: dict, runs: Path, start: Path, table, packs: dict) -> No
                 if not to.exists():
                     os.link(f, to)
             pool.append(str(start / f"pool-{i}" / snap.name))
-    torch.save({**ckpts[0], "net": net, "ref": net, "opt": opt}, start / "ckpt.pt")
+    ckpt = {**ckpts[0], "net": net, "ref": net, "opt": opt}
+    if "columns" in plan["start"]:
+        columns = json.loads((HERE / plan["start"]["columns"]).read_text())["weights"]
+        ckpt = widen_start(ckpt, {**encoder, "vocab": len(table)}, columns)
+        for snap in pool:  # an hour with few snapshots averages some of these with its own (soup.last_snaps), from the home files
+            f = Path(f"{snap}-{home}.bin")
+            header, tensors = average.read_weights(f)
+            if header[5] == 3:
+                tmp = f.with_name(f.name + ".tmp")
+                average.write_weights(tmp, *widen_v4(header, tensors, encoder["f_arg"] - V3_ARGS))
+                tmp.replace(f)  # a new file: the older run's own, which was linked here, stays as it is
+    torch.save(ckpt, start / "ckpt.pt")
     pool = sorted(pool, key=lambda p: int(Path(p).name.split("-")[1]))[-plan["pool_max"]:]
     sets = [{**x, "pack": str(packs[x["name"]])} for x in states[0]["sets"]]
     write_json(start / "state.json", {**states[0], "sets": sets, "iteration": max(s["iteration"] for s in states), "seconds": 0, "pool": pool})
@@ -231,7 +248,8 @@ def main() -> int:
     start_net = {s: runs / plan["start"]["nets"] / f"{s}.bin" for s in names}
     out.mkdir(parents=True, exist_ok=True)
     frozen = {"plan": plan, "smoke": args.smoke, "recipe": RECIPE, "kit": json.loads((kit / "manifest.json").read_text()),
-              "input_sha256": {str(p): digest(p) for p in (*pack.values(), *decks.values(), *pod.values(), *start_net.values())},
+              "input_sha256": {str(p): digest(p) for p in (*pack.values(), *decks.values(), *pod.values(), *start_net.values(),
+                                                         *([HERE / plan["start"]["columns"]] if "columns" in plan["start"] else []))},
               "source_sha256": {p.name: digest(p) for p in (*(HERE / f for f in ("zero.py", "rates.py", "soup.py", "mix.py", "opponents.py",
                                 "confirm_budget.py", "beat_deep.py", "sixset.py")), HERE.parent / "mechanics.json",
                                 *sorted(HERE.parent.glob("*.py")))}}
@@ -252,7 +270,12 @@ def main() -> int:
     order = [x["name"] for x in json.loads((runs / plan["start"]["parts"][0] / "state.json").read_text())["sets"]]
     if order != names:
         raise SystemExit("the plan's sets are not in the order the start was trained with")
-    prepare_start(plan, runs, out / "start", np.concatenate([tables[s] for s in names]).astype(np.float32), pack)
+    encoder = None
+    if "columns" in plan["start"]:
+        subprocess.run([actor, "encoder", "--pack", pack[home], "--decks", decks[home], "--out", out / "encoder"], check=True,
+                       stdout=subprocess.DEVNULL)
+        encoder = json.loads((out / "encoder.json").read_text())["encoder"]
+    prepare_start(plan, runs, out / "start", np.concatenate([tables[s] for s in names]).astype(np.float32), pack, encoder)
     games = Games(plan, actor, pack, pod, out, 3 * room(plan, out))
 
     summary_path = out / "summary.json"

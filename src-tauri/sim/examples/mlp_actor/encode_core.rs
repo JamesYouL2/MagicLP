@@ -172,7 +172,7 @@ impl Vocab {
 }
 
 /// One encoded decision. Objects and actions are row-major.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Encoded {
     pub obj_vocab: Vec<i32>,
     pub obj_group: Vec<u8>,
