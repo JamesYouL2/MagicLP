@@ -181,9 +181,9 @@ def test_e65_changes_only_the_block_inputs():
     assert columns.shape[1] == 11 and np.isfinite(columns).all() and (abs(columns).max(axis=0) > 0.01).all()
 
 
-def test_e66_changes_only_the_mana_inputs():
+def test_e66_changes_only_the_mana_and_block_inputs():
     e65, plan = (json.loads((seeds.PLANS / f"{n}.json").read_text()) for n in ("e65", "e66"))
-    assert plan["arms"] == {"base": {"hide_blocks": 1, "hide_mana": 1}, "mana": {"hide_blocks": 1}}
+    assert plan["arms"] == {"base": {"hide_blocks": 1, "hide_mana": 1}, "mana": {"hide_blocks": 1}, "both": {}}
     same = set(e65) - {"name", "title", "arms", "start", "notes", "fresh", "next_free_seed", "gate", "simulator", "engine"}
     assert {k: plan[k] for k in same} == {k: e65[k] for k in same}
     assert {**plan["start"], "columns": e65["start"]["columns"]} == e65["start"]

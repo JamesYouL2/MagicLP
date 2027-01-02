@@ -31,7 +31,7 @@
  "pair_memory": 2147483648,
  "max_unplayed_pairs": 5,
  "kind": "zero",
- "title": "Telling the net what mana each player can make, by colour",
+ "title": "Telling the net what mana each player can make, by colour, and what each block would do",
  "rounds": 12,
  "track_every": 3,
  "cpus_each": 4,
@@ -57,7 +57,8 @@
   },
   "mana": {
    "hide_blocks": 1
-  }
+  },
+  "both": {}
  },
  "train": {
   "FRA": {
@@ -160,18 +161,18 @@
   }
  },
  "notes": [
-  "Asked 2027-01-01: tell the net how much mana of each colour it can have, as the next run after E62 and before E65, on the newest engine.",
+  "Asked 2027-01-01: tell the net how much mana of each colour it can have, as the next run after E62, on the newest engine. Then, the same day: take E65's block results in as a third arm instead of running E65 on its own.",
   "The gap: every basic land has the same card id (0) and no colour column, so the net could not tell a Plains from an Island in its hand or in play. A plain rule for which basic land to play won 52.1% +- 0.3 against the same net without it (2,940 pairs, all 14 sets above 50).",
   "mlp-enc-v5 adds 34 numbers to the globals (each player's sources of each colour, ready and in all; the colours the hand needs; lands in hand by colour; spells short of a colour) and 12 to the actions (the colours a land makes, the colours a spell takes, the spells a land makes castable, the colours still missing after it).",
   "Checked before the run on 14,000 recorded games: one pass with the new numbers gains 0.37 +- 0.09 and 0.54 +- 0.08 points on held-out games (two seeds), and none without them. Labels for the lands' colours, or links between objects, gain nothing.",
   "With only the new weights trained (three passes over 9,800 of those games), E63's average plays 51.85% +- 0.30 against itself without them, 14 of 14 sets above 50 (4,200 fresh pairs). With only the action numbers it is 52.03% +- 0.27, so most of it is what each land or spell does for the colours.",
-  "Both arms start from E63's average and use the same actor. base has the new inputs zeroed, so it is today's training; mana starts with the weights learned in that check (e66-columns.json). The block results of E65 are zeroed in both arms: E65 tests them next.",
+  "All arms start from E63's average and use the same actor. base has the new inputs zeroed, so it is today's training; mana has the mana numbers, both has those and E65's block results (11 numbers on the block actions; see e65.json). The new inputs start with the weights learned in the checks before each run (e66-columns.json).",
   "An arm trains 12 hours: three runs averaged after every hour, an hour of each arm in turn.",
   "The engine is sim-engine-v500 with the card packs of v494. v500 changes only games that a refused answer used to end. deep-format-v129, the new seat, played every measured pair as v119 did, so v119 stays the yardstick.",
   "Low priority and 12 of 16 logical CPUs, as in E63.",
   "The matches with MagicLP-9 use fresh deals (seed 1,691,000,000); Deep v100's are the deals of E60 to E64.",
-  "Rule: mana is adopted if it beats base by more than 2 paired SE, measured by both arms' matches with MagicLP-9. Otherwise it is not.",
-  "Rule: only the average of the two arms plays Deep, and only if it beats MagicLP-9 by more than 2 SE."
+  "Rule: the arms are judged by their matches with MagicLP-9. mana or both is adopted if it beats base by more than 2 paired SE; if both do, the one with the higher score is. Otherwise neither is. Whether blocks add to mana is read from both minus mana, and is not part of the rule.",
+  "Rule: only the average of the three arms plays Deep, and only if it beats MagicLP-9 by more than 2 SE."
  ],
  "gate": {
   "name": "MagicLP-9",

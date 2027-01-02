@@ -166,7 +166,8 @@
   "Low priority and 12 of 16 logical CPUs, as in E63. E65 waits for E62; E64 waits for E65.",
   "The matches with MagicLP-9 use fresh deals (seed 1,681,000,000); Deep v100's are the deals of E60 to E64.",
   "Rule: blocks is adopted if it beats base by more than 2 paired SE, measured by both arms' matches with MagicLP-9. Otherwise it is not.",
-  "Rule: only the average of the two arms plays Deep, and only if it beats MagicLP-9 by more than 2 SE."
+  "Rule: only the average of the two arms plays Deep, and only if it beats MagicLP-9 by more than 2 SE.",
+  "Not run on its own (2027-01-01): its blocks arm is the arm both of E66."
  ],
  "gate": {
   "name": "MagicLP-9",

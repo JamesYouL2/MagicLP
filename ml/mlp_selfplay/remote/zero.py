@@ -13,7 +13,8 @@ E64 uses it from E63's average, with arms that retrain the win predictor on fres
 has an `adopt`: every arm trains with the settings of the arm E63's rule chose.
 
 E65 uses it from E63's average too, widened to mlp-enc-v4: its start names a file of weights for the new action arguments
-(`columns`), and its control arm hides them (`hide_blocks`). E66 does the same with mlp-enc-v5's mana columns (`hide_mana`).
+(`columns`), and its control arm hides them (`hide_blocks`). E66 does the same with mlp-enc-v5's mana columns (`hide_mana`),
+and has E65's as a third arm.
 
 Made to run in the background for days:
 - it uses only 3 x `cpus_each` logical CPUs. Write another number (1 to 5) to OUT/cpus_each to change that from the next hour.
@@ -366,7 +367,10 @@ def main() -> int:
             save()
         marks = {a: total({s: summary["gate"][f"{a}:{s}"] for s in names}) for a in final}
         gains = {a: over(a, base) for a in arms if a != base}
-        summary["gate_gain"] = {**{f"{a} minus {base}": g for a, g in gains.items()}, **{f"average minus {a}": over("average", a) for a in arms}}
+        others = list(gains)
+        summary["gate_gain"] = {**{f"{a} minus {base}": g for a, g in gains.items()},
+                                **{f"{b} minus {a}": over(b, a) for i, a in enumerate(others) for b in others[i + 1:]},
+                                **{f"average minus {a}": over("average", a) for a in arms}}
         summary["call"] = call(plan, {a: marks[a]["score"] for a in arms}, gains) if not args.smoke else "trial"
         summary["goes_on"] = beats(marks["average"]) or args.smoke
         final, scores = ["average"] if summary["goes_on"] else [], {}
