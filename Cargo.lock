@@ -69,7 +69,7 @@ dependencies = [
 [[package]]
 name = "decklogic-sim"
 version = "0.1.0"
-source = "git+https://github.com/Unrealities-Media/DeckLogic?rev=dd38f305644ca30d9f40ca03573c32f0f80b60a9#dd38f305644ca30d9f40ca03573c32f0f80b60a9"
+source = "git+https://github.com/Unrealities-Media/DeckLogic?rev=87b8734366ec9e9f984e83c8abc9ae60ad780295#87b8734366ec9e9f984e83c8abc9ae60ad780295"
 dependencies = [
  "flate2",
  "mimalloc",

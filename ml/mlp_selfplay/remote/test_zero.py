@@ -179,3 +179,17 @@ def test_e65_changes_only_the_block_inputs():
     assert plan["gate"] == {**e64["gate"], "seed": plan["fresh"][0]} and plan["fresh"][0] == e64["next_free_seed"]
     columns = np.array(json.loads((zero.HERE / plan["start"]["columns"]).read_text())["weights"])
     assert columns.shape[1] == 11 and np.isfinite(columns).all() and (abs(columns).max(axis=0) > 0.01).all()
+
+
+def test_e66_changes_only_the_mana_and_block_inputs():
+    e65, plan = (json.loads((seeds.PLANS / f"{n}.json").read_text()) for n in ("e65", "e66"))
+    assert plan["arms"] == {"base": {"hide_blocks": 1, "hide_mana": 1}, "mana": {"hide_blocks": 1}, "both": {}}
+    same = set(e65) - {"name", "title", "arms", "start", "notes", "fresh", "next_free_seed", "gate", "simulator", "engine"}
+    assert {k: plan[k] for k in same} == {k: e65[k] for k in same}
+    assert {**plan["start"], "columns": e65["start"]["columns"]} == e65["start"]
+    assert plan["gate"] == {**e65["gate"], "seed": plan["fresh"][0]} and plan["fresh"][0] == e65["next_free_seed"]
+    columns = json.loads((zero.HERE / plan["start"]["columns"]).read_text())["weights"]
+    assert {k: np.array(v).shape for k, v in columns.items()} == {"a_args.weight": (256, 23), "tr1.weight": (512, 34)}
+    assert all(np.isfinite(v).all() for v in columns.values())
+    blocks = json.loads((zero.HERE / e65["start"]["columns"]).read_text())["weights"]
+    assert np.allclose(np.array(columns["a_args.weight"])[:, :11], blocks, atol=1e-5)

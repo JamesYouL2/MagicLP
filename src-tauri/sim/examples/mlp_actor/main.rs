@@ -40,6 +40,7 @@ mod encode_core;
 mod encode_v2;
 mod loop_guard;
 mod luck;
+mod mana;
 mod net;
 mod noise;
 mod plan;

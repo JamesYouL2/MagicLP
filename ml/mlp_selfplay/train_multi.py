@@ -40,7 +40,7 @@ import card_features  # noqa: E402
 import mechanics  # noqa: E402
 import health  # noqa: E402
 import train  # noqa: E402
-from compatibility import V3_ARGS, hide_blocks, require_checkpoint, widen_start  # noqa: E402
+from compatibility import hide, hide_weights, require_checkpoint, widen_start  # noqa: E402
 from learn import Config, adapt_lr, describe, keep_freed_memory, update  # noqa: E402
 from net import MlpNet, save_weights  # noqa: E402
 from refresh import refit, thin  # noqa: E402
@@ -201,11 +201,13 @@ def main() -> int:
     parser.add_argument("--refresh-lr", type=float, default=1e-4)
     parser.add_argument("--hide-blocks", type=int, choices=(0, 1), default=0,
                         help="1: zero the block results (v4) in the net and in what it learns from, so it plays without them (E65's control)")
+    parser.add_argument("--hide-mana", type=int, choices=(0, 1), default=0, help="1: the same for the mana columns (v5; E66's control)")
     for field, default in vars(Config()).items():
         parser.add_argument(f"--{field.replace('_', '-')}", type=type(default), default=default)
     args = parser.parse_args()
     cfg = Config(**{f: getattr(args, f) for f in vars(Config())})
-    load = (lambda paths, enc: hide_blocks(read(paths, enc))) if args.hide_blocks else read
+    hidden = [x for x in ("blocks", "mana") if getattr(args, f"hide_{x}")]
+    load = (lambda paths, enc: hide(read(paths, enc), hidden)) if hidden else read
     torch.set_num_threads(args.threads)
     path = lambda *p: os.path.join(args.work, *p)  # noqa: E731
     os.makedirs(path("pool"), exist_ok=True)
@@ -282,10 +284,8 @@ def main() -> int:
         opt.load_state_dict(ckpt["opt"])
         if ref is not None:
             ref.load_state_dict(ckpt["ref"])
-    if args.hide_blocks:  # zero inputs give these weights no gradient, so they stay zero and the actor plays without them
-        with torch.no_grad():
-            for m in filter(None, (net, ref)):
-                m.a_args.weight[:, V3_ARGS:] = 0
+    for m in filter(None, (net, ref)):
+        hide_weights(m, hidden)
     gauntlet = state.setdefault("gauntlet", {"results": {}, "beaten": {}})
     partners = [p for p in args.gauntlet.split(",") if p]
     probe_args = SimpleNamespace(actor=args.actor, pack=home["pack"], workers=args.workers, eval_decks=args.eval_decks,

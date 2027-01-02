@@ -259,7 +259,7 @@ def tensors(batch: Batch, device: str = "cpu") -> dict:
 def save_weights(net: MlpNet, path: str) -> None:
     state = net.state_dict()
     with open(path, "wb") as out:
-        if net.enc.get("encoding") in ("mlp-enc-v2", "mlp-enc-v3", "mlp-enc-v4"):
+        if net.enc.get("encoding") in ("mlp-enc-v2", "mlp-enc-v3", "mlp-enc-v4", "mlp-enc-v5"):
             out.write(b"MLPW3")
             encoder_version = int(net.enc["encoding"][-1])
             out.write(struct.pack("<III", encoder_version, len(net.blocks), net.sizes["heads"] if len(net.blocks) else 0))

@@ -13,7 +13,8 @@ E64 uses it from E63's average, with arms that retrain the win predictor on fres
 has an `adopt`: every arm trains with the settings of the arm E63's rule chose.
 
 E65 uses it from E63's average too, widened to mlp-enc-v4: its start names a file of weights for the new action arguments
-(`columns`), and its control arm hides them (`hide_blocks`).
+(`columns`), and its control arm hides them (`hide_blocks`). E66 does the same with mlp-enc-v5's mana columns (`hide_mana`),
+and has E65's as a third arm.
 
 Made to run in the background for days:
 - it uses only 3 x `cpus_each` logical CPUs. Write another number (1 to 5) to OUT/cpus_each to change that from the next hour.
@@ -40,7 +41,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 
 import average  # noqa: E402
-from compatibility import V3_ARGS, widen_start  # noqa: E402
+from compatibility import GROWS, widen_start  # noqa: E402
 from confirm_budget import fold  # noqa: E402
 from mix import total  # noqa: E402
 from opponents import call, mean_gain, retable  # noqa: E402
@@ -48,10 +49,11 @@ from race import ACTOR, digest  # noqa: E402
 from rates import average_nets, common_gain, deep_match, hold, played, same_deals  # noqa: E402
 from sixset import POD, RECIPE  # noqa: E402
 from soup import Games, begin, last_snaps, mean_optimizer, merge  # noqa: E402
-from widen import widen_v4  # noqa: E402
+from widen import widen_v5  # noqa: E402
 
 
-KNOBS = ("uniform_coef", "epochs", "lr_max", "value_coef", "refresh_every", "refresh_games", "hide_blocks")  # what an arm may change in the trainer
+KNOBS = ("uniform_coef", "epochs", "lr_max", "value_coef", "refresh_every", "refresh_games", "hide_blocks",
+         "hide_mana")  # what an arm may change in the trainer
 
 
 def knobs(plan: dict, arm: str) -> dict:
@@ -103,7 +105,7 @@ def check_disk(out: Path, least: float) -> None:
 def prepare_start(plan: dict, runs: Path, start: Path, table, packs: dict, encoder: dict | None = None) -> None:
     """MagicLP-9 as a run folder: the mean of the three averages it is made of, with the plan's packs' card features. The
     opponents are the newest of each, hard-linked here so that the old runs' folders can be cleared. If the actor's `encoder` has
-    more action arguments than the parts had, they get the weights in the plan's `columns` file."""
+    more inputs than the parts had, they get the weights in the plan's `columns` file."""
     import numpy as np
     import torch
 
@@ -133,13 +135,14 @@ def prepare_start(plan: dict, runs: Path, start: Path, table, packs: dict, encod
     ckpt = {**ckpts[0], "net": net, "ref": net, "opt": opt}
     if "columns" in plan["start"]:
         columns = json.loads((HERE / plan["start"]["columns"]).read_text())["weights"]
+        new = {layer: encoder[n] - ckpt["encoder"][n] for layer, (n, _) in GROWS.items()}
         ckpt = widen_start(ckpt, {**encoder, "vocab": len(table)}, columns)
         for snap in pool:  # an hour with few snapshots averages some of these with its own (soup.last_snaps), from the home files
             f = Path(f"{snap}-{home}.bin")
             header, tensors = average.read_weights(f)
-            if header[5] == 3:
+            if header[5] < 5:
                 tmp = f.with_name(f.name + ".tmp")
-                average.write_weights(tmp, *widen_v4(header, tensors, encoder["f_arg"] - V3_ARGS))
+                average.write_weights(tmp, *widen_v5(header, tensors, new))
                 tmp.replace(f)  # a new file: the older run's own, which was linked here, stays as it is
     torch.save(ckpt, start / "ckpt.pt")
     pool = sorted(pool, key=lambda p: int(Path(p).name.split("-")[1]))[-plan["pool_max"]:]
@@ -364,7 +367,10 @@ def main() -> int:
             save()
         marks = {a: total({s: summary["gate"][f"{a}:{s}"] for s in names}) for a in final}
         gains = {a: over(a, base) for a in arms if a != base}
-        summary["gate_gain"] = {**{f"{a} minus {base}": g for a, g in gains.items()}, **{f"average minus {a}": over("average", a) for a in arms}}
+        others = list(gains)
+        summary["gate_gain"] = {**{f"{a} minus {base}": g for a, g in gains.items()},
+                                **{f"{b} minus {a}": over(b, a) for i, a in enumerate(others) for b in others[i + 1:]},
+                                **{f"average minus {a}": over("average", a) for a in arms}}
         summary["call"] = call(plan, {a: marks[a]["score"] for a in arms}, gains) if not args.smoke else "trial"
         summary["goes_on"] = beats(marks["average"]) or args.smoke
         final, scores = ["average"] if summary["goes_on"] else [], {}

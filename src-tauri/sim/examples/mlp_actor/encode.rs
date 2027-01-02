@@ -1,4 +1,4 @@
-//! `mlp-enc-v3`: one seat's `ActorView` and the offered `ActionSet` as small
+//! `mlp-enc-v5`: one seat's `ActorView` and the offered `ActionSet` as small
 //! integers. Every column is a raw integer; the network multiplies it by the
 //! column's fixed scale (`OBJ_SCALE`, `GLOBAL_SCALE`, `ARG_SCALE`), so Rust and
 //! Python feed the first layer bit-identical inputs.
@@ -10,12 +10,12 @@ use decklogic_sim::action::{
     Action, ActionSet, AttackDefender, CastFace, CastOrigin, LibraryPlacement, Question, Target,
     Window,
 };
-use decklogic_sim::cards::def::{Mode, Parity};
+use decklogic_sim::cards::def::{CardDef, Mode, Parity};
 use decklogic_sim::cards::pack::SimPack;
 use decklogic_sim::event::Step;
 use decklogic_sim::ids::{InstanceId, Seat, StackItemId, ZoneKind};
 use decklogic_sim::object::AttackState;
-use crate::combat;
+use crate::{combat, mana};
 use decklogic_sim::view::{ActorView, SeatSummary, StackKindView, VisibleObject};
 use std::collections::HashMap;
 
@@ -29,7 +29,32 @@ pub fn vocab_of(pack: &SimPack) -> Vocab {
         .iter()
         .map(|land| land.grp_ids.iter().map(|g| g.0).collect())
         .collect();
-    Vocab::from_parts(&ids, pack.tokens.len(), &basics)
+    let mut vocab = Vocab::from_parts(&ids, pack.tokens.len(), &basics);
+    let mut table = vec![CardMana::default(); vocab.belief_size()];
+    for card in &pack.cards {
+        table[vocab.card(card.grp_id.0) as usize] = card_mana(card);
+    }
+    for (index, token) in pack.tokens.iter().enumerate() {
+        table[vocab.object(0, Some(index as u16)) as usize] = card_mana(&token.def);
+    }
+    for (k, land) in pack.basic_lands.iter().enumerate() {
+        table[vocab.size + k] = card_mana(&land.def);
+    }
+    vocab.mana = table;
+    vocab
+}
+
+/// What a card's printed text says about mana, for `mana.rs`.
+fn card_mana(def: &CardDef) -> CardMana {
+    let mut out = CardMana {
+        symbols: std::array::from_fn(|k| def.cost.colored[k]),
+        hybrid: def.cost.hybrid,
+        ..CardMana::default()
+    };
+    for colour in def.mana_colors() {
+        out.makes[colour.slot()] = true;
+    }
+    out
 }
 
 fn clamp8(x: i64) -> i8 {
@@ -343,6 +368,18 @@ pub fn encode(
             .collect();
         combat::fill(&mut enc, &declared);
     }
+    // Each row's card, with the basic lands told apart.
+    let mut ids = enc.obj_vocab.clone();
+    for object in [&base.hand, &base.board, &base.revealed, &view.decision_objects]
+        .into_iter()
+        .flatten()
+        .filter(|o| o.token_index.is_none())
+    {
+        if let Ok(row) = usize::try_from(rows.object(object.id)) {
+            ids[row] = vocab.belief_id(object.grp_id.0);
+        }
+    }
+    mana::fill(&mut enc, vocab, &ids);
     enc
 }
 
@@ -874,7 +911,7 @@ mod counter_replacement_tests {
                 },
             );
         }
-        assert_eq!(ENCODING, "mlp-enc-v4");
+        assert_eq!(ENCODING, "mlp-enc-v5");
         assert_eq!(encoded.n_act(), 4);
         assert_eq!(encoded.act_kind, vec![32; 4]);
         let args: Vec<_> = encoded.act_args.chunks_exact(F_ARG).collect();
@@ -883,7 +920,7 @@ mod counter_replacement_tests {
         assert_ne!(args[1], args[3]);
         assert_eq!(encoded.act_refs[0], 0);
         assert_eq!(encoded.act_refs[MAX_REFS], -1);
-        assert_eq!(F_ARG, 31);
+        assert_eq!((F_ARG, F_GLOBAL), (43, 100));
         assert_eq!(N_KINDS, 47);
     }
 }

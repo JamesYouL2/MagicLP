@@ -45,12 +45,12 @@ def widen(header: bytes, tensors: list[tuple[str, np.ndarray]]) -> tuple[bytes, 
     return header[:5] + struct.pack("<I", 3) + header[9:], out
 
 
-def widen_v4(header: bytes, tensors: list[tuple[str, np.ndarray]], new: int) -> tuple[bytes, list[tuple[str, np.ndarray]]]:
-    """The v4 header and tensors of a v3 file: zero columns for v4's `new` appended action arguments, so it plays as it did."""
-    if header[:5] != b"MLPW3" or struct.unpack_from("<I", header, 5)[0] != 3:
-        raise ValueError("not an mlp-enc-v3 weight file")
-    pad = lambda a: np.concatenate([a, np.zeros((len(a), new), dtype="<f4")], axis=1)  # noqa: E731
-    return header[:5] + struct.pack("<I", 4) + header[9:], [(n, pad(a) if n == "a_args.weight" else a) for n, a in tensors]
+def widen_v5(header: bytes, tensors: list[tuple[str, np.ndarray]], new: dict[str, int]) -> tuple[bytes, list[tuple[str, np.ndarray]]]:
+    """The v5 header and tensors of a v3 or v4 file: `new` zero columns at the end of each layer named, so it plays as it did."""
+    if header[:5] != b"MLPW3" or struct.unpack_from("<I", header, 5)[0] not in (3, 4):
+        raise ValueError("not an mlp-enc-v3 or v4 weight file")
+    pad = lambda a, n: np.concatenate([a, np.zeros((len(a), n), dtype="<f4")], axis=1)  # noqa: E731
+    return header[:5] + struct.pack("<I", 5) + header[9:], [(n, pad(a, new[n]) if n in new else a) for n, a in tensors]
 
 
 def main() -> int:
