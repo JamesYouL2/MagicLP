@@ -170,7 +170,7 @@ pub fn fill(enc: &mut Encoded, declared: &[(usize, usize)]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::encode::F_GLOBAL;
+    use crate::encode::{F_ARG_V4, F_GLOBAL};
 
     /// One creature row: group (0 mine, 1 theirs), power, toughness, mana value, keyword columns.
     fn creature(enc: &mut Encoded, group: u8, pt: (i8, i8), mana: i8, keywords: &[usize]) {
@@ -196,7 +196,7 @@ mod tests {
     }
 
     fn results(enc: &Encoded, a: usize) -> Vec<i16> {
-        enc.act_args[a * F_ARG + FIRST..(a + 1) * F_ARG].to_vec()
+        enc.act_args[a * F_ARG + FIRST..a * F_ARG + F_ARG_V4].to_vec()
     }
 
     #[test]

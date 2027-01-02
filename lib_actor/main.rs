@@ -31,9 +31,9 @@
 //! `--hands` read the simulator's state and stay there.
 //!
 //! Only `mlp-enc-v3` weights are played: the v2 encoder (MagicLP-1 and -2) and
-//! v4's block results read simulator state that the protocol's JSON does not
-//! carry. For the same reason `selfplay` and `imitate` are refused since v4:
-//! their shards would hold zeros where v4 has block results.
+//! the block results and mana columns of v4 and v5 read simulator state that the
+//! protocol's JSON does not carry. For the same reason `selfplay` and `imitate` are refused since v4:
+//! their shards would hold zeros where v5 has those columns.
 
 // The shared files also serve the typed actor, which uses more of them.
 #[allow(dead_code)]
@@ -1208,8 +1208,8 @@ fn main() -> Result<(), String> {
         return Err(usage.into());
     }
     if matches!(mode.as_str(), "selfplay" | "imitate") {
-        return Err("mlp_lib cannot record mlp-enc-v4 shards: the protocol's JSON does not show \
-                    the blocks already picked; use mlp_actor"
+        return Err("mlp_lib cannot record mlp-enc-v5 shards: the protocol's JSON does not show \
+                    the blocks already picked or what a card's mana ability makes; use mlp_actor"
             .into());
     }
     let library = library(&args)?;

@@ -17,7 +17,7 @@
 //! `obj2`, before both pooling and the per-action source/target readout.
 
 use crate::encode::{
-    Encoded, ARG_SCALE, F_ARG, F_ARG_V3, F_GLOBAL, F_OBJ, GLOBAL_SCALE, MAX_REFS, N_GROUPS, N_KINDS,
+    Encoded, ARG_SCALE, F_ARG, F_ARG_V3, F_ARG_V4, F_GLOBAL, F_GLOBAL_V4, F_OBJ, GLOBAL_SCALE, MAX_REFS, N_GROUPS, N_KINDS,
     OBJ_SCALE, ROLE_SOURCE,
 };
 use std::cell::RefCell;
@@ -471,8 +471,8 @@ pub struct Net {
     /// Distinct for every loaded net: whose rows a thread's cache holds.
     id: u64,
     vocab: usize,
-    /// 4 for `mlp-enc-v4` weights, 3 for `mlp-enc-v3` (played as they were: the new
-    /// action arguments get zero columns), 2 for pre-SIM-312 weights read through `encode_v2`.
+    /// 5 for `mlp-enc-v5` weights, 4 and 3 for older ones (played as they were: they read
+    /// only the globals and action arguments they were trained with), 2 for pre-SIM-312 weights read through `encode_v2`.
     encoder_version: u32,
     /// Object columns the first layer reads: `F_OBJ` (v3) or `encode_v2::OBJ_COLS_V2`.
     obj_cols: usize,
@@ -532,9 +532,9 @@ impl Net {
         let mut encoder_version = 3;
         let (blocks, heads) = if bytes.starts_with(b"MLPW3") {
             encoder_version = read_u32(bytes, &mut at)?;
-            if !(2..=4).contains(&encoder_version) {
+            if !(2..=5).contains(&encoder_version) {
                 return Err(
-                    "weights encoder identity mismatch (expected mlp-enc-v4, v3 or v2)".into(),
+                    "weights encoder identity mismatch (expected mlp-enc-v5, v4, v3 or v2)".into(),
                 );
             }
             let blocks = read_u32(bytes, &mut at)? as usize;
@@ -611,10 +611,10 @@ impl Net {
             }
             Ok(data)
         };
-        let old_args = if encoder_version < 4 {
-            Some(take("a_args.weight", &[head, F_ARG_V3])?)
-        } else {
-            None
+        let (globals, args) = match encoder_version {
+            5 => (F_GLOBAL, F_ARG),
+            4 => (F_GLOBAL_V4, F_ARG_V4),
+            _ => (F_GLOBAL_V4, F_ARG_V3),
         };
         let mut linear = |name: &str, n_out: usize, n_in: usize, bias: bool| {
             Ok::<Linear, String>(Linear {
@@ -644,7 +644,7 @@ impl Net {
             obj1: linear("obj1", obj, emb + obj_cols, true)?,
             obj2: linear("obj2", obj, obj, true)?,
             attention: Vec::new(),
-            tr1: linear("tr1", trunk, N_GROUPS * 2 * obj + F_GLOBAL, true)?,
+            tr1: linear("tr1", trunk, N_GROUPS * 2 * obj + globals, true)?,
             trunk: (2..=depth)
                 .map(|k| linear(&format!("tr{k}"), trunk, trunk, true))
                 .collect::<Result<_, _>>()?,
@@ -653,18 +653,7 @@ impl Net {
             a_h: linear("a_h", head, trunk, true)?,
             a_src: linear("a_src", head, obj, false)?,
             a_tgt: linear("a_tgt", head, obj, false)?,
-            a_args: match old_args {
-                Some(old) => Linear {
-                    w: old
-                        .chunks_exact(F_ARG_V3)
-                        .flat_map(|row| row.iter().copied().chain([0.0; F_ARG - F_ARG_V3]))
-                        .collect(),
-                    b: None,
-                    n_in: F_ARG,
-                    n_out: head,
-                },
-                None => linear("a_args", head, F_ARG, false)?,
-            },
+            a_args: linear("a_args", head, args, false)?,
             a_card: linear("a_card", head, emb, false)?,
             a_out: linear("a_out", 1, head, true)?,
             emb: take("emb.weight", &[vocab, emb])?,
@@ -826,8 +815,9 @@ impl Net {
             }
         }
         out.extend_from_slice(&pool);
+        let globals = self.tr1.n_in - pool.len();
         out.extend(
-            enc.global
+            enc.global[..globals]
                 .iter()
                 .zip(GLOBAL_SCALE)
                 .map(|(v, s)| f32::from(*v) * s),
@@ -862,7 +852,7 @@ impl Net {
             for (c, scale) in ARG_SCALE.iter().enumerate() {
                 args[c] = f32::from(enc.act_args[a * F_ARG + c]) * scale;
             }
-            self.a_args.add(&args, &mut z);
+            self.a_args.add(&args[..self.a_args.n_in], &mut z);
             if enc.act_card[a] != 0 {
                 let card = usize::try_from(enc.act_card[a]).unwrap_or(0).min(self.vocab - 1);
                 for (z, c) in z.iter_mut().zip(&self.card_table[card * head..(card + 1) * head]) {

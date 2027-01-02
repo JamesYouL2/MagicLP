@@ -14,11 +14,16 @@ use std::collections::HashMap;
 /// v4 (E65) appends 11 action arguments that say what a block would do (`combat.rs`),
 /// with the blocks already picked counted in. Nothing else moves, so v3 weights play
 /// unchanged: the loader gives them zero columns.
-pub const ENCODING: &str = "mlp-enc-v4";
+/// v5 (E66) appends the mana each player can make, by colour, to the globals and what a
+/// land or spell does to it to the action arguments (`mana.rs`). Again nothing else
+/// moves: older weights read only the columns they were trained with.
+pub const ENCODING: &str = "mlp-enc-v5";
 pub const F_ARG_V3: usize = 20;
+pub const F_ARG_V4: usize = 31;
+pub const F_GLOBAL_V4: usize = 66;
 pub const F_OBJ: usize = 76;
-pub const F_GLOBAL: usize = 66;
-pub const F_ARG: usize = 31;
+pub const F_GLOBAL: usize = 100;
+pub const F_ARG: usize = 43;
 pub const N_GROUPS: usize = 8;
 pub const N_KINDS: usize = 47;
 pub const N_QUESTIONS: usize = 24;
@@ -62,7 +67,10 @@ pub const OBJ_SCALE: [f32; F_OBJ] = {
 /// summary (life, hand, library, graveyard, mulligans, lands played, face-down
 /// exile), 23-29 the opponent's, 30-53 question kind, 54-61 priority window,
 /// 62 mulligans taken or cards to bottom, 63 offered actions, 64 stack size,
-/// 65 combat damage left to assign.
+/// 65 combat damage left to assign. Mana sources by colour (W U B R G): 66-70 I can use
+/// now, 71-75 all of mine, 76-80 the opponent can use now, 81-85 all of theirs; 86-90
+/// symbols the spells in my hand need; 91 my usable sources, 92 theirs; 93 spells in my
+/// hand short of a colour, 94 not short; 95-99 lands in my hand by colour.
 pub const GLOBAL_SCALE: [f32; F_GLOBAL] = {
     let mut s = [1.0; F_GLOBAL];
     s[0] = 0.1;
@@ -77,6 +85,18 @@ pub const GLOBAL_SCALE: [f32; F_GLOBAL] = {
     s[63] = 1.0 / 16.0;
     s[64] = F;
     s[65] = 0.1;
+    let mut c = 66;
+    while c < F_GLOBAL {
+        s[c] = T;
+        c += 1;
+    }
+    let mut c = 86;
+    while c < 91 {
+        s[c] = 0.25;
+        c += 1;
+    }
+    s[91] = F;
+    s[92] = F;
     s
 };
 
@@ -89,7 +109,9 @@ pub const GLOBAL_SCALE: [f32; F_GLOBAL] = {
 /// kills the attacker, 21 the blocker dies, 22 it completes a kill, 23 the attacker
 /// already dies, 24 damage stopped, 25 mana value won, 26 damage is lethal now, 27 still
 /// lethal after, 28 blockers already on it. Done blocking: 29 damage is lethal,
-/// 30 damage as a percentage of my life (at most 200).
+/// 30 damage as a percentage of my life (at most 200). Playing a land: 31-35 it makes
+/// W U B R G, 41 spells in hand it gives their last missing colour, 42 symbols the hand
+/// is still short of. Casting: 36-40 W U B R G symbols in the cost.
 pub const ARG_SCALE: [f32; F_ARG] = {
     let mut s = [1.0; F_ARG];
     s[2] = T;
@@ -105,8 +127,22 @@ pub const ARG_SCALE: [f32; F_ARG] = {
     s[25] = T;
     s[28] = 1.0;
     s[30] = 0.01;
+    let mut c = 36;
+    while c < 41 {
+        s[c] = 0.5;
+        c += 1;
+    }
+    s[42] = T;
     s
 };
+
+/// What a card's printed text says about mana. Slot 5 of `makes` is colourless.
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+pub struct CardMana {
+    pub makes: [bool; 6],
+    pub symbols: [u8; 5],
+    pub hybrid: [u8; 10],
+}
 
 /// Card identity: 0 is "none", then the pack's cards by grp id, then its
 /// tokens by declared index.
@@ -118,6 +154,8 @@ pub struct Vocab {
     /// sees every basic as id 0; E34's belief tells them apart.
     basics: HashMap<u32, i32>,
     pub n_basics: usize,
+    /// What each `belief_id` says about mana; empty when only the card ids are known.
+    pub mana: Vec<CardMana>,
 }
 
 impl Vocab {
@@ -143,6 +181,7 @@ impl Vocab {
             size: 1 + ids.len() + n_tokens,
             basics: basic_ids,
             n_basics: basics.len(),
+            mana: Vec::new(),
         }
     }
 

@@ -52,12 +52,16 @@ fn attention_matches_torch_on_empty_singleton_and_large_decisions() {
             obj_vocab: integers(&t["obj_vocab"]),
             obj_group: integers(&t["obj_group"]).iter().map(|v| *v as u8).collect(),
             obj_feat: integers(&t["obj_feat"]).iter().map(|v| *v as i8).collect(),
-            global: integers(&t["glob"]).iter().map(|v| *v as i16).collect(),
+            // The fixture is a v3 net's; what v4 and v5 append must not reach it.
+            global: integers(&t["glob"])
+                .iter()
+                .map(|v| *v as i16)
+                .chain([7; F_GLOBAL - F_GLOBAL_V4])
+                .collect(),
             act_kind: integers(&t["act_kind"]).iter().map(|v| *v as u8).collect(),
             act_card: integers(&t["act_card"]),
             act_refs: integers(&t["act_refs"]),
             act_role: integers(&t["act_role"]).iter().map(|v| *v as u8).collect(),
-            // The fixture is a v3 net's; what v4 appends must not reach it.
             act_args: integers(&t["act_args"])
                 .chunks_exact(F_ARG_V3)
                 .flat_map(|row| row.iter().map(|v| *v as i16).chain([7; F_ARG - F_ARG_V3]))
@@ -121,15 +125,17 @@ fn counter_replacement_weights_require_current_encoder_identity() {
         .err()
         .unwrap()
         .contains("obj1.weight: shape"));
-    // So must a v4 header on v3's narrower action arguments.
-    current[5..9].copy_from_slice(&4u32.to_le_bytes());
-    std::fs::write(&path, &current).unwrap();
-    assert!(Net::load(path.to_str().unwrap(), vocab)
-        .err()
-        .unwrap()
-        .contains("a_args.weight: shape"));
+    // So must a v4 or v5 header on v3's narrower inputs.
+    for version in [4u32, 5] {
+        current[5..9].copy_from_slice(&version.to_le_bytes());
+        std::fs::write(&path, &current).unwrap();
+        assert!(Net::load(path.to_str().unwrap(), vocab)
+            .err()
+            .unwrap()
+            .contains("weight: shape"));
+    }
     // Any other identity is refused outright.
-    current[5..9].copy_from_slice(&5u32.to_le_bytes());
+    current[5..9].copy_from_slice(&6u32.to_le_bytes());
     std::fs::write(&path, &current).unwrap();
     assert!(Net::load(path.to_str().unwrap(), vocab)
         .err()
