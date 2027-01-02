@@ -27,6 +27,24 @@ def test_the_arms_differ_only_in_the_new_term():
     assert PLAN["round_hours"] == 1 and 3 * PLAN["cpus_each"] == 12
 
 
+def test_e63_changes_only_the_passes_and_the_rate():
+    plan = json.loads((seeds.PLANS / "e63.json").read_text())
+    assert learn.Config().epochs == 2
+    assert {a: zero.knobs(plan, a) for a in plan["arms"]} == {
+        "base": {"lr_max": 1e-4}, "once": {"lr_max": 1e-4, "epochs": 1}, "once2x": {"lr_max": 2e-4, "epochs": 1}}
+    same = set(PLAN) - {"name", "title", "arms", "start", "notes", "fresh", "next_free_seed"}
+    assert {k: plan[k] for k in same} == {k: PLAN[k] for k in same}
+    with pytest.raises(SystemExit, match="can only set"):
+        zero.knobs({**plan, "arms": {"x": {"epoch": 1}}}, "x")
+
+
+def test_only_a_clear_win_over_the_older_net_goes_on_to_deep():
+    assert zero.beats({"score": 0.505, "paired_se": 0.002})
+    assert not zero.beats({"score": 0.503, "paired_se": 0.002}) and not zero.beats({"score": 0.49, "paired_se": 0.001})
+    gate = json.loads((seeds.PLANS / "e63.json").read_text())["gate"]
+    assert gate["name"] == "MagicLP-9" and gate["nets"] == PLAN["start"]["nets"] and "gate" not in PLAN
+
+
 def folder(work: Path, snaps=(100, 125)) -> Path:
     (work / "pool").mkdir(parents=True)
     torch.save({"net": {}}, work / "ckpt.pt")
